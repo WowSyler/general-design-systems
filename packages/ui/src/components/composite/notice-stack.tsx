@@ -37,15 +37,20 @@ interface Entry {
   seq: number;
 }
 
+interface NoticeHandle {
+  unregister: () => void;
+  update: (patch: { priority: number; render: NoticeConfig["render"] }) => void;
+}
+
 interface NoticeContextValue {
-  register: (entry: Omit<Entry, "seq">) => () => void;
+  register: (entry: Omit<Entry, "seq">) => NoticeHandle;
   dismiss: (id: string) => void;
 }
 
 const NoticeContext = React.createContext<NoticeContextValue | null>(null);
 
 const stackVariants = cva(
-  "pointer-events-none fixed inset-x-0 bottom-0 z-50 flex w-full justify-center px-4 sm:px-0",
+  "pointer-events-none focus:outline-none fixed inset-x-0 bottom-0 z-50 flex w-full justify-center px-4 sm:px-0",
   {
     variants: {
       position: {
@@ -64,16 +69,32 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
     const [dismissed, setDismissed] = React.useState<string[]>([]);
     const seq = React.useRef(0);
 
-    const register = React.useCallback((entry: Omit<Entry, "seq">) => {
+    const register = React.useCallback((entry: Omit<Entry, "seq">): NoticeHandle => {
       const mine = ++seq.current;
       setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), { ...entry, seq: mine }]);
-      return () => {
-        setEntries((prev) => prev.filter((e) => !(e.id === entry.id && e.seq === mine)));
-        setDismissed((prev) => prev.filter((id) => id !== entry.id));
+      return {
+        unregister: () => {
+          setEntries((prev) => prev.filter((e) => !(e.id === entry.id && e.seq === mine)));
+          setDismissed((prev) => prev.filter((id) => id !== entry.id));
+        },
+        // seq ve dismissed korunur; yalniz oncelik/icerik guncellenir.
+        update: (patch) => {
+          setEntries((prev) => {
+            const cur = prev.find((e) => e.id === entry.id && e.seq === mine);
+            if (!cur || (cur.priority === patch.priority && cur.render === patch.render)) return prev;
+            return prev.map((e) => (e === cur ? { ...e, ...patch } : e));
+          });
+        },
       };
     }, []);
 
+    const regionRef = React.useRef<HTMLDivElement | null>(null);
+    const restoreFocus = React.useRef(false);
+
     const dismiss = React.useCallback((id: string) => {
+      // Odak kapatilan bildirimin icindeyse, sonraki render'da bolgeye tasinir.
+      const el = regionRef.current;
+      restoreFocus.current = !!el && el.contains(document.activeElement);
       setDismissed((prev) => (prev.includes(id) ? prev : [...prev, id]));
     }, []);
 
@@ -83,12 +104,25 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
       .filter((e) => !dismissed.includes(e.id))
       .sort((a, b) => b.priority - a.priority || a.seq - b.seq)[0];
 
+    const activeId = active?.id;
+    React.useEffect(() => {
+      if (restoreFocus.current) {
+        restoreFocus.current = false;
+        regionRef.current?.focus();
+      }
+    }, [activeId]);
+
     return (
       <NoticeContext.Provider value={ctx}>
         {children}
         {active ? (
           <div
-            ref={ref}
+            ref={(node) => {
+              regionRef.current = node;
+              if (typeof ref === "function") ref(node);
+              else if (ref) ref.current = node;
+            }}
+            tabIndex={-1}
             role="region"
             aria-label={label}
             className={cn(stackVariants({ position }), className)}
@@ -108,25 +142,36 @@ NoticeStackProvider.displayName = "NoticeStackProvider";
 
 /**
  * Bildirimi kaydeder. `null` kayit yok demektir; unmount'ta kayit silinir.
- * `render` her zaman en son verilen fonksiyondur, ancak degismesi yeniden
- * kayit tetiklemez; yalnizca `id`/`priority` degisince yeniden kaydolur.
+ * `priority` ve `render` degisince kayit yerinde guncellenir (sira ve
+ * kapatilmis durumu korunur); yalniz `id` degisince yeniden kaydolur.
  */
 function useNotice(notice: NoticeConfig | null): void {
   const ctx = React.useContext(NoticeContext);
-  const renderRef = React.useRef<NoticeConfig["render"] | null>(null);
-  renderRef.current = notice ? notice.render : null;
   const id = notice?.id ?? null;
   const priority = notice?.priority ?? 0;
+  const render = notice?.render ?? null;
   const register = ctx?.register;
+  const handle = React.useRef<NoticeHandle | null>(null);
+  const latest = React.useRef({ priority, render });
+  latest.current = { priority, render };
 
   React.useEffect(() => {
     if (!register || id === null) return;
-    return register({
+    const h = register({
       id,
-      priority,
-      render: (api) => renderRef.current?.(api) ?? null,
+      priority: latest.current.priority,
+      render: latest.current.render as NoticeConfig["render"],
     });
-  }, [register, id, priority]);
+    handle.current = h;
+    return () => {
+      handle.current = null;
+      h.unregister();
+    };
+  }, [register, id]);
+
+  React.useEffect(() => {
+    if (render) handle.current?.update({ priority, render });
+  }, [priority, render]);
 }
 
 export { NoticeStackProvider, useNotice };

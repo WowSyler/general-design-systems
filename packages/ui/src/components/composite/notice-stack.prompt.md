@@ -17,8 +17,9 @@ A single bottom notice slot that shows only the highest-priority registered noti
 - Only the notice with the highest `priority` is rendered (ties: first registered). `dismiss()` hides it and the next one appears.
 - Registration happens in an effect, so nothing renders on the server or in the first client render (no hydration mismatch).
 - The region (`role="region"`, `aria-label`) is rendered only while a notice is visible; bottom safe-area padding is applied (`SafeArea`).
-- Re-registration happens only when `id` or `priority` change; `render` is always the latest function but changing it alone does not re-render the stack.
+- `priority` and `render` changes update the entry in place (order and dismissed state are kept), so locale/text changes show immediately; only an `id` change re-registers.
 - A dismissed notice stays dismissed while its component stays mounted; unmounting forgets the dismissal. Persist user choices (e.g. localStorage) in your own code and pass `null` when already answered.
+- When the focused element inside a dismissed notice disappears, focus moves to the region (next notice) instead of falling to body.
 
 ## Styling
 Container uses layout utilities only; style your notice content with semantic tokens (`bg-card`, `border-border`, `text-muted-foreground`).

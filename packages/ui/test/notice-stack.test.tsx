@@ -65,7 +65,8 @@ describe("NoticeStack", () => {
         <Notice notice={null} />
       </NoticeStackProvider>
     );
-    expect(screen.queryByText(/notice/i)).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(document.body.textContent).toBe("");
   });
 
   it("unmount kaydı siler", () => {
@@ -142,8 +143,67 @@ describe("NoticeStack", () => {
       </NoticeStackProvider>
     );
     await act(async () => {});
+    // "region" kurali sayfa-duzeyi landmark bekler; izole bilesen testinde anlamsiz.
     const res = await axe.run(document.body, { rules: { region: { enabled: false } } });
     expect(container).toBeTruthy();
     expect(res.violations).toEqual([]);
+  });
+
+  it("render değişince görünen bildirim güncellenir", () => {
+    const make = (text: string): NoticeConfig => ({
+      id: "n",
+      priority: 1,
+      render: () => <p>{text}</p>,
+    });
+    const App = ({ text }: { text: string }) => (
+      <NoticeStackProvider>
+        <Notice notice={make(text)} />
+      </NoticeStackProvider>
+    );
+    const { rerender } = render(<App text="Merhaba" />);
+    expect(screen.getByText("Merhaba")).toBeInTheDocument();
+    rerender(<App text="Hello" />);
+    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(screen.queryByText("Merhaba")).toBeNull();
+  });
+
+  it("priority değişince kapatılmış bildirim geri gelmez", async () => {
+    const user = userEvent.setup();
+    const App = ({ p }: { p: number }) => (
+      <NoticeStackProvider>
+        <Notice notice={{ ...cookie, priority: p }} />
+        <Notice notice={adblock} />
+      </NoticeStackProvider>
+    );
+    const { rerender } = render(<App p={10} />);
+    await user.click(screen.getByRole("button", { name: "Accept cookies" }));
+    rerender(<App p={20} />);
+    expect(screen.queryByText("Cookie notice")).toBeNull();
+    expect(screen.getByText("Adblock notice")).toBeInTheDocument();
+  });
+
+  it("priority artınca görünen bildirim değişir", () => {
+    const App = ({ p }: { p: number }) => (
+      <NoticeStackProvider>
+        <Notice notice={{ ...cookie, priority: p }} />
+        <Notice notice={adblock} />
+      </NoticeStackProvider>
+    );
+    const { rerender } = render(<App p={1} />);
+    expect(screen.getByText("Adblock notice")).toBeInTheDocument();
+    rerender(<App p={99} />);
+    expect(screen.getByText("Cookie notice")).toBeInTheDocument();
+  });
+
+  it("odaklı bildirim kapanınca odak bölgeye taşınır", async () => {
+    const user = userEvent.setup();
+    render(
+      <NoticeStackProvider>
+        <Notice notice={cookie} />
+        <Notice notice={adblock} />
+      </NoticeStackProvider>
+    );
+    await user.click(screen.getByRole("button", { name: "Accept cookies" }));
+    expect(screen.getByRole("region")).toHaveFocus();
   });
 });
