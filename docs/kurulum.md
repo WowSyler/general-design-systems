@@ -279,7 +279,7 @@ export default function App() {
 
 | Prop | Varsayılan | Açıklama |
 |---|---|---|
-| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` |
+| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` · `textmanipulator` |
 | `defaultMode` / `mode` | `"system"` | `light` · `dark` · `system` |
 | `defaultDir` / `dir` | `"ltr"` | `ltr` · `rtl` — Radix bileşenlerine de iletilir |
 | `applyTo` | `"root"` | `root`: `<html>`'e sınıf/`dir` yazar (uygulamalar). `self`: sarmalayıcı `div`'e uygular (önizleme, iç içe tema) |

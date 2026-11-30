@@ -29,3 +29,7 @@ export const GlowScan: Story = {
 export const Fisly: Story = {
   args: { theme: "fisly", label: "Fisly" },
 };
+
+export const TextManipulator: Story = {
+  args: { theme: "textmanipulator", label: "Text Manipulator" },
+};
