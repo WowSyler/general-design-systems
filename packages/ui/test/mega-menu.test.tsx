@@ -173,6 +173,77 @@ describe("MegaMenu", () => {
     expect(await screen.findByRole("link", { name: /all tools/i })).toBeInTheDocument();
   });
 
+  it("footer render fonksiyonu close ile menüyü kapatabilir", async () => {
+    const user = userEvent.setup();
+    setup({
+      footer: ({ close }) => (
+        <button type="button" onClick={close}>
+          Close menu
+        </button>
+      ),
+    });
+    const trigger = screen.getByRole("button", { name: /tools/i });
+    await user.click(trigger);
+    await user.click(await screen.findByRole("button", { name: /close menu/i }));
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+  });
+
+  it("footer link() yardımcısı renderLink kullanır, tıklanınca kapatır ve ok tuşlarıyla erişilir", async () => {
+    const user = userEvent.setup();
+    setup({
+      renderLink: ({ href, className, children, onClick, ...rest }) => (
+        <a
+          href={href}
+          className={className}
+          data-custom="yes"
+          onClick={(e) => {
+            e.preventDefault();
+            onClick?.();
+          }}
+          {...rest}
+        >
+          {children}
+        </a>
+      ),
+      footer: ({ link }) => link({ href: "/all", children: "All tools" }),
+    });
+    const trigger = screen.getByRole("button", { name: /tools/i });
+    trigger.focus();
+    await user.keyboard("{ArrowDown}");
+    const upper = await screen.findByRole("link", { name: /uppercase/i });
+    await waitFor(() => expect(upper).toHaveFocus());
+    const footerLink = screen.getByRole("link", { name: /all tools/i });
+    expect(footerLink).toHaveAttribute("data-custom", "yes");
+    expect(footerLink).toHaveAttribute("data-mega-link");
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(footerLink).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("link", { name: /json format/i })).toHaveFocus();
+    await user.click(footerLink);
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+  });
+
+  it("footer içinde data-mega-link ile işaretlenen bağlantı ok tuşlarına katılır", async () => {
+    const user = userEvent.setup();
+    setup({ footer: <a href="/all" data-mega-link="">All tools</a> });
+    screen.getByRole("button", { name: /tools/i }).focus();
+    await user.keyboard("{ArrowDown}");
+    await waitFor(() => expect(screen.getByRole("link", { name: /uppercase/i })).toHaveFocus());
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(screen.getByRole("link", { name: /all tools/i })).toHaveFocus();
+  });
+
+  it("kaba işaretçide tetikleyici ve bağlantılar 44px hedef sınıfı taşır", async () => {
+    const user = userEvent.setup();
+    setup();
+    const trigger = screen.getByRole("button", { name: /tools/i });
+    expect(trigger.className).toContain("pointer-coarse:min-h-11");
+    expect(trigger.className).not.toMatch(/(^|\s)min-h-11(\s|$)/);
+    await user.click(trigger);
+    const link = await screen.findByRole("link", { name: /uppercase/i });
+    expect(link.className).toContain("pointer-coarse:min-h-11");
+  });
+
   it("axe ihlali yok (kapalı ve açık)", async () => {
     const user = userEvent.setup();
     const { container } = setup();

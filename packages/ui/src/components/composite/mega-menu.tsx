@@ -42,12 +42,29 @@ export interface MegaMenuLinkRenderProps {
   onClick?: () => void;
 }
 
+/** `footer` render fonksiyonuna verilen yardimcilar. */
+export interface MegaMenuFooterRenderProps {
+  /** Menuyu kapatir (odak tetikleyiciye doner). */
+  close: () => void;
+  /**
+   * `renderLink` ile bir baglanti uretir; `data-mega-link` isaretini ekler
+   * (ok tuslariyla gezinmeye katilir) ve tiklaninca menuyu kapatir
+   * (verilen `onClick` de cagrilir).
+   */
+  link: (p: MegaMenuLinkRenderProps) => React.ReactElement;
+}
+
 export interface MegaMenuProps {
   /** Tetikleyici dugme icerigi. */
   label: React.ReactNode;
   sections: MegaMenuSection[];
-  /** Ornegin "Tum araclar →" baglantisi. */
-  footer?: React.ReactNode;
+  /**
+   * Ornegin "Tum araclar →" baglantisi. ReactNode ya da
+   * `({ close, link }) => ReactNode` render fonksiyonu. Footer, ok tuslariyla
+   * gezinmede son "bolum"dur: icindeki `data-mega-link` isaretli ogeler
+   * (veya `link()` ile uretilenler) ArrowRight/ArrowLeft ile erisilir.
+   */
+  footer?: React.ReactNode | ((api: MegaMenuFooterRenderProps) => React.ReactNode);
   /** Genis ekrandaki sutun sayisi. Varsayilan 3. */
   columns?: 2 | 3 | 4;
   /** Framework baglantisi (ornegin next/link) icin. Varsayilan <a>. */
@@ -80,7 +97,7 @@ const widthVariants = cva("max-h-[70vh] w-[calc(100vw-2rem)] overflow-y-auto p-4
 });
 
 const linkClass =
-  "flex items-start gap-2 rounded-md px-2 py-1.5 text-sm text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "flex items-start gap-2 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 text-sm text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 const defaultRenderLink = ({ href, className, children, onClick }: MegaMenuLinkRenderProps) => (
   <a href={href} className={className} onClick={onClick}>
@@ -186,7 +203,27 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
       target?.focus();
     };
 
-    const close = () => setOpen(false);
+    const close = React.useCallback(() => {
+      clearTimer();
+      setOpen(false);
+    }, [clearTimer]);
+
+    const footerContent =
+      typeof footer === "function"
+        ? footer({
+            close,
+            link: ({ onClick, ...p }) => (
+              <TaggedLink
+                {...p}
+                onClick={() => {
+                  onClick?.();
+                  close();
+                }}
+                renderLink={renderLink}
+              />
+            ),
+          })
+        : footer;
 
     return (
       <Popover open={open} onOpenChange={handleOpenChange}>
@@ -196,7 +233,7 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
             id={triggerId}
             type="button"
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-accent-foreground sm:min-h-9",
+              "inline-flex min-h-9 items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-foreground outline-none transition-colors pointer-coarse:min-h-11 hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
               className,
             )}
             onPointerEnter={handleHoverEnter}
@@ -303,7 +340,11 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
               );
             })}
           </div>
-          {footer ? <div className="mt-4 border-t border-border pt-3 text-sm">{footer}</div> : null}
+          {footerContent ? (
+            <div data-mega-section="footer" className="mt-4 border-t border-border pt-3 text-sm">
+              {footerContent}
+            </div>
+          ) : null}
         </PopoverContent>
       </Popover>
     );

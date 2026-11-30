@@ -4,3 +4,10 @@
 ---
 
 Add the `textmanipulator` theme (tokens) and new `@wowsyler/ds-ui` pieces for the textmanipulator.com frontend: `useHotkey` hook, `MegaMenu` and `NoticeStack` components.
+
+Localizable / accessible labels for multi-locale consumers (`@wowsyler/ds-ui`):
+
+- `LanguageSelector`: new `triggerAriaLabel?: string | ((selected) => string)`. The default trigger label is now `"{label}: {name} ({code})"` (`compact`) or `"{label}: {nativeName} {code}"` (`full`), so it contains the visible text (WCAG 2.5.3) and follows `label` instead of a hardcoded Turkish "Dil: …". `name` / `nativeName` semantics are documented (UI-language name vs endonym).
+- `UserAccountMenu`: new `triggerAriaLabel`, `signOutShortcut`, `profileLabel`, `settingsLabel`, `themeLabel`, `shortcutsLabel`. **Behavior change:** the sign-out row no longer shows a ⇧⌘Q shortcut by default (pass `signOutShortcut={["⇧", "⌘", "Q"]}` to restore it). The `full` trigger no longer sets an `aria-label` by default (its name comes from the visible name + e-mail), and the trigger avatar is `aria-hidden`.
+- `SheetContent` / `DialogContent`: new `closeLabel?: string` (default `"Close"`) for the screen-reader text of the close button; `SheetContentProps` and `DialogContentProps` are exported.
+- `MegaMenu`: `footer` can be a render function `({ close, link }) => ReactNode`; `link()` renders through `renderLink`, joins arrow-key navigation (`data-mega-link`) and closes the menu. The footer is now an arrow-key section. Trigger and links get `pointer-coarse:min-h-11` (the trigger is `min-h-9` on fine pointers instead of `min-h-11` below `sm`).

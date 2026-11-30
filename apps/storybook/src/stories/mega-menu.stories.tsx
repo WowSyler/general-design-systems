@@ -52,3 +52,14 @@ export const TwoColumns: Story = {
 export const FourColumns: Story = {
   args: { label: "Tools", sections, columns: 4 },
 };
+
+/** Footer render fonksiyonu: `link()` renderLink ile baglanti uretir, ok tuslarina katilir ve tiklaninca menuyu kapatir. */
+export const FooterRenderFunction: Story = {
+  args: {
+    label: "Tools",
+    sections: sections.slice(0, 6),
+    columns: 3,
+    footer: ({ link }) =>
+      link({ href: "/tools", className: "font-medium text-primary hover:underline", children: "All tools →" }),
+  },
+};
