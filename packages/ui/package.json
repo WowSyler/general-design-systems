@@ -40,7 +40,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "build": "tsup && pnpm build:css",
+    "build": "tsup && npm run build:css",
     "build:css": "tailwindcss -c tailwind.config.ts -i src/styles/globals.css -o dist/styles.css --minify",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
     "test": "vitest run"

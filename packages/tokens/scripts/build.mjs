@@ -11,14 +11,14 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "..", "dist");
 const cssDir = join(dist, "css");
 
-const { themes } = await import(join(dist, "themes", "index.js"));
-const { themeToCss } = await import(join(dist, "css.js"));
+const { themes } = await import(pathToFileURL(join(dist, "themes", "index.js")).href);
+const { themeToCss } = await import(pathToFileURL(join(dist, "css.js")).href);
 
 await mkdir(cssDir, { recursive: true });
 
