@@ -449,7 +449,7 @@ const BottomSheetDraggable = React.forwardRef<
                           type="button"
                           onClick={() => setOpen(false)}
                           aria-label={closeLabel}
-                          className="grid size-8 shrink-0 place-content-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background [&_svg]:size-4"
+                          className="grid size-8 touch-hitbox shrink-0 place-content-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background [&_svg]:size-4"
                         >
                           <X aria-hidden="true" />
                         </button>
