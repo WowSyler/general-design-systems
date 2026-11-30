@@ -205,7 +205,12 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
               if (e.key === "ArrowDown") {
                 e.preventDefault();
                 sourceRef.current = "keyboard";
-                setOpen(true);
+                clearTimer();
+                if (open) {
+                  contentRef.current?.querySelector<HTMLElement>("[data-mega-link]")?.focus();
+                } else {
+                  setOpen(true);
+                }
               } else if (e.key === "Enter" || e.key === " ") {
                 sourceRef.current = "keyboard";
               }
@@ -226,6 +231,10 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
           onPointerEnter={() => clearTimer()}
           onPointerLeave={handleHoverLeave}
           onKeyDown={handleContentKeyDown}
+          onCloseAutoFocus={(e) => {
+            // Hover ile acilip kapaninca odagi tetikleyiciye cekme.
+            if (sourceRef.current === "hover") e.preventDefault();
+          }}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             if (sourceRef.current === "hover") return;

@@ -11,7 +11,7 @@ Popover-based multi-column grouped link menu (for example a site header "Tools" 
 - `sections: MegaMenuSection[]` - `{ id, title, href?, icon?, items: MegaMenuItem[] }`; item is `{ id, label, href, description?, icon? }`. A section `href` turns its title into a link.
 - `footer?: ReactNode` - for example an "All tools" link.
 - `columns?: 2 | 3 | 4` - default 3. One column on mobile, two from `sm`, `columns` from `lg`.
-- `renderLink?` - `({ href, className, children, onClick }) => ReactElement`; use it to render framework links such as `next/link`. Pass through `onClick` (it closes the menu) and `className`. Default is a plain `<a>`.
+- `renderLink?` - `({ href, className, children, onClick }) => ReactElement`; use it to render framework links such as `next/link`. Pass through `onClick` (it closes the menu) and `className`. Default is a plain `<a>`. A custom `renderLink` must forward unknown props (the `data-*` attributes MegaMenu injects, e.g. `data-mega-link`) to the DOM element, otherwise keyboard navigation breaks.
 - `className?` - applied to the trigger button. Ref points to the trigger button.
 
 ## Behavior

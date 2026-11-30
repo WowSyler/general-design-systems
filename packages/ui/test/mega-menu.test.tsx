@@ -143,6 +143,29 @@ describe("MegaMenu", () => {
     }
   });
 
+  it("hover ile açılıp kapanınca odak tetikleyiciye taşınmaz", async () => {
+    setup();
+    const trigger = screen.getByRole("button", { name: /tools/i });
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
+    fireEvent.pointerLeave(trigger, { pointerType: "mouse" });
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+    expect(trigger).not.toHaveFocus();
+  });
+
+  it("hover ile açıkken tetikleyicide ArrowDown ilk bağlantıya odaklar", async () => {
+    const user = userEvent.setup();
+    setup();
+    const trigger = screen.getByRole("button", { name: /tools/i });
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
+    trigger.focus();
+    await user.keyboard("{ArrowDown}");
+    const first = await screen.findByRole("link", { name: /uppercase/i });
+    await waitFor(() => expect(first).toHaveFocus());
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("footer render edilir", async () => {
     const user = userEvent.setup();
     setup({ footer: <a href="/all">All tools</a> });

@@ -90,11 +90,14 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
 
     const regionRef = React.useRef<HTMLDivElement | null>(null);
     const restoreFocus = React.useRef(false);
+    const activeIdRef = React.useRef<string | undefined>(undefined);
 
     const dismiss = React.useCallback((id: string) => {
       // Odak kapatilan bildirimin icindeyse, sonraki render'da bolgeye tasinir.
       const el = regionRef.current;
-      restoreFocus.current = !!el && el.contains(document.activeElement);
+      if (id === activeIdRef.current) {
+        restoreFocus.current = !!el && el.contains(document.activeElement);
+      }
       setDismissed((prev) => (prev.includes(id) ? prev : [...prev, id]));
     }, []);
 
@@ -105,6 +108,7 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
       .sort((a, b) => b.priority - a.priority || a.seq - b.seq)[0];
 
     const activeId = active?.id;
+    activeIdRef.current = activeId;
     React.useEffect(() => {
       if (restoreFocus.current) {
         restoreFocus.current = false;
