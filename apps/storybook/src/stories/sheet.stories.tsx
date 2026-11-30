@@ -24,7 +24,7 @@ export default meta;
 type Story = StoryObj<typeof Sheet>;
 
 const SettingsSheetBody = () => (
-  <SheetContent side="right">
+  <SheetContent side="right" closeLabel="Kapat">
     <SheetHeader>
       <SheetTitle>Hesap ayarları</SheetTitle>
       <SheetDescription>

@@ -2,8 +2,9 @@
 
 /**
  * LanguageSelector — Dil/bolge secici.
- * DropdownMenu tabanli; her secenekte bayrak emojisi, dilin Turkce adi ve
- * yerel adi bulunur, aktif dilde Check gorunur. Tetik dugmesi Globe ikonu +
+ * DropdownMenu tabanli; her secenekte bayrak emojisi, dilin arayuz dilindeki
+ * adi (`name`, birincil satir) ve kendi dilindeki adi (`nativeName`, alt
+ * satir) bulunur, aktif dilde Check gorunur. Tetik dugmesi Globe ikonu +
  * kisa kod (orn. TR) tasir. Iki tetik varyanti vardir: "compact" yalnizca
  * Globe + kod gosterir, "full" bayrak + yerel ad + kod gosterir. Kontrollu/
  * kontrolsuz calisir. Cok dilli urun akislarinda (DeployLens, Dolap, Randevu,
@@ -29,9 +30,18 @@ export interface LanguageSelectorOption {
   value: string;
   /** Bayrak emojisi, orn. bayrak sembolu. */
   flag: string;
-  /** Dilin Turkce adi, orn. "Turkce". */
+  /**
+   * Dilin, su anki ARAYUZ dilindeki adi (kullanicinin okudugu dil).
+   * Menude birincil (ust) satirda ve varsayilan tetik aria-label'inda
+   * gorunur. Orn. arayuz Ingilizce ise Almanca icin "German"; arayuz
+   * Turkce ise "Almanca".
+   */
   name: string;
-  /** Dilin kendi dilindeki adi, orn. "Turkce" -> yerel yazim. */
+  /**
+   * Dilin KENDI dilindeki adi (endonim), arayuz dilinden bagimsizdir.
+   * Menude alt satirda (soluk) ve "full" tetikte gorunur. Orn. "Deutsch",
+   * "Türkçe", "中文".
+   */
   nativeName: string;
   /** Tetikte gorunen kisa kod; verilmezse value buyuk harfe cevrilir. */
   code?: string;
@@ -47,8 +57,17 @@ export interface LanguageSelectorProps {
   onValueChange?: (value: string) => void;
   /** Tetik gorunumu. compact: Globe + kod; full: bayrak + yerel ad + kod. */
   variant?: "compact" | "full";
-  /** Menu basligi. Varsayilan "Dil secin". */
+  /** Menu basligi; varsayilan tetik aria-label'inin da on ekidir. Varsayilan "Dil secin". */
   label?: string;
+  /**
+   * Tetik dugmesinin aria-label'i. String ya da secili dilden etiket ureten
+   * fonksiyon. Fonksiyon yalnizca secili bir dil varsa cagrilir (aksi halde
+   * `label` kullanilir). Etiket, tetikte GORUNEN metni icermelidir (WCAG
+   * 2.5.3): compact'ta kod (orn. "DE"), full'da `nativeName` + kod.
+   * Varsayilan: compact `"{label}: {name} ({code})"`, full
+   * `"{label}: {nativeName} {code}"`.
+   */
+  triggerAriaLabel?: string | ((selected: LanguageSelectorOption) => string);
   /** Menu hizalamasi. Varsayilan "end". */
   align?: "start" | "center" | "end";
   /** Statik onizleme icin menuyu acik baslatir. */
@@ -72,6 +91,22 @@ function shortCodeOf(lang: LanguageSelectorOption): string {
   return lang.code ?? lang.value.toUpperCase();
 }
 
+/** Tetik aria-label'i: gorunen metni (kod / yerel ad + kod) her zaman icerir. */
+function triggerLabelOf(
+  selected: LanguageSelectorOption | undefined,
+  variant: "compact" | "full",
+  label: string,
+  custom: LanguageSelectorProps["triggerAriaLabel"]
+): string {
+  if (typeof custom === "string") return custom;
+  if (!selected) return label;
+  if (custom) return custom(selected);
+  const code = shortCodeOf(selected);
+  return variant === "full"
+    ? `${label}: ${selected.nativeName} ${code}`
+    : `${label}: ${selected.name} (${code})`;
+}
+
 const LanguageSelector = React.forwardRef<
   HTMLButtonElement,
   LanguageSelectorProps
@@ -84,6 +119,7 @@ const LanguageSelector = React.forwardRef<
       onValueChange,
       variant = "compact",
       label = "Dil secin",
+      triggerAriaLabel,
       align = "end",
       defaultOpen = false,
       disabled,
@@ -113,11 +149,12 @@ const LanguageSelector = React.forwardRef<
             variant="outline"
             size={variant === "compact" ? "sm" : "default"}
             disabled={disabled}
-            aria-label={
-              selected
-                ? `Dil: ${selected.name} (${selected.nativeName})`
-                : label
-            }
+            aria-label={triggerLabelOf(
+              selected,
+              variant,
+              label,
+              triggerAriaLabel
+            )}
             className={cn(
               "gap-2 font-medium",
               variant === "full" && "min-w-[10rem] justify-between",

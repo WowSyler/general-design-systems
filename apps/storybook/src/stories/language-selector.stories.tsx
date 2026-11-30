@@ -113,3 +113,21 @@ export const AcikMenu: Story = {
     </div>
   ),
 };
+
+/** Yerellestirilmis etiketler: `name` arayuz dilinde (Ingilizce), `nativeName` endonim; tetik aria-label'i gorunen kodu icerir. */
+export const LocalizedLabels: Story = {
+  render: () => (
+    <div className="flex h-96 justify-center pt-2">
+      <LanguageSelector
+        defaultValue="de"
+        label="Language"
+        languages={[
+          { value: "en", flag: "🇬🇧", name: "English", nativeName: "English", code: "EN" },
+          { value: "de", flag: "🇩🇪", name: "German", nativeName: "Deutsch", code: "DE" },
+          { value: "tr", flag: "🇹🇷", name: "Turkish", nativeName: "Türkçe", code: "TR" },
+        ]}
+        triggerAriaLabel={(lang) => `Language: ${lang.name} (${lang.code})`}
+      />
+    </div>
+  ),
+};
