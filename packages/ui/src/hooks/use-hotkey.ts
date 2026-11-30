@@ -59,8 +59,27 @@ function isEditable(target: EventTarget | null): boolean {
   return !!ce && ce.getAttribute("contenteditable")?.toLowerCase() !== "false";
 }
 
+const ASCII_LETTER = /^[a-z]$/;
+
+/**
+ * Tuş eşleşmesi. Latin olmayan düzenlerde (ör. Kiril) Ctrl+K `e.key` olarak
+ * "л" verir; harf combo'larında o zaman fiziksel tuşa (`e.code` "KeyK") düşülür.
+ * Yedek yalnızca `e.key` bir ASCII harf DEĞİLSE kullanılır; böylece AZERTY/QWERTZ
+ * gibi Latin düzenlerde basılan harf geçerli kalır (QWERTZ'de "z" → `KeyY`
+ * "mod+y" ile eşleşmez).
+ */
+function keyMatches(e: KeyboardEvent, c: ParsedCombo): boolean {
+  const key = (e.key ?? "").toLowerCase();
+  if (key === c.key) return true;
+  return (
+    ASCII_LETTER.test(c.key) &&
+    !ASCII_LETTER.test(key) &&
+    e.code === `Key${c.key.toUpperCase()}`
+  );
+}
+
 function matches(e: KeyboardEvent, c: ParsedCombo, mac: boolean): boolean {
-  if (e.key.toLowerCase() !== c.key) return false;
+  if (!keyMatches(e, c)) return false;
   const wantMeta = c.meta || (c.mod && mac);
   const wantCtrl = c.ctrl || (c.mod && !mac);
   if (e.metaKey !== wantMeta || e.ctrlKey !== wantCtrl || e.altKey !== c.alt) {

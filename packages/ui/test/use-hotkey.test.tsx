@@ -25,6 +25,34 @@ describe("useHotkey", () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it("mod+k: Kiril düzeninde Ctrl+K (key 'л', code 'KeyK') ile çağrılır", () => {
+    const handler = vi.fn();
+    renderHook(() => useHotkey("mod+k", handler));
+    fireEvent.keyDown(window, { key: "л", code: "KeyK", ctrlKey: true });
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("Latin düzende basılan harf geçerli: key 'a' + code 'KeyQ' (AZERTY) mod+q ile eşleşmez", () => {
+    const q = vi.fn();
+    const a = vi.fn();
+    renderHook(() => useHotkey("mod+q", q));
+    renderHook(() => useHotkey("mod+a", a));
+    fireEvent.keyDown(window, { key: "a", code: "KeyQ", ctrlKey: true });
+    expect(q).not.toHaveBeenCalled();
+    expect(a).toHaveBeenCalledTimes(1);
+  });
+
+  it("Kiril düzende harf yedeği metin alanı kuralını değiştirmez: düz 'k' textarea'da çağrılmaz", () => {
+    const handler = vi.fn();
+    renderHook(() => useHotkey("k", handler));
+    const ta = withField(document.createElement("textarea"));
+    fireEvent.keyDown(ta, { key: "л", code: "KeyK" });
+    expect(handler).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: "л", code: "KeyK" });
+    expect(handler).toHaveBeenCalledTimes(1);
+    ta.remove();
+  });
+
   it("preventDefault varsayılan olarak çağrılır", () => {
     renderHook(() => useHotkey("mod+k", () => {}));
     const ev = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true });
