@@ -15,8 +15,8 @@ const REQUIRED_COLOR_TOKENS: (keyof ColorTokens)[] = [
 const HEX = /^#[0-9a-f]{6}$/i;
 
 describe("tema kayıt defteri", () => {
-  it("5 proje temasını içerir", () => {
-    expect(themes.map((t) => t.name)).toEqual(["deploylens", "dolap", "randevu", "glowscan", "fisly"]);
+  it("6 proje temasını içerir", () => {
+    expect(themes.map((t) => t.name)).toEqual(["deploylens", "dolap", "randevu", "glowscan", "fisly", "textmanipulator"]);
   });
 
   it("tema adları benzersiz ve kebab-case", () => {

@@ -9,6 +9,7 @@ export {
   randevu,
   glowscan,
   fisly,
+  textmanipulator,
   type ThemeName,
 } from "./themes/index.js";
 export { dsPreset } from "./tailwind-preset.js";
