@@ -7,6 +7,7 @@
 // Yardımcılar
 export { cn } from "./lib/utils";
 export { useIsMobile } from "./hooks/use-mobile";
+export { useHotkey, type UseHotkeyOptions } from "./hooks/use-hotkey";
 
 // Tema
 export {
