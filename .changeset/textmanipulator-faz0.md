@@ -17,3 +17,8 @@ Accessible target size for close buttons (`@wowsyler/ds-ui`, WCAG 2.2 SC 2.5.8):
 - `SheetContent` / `DialogContent`: the X close button is now 24x24 (`size-6`, 44x44 with `pointer-coarse:size-11`) with a centered 16px icon, adjusted offsets (icon does not move) and a `focus-visible` ring (was ~16px with `focus:` ring).
 - `ResponsiveDialogContent`: new `closeLabel?: string`, forwarded to `DialogContent` on desktop and not passed to the mobile `Drawer`.
 - `BottomSheetDraggable` and `LightboxViewer` close buttons get `touch-hitbox` (44x44 on coarse pointers).
+
+Theme border colour and keyboard layouts:
+
+- `@wowsyler/ds-tokens` Tailwind preset: `borderColor.DEFAULT` is now `hsl(var(--border))`. A bare `border` (and Tailwind preflight's `*` border colour) follows the theme, also in dark mode, instead of Tailwind's gray-200 (`#e5e7eb`). Consumers that relied on gray-200 for bare borders will see the theme border colour.
+- `useHotkey` (`@wowsyler/ds-ui`): letter combos also match the physical key (`e.code`, e.g. `KeyK`) when `e.key` is not a Latin letter, so `mod+k` works on Cyrillic and other non-Latin layouts. On Latin layouts (AZERTY, QWERTZ) the typed letter still decides.
