@@ -65,6 +65,10 @@ describe("Tailwind preset", () => {
     for (const v of vars) expect(known.has(v!), `--${v}`).toBe(true);
   });
 
+  it("varsayılan kenar rengi --border token'ı (gray-200 değil)", () => {
+    expect(dsPreset.theme.extend.borderColor.DEFAULT).toBe("hsl(var(--border))");
+  });
+
   it("darkMode class ve giriş-cihazı variant eklentisi mevcut", () => {
     expect(dsPreset.darkMode).toBe("class");
     const variants: string[] = [];

@@ -102,6 +102,9 @@ export const dsPreset = {
         "gradient-from": v("gradient-from"),
         "gradient-to": v("gradient-to"),
       },
+      // Çıplak `border` (ve preflight'ın `*` kuralı) Tailwind'in gray-200'ü
+      // (#e5e7eb) yerine tema kenar rengini kullansın; dark mode'da da doğru.
+      borderColor: { DEFAULT: v("border") },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
