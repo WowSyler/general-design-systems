@@ -1,0 +1,256 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import * as React from "react";
+import { describe, expect, it, vi } from "vitest";
+import { OptionField, OptionForm, type OptionFieldSpec, type OptionFormProps } from "../src";
+
+const labels = { more: "More options", less: "Fewer options", legend: "Options", increment: "Increase", decrement: "Decrease" };
+
+const fields: OptionFieldSpec[] = [
+  {
+    name: "order",
+    type: "enum",
+    label: "Order",
+    description: "Sort direction",
+    choices: [
+      { value: "asc", label: "Ascending" },
+      { value: "desc", label: "Descending" },
+    ],
+  },
+  { name: "caseSensitive", type: "boolean", label: "Case sensitive", description: "Treat A and a as different" },
+  { name: "limit", type: "number", label: "Limit", description: "Max lines", min: 1, max: 10 },
+  { name: "prefix", type: "string", label: "Ignore prefix", description: "Skipped before comparing", maxLength: 20, placeholder: "#" },
+  {
+    name: "locale",
+    type: "enum",
+    label: "Locale",
+    choices: [
+      { value: "en", label: "English" },
+      { value: "tr", label: "Turkish" },
+      { value: "de", label: "German" },
+      { value: "fr", label: "French" },
+    ],
+  },
+  { name: "notes", type: "string", label: "Notes", maxLength: 200, multiline: true },
+  { name: "max", type: "number", label: "Max results", min: 0, max: 100, nullable: true, nullLabel: "Unlimited" },
+];
+
+const initial: Record<string, unknown> = {
+  order: "asc",
+  caseSensitive: false,
+  limit: 5,
+  prefix: "",
+  locale: "en",
+  notes: "",
+  max: 10,
+};
+
+function Harness({
+  onValuesChange,
+  start = initial,
+  ...rest
+}: Partial<OptionFormProps> & { start?: Record<string, unknown> }) {
+  const [values, setValues] = React.useState(start);
+  return (
+    <OptionForm
+      fields={fields}
+      values={values}
+      labels={labels}
+      idPrefix="lf"
+      {...rest}
+      onValuesChange={(next, changed) => {
+        setValues(next);
+        onValuesChange?.(next, changed);
+      }}
+    />
+  );
+}
+
+describe("OptionForm", () => {
+  it("her tip doğru kontrolle render olur ve etiketlere bağlıdır", () => {
+    render(<Harness />);
+    const order = screen.getByRole("group", { name: "Order" });
+    expect(within(order).getByRole("button", { name: "Ascending" })).toHaveAttribute("aria-pressed", "true");
+    expect(order).toHaveAccessibleDescription("Sort direction");
+    expect(screen.getByRole("switch", { name: "Case sensitive" })).toHaveAccessibleDescription(
+      "Treat A and a as different",
+    );
+    expect(screen.getByRole("spinbutton", { name: "Limit" })).toHaveAccessibleDescription("Max lines");
+    const prefix = screen.getByRole("textbox", { name: "Ignore prefix" });
+    expect(prefix.tagName).toBe("INPUT");
+    expect(prefix).toHaveAttribute("maxlength", "20");
+    expect(prefix).toHaveAccessibleDescription("Skipped before comparing");
+    expect(screen.getByRole("combobox", { name: "Locale" })).toHaveTextContent("English");
+    expect(screen.getByRole("textbox", { name: "Notes" }).tagName).toBe("TEXTAREA");
+    expect(screen.getByRole("switch", { name: "Unlimited" })).toBeInTheDocument();
+    // Kap: fieldset + sr-only legend
+    expect(screen.getByRole("group", { name: "Options" }).tagName).toBe("FIELDSET");
+    // Türkçe sabit ad kalmamalı
+    expect(screen.queryByRole("group", { name: "Segmentli seçim" })).toBeNull();
+  });
+
+  it("control: segmented/select zorlanabilir; auto ≤ 3 seçenekte segmented", () => {
+    const three: OptionFieldSpec = {
+      name: "t",
+      type: "enum",
+      label: "Three",
+      choices: [
+        { value: "a", label: "A" },
+        { value: "b", label: "B" },
+        { value: "c", label: "C" },
+      ],
+    };
+    const { rerender } = render(
+      <OptionForm fields={[three]} values={{ t: "a" }} onValuesChange={() => {}} labels={labels} idPrefix="x" />,
+    );
+    expect(screen.getByRole("group", { name: "Three" })).toBeInTheDocument();
+    rerender(
+      <OptionForm
+        fields={[{ ...three, control: "select" }]}
+        values={{ t: "a" }}
+        onValuesChange={() => {}}
+        labels={labels}
+        idPrefix="x"
+      />,
+    );
+    expect(screen.getByRole("combobox", { name: "Three" })).toBeInTheDocument();
+  });
+
+  it("değişince onValuesChange({ ...values, [name]: v }, name) çağrılır", async () => {
+    const user = userEvent.setup();
+    const spy = vi.fn();
+    render(<Harness onValuesChange={spy} />);
+
+    await user.click(screen.getByRole("button", { name: "Descending" }));
+    expect(spy).toHaveBeenLastCalledWith({ ...initial, order: "desc" }, "order");
+
+    await user.click(screen.getByRole("switch", { name: "Case sensitive" }));
+    expect(spy).toHaveBeenLastCalledWith({ ...initial, order: "desc", caseSensitive: true }, "caseSensitive");
+
+    await user.type(screen.getByRole("textbox", { name: "Ignore prefix" }), "#");
+    expect(spy).toHaveBeenLastCalledWith(
+      { ...initial, order: "desc", caseSensitive: true, prefix: "#" },
+      "prefix",
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Locale" }));
+    await user.click(await screen.findByRole("option", { name: "German" }));
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ locale: "de" }), "locale");
+
+    await user.type(screen.getByRole("textbox", { name: "Notes" }), "x");
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ notes: "x" }), "notes");
+  });
+
+  it("number artır/azalt düğmeleri labels.increment/decrement adını taşır; max üstüne çıkmaz", async () => {
+    const user = userEvent.setup();
+    const spy = vi.fn();
+    render(<Harness onValuesChange={spy} start={{ ...initial, limit: 9 }} />);
+    const limit = screen.getByRole("spinbutton", { name: "Limit" });
+    const group = limit.parentElement!;
+    expect(within(group).queryByRole("button", { name: "Artır" })).toBeNull();
+    expect(within(group).queryByRole("button", { name: "Azalt" })).toBeNull();
+    const inc = within(group).getByRole("button", { name: "Increase" });
+    await user.click(inc);
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10 }), "limit");
+    expect(inc).toBeDisabled();
+    await user.click(within(group).getByRole("button", { name: "Decrease" }));
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 9 }), "limit");
+
+    // Yazılan değer de max'a kırpılır (blur beklenmez)
+    await user.clear(limit);
+    await user.type(limit, "99");
+    for (const [next] of spy.mock.calls) {
+      const v = (next as Record<string, unknown>).limit;
+      if (typeof v === "number") expect(v).toBeLessThanOrEqual(10);
+    }
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10 }), "limit");
+  });
+
+  it("nullable switch değeri null yapar ve kapatınca son sayıya döner", async () => {
+    const user = userEvent.setup();
+    const spy = vi.fn();
+    render(<Harness onValuesChange={spy} />);
+    const unlimited = screen.getByRole("switch", { name: "Unlimited" });
+    expect(unlimited).toHaveAttribute("aria-checked", "false");
+    await user.click(unlimited);
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ max: null }), "max");
+    expect(screen.getByRole("spinbutton", { name: "Max results" })).toBeDisabled();
+    await user.click(unlimited);
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ max: 10 }), "max");
+    expect(screen.getByRole("spinbutton", { name: "Max results" })).toBeEnabled();
+  });
+
+  it("primaryCount=2 iken 3. alan gizli; 'Daha fazla' ile görünür ve aria-expanded=true", async () => {
+    const user = userEvent.setup();
+    render(<Harness primaryCount={2} />);
+    expect(screen.getByRole("group", { name: "Order" })).toBeVisible();
+    expect(screen.getByRole("switch", { name: "Case sensitive" })).toBeVisible();
+    expect(screen.queryByRole("spinbutton", { name: "Limit" })).toBeNull();
+    expect(screen.getByRole("spinbutton", { name: "Limit", hidden: true })).not.toBeVisible();
+    const more = screen.getByRole("button", { name: "More options" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(more).toHaveAttribute("aria-controls");
+    await user.click(more);
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    expect(more).toHaveAccessibleName("Fewer options");
+    const limit = screen.getByRole("spinbutton", { name: "Limit" });
+    expect(limit).toBeVisible();
+    expect(document.getElementById(more.getAttribute("aria-controls")!)).toContainElement(limit);
+  });
+
+  it("primaryCount verilmezse ya da tüm alanları kapsıyorsa düğme yok", () => {
+    const { rerender } = render(<Harness />);
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
+    rerender(<Harness primaryCount={fields.length} />);
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
+  });
+
+  it("ref kök div'e, OptionField ref'i alan kabına gider", () => {
+    const formRef = React.createRef<HTMLDivElement>();
+    const fieldRef = React.createRef<HTMLDivElement>();
+    render(
+      <>
+        <OptionForm ref={formRef} fields={[]} values={{}} onValuesChange={() => {}} labels={labels} idPrefix="r" data-testid="root" />
+        <OptionField
+          ref={fieldRef}
+          spec={{ name: "b", type: "boolean", label: "B" }}
+          value={true}
+          onValueChange={() => {}}
+          idPrefix="r2"
+          labels={{ increment: "+", decrement: "-" }}
+        />
+      </>,
+    );
+    expect(formRef.current).toBe(screen.getByTestId("root"));
+    expect(fieldRef.current).toBeInstanceOf(HTMLDivElement);
+    expect(OptionForm.displayName).toBe("OptionForm");
+    expect(OptionField.displayName).toBe("OptionField");
+  });
+
+  it("tip düzeyinde zorunlu etiketler", () => {
+    const ok: OptionFieldSpec = { name: "n", type: "number", label: "N", min: 0, max: 1, nullable: true, nullLabel: "∞" };
+    // @ts-expect-error nullable iken nullLabel zorunlu
+    const noNullLabel: OptionFieldSpec = { name: "n", type: "number", label: "N", min: 0, max: 1, nullable: true };
+    // @ts-expect-error nullable değilken nullLabel verilemez
+    const strayNullLabel: OptionFieldSpec = { name: "n", type: "number", label: "N", min: 0, max: 1, nullLabel: "∞" };
+    // @ts-expect-error string için maxLength zorunlu
+    const noMax: OptionFieldSpec = { name: "s", type: "string", label: "S" };
+    // @ts-expect-error labels zorunlu
+    const noLabels = <OptionForm fields={[]} values={{}} onValuesChange={() => {}} idPrefix="t" />;
+    // @ts-expect-error labels.increment/decrement zorunlu
+    const partial = <OptionForm fields={[]} values={{}} onValuesChange={() => {}} idPrefix="t" labels={{ more: "m", less: "l", legend: "g" }} />;
+    expect([ok, noNullLabel, strayNullLabel, noMax, noLabels, partial]).toHaveLength(6);
+  });
+
+  it("axe ihlali yok (kapalı ve açık)", async () => {
+    const user = userEvent.setup();
+    render(<Harness primaryCount={2} />);
+    await act(async () => {});
+    let res = await axe.run(document.body, { rules: { region: { enabled: false } } });
+    expect(res.violations).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "More options" }));
+    res = await axe.run(document.body, { rules: { region: { enabled: false } } });
+    expect(res.violations).toEqual([]);
+  });
+});

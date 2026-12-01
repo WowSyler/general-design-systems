@@ -74,6 +74,12 @@ export interface NumberFieldProps
   /** Erisilebilirlik etiketi (gorunur etiket yoksa). */
   "aria-label"?: string;
   "aria-labelledby"?: string;
+  /** Aciklama metninin id'si; ic input'a iletilir. */
+  "aria-describedby"?: string;
+  /** Artir dugmesinin erisilebilir adi. Varsayilan "Artır" (geriye uyum). */
+  incrementLabel?: string;
+  /** Azalt dugmesinin erisilebilir adi. Varsayilan "Azalt" (geriye uyum). */
+  decrementLabel?: string;
   className?: string;
 }
 
@@ -127,6 +133,9 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       className,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
+      "aria-describedby": ariaDescribedby,
+      incrementLabel = "Artır",
+      decrementLabel = "Azalt",
     },
     ref
   ) => {
@@ -294,7 +303,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Azalt"
+          aria-label={decrementLabel}
           disabled={!canDecrement}
           onClick={() => applyStep(-1)}
           className={cn(stepButtonClass, "border-e border-border")}
@@ -313,6 +322,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           aria-valuetext={valueText}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby}
+          aria-describedby={ariaDescribedby}
           autoComplete="off"
           autoFocus={autoFocus}
           disabled={disabled}
@@ -331,7 +341,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Artır"
+          aria-label={incrementLabel}
           disabled={!canIncrement}
           onClick={() => applyStep(1)}
           className={cn(stepButtonClass, "border-s border-border")}
