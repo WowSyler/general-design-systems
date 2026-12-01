@@ -22,10 +22,34 @@ export interface DiffViewerLine {
   content: string;
 }
 
+export interface DiffViewerLabels {
+  /** Ekleme satiri sr-only oneki. */
+  added: string;
+  /** Silme satiri sr-only oneki. */
+  removed: string;
+  /** Degismeyen satir sr-only oneki. */
+  unchanged: string;
+  /** Birlesik gorunum rozeti. */
+  unified: string;
+  /** Yan yana gorunum rozeti. */
+  split: string;
+  /** Grup aria-label'i; "{additions}" ve "{deletions}" yer tutuculari doldurulur. */
+  summary: string;
+}
+
+const defaultLabels: DiffViewerLabels = {
+  added: "eklendi",
+  removed: "silindi",
+  unchanged: "degismedi",
+  unified: "birlesik",
+  split: "yan yana",
+  summary: "{additions} satir eklendi, {deletions} satir silindi",
+};
+
 export interface DiffViewerProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  /** Basliktaki dosya adi/yolu. */
-  fileName: string;
+  /** Basliktaki dosya adi/yolu; verilmezse dosya adi gosterilmez. */
+  fileName?: string;
   /** Yeniden adlandirmada eski dosya adi (varsa "eski -> yeni" gosterilir). */
   renamedFrom?: string;
   /** Diff satirlari sirali. */
@@ -36,6 +60,8 @@ export interface DiffViewerProps
   additions?: number;
   /** Ozet silme sayisi; verilmezse satirlardan hesaplanir. */
   deletions?: number;
+  /** Yerellestirilebilir metinler; eksik anahtarlar mevcut metne duser. */
+  labels?: Partial<DiffViewerLabels>;
 }
 
 const rowStyles: Record<DiffViewerLineType, string> = {
@@ -56,11 +82,9 @@ const markerGlyph: Record<DiffViewerLineType, string> = {
   context: " ",
 };
 
-const lineTypeText: Record<DiffViewerLineType, string> = {
-  add: "eklendi",
-  remove: "silindi",
-  context: "degismedi",
-};
+function lineTypeText(labels: DiffViewerLabels): Record<DiffViewerLineType, string> {
+  return { add: labels.added, remove: labels.removed, context: labels.unchanged };
+}
 
 interface SplitRow {
   left?: DiffViewerLine;
@@ -155,6 +179,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
       view = "unified",
       additions,
       deletions,
+      labels: labelsProp,
       className,
       ...props
     },
@@ -168,7 +193,18 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
     const oldWidth = String(maxOld || 1).length;
     const newWidth = String(maxNew || 1).length;
 
-    const summary = `${fileName}: ${totalAdd} satir eklendi, ${totalDel} satir silindi`;
+    const labels: DiffViewerLabels = { ...defaultLabels };
+    if (labelsProp) {
+      for (const key of Object.keys(labelsProp) as (keyof DiffViewerLabels)[]) {
+        const value = labelsProp[key];
+        if (value !== undefined) labels[key] = value;
+      }
+    }
+    const srText = lineTypeText(labels);
+    const summaryText = labels.summary
+      .replace("{additions}", String(totalAdd))
+      .replace("{deletions}", String(totalDel));
+    const summary = fileName ? `${fileName}: ${summaryText}` : summaryText;
 
     return (
       <div
@@ -192,12 +228,14 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
                 </span>
               </>
             ) : null}
-            <span className="truncate font-medium text-foreground">{fileName}</span>
+            {fileName ? (
+              <span className="truncate font-medium text-foreground">{fileName}</span>
+            ) : null}
           </div>
           <div className="ms-auto flex items-center gap-3">
             <DiffStat additions={totalAdd} deletions={totalDel} />
-            <span className="rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              {view === "split" ? "yan yana" : "birlesik"}
+            <span className="rounded-md border px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {view === "split" ? labels.split : labels.unified}
             </span>
           </div>
         </div>
@@ -221,7 +259,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
                 >
                   {markerGlyph[line.type]}
                 </span>
-                <span className="sr-only">{lineTypeText[line.type]}: </span>
+                <span className="sr-only">{srText[line.type]}: </span>
                 <span className="whitespace-pre pe-4">{line.content}</span>
               </div>
             ))}
