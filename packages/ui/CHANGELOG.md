@@ -1,5 +1,15 @@
 # @wowsyler/ds-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 51680eb: DiffViewer: optional `labels` prop (added, removed, unchanged, unified, split, summary with `{additions}`/`{deletions}` placeholders; missing keys fall back to the current Turkish text) and `fileName` is now optional. The view badge uses `text-xs` instead of `text-[10px]`.
+
+### Patch Changes
+
+- @wowsyler/ds-tokens@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes
