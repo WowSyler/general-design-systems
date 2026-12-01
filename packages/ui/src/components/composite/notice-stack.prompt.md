@@ -19,7 +19,8 @@ A single bottom notice slot that shows only the highest-priority registered noti
 - The region (`role="region"`, `aria-label`) is rendered only while a notice is visible; bottom safe-area padding is applied (`SafeArea`).
 - `priority` and `render` changes update the entry in place (order and dismissed state are kept), so locale/text changes show immediately; only an `id` change re-registers.
 - A dismissed notice stays dismissed while its component stays mounted; unmounting forgets the dismissal. Persist user choices (e.g. localStorage) in your own code and pass `null` when already answered.
-- When the focused element inside a dismissed notice disappears, focus moves to the region (next notice) instead of falling to body.
+- When the focused element inside a dismissed notice disappears, focus moves to the region (next notice) instead of falling to body. Only dismissing the **active** notice does this; dismissing a notice that is not shown never moves focus later.
+- Each notice's `render` runs inside its own error boundary. A notice that throws is hidden (treated as dismissed until it re-registers) and the next one is shown; the rest of the app keeps working. React still reports the error (console / root `onCaughtError`).
 
 ## Styling
 Container uses layout utilities only; style your notice content with semantic tokens (`bg-card`, `border-border`, `text-muted-foreground`).

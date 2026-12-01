@@ -2,13 +2,16 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import * as React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
+  FooterColumns,
   LanguageSelector,
+  LanguageSelectorTrigger,
+  ResultState,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -209,5 +212,99 @@ describe("Sheet / Dialog closeLabel", () => {
     );
     expect(screen.getByRole("button", { name: "Kapat" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+  });
+});
+
+describe("ResultState toneLabel", () => {
+  it("toneLabel ekran okuyucu metnini değiştirir", () => {
+    const { container } = render(<ResultState tone="error" title="Invalid regex" toneLabel="Error" />);
+    const sr = container.querySelector(".sr-only");
+    expect(sr).toHaveTextContent(/^Error$/);
+    expect(screen.getByRole("alert")).not.toHaveTextContent("Hata");
+  });
+
+  it("toneLabel verilmezse varsayılan Türkçe eşleme korunur", () => {
+    const { container } = render(<ResultState tone="success" title="OK" />);
+    expect(container.querySelector(".sr-only")).toHaveTextContent(/^Başarılı$/);
+  });
+});
+
+describe("FooterColumns yerleşim prop'ları", () => {
+  const columns = [{ title: "Products", links: [{ label: "A", href: "/a" }] }];
+
+  it("gridClassName bağlantı ızgarasına, brandClassName marka hücresine uygulanır", () => {
+    render(
+      <FooterColumns
+        logo={<span>Brand</span>}
+        description="Desc"
+        columns={columns}
+        gridClassName="max-sm:grid-cols-2"
+        brandClassName="max-sm:col-span-2"
+      />,
+    );
+    const grid = screen.getByText("Products").parentElement!.parentElement!;
+    expect(grid).toHaveClass("grid", "max-sm:grid-cols-2");
+    const brand = screen.getByText("Desc").parentElement!;
+    expect(brand.parentElement).toBe(grid);
+    expect(brand).toHaveClass("max-sm:col-span-2");
+    expect(grid.firstElementChild).toBe(brand);
+  });
+});
+
+describe("LanguageSelectorTrigger", () => {
+  /** Kapalı durum karşılaştırması için: sınıf listesi kümesi. */
+  const classes = (el: Element) => [...el.classList].sort();
+
+  it("ariaLabel'ı taşır ve LanguageSelector tetikleyicisiyle aynı sınıflara sahip (compact)", async () => {
+    const { unmount } = render(<LanguageSelector languages={languages} value="de" label="Language" />);
+    const real = screen.getByRole("button");
+    const realClasses = classes(real);
+    const realChildren = real.innerHTML;
+    unmount();
+
+    const { container } = render(
+      <LanguageSelectorTrigger label="German" code="DE" ariaLabel="Language: German (DE)" />,
+    );
+    const trigger = screen.getByRole("button", { name: "Language: German (DE)" });
+    expect(classes(trigger)).toEqual(realClasses);
+    expect(trigger.innerHTML).toBe(realChildren);
+    expect(trigger).toHaveAttribute("type", "button");
+    expectLabelInName(trigger);
+    const res = await axe.run(container, mismatchRule);
+    expect(res.violations).toEqual([]);
+  });
+
+  it("full varyantta LanguageSelector ile aynı sınıf ve içerik", () => {
+    const { unmount } = render(
+      <LanguageSelector languages={languages} value="de" label="Language" variant="full" />,
+    );
+    const real = screen.getByRole("button");
+    const realClasses = classes(real);
+    const realChildren = real.innerHTML;
+    unmount();
+
+    render(
+      <LanguageSelectorTrigger variant="full" flag="🇩🇪" label="Deutsch" code="DE" ariaLabel="Language: Deutsch DE" />,
+    );
+    const trigger = screen.getByRole("button", { name: "Language: Deutsch DE" });
+    expect(classes(trigger)).toEqual(realClasses);
+    expect(trigger.innerHTML).toBe(realChildren);
+  });
+
+  it("ref ve ek button özellikleri butona iner; varyant Button'a sızmaz", () => {
+    const ref = React.createRef<HTMLButtonElement>();
+    const onClick = vi.fn();
+    render(
+      <LanguageSelectorTrigger ref={ref} label="German" code="DE" aria-haspopup="menu" onClick={onClick} className="extra" />,
+    );
+    const trigger = screen.getByRole("button");
+    expect(ref.current).toBe(trigger);
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    expect(trigger).toHaveClass("extra");
+    expect(trigger).not.toHaveAttribute("variant");
+    trigger.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    // ariaLabel verilmezse görünen metni içeren bir ad üretilir.
+    expectLabelInName(trigger);
   });
 });

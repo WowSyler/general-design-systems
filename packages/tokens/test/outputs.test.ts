@@ -47,6 +47,28 @@ describe("CSS çıktısı", () => {
     expect(existsSync(join(dist, "css", "base.css"))).toBe(true);
   });
 
+  it.runIf(built)("themes.css yalnızca @import içerir; :root font yedeği ilk import olan fonts-fallback.css'te", () => {
+    const agg = readFileSync(join(dist, "css", "themes.css"), "utf8");
+    // Yorumlar atılınca geriye yalnızca @import satırları kalmalı (kural yok).
+    const statements = agg
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    expect(statements.length).toBeGreaterThan(0);
+    for (const s of statements) expect(s, s).toMatch(/^@import "\.\/[a-z0-9-]+\.css";$/);
+    expect(agg).not.toContain(":root");
+    // İlk import yedek: tema kuralları ondan SONRA gelir ve aynı özgüllükte kazanır.
+    expect(statements[0]).toBe('@import "./fonts-fallback.css";');
+
+    const fallback = readFileSync(join(dist, "css", "fonts-fallback.css"), "utf8");
+    expect(fallback).toMatch(/:root\s*\{/);
+    for (const v of ["--font-sans", "--font-serif", "--font-mono", "--font-display"]) {
+      expect(fallback).toContain(`${v}:`);
+    }
+    expect(fallback).not.toContain("@import");
+  });
+
   it.runIf(built)("Tailwind v4 köprüsü her renk tokenını bağlar", () => {
     const v4 = readFileSync(join(dist, "css", "v4-bridge.css"), "utf8");
     for (const k of colorKeys) {

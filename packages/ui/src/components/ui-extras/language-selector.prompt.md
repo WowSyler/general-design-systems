@@ -19,6 +19,21 @@ DropdownMenu-based UI language / region picker. Trigger shows a Globe icon and t
 - `triggerAriaLabel?: string | ((selected: LanguageSelectorOption) => string)` - trigger `aria-label`. The function is only called when a language is selected (otherwise `label` is used). Default: `compact` → `"{label}: {name} ({code})"`, `full` → `"{label}: {nativeName} {code}"`. A custom label **must contain the visible trigger text** (WCAG 2.5.3 / axe `label-content-name-mismatch`): the code for `compact`, native name + code for `full`.
 - `align?`, `defaultOpen?`, `disabled?`, `className?` (trigger), `contentClassName?`. Ref points to the trigger button.
 
+## LanguageSelectorTrigger
+The selector's trigger button on its own (no dropdown code), with the same Button variant, classes, content and ARIA. `LanguageSelector` renders through it. Use it to show the trigger before a lazily loaded selector (e.g. a placeholder while the menu chunk loads), so the markup is not copied.
+- `label: string` - the language name. Visible in `full` (LanguageSelector passes `nativeName`); in `compact` it is only used in the default `aria-label` (LanguageSelector passes `name`).
+- `code: string` - visible short code.
+- `variant?: "compact" | "full"` - default `compact`. Not passed to Button.
+- `flag?: string` - emoji before the name in `full`, `aria-hidden`.
+- `ariaLabel?: string` - accessible name; must contain the visible text (WCAG 2.5.3). Default: `compact` → `"{label} ({code})"`, `full` → `"{label} {code}"`.
+- Other button attributes (`aria-haspopup`, `aria-expanded`, `data-state`, event handlers, `disabled`, `className`) and the ref go to the `<button>`; `type` defaults to `"button"`. The chevron rotates when `data-state="open"` is set (Radix sets it on the real trigger).
+
+```tsx
+<LanguageSelectorTrigger label={t("languageNames.de")} code="DE"
+  ariaLabel={t("languageCurrent", { language: t("languageNames.de"), code: "DE" })}
+  aria-haspopup="menu" aria-expanded={false} data-state="closed" onPointerDown={open} />
+```
+
 ## Example
 ```tsx
 <LanguageSelector

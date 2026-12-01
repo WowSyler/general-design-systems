@@ -16,6 +16,12 @@ export interface ResultStateProps
   title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
+  /**
+   * Ikon dairesindeki ekran okuyucu metni (tonun adi), or. "Error".
+   * Verilmezse geriye uyum icin Turkce eslemeye duser ("Hata", "Basarili" ...).
+   * Cok dilli tuketiciler bunu sayfa dilinde vermelidir.
+   */
+  toneLabel?: string;
 }
 
 const toneCircleClasses: Record<ResultStateTone, string> = {
@@ -40,7 +46,7 @@ const toneLabels: Record<ResultStateTone, string> = {
 };
 
 const ResultState = React.forwardRef<HTMLDivElement, ResultStateProps>(
-  ({ tone, title, description, actions, className, ...props }, ref) => {
+  ({ tone, title, description, actions, toneLabel, className, ...props }, ref) => {
     const Icon = toneIcons[tone];
 
     return (
@@ -60,7 +66,7 @@ const ResultState = React.forwardRef<HTMLDivElement, ResultStateProps>(
           )}
         >
           <Icon className="size-8" aria-hidden="true" />
-          <span className="sr-only">{toneLabels[tone]}</span>
+          <span className="sr-only">{toneLabel ?? toneLabels[tone]}</span>
         </div>
         <div className="text-xl font-semibold text-foreground">{title}</div>
         {description ? (

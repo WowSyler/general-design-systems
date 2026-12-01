@@ -9,6 +9,9 @@
  * Globe + kod gosterir, "full" bayrak + yerel ad + kod gosterir. Kontrollu/
  * kontrolsuz calisir. Cok dilli urun akislarinda (DeployLens, Dolap, Randevu,
  * GlowScan, Fisly) arayuz dilini degistirmek icin kullanilir.
+ * `LanguageSelectorTrigger` tetik dugmesinin kendisidir (dropdown kodu
+ * olmadan); menu tembel yuklenirken ayni isaretlemeyi gostermek icin
+ * tek basina kullanilabilir.
  */
 import * as React from "react";
 import { Check, ChevronDown, Globe } from "lucide-react";
@@ -77,6 +80,85 @@ export interface LanguageSelectorProps {
   contentClassName?: string;
 }
 
+export interface LanguageSelectorTriggerProps
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+  /**
+   * Dilin gorunen adi. "full" varyantta gorunur (LanguageSelector burada
+   * `nativeName` verir); "compact" varyantta yalniz varsayilan aria-label'da
+   * kullanilir.
+   */
+  label: string;
+  /** Tetikte gorunen kisa kod, orn. "DE". */
+  code: string;
+  /** compact: Globe + kod; full: bayrak + ad + kod. Varsayilan "compact". */
+  variant?: "compact" | "full";
+  /** "full" varyantta adin onundeki bayrak emojisi (aria-hidden). */
+  flag?: string;
+  /**
+   * Erisilebilir ad. Gorunen metni (compact'ta kod, full'da ad + kod)
+   * icermelidir (WCAG 2.5.3). Varsayilan: compact `"{label} ({code})"`,
+   * full `"{label} {code}"`.
+   */
+  ariaLabel?: string;
+}
+
+/**
+ * LanguageSelector'in tetik dugmesi: ayni Button varyanti, siniflar, icerik
+ * ve ARIA. Menu acikken chevron `data-state="open"` ile doner (Radix
+ * DropdownMenuTrigger bu ozelligi verir); tek basina kapali gorunur.
+ * Ek button ozellikleri (`aria-haspopup`, `data-state`, olay yoneticileri)
+ * ve ref butona iner.
+ */
+const LanguageSelectorTrigger = React.forwardRef<
+  HTMLButtonElement,
+  LanguageSelectorTriggerProps
+>(
+  (
+    { label, code, variant = "compact", flag, ariaLabel, className, type = "button", ...props },
+    ref
+  ) => (
+    <Button
+      ref={ref}
+      type={type}
+      variant="outline"
+      size={variant === "compact" ? "sm" : "default"}
+      aria-label={
+        ariaLabel ?? (variant === "full" ? `${label} ${code}` : `${label} (${code})`)
+      }
+      className={cn(
+        "group/lang-trigger gap-2 font-medium",
+        variant === "full" && "min-w-[10rem] justify-between",
+        className
+      )}
+      {...props}
+    >
+      {variant === "full" ? (
+        <span className="flex min-w-0 items-center gap-2">
+          {flag ? (
+            <span className="text-base leading-none" aria-hidden="true">
+              {flag}
+            </span>
+          ) : null}
+          <span className="truncate">{label}</span>
+          <span className="tabular-nums text-xs text-muted-foreground">
+            {code}
+          </span>
+        </span>
+      ) : (
+        <span className="flex items-center gap-2">
+          <Globe className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+          <span className="tabular-nums">{code}</span>
+        </span>
+      )}
+      <ChevronDown
+        className="size-4 shrink-0 opacity-60 transition-transform duration-200 group-data-[state=open]/lang-trigger:rotate-180"
+        aria-hidden="true"
+      />
+    </Button>
+  )
+);
+LanguageSelectorTrigger.displayName = "LanguageSelectorTrigger";
+
 /** DeployLens/Dolap/Randevu/GlowScan/Fisly icin dengeli bir on tanimli dil seti. */
 export const languageSelectorPresets: LanguageSelectorOption[] = [
   { value: "tr", flag: "🇹🇷", name: "Turkce", nativeName: "Türkçe", code: "TR" },
@@ -144,55 +226,16 @@ const LanguageSelector = React.forwardRef<
     return (
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
-          <Button
+          <LanguageSelectorTrigger
             ref={ref}
-            variant="outline"
-            size={variant === "compact" ? "sm" : "default"}
+            variant={variant}
+            label={selected ? (variant === "full" ? selected.nativeName : selected.name) : label}
+            code={selected ? shortCodeOf(selected) : "--"}
+            flag={selected?.flag}
             disabled={disabled}
-            aria-label={triggerLabelOf(
-              selected,
-              variant,
-              label,
-              triggerAriaLabel
-            )}
-            className={cn(
-              "gap-2 font-medium",
-              variant === "full" && "min-w-[10rem] justify-between",
-              className
-            )}
-          >
-            {variant === "full" && selected ? (
-              <span className="flex min-w-0 items-center gap-2">
-                <span
-                  className="text-base leading-none"
-                  aria-hidden="true"
-                >
-                  {selected.flag}
-                </span>
-                <span className="truncate">{selected.nativeName}</span>
-                <span className="tabular-nums text-xs text-muted-foreground">
-                  {shortCodeOf(selected)}
-                </span>
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                <Globe
-                  className="size-4 shrink-0 opacity-70"
-                  aria-hidden="true"
-                />
-                <span className="tabular-nums">
-                  {selected ? shortCodeOf(selected) : "--"}
-                </span>
-              </span>
-            )}
-            <ChevronDown
-              className={cn(
-                "size-4 shrink-0 opacity-60 transition-transform duration-200",
-                open && "rotate-180"
-              )}
-              aria-hidden="true"
-            />
-          </Button>
+            ariaLabel={triggerLabelOf(selected, variant, label, triggerAriaLabel)}
+            className={className}
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align={align}
@@ -244,4 +287,4 @@ const LanguageSelector = React.forwardRef<
 );
 LanguageSelector.displayName = "LanguageSelector";
 
-export { LanguageSelector };
+export { LanguageSelector, LanguageSelectorTrigger };

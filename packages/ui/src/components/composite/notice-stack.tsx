@@ -8,6 +8,8 @@
  * `dismiss` bildirimi kapatir ve siradaki gosterilir. Kayit effect icinde
  * yapilir: SSR'da bildirim render edilmez, hydration uyumsuzlugu olmaz.
  * Kap `role="region"` tasir; guvenli alan alt bosluguyla sabit konumludur.
+ * Her bildirimin `render`'i kendi hata sinirinda calisir: hata atan bildirim
+ * gizlenir (kapatilmis sayilir), siradaki gosterilir, uygulama cokmez.
  */
 import * as React from "react";
 import { cva } from "class-variance-authority";
@@ -49,6 +51,33 @@ interface NoticeContextValue {
 
 const NoticeContext = React.createContext<NoticeContextValue | null>(null);
 
+/** `render`'i bir alt bilesende cagirir: hata siniri ancak boyle yakalayabilir. */
+function NoticeContent({ render, dismiss }: { render: NoticeConfig["render"]; dismiss: () => void }) {
+  return <>{render({ dismiss })}</>;
+}
+
+interface NoticeBoundaryProps {
+  onError: () => void;
+  children: React.ReactNode;
+}
+
+/** Tek bildirimin hata siniri; hata atinca hicbir sey render etmez ve bildirir. */
+class NoticeBoundary extends React.Component<NoticeBoundaryProps, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+
+  componentDidCatch(): void {
+    this.props.onError();
+  }
+
+  render(): React.ReactNode {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 const stackVariants = cva(
   "pointer-events-none focus:outline-none fixed inset-x-0 bottom-0 z-50 flex w-full justify-center px-4 sm:px-0",
   {
@@ -67,6 +96,8 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
   ({ children, position = "bottom", label = "Bildirimler", className }, ref) => {
     const [entries, setEntries] = React.useState<Entry[]>([]);
     const [dismissed, setDismissed] = React.useState<string[]>([]);
+    // render'i hata atan bildirimler; kapatilmis gibi gizlenir.
+    const [failed, setFailed] = React.useState<string[]>([]);
     const seq = React.useRef(0);
 
     const register = React.useCallback((entry: Omit<Entry, "seq">): NoticeHandle => {
@@ -76,6 +107,7 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
         unregister: () => {
           setEntries((prev) => prev.filter((e) => !(e.id === entry.id && e.seq === mine)));
           setDismissed((prev) => prev.filter((id) => id !== entry.id));
+          setFailed((prev) => prev.filter((id) => id !== entry.id));
         },
         // seq ve dismissed korunur; yalniz oncelik/icerik guncellenir.
         update: (patch) => {
@@ -89,32 +121,39 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
     }, []);
 
     const regionRef = React.useRef<HTMLDivElement | null>(null);
-    const restoreFocus = React.useRef(false);
+    // Odagi bolgeye geri tasimayi bekleyen (kapatilan aktif) bildirimin id'si.
+    const restoreFocusFor = React.useRef<string | null>(null);
     const activeIdRef = React.useRef<string | undefined>(undefined);
 
     const dismiss = React.useCallback((id: string) => {
-      // Odak kapatilan bildirimin icindeyse, sonraki render'da bolgeye tasinir.
+      // Yalniz AKTIF bildirim, odak icindeyken kapatilirsa: odak bolgeye tasinir.
+      // Aktif olmayan bir bildirimin kapatilmasi bayragi hic kurmaz.
       const el = regionRef.current;
-      if (id === activeIdRef.current) {
-        restoreFocus.current = !!el && el.contains(document.activeElement);
+      if (id === activeIdRef.current && !!el && el.contains(document.activeElement)) {
+        restoreFocusFor.current = id;
       }
       setDismissed((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }, []);
+
+    const markFailed = React.useCallback((id: string) => {
+      setFailed((prev) => (prev.includes(id) ? prev : [...prev, id]));
     }, []);
 
     const ctx = React.useMemo(() => ({ register, dismiss }), [register, dismiss]);
 
     const active = entries
-      .filter((e) => !dismissed.includes(e.id))
+      .filter((e) => !dismissed.includes(e.id) && !failed.includes(e.id))
       .sort((a, b) => b.priority - a.priority || a.seq - b.seq)[0];
 
     const activeId = active?.id;
     activeIdRef.current = activeId;
+    // Her commit'te: bayrak en fazla bir commit yasar, asla bayatlamaz.
     React.useEffect(() => {
-      if (restoreFocus.current) {
-        restoreFocus.current = false;
-        regionRef.current?.focus();
-      }
-    }, [activeId]);
+      const pending = restoreFocusFor.current;
+      if (pending === null) return;
+      restoreFocusFor.current = null;
+      if (pending !== activeId) regionRef.current?.focus();
+    });
 
     return (
       <NoticeContext.Provider value={ctx}>
@@ -132,9 +171,9 @@ const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProvider
             className={cn(stackVariants({ position }), className)}
           >
             <SafeArea sides="bottom" base="1rem" className="pointer-events-auto w-full">
-              <React.Fragment key={active.id}>
-                {active.render({ dismiss: () => dismiss(active.id) })}
-              </React.Fragment>
+              <NoticeBoundary key={active.id} onError={() => markFailed(active.id)}>
+                <NoticeContent render={active.render} dismiss={() => dismiss(active.id)} />
+              </NoticeBoundary>
             </SafeArea>
           </div>
         ) : null}

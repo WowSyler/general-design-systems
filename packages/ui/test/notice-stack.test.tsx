@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import * as React from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NoticeStackProvider, useNotice, type NoticeConfig } from "../src";
 
 function Notice({ notice }: { notice: NoticeConfig | null }) {
@@ -205,5 +205,82 @@ describe("NoticeStack", () => {
     );
     await user.click(screen.getByRole("button", { name: "Accept cookies" }));
     expect(screen.getByRole("region")).toHaveFocus();
+  });
+  it("render hata atan bildirim gizlenir; sağlam bildirim ve sayfa çalışmaya devam eder", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken: NoticeConfig = {
+      id: "broken",
+      priority: 100,
+      render: () => {
+        throw new Error("boom");
+      },
+    };
+    try {
+      render(
+        <NoticeStackProvider>
+          <p>page</p>
+          <Notice notice={broken} />
+          <Notice notice={cookie} />
+        </NoticeStackProvider>
+      );
+      expect(screen.getByText("page")).toBeInTheDocument();
+      expect(screen.getByText("Cookie notice")).toBeInTheDocument();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("hata atan tek bildirim: kap kaybolur, sayfa çökmez", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    function Thrower(): React.ReactNode {
+      throw new Error("nested boom");
+    }
+    try {
+      render(
+        <NoticeStackProvider>
+          <p>page</p>
+          <Notice notice={{ id: "x", priority: 1, render: () => <Thrower /> }} />
+        </NoticeStackProvider>
+      );
+      expect(screen.getByText("page")).toBeInTheDocument();
+      expect(screen.queryByRole("region")).toBeNull();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("aktif olmayan bildirim kapatılınca odak bayrağı kurulmaz; sonraki değişimde odak çalınmaz", async () => {
+    const user = userEvent.setup();
+    let dismissCookie: (() => void) | undefined;
+    const capturing: NoticeConfig = {
+      ...cookie,
+      render: ({ dismiss }) => {
+        dismissCookie = dismiss;
+        return cookie.render({ dismiss });
+      },
+    };
+    const promo: NoticeConfig = { id: "promo", priority: 1, render: () => <p>Promo notice</p> };
+    const App = ({ adP, promoP }: { adP: number; promoP: number }) => (
+      <NoticeStackProvider>
+        <input aria-label="outside" />
+        <Notice notice={capturing} />
+        <Notice notice={{ ...adblock, priority: adP }} />
+        <Notice notice={{ ...promo, priority: promoP }} />
+      </NoticeStackProvider>
+    );
+    const { rerender } = render(<App adP={5} promoP={1} />);
+    expect(dismissCookie).toBeDefined();
+    // adblock öne geçer; cookie artık aktif değil.
+    rerender(<App adP={50} promoP={1} />);
+    expect(screen.getByText("Adblock notice")).toBeInTheDocument();
+    // Odak aktif bildirimin içindeyken aktif OLMAYAN cookie kapatılır.
+    screen.getByRole("button", { name: "Close adblock" }).focus();
+    act(() => dismissCookie!());
+    expect(screen.getByRole("button", { name: "Close adblock" })).toHaveFocus();
+    // Kullanıcı başka yere geçer; sonra aktif bildirim değişir → odak yerinde kalır.
+    await user.click(screen.getByLabelText("outside"));
+    rerender(<App adP={50} promoP={99} />);
+    expect(screen.getByText("Promo notice")).toBeInTheDocument();
+    expect(screen.getByLabelText("outside")).toHaveFocus();
   });
 });
