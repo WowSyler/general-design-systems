@@ -74,7 +74,7 @@ build sırasında CSS custom property, Tailwind preset ve RN tema objesi olarak
 | `randevu` | **Randevu** — appointment-global (rezervasyon) | Indigo `#4F46E5`, zinc nötrler | Sans |
 | `glowscan` | **GlowScan** — face-analizy-app (cilt analizi) | Gül/leylak `#B34F82`, krem zemin | Serif |
 | `fisly` | **Fisly** — gider-gelir-takibi-app (finans) | Zümrüt `#047857`/`#10B981`, slate | Sans |
-| `textmanipulator` | **Text Manipulator** — textmanipulator.com (çevrimiçi metin araçları) | Violet `#7C3AED`, zinc nötrler | Sans |
+| `textmanipulator` | **Text Manipulator** — textmanipulator.com (çevrimiçi metin araçları) | Logo violet `#6C30ED` → logo blue `#4E8EFF`, zinc nötrler | Sans |
 
 ## Mimari
 
