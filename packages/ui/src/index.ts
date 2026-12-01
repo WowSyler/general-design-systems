@@ -331,3 +331,5 @@ export * from "./components/ui-extras/touch-target";
 export * from "./components/ui-extras/use-breakpoint";
 export * from "./components/composite/mega-menu";
 export * from "./components/composite/notice-stack";
+export * from "./components/composite/text-workspace";
+export * from "./components/layout/split-workspace";
