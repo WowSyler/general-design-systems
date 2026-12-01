@@ -88,6 +88,7 @@ describe("OptionForm", () => {
     expect(screen.getByRole("group", { name: "Options" }).tagName).toBe("FIELDSET");
     // Türkçe sabit ad kalmamalı
     expect(screen.queryByRole("group", { name: "Segmentli seçim" })).toBeNull();
+    expect(order).not.toHaveAttribute("aria-label");
   });
 
   it("control: segmented/select zorlanabilir; auto ≤ 3 seçenekte segmented", () => {

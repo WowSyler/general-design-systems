@@ -259,7 +259,8 @@ const OptionForm = React.forwardRef<HTMLDivElement, OptionFormProps>(
     const primary = fields.slice(0, split);
     const secondary = fields.slice(split);
     const fieldLabels = { increment: labels.increment, decrement: labels.decrement };
-    const moreId = `${idPrefix}-more`;
+    // "--" ayiraci: `more` adli bir alanin kontrol id'siyle carpismaz.
+    const moreId = `${idPrefix}--more`;
 
     const renderField = (spec: OptionFieldSpec) => (
       <OptionField
