@@ -46,13 +46,20 @@ export interface TextWorkspaceProps extends Omit<React.HTMLAttributes<HTMLDivEle
   readOnly?: boolean;
   /** Her input'ta ham deger; debounce tuketicide. */
   onValueChange?: (value: string) => void;
-  /** Varsayilan: duzenlenebilir → paste, upload, clear; readOnly → copy, download. */
+  /**
+   * Varsayilan: duzenlenebilir → paste, upload, clear; readOnly → copy, download.
+   * readOnly modda paste/upload/clear verilse de gosterilmez (degeri degistirirlerdi).
+   */
   actions?: Array<TextWorkspaceAction>;
   /** Varsayilan "output.txt". */
   downloadFileName?: string;
-  /** Yukleme icin; varsayilan ".txt,.csv,.json,.md,.xml,.html,.log,text/*". */
+  /**
+   * Yukleme/surukle-birak icin; varsayilan ".txt,.csv,.json,.md,.xml,.html,.log,text/*".
+   * Kesin uygulanir: `text/*` MIME'li dosyalar yalniz `accept` `text/*` (ya da
+   * ilgili MIME'yi) iceriyorsa kabul edilir.
+   */
   accept?: string;
-  /** Dosya metin degilse (accept/text/* ile eslesmiyorsa) veya 5 MB ustuyse. */
+  /** Dosya `accept` ile eslesmiyorsa veya 5 MB ustuyse. */
   onFileRejected?: (file: File) => void;
   /** Sayac seridinin sagi (or. "✓ 0,4 ms"). */
   footerEnd?: React.ReactNode;
@@ -74,6 +81,8 @@ function useIsClientRender(): boolean {
 
 const DEFAULT_ACCEPT = ".txt,.csv,.json,.md,.xml,.html,.log,text/*";
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
+/** Degeri degistiren eylemler; readOnly modda gosterilmez. */
+const WRITE_ACTIONS: ReadonlySet<TextWorkspaceAction> = new Set(["paste", "upload", "clear"]);
 
 /** Karakter (code point, grafem degil), kelime ve satir sayisi. Bos metin → 0/0/0. */
 export function countText(text: string): { characters: number; words: number; lines: number } {
@@ -87,15 +96,17 @@ export function countText(text: string): { characters: number; words: number; li
 }
 
 /**
- * Dosya kabul kurali: boyut ≤ 5 MB VE (MIME `text/*` VEYA `accept` icindeki
- * bir uzanti/MIME ile eslesir). `.json` (application/json), Windows'ta `.csv`
- * (application/vnd.ms-excel) ve tipi bos `.md` uzantidan kabul edilir.
- * Surukle-birak `accept`'i atlattigi icin iki yol da bu kontrolden gecer.
+ * Dosya kabul kurali: boyut ≤ 5 MB VE `accept` icindeki bir uzanti/MIME ile
+ * eslesir (`text/*` gibi joker MIME dahil). `text/*` ayricalikli degildir:
+ * dar bir `accept` (or. ".csv") verilirse .txt reddedilir. Varsayilan
+ * `accept` `text/*` icerdigi icin varsayilan davranis degismez. `.json`
+ * (application/json), Windows'ta `.csv` (application/vnd.ms-excel) ve tipi
+ * bos `.md` uzantidan kabul edilir. Surukle-birak `accept`'i atlattigi icin
+ * iki yol da bu kontrolden gecer.
  */
 function isAcceptedFile(file: File, accept: string): boolean {
   if (file.size > MAX_FILE_BYTES) return false;
   const type = file.type.toLowerCase();
-  if (type.startsWith("text/")) return true;
   const name = file.name.toLowerCase();
   return accept
     .split(",")
@@ -169,6 +180,14 @@ const TextWorkspace = React.forwardRef<HTMLTextAreaElement, TextWorkspaceProps>(
     const [editableText, setEditableText] = React.useState(defaultValue ?? "");
     const [dragging, setDragging] = React.useState(false);
 
+    // readOnly → duzenlenebilir: `key="editable"` textarea `defaultValue` ile
+    // yeniden mount edilir; sayaclar da ona esitlenir (render sirasinda ayar).
+    const [prevReadOnly, setPrevReadOnly] = React.useState(readOnly);
+    if (prevReadOnly !== readOnly) {
+      setPrevReadOnly(readOnly);
+      if (!readOnly) setEditableText(defaultValue ?? "");
+    }
+
     React.useImperativeHandle(ref, () => textareaRef.current as HTMLTextAreaElement);
 
     const text = readOnly ? (value ?? "") : editableText;
@@ -230,10 +249,12 @@ const TextWorkspace = React.forwardRef<HTMLTextAreaElement, TextWorkspaceProps>(
       [commit]
     );
 
-    const resolvedActions: TextWorkspaceAction[] =
-      actions ?? (readOnly ? ["copy", "download"] : ["paste", "upload", "clear"]);
+    const resolvedActions: TextWorkspaceAction[] = readOnly
+      ? (actions ?? ["copy", "download"]).filter((a) => !WRITE_ACTIONS.has(a))
+      : (actions ?? ["paste", "upload", "clear"]);
 
     const handlePaste = async () => {
+      if (readOnly) return;
       try {
         const clip = await navigator.clipboard.readText();
         setValue(clip);
@@ -244,6 +265,7 @@ const TextWorkspace = React.forwardRef<HTMLTextAreaElement, TextWorkspaceProps>(
     };
 
     const readFile = (file: File) => {
+      if (readOnly) return;
       if (!isAcceptedFile(file, accept)) {
         onFileRejected?.(file);
         return;
@@ -290,6 +312,7 @@ const TextWorkspace = React.forwardRef<HTMLTextAreaElement, TextWorkspaceProps>(
     };
 
     const handleClear = () => {
+      if (readOnly) return;
       setValue("");
       textareaRef.current?.focus();
     };

@@ -18,8 +18,9 @@ A labelled text area with an action bar (paste, upload, copy, clear, download) a
 - `actions?: ("paste" | "upload" | "copy" | "clear" | "download")[]`.
   - Editable default: `paste`, `upload`, `clear`.
   - Read-only default: `copy`, `download`.
+  - In read-only mode `paste`, `upload` and `clear` are never shown (and do nothing), even if listed: they would change the value.
 - `downloadFileName?` defaults to `"output.txt"`.
-- `accept?` defaults to `".txt,.csv,.json,.md,.xml,.html,.log,text/*"`.
+- `accept?` defaults to `".txt,.csv,.json,.md,.xml,.html,.log,text/*"`. It is applied strictly: pass `text/*` in a narrower `accept` if any text file should still be allowed.
 - `onFileRejected?: (file) => void` is called when a file is not accepted.
 - `footerEnd?: ReactNode` sits at the right of the counter strip, for example a timing badge.
 - `rows?` defaults to `10`.
@@ -40,10 +41,11 @@ A labelled text area with an action bar (paste, upload, copy, clear, download) a
 - **Paste** uses `navigator.clipboard.readText()` and replaces the content.
   - If permission is denied or the API is missing, the error is swallowed, the button stays enabled and the textarea is focused, so the user can press Ctrl/Cmd+V.
 - **Upload and drag-and-drop** go through a hidden file input or a drop on the root, then `FileReader.readAsText`.
-  - A file is accepted when it is **5 MB or smaller** and either its MIME type is `text/*` or its extension or MIME type is listed in `accept`. This means `.json` (`application/json`), Windows `.csv` (`application/vnd.ms-excel`) and untyped `.md` files are accepted.
+  - A file is accepted when it is **5 MB or smaller** and its extension or MIME type matches `accept` (wildcards such as `text/*` included). `text/*` files have no special pass: with `accept=".csv"` a `.txt` is rejected. With the default `accept`, `.json` (`application/json`), Windows `.csv` (`application/vnd.ms-excel`) and untyped `.md` files are accepted by extension.
   - Any other file goes to `onFileRejected`.
   - Drops are checked with the same rule.
 - **Clear** empties the value, calls `onValueChange("")` and focuses the textarea.
+- **Switching modes:** the editable textarea is remounted with `defaultValue` when `readOnly` goes from `true` to `false`, and the counters are reset to it. `onValueChange` is not called for that; pass the text you want to show again as `defaultValue`.
 - **Copy** uses `CopyButton` with `labels.copy` and `labels.copied`.
 - **Download** uses `Blob` and `URL.createObjectURL`. The object URL is revoked right after the click.
 - **Counters** use `useDeferredValue` and are **not** `aria-live`, so they are not announced on every key press.

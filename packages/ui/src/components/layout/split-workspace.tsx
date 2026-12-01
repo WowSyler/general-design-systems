@@ -169,6 +169,10 @@ const SplitWorkspace = React.forwardRef<HTMLDivElement, SplitWorkspaceAllProps>(
       setDragging(false);
     };
 
+    // Dokunma/kalem iptali (pointercancel) ya da yakalamanin baska sebeple
+    // kaybi pointerup getirmez; surukleme durumu takili kalmasin.
+    const endDrag = () => setDragging(false);
+
     const handleSeparatorKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
       switch (logicalArrowKey(event.key, event.currentTarget)) {
         case "ArrowLeft":
@@ -258,6 +262,8 @@ const SplitWorkspace = React.forwardRef<HTMLDivElement, SplitWorkspaceAllProps>(
                   onPointerDown: handlePointerDown,
                   onPointerMove: handlePointerMove,
                   onPointerUp: handlePointerUp,
+                  onPointerCancel: endDrag,
+                  onLostPointerCapture: endDrag,
                   onKeyDown: handleSeparatorKeyDown,
                   onDoubleClick: () => setRatio(DEFAULT_RATIO),
                 }

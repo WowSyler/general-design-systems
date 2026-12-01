@@ -281,6 +281,79 @@ describe("TextWorkspace", () => {
     await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith('{"a":1}'));
   });
 
+  it("dar accept verilirse text/* dosyası reddedilir; accept text/* içeriyorsa kabul edilir", async () => {
+    const onFileRejected = vi.fn();
+    const onValueChange = vi.fn();
+    const dropInto = (zone: HTMLElement, file: File) => {
+      const ev = new Event("drop", { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, "dataTransfer", { value: { files: [file], types: ["Files"] } });
+      act(() => {
+        zone.dispatchEvent(ev);
+      });
+    };
+    const { container, unmount } = render(
+      <TextWorkspace
+        label="Input"
+        textareaId="in"
+        labels={labels}
+        accept=".csv"
+        onFileRejected={onFileRejected}
+        onValueChange={onValueChange}
+      />
+    );
+    const txt = new File(["plain"], "a.txt", { type: "text/plain" });
+    dropInto(container.firstElementChild as HTMLElement, txt);
+    expect(onFileRejected).toHaveBeenCalledWith(txt);
+    dropInto(container.firstElementChild as HTMLElement, new File(["a,b"], "a.csv", { type: "text/csv" }));
+    await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith("a,b"));
+    unmount();
+
+    const onValueChange2 = vi.fn();
+    const r2 = render(
+      <TextWorkspace label="Input" textareaId="in2" labels={labels} accept=".csv,text/*" onValueChange={onValueChange2} />
+    );
+    dropInto(r2.container.firstElementChild as HTMLElement, new File(["plain"], "a.txt", { type: "text/plain" }));
+    await vi.waitFor(() => expect(onValueChange2).toHaveBeenLastCalledWith("plain"));
+  });
+
+  it("readOnly modda paste/upload/clear eylemleri gösterilmez ve değeri değiştirmez", () => {
+    const onValueChange = vi.fn();
+    render(
+      <TextWorkspace
+        label="Output"
+        textareaId="out"
+        labels={labels}
+        readOnly
+        value="result"
+        actions={["paste", "upload", "clear", "copy"]}
+        onValueChange={onValueChange}
+      />
+    );
+    expect(screen.queryByRole("button", { name: "Paste" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Upload" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
+    expect((screen.getByLabelText("Output") as HTMLTextAreaElement).value).toBe("result");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("editable → readOnly → editable: sayaçlar yeniden mount edilen textarea ile uyumlu", async () => {
+    const user = userEvent.setup();
+    const App = ({ ro }: { ro: boolean }) => (
+      <TextWorkspace label="Input" textareaId="in" labels={labels} defaultValue="ab" readOnly={ro} value="RESULT TEXT" />
+    );
+    const { rerender } = render(<App ro={false} />);
+    await user.type(screen.getByLabelText("Input"), " cd ef");
+    await vi.waitFor(() => expect(screen.getByText("3 words")).toBeInTheDocument());
+    rerender(<App ro />);
+    await vi.waitFor(() => expect(screen.getByText("2 words")).toBeInTheDocument());
+    rerender(<App ro={false} />);
+    const ta = screen.getByLabelText("Input") as HTMLTextAreaElement;
+    expect(ta.value).toBe("ab");
+    await vi.waitFor(() => expect(screen.getByText("2 characters")).toBeInTheDocument());
+    expect(screen.getByText("1 words")).toBeInTheDocument();
+  });
+
   it("İndir Blob URL'si oluşturur", async () => {
     const user = userEvent.setup();
     const createObjectURL = vi.fn(() => "blob:x");

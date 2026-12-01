@@ -168,6 +168,75 @@ describe("OptionForm", () => {
     expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10 }), "limit");
   });
 
+  it("yazarken min'e kırpılmaz: min 10 iken '50' yazmak önce 10 yaymaz", async () => {
+    const user = userEvent.setup();
+    const spy = vi.fn();
+    const lenFields: OptionFieldSpec[] = [{ name: "len", type: "number", label: "Length", min: 10, max: 100 }];
+    render(<Harness fields={lenFields} start={{ len: 20 }} onValuesChange={spy} />);
+    const len = screen.getByRole("spinbutton", { name: "Length" });
+    await user.clear(len);
+    await user.type(len, "50");
+    const emitted = spy.mock.calls.map(([next]) => (next as Record<string, unknown>).len);
+    expect(emitted).not.toContain(10);
+    expect(emitted).toEqual([50]);
+    expect(spy).toHaveBeenLastCalledWith({ len: 50 }, "len");
+  });
+
+  it("min altı yazılıp alandan çıkılınca min'e kırpılır; min altı değer hiç yayılmaz", async () => {
+    const user = userEvent.setup();
+    const spy = vi.fn();
+    const lenFields: OptionFieldSpec[] = [{ name: "len", type: "number", label: "Length", min: 10, max: 100 }];
+    render(<Harness fields={lenFields} start={{ len: 20 }} onValuesChange={spy} />);
+    const len = screen.getByRole("spinbutton", { name: "Length" });
+    await user.clear(len);
+    await user.type(len, "5");
+    expect(spy).not.toHaveBeenCalled();
+    await user.tab();
+    expect(spy).toHaveBeenLastCalledWith({ len: 10 }, "len");
+    for (const [next] of spy.mock.calls) {
+      expect((next as Record<string, unknown>).len).toBeGreaterThanOrEqual(10);
+    }
+    expect(len).toHaveValue("10");
+  });
+
+  it("locale NumberField biçimine iletilir", () => {
+    const numFields: OptionFieldSpec[] = [
+      { name: "amount", type: "number", label: "Amount", min: 0, max: 100000, step: 0.5 },
+    ];
+    const { unmount } = render(<Harness fields={numFields} start={{ amount: 1234.5 }} locale="en-US" />);
+    expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveValue("1,234.5");
+    unmount();
+    render(
+      <OptionField
+        spec={numFields[0]!}
+        value={1234.5}
+        onValueChange={() => {}}
+        idPrefix="of"
+        labels={{ increment: "+", decrement: "-" }}
+        locale="de-DE"
+      />
+    );
+    expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveValue("1.234,5");
+  });
+
+  it("nullable 'Sınırsız' switch'i açıklamaya aria-describedby ile bağlıdır", () => {
+    const nf: OptionFieldSpec[] = [
+      {
+        name: "cap",
+        type: "number",
+        label: "Cap",
+        description: "Upper bound",
+        min: 0,
+        max: 10,
+        nullable: true,
+        nullLabel: "No cap",
+      },
+    ];
+    render(<Harness fields={nf} start={{ cap: 3 }} />);
+    expect(screen.getByRole("switch", { name: "No cap" })).toHaveAccessibleDescription("Upper bound");
+    expect(screen.getByRole("spinbutton", { name: "Cap" })).toHaveAccessibleDescription("Upper bound");
+  });
+
   it("nullable switch değeri null yapar ve kapatınca son sayıya döner", async () => {
     const user = userEvent.setup();
     const spy = vi.fn();

@@ -19,8 +19,9 @@ A schema-driven options form. Each option is described by an `OptionFieldSpec`, 
   - `primaryCount?: number`. The first N fields are always shown; the rest sit under a "more" toggle. Default: all fields shown, no toggle.
   - `labels: { more, less, legend, increment, decrement }`. It is **required** and has **no default language**.
   - `idPrefix: string`. It is required and must be unique on the page. Control ids are `${idPrefix}-${name}`.
+  - `locale?: string`. Intl locale for number fields (e.g. the page locale `"en-US"`), passed to every `NumberField`. Without it `NumberField`'s default `"tr-TR"` applies.
   - `ref` and other `div` props go to the root.
-- `OptionField` renders a single spec: `spec`, `value`, `onValueChange(value)`, `idPrefix`, `labels: { increment, decrement }`. `ref` goes to the field wrapper.
+- `OptionField` renders a single spec: `spec`, `value`, `onValueChange(value)`, `idPrefix`, `labels: { increment, decrement }`, `locale?`. `ref` goes to the field wrapper.
 
 ## Control mapping
 | Spec | Control |
@@ -34,7 +35,11 @@ A schema-driven options form. Each option is described by an `OptionFieldSpec`, 
 
 ## Behaviour
 - **Value coercion:** `enum` and `string` read a string (else `""`), `boolean` reads `=== true`, `number` reads a finite number (else empty).
-- **Number range:** every emitted number is clamped to `min..max`, also while typing (typing `99` with `max: 10` emits `10`). An emptied number field emits nothing; only the nullable switch emits `null`.
+- **Number range:** every emitted number is within `min..max`.
+  - Above `max` is clamped while typing (typing `99` with `max: 10` emits `10`).
+  - Below `min` is **not emitted while typing**, so typing `50` with `min: 10` emits only `50` (never `10` for the first keystroke). If the field is left (blur) with a below-`min` value, `min` is emitted then.
+  - An emptied number field emits nothing; only the nullable switch emits `null`.
+- **Descriptions:** `description` is linked with `aria-describedby` to the control, and for a nullable number also to the `nullLabel` switch.
 - **Nullable number:** turning the switch on emits `null` and disables the `NumberField`. Turning it off emits the last number seen, or `min`.
 - **More section:** the toggle is a `CollapsibleTrigger` with `aria-expanded` and an `aria-controls` that always points at an existing element. The section is always in the DOM (also in SSR) and uses the `hidden` attribute while closed.
 
@@ -66,4 +71,4 @@ A schema-driven options form. Each option is described by an `OptionFieldSpec`, 
 ```
 
 ## Known limits
-- `NumberField` formats with its default `locale` (`tr-TR`) when not focused; `OptionField` does not pass a locale through yet.
+- Without `locale`, `NumberField` formats with its default `tr-TR` when not focused. Pass the page locale.

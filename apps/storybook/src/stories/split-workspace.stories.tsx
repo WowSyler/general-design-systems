@@ -74,5 +74,5 @@ export const Mobile375Tabs: Story = {
 export const Mobile375Stack: Story = {
   ...Stack,
   parameters: mobile375,
-  globals: { theme: "textmanipulator", mode: "dark", viewport: { value: "mobile375", isRotated: false } },
+  globals: { theme: "textmanipulator", mode: "light", viewport: { value: "mobile375", isRotated: false } },
 };

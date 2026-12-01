@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import * as React from "react";
@@ -64,6 +64,20 @@ describe("SplitWorkspace", () => {
     await user.keyboard("{Home}");
     expect(sep).toHaveAttribute("aria-valuenow", "20");
   });
+
+  it.each(["lostPointerCapture", "pointerCancel"] as const)(
+    "%s sürüklemeyi bitirir (dokunma/kalem iptali takılı kalmaz)",
+    (evt) => {
+      render(
+        <SplitWorkspace first={<p>FIRST</p>} second={<p>SECOND</p>} tabLabels={tabLabels} handleLabel="Resize" />
+      );
+      const sep = screen.getByRole("separator", { name: "Resize" });
+      fireEvent.pointerDown(sep, { pointerId: 1 });
+      expect(sep).toHaveClass("select-none");
+      fireEvent[evt](sep, { pointerId: 1 });
+      expect(sep).not.toHaveClass("select-none");
+    }
+  );
 
   it("resizable={false} iken kol yok", () => {
     render(

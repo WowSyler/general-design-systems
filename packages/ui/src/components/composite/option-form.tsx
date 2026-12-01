@@ -63,6 +63,11 @@ export interface OptionFieldProps {
   idPrefix: string;
   /** NumberField artir/azalt dugmelerinin adlari. Zorunlu. */
   labels: OptionFieldLabels;
+  /**
+   * Sayi bicimi icin Intl yerel ayari (or. "en-US", sayfa dili). NumberField'a
+   * iletilir; verilmezse NumberField varsayilani ("tr-TR") gecerlidir.
+   */
+  locale?: string;
 }
 
 export interface OptionFormLabels extends OptionFieldLabels {
@@ -80,6 +85,8 @@ export interface OptionFormProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   primaryCount?: number;
   labels: OptionFormLabels;
   idPrefix: string;
+  /** Sayi alanlarinin Intl yerel ayari; her OptionField'a iletilir. */
+  locale?: string;
 }
 
 const optionFieldVariants = cva("flex min-w-0 gap-2", {
@@ -99,7 +106,7 @@ function clampNumber(v: number, min: number, max: number): number {
 }
 
 const OptionField = React.forwardRef<HTMLDivElement, OptionFieldProps>(
-  ({ spec, value, onValueChange, idPrefix, labels }, ref) => {
+  ({ spec, value, onValueChange, idPrefix, labels, locale }, ref) => {
     const controlId = `${idPrefix}-${spec.name}`;
     const labelId = `${controlId}-label`;
     const descId = spec.description ? `${controlId}-desc` : undefined;
@@ -107,6 +114,8 @@ const OptionField = React.forwardRef<HTMLDivElement, OptionFieldProps>(
     // nullable number: switch kapaninca donulecek son sayi
     const lastNumber = React.useRef<number | null>(null);
     if (spec.type === "number" && typeof value === "number") lastNumber.current = value;
+    // Yazilirken min altinda kalan (henuz yayilmamis) sayi; alandan cikinca min'e kirpilir.
+    const pendingBelowMin = React.useRef<number | null>(null);
 
     const description = spec.description ? (
       <p id={descId} className="text-xs text-muted-foreground">
@@ -179,30 +188,53 @@ const OptionField = React.forwardRef<HTMLDivElement, OptionFieldProps>(
       const current = typeof value === "number" && Number.isFinite(value) ? value : null;
       const isNull = spec.nullable === true && value === null;
       const nullId = `${controlId}-null`;
+      const { min, max } = spec;
       control = (
         <div className="flex flex-wrap items-center gap-3">
-          <NumberField
-            id={controlId}
-            value={isNull ? null : current}
-            min={spec.min}
-            max={spec.max}
-            step={spec.step}
-            disabled={isNull}
-            onValueChange={(next) => {
-              // Bos alan ara durumdur; null sadece "sinirsiz" switch'iyle uretilir.
-              if (next === null) return;
-              onValueChange(clampNumber(next, spec.min, spec.max));
+          {/* NumberField onBlur iletmez; focusout input'tan bu kaba kabarcikla ulasir. */}
+          <div
+            className="contents"
+            onBlur={() => {
+              const pending = pendingBelowMin.current;
+              pendingBelowMin.current = null;
+              if (pending !== null) onValueChange(min);
             }}
-            aria-describedby={descId}
-            incrementLabel={labels.increment}
-            decrementLabel={labels.decrement}
-            className="w-36"
-          />
+          >
+            <NumberField
+              id={controlId}
+              value={isNull ? null : current}
+              min={min}
+              max={max}
+              step={spec.step}
+              locale={locale}
+              disabled={isNull}
+              onValueChange={(next) => {
+                // Bos alan ara durumdur; null sadece "sinirsiz" switch'iyle uretilir.
+                if (next === null) {
+                  pendingBelowMin.current = null;
+                  return;
+                }
+                // Yazarken min'e kirpma: "50" yazmak (min 10) once 10 yaymasin.
+                // Min alti deger hic yayilmaz; alandan cikinca min'e kirpilir.
+                if (next < min) {
+                  pendingBelowMin.current = next;
+                  return;
+                }
+                pendingBelowMin.current = null;
+                onValueChange(clampNumber(next, min, max));
+              }}
+              aria-describedby={descId}
+              incrementLabel={labels.increment}
+              decrementLabel={labels.decrement}
+              className="w-36"
+            />
+          </div>
           {spec.nullable === true ? (
             <div className="flex items-center gap-2">
               <Switch
                 id={nullId}
                 checked={isNull}
+                aria-describedby={descId}
                 onCheckedChange={(checked) =>
                   onValueChange(checked ? null : clampNumber(lastNumber.current ?? spec.min, spec.min, spec.max))
                 }
@@ -250,7 +282,7 @@ const OptionField = React.forwardRef<HTMLDivElement, OptionFieldProps>(
 OptionField.displayName = "OptionField";
 
 const OptionForm = React.forwardRef<HTMLDivElement, OptionFormProps>(
-  ({ fields, values, onValuesChange, primaryCount, labels, idPrefix, className, ...props }, ref) => {
+  ({ fields, values, onValuesChange, primaryCount, labels, idPrefix, locale, className, ...props }, ref) => {
     const [open, setOpen] = React.useState(false);
     const split =
       primaryCount !== undefined && primaryCount >= 0 && primaryCount < fields.length
@@ -269,6 +301,7 @@ const OptionForm = React.forwardRef<HTMLDivElement, OptionFormProps>(
         value={values[spec.name]}
         idPrefix={idPrefix}
         labels={fieldLabels}
+        locale={locale}
         onValueChange={(v) => onValuesChange({ ...values, [spec.name]: v }, spec.name)}
       />
     );
