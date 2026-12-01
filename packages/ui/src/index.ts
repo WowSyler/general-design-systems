@@ -185,6 +185,7 @@ export * from "./components/ui-extras/copy-button";
 export * from "./components/ui-extras/date-picker";
 export * from "./components/ui-extras/date-range-picker";
 export * from "./components/ui-extras/language-selector";
+export * from "./components/ui-extras/language-selector-trigger";
 export * from "./components/ui-extras/month-year-picker";
 export * from "./components/ui-extras/range-calendar";
 export * from "./components/ui-extras/sort-dropdown";
