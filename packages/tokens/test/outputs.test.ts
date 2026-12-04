@@ -2,11 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { themes, themeToCss, tokenToCssVarName, hexToHslTriplet, dsPreset, scales } from "../src/index.js";
+import { themes, themeToCss, tokenToCssVarName, hexToHslTriplet, dsPreset, scales, resolveColors } from "../src/index.js";
 import { resolveNativeTheme, MIN_TOUCH_TARGET } from "../src/native/index.js";
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
-const colorKeys = Object.keys(themes[0]!.colors.light);
+/** Çekirdek + türetilmiş tüm renk tokenları */
+const colorKeys = Object.keys(resolveColors(themes[0]!, "light"));
 
 describe("yardımcılar", () => {
   it("hexToHslTriplet shadcn formatı üretir", () => {

@@ -1,3 +1,6 @@
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { themes, getTheme, type ColorTokens } from "../src/index.js";
 
@@ -15,8 +18,13 @@ const REQUIRED_COLOR_TOKENS: (keyof ColorTokens)[] = [
 const HEX = /^#[0-9a-f]{6}$/i;
 
 describe("tema kayıt defteri", () => {
-  it("5 proje temasını içerir", () => {
-    expect(themes.map((t) => t.name)).toEqual(["deploylens", "dolap", "randevu", "glowscan", "fisly"]);
+  it("src/themes altındaki her tema dosyası kayıt defterinde (otomatik keşif)", () => {
+    const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "themes");
+    const files = readdirSync(dir)
+      .filter((f) => f.endsWith(".ts") && f !== "index.ts")
+      .map((f) => f.replace(/\.ts$/, ""));
+    expect([...themes.map((t) => t.name)].sort()).toEqual(files.sort());
+    expect(themes.length).toBeGreaterThanOrEqual(5);
   });
 
   it("tema adları benzersiz ve kebab-case", () => {

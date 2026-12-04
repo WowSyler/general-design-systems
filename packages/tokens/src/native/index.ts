@@ -4,10 +4,11 @@
  */
 import { scales } from "../scales.js";
 import { themes, getTheme } from "../themes/index.js";
-import type { ColorTokens, ThemeDefinition } from "../types.js";
+import { resolveColors } from "../derive.js";
+import type { ColorTokens, ResolvedColorTokens, ThemeDefinition } from "../types.js";
 
-export { scales, themes, getTheme };
-export type { ColorTokens, ThemeDefinition };
+export { scales, themes, getTheme, resolveColors };
+export type { ColorTokens, ResolvedColorTokens, ThemeDefinition };
 
 export type ColorMode = "light" | "dark";
 
@@ -29,13 +30,25 @@ export const space = {
 export interface NativeTheme {
   name: string;
   mode: ColorMode;
-  colors: ColorTokens;
+  /** Çekirdek + türetilmiş renkler (primarySubtle, borderStrong, surface2, chart6 …) */
+  colors: ResolvedColorTokens;
   radius: { sm: number; md: number; lg: number; xl: number; pill: number };
   /** Semantik aralıklar: none/xs/sm/md/lg/xl/xxl */
   space: typeof space;
   spacing: typeof scales.spacing;
   fontSize: typeof scales.fontSize;
   fontWeight: typeof scales.fontWeight;
+  /** Satır yüksekliği çarpanları (fontSize × lineHeight = px) */
+  lineHeight: typeof scales.lineHeight;
+  letterSpacing: typeof scales.letterSpacing;
+  textStyles: typeof scales.textStyles;
+  /** 0–5 yükselti: `elevation[n].native` → shadowStyle */
+  elevation: typeof scales.elevation;
+  zIndex: typeof scales.zIndex;
+  motion: typeof scales.motion;
+  opacity: typeof scales.opacity;
+  iconSize: typeof scales.iconSize;
+  density: typeof scales.density;
 }
 
 export function resolveNativeTheme(
@@ -46,7 +59,7 @@ export function resolveNativeTheme(
   return {
     name: theme.name,
     mode,
-    colors: theme.colors[mode],
+    colors: resolveColors(theme, mode),
     radius: {
       sm: Math.max(2, base - 4),
       md: Math.max(4, base - 2),
@@ -58,5 +71,14 @@ export function resolveNativeTheme(
     spacing: scales.spacing,
     fontSize: scales.fontSize,
     fontWeight: scales.fontWeight,
+    lineHeight: scales.lineHeight,
+    letterSpacing: scales.letterSpacing,
+    textStyles: scales.textStyles,
+    elevation: scales.elevation,
+    zIndex: scales.zIndex,
+    motion: scales.motion,
+    opacity: scales.opacity,
+    iconSize: scales.iconSize,
+    density: scales.density,
   };
 }

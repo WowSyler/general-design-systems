@@ -41,7 +41,7 @@ export const deploylens: ThemeDefinition = {
       chart1: "#0B5CFF",
       chart2: "#6B2CFF",
       chart3: "#16A34A",
-      chart4: "#F59E0B",
+      chart4: "#CE8509",
       chart5: "#EF4444",
       sidebar: "#FAFAFA",
       sidebarForeground: "#0A0A0A",

@@ -1,4 +1,6 @@
-import type { ColorTokens, ThemeDefinition } from "./types.js";
+import { resolveColors } from "./derive.js";
+import { scales } from "./scales.js";
+import type { ResolvedColorTokens, ThemeDefinition } from "./types.js";
 
 /**
  * Hex rengi shadcn'in beklediği "H S% L%" üçlüsüne çevirir.
@@ -40,10 +42,30 @@ export function tokenToCssVarName(token: string): string {
   return "--" + token.replace(/([A-Z])/g, "-$1").toLowerCase();
 }
 
-function colorBlock(colors: ColorTokens, indent: string): string {
-  return (Object.entries(colors) as [string, string][])
-    .map(([k, v]) => `${indent}${tokenToCssVarName(k)}: ${hexToHslTriplet(v)};`)
-    .join("\n");
+function colorBlock(colors: ResolvedColorTokens, indent: string): string {
+  const lines = (Object.entries(colors) as [string, string][]).map(
+    ([k, v]) => `${indent}${tokenToCssVarName(k)}: ${hexToHslTriplet(v)};`,
+  );
+  // shadcn uyumlu tireli grafik alias'ları: --chart-1 … --chart-8 (--chartN ile aynı değer)
+  for (let i = 1; i <= 8; i++) lines.push(`${indent}--chart-${i}: var(--chart${i});`);
+  return lines.join("\n");
+}
+
+/**
+ * Temadan bağımsız ölçek değişkenleri (motion, z-index, opacity, odak halkası,
+ * yükselti). `dist/css/scales.css` olarak yazılır; themes.css bunu import eder.
+ */
+export function scalesToCss(): string {
+  const lines: string[] = [];
+  const kebab = (s: string) => s.replace(/([A-Z])/g, "-$1").toLowerCase();
+  for (const [k, ms] of Object.entries(scales.motion.duration)) lines.push(`  --duration-${k}: ${ms}ms;`);
+  for (const [k, e] of Object.entries(scales.motion.easing)) lines.push(`  --ease-${k}: ${e};`);
+  for (const [k, z] of Object.entries(scales.zIndex)) lines.push(`  --z-${kebab(k)}: ${z};`);
+  for (const [k, o] of Object.entries(scales.opacity)) lines.push(`  --opacity-${k}: ${o};`);
+  lines.push(`  --focus-ring-width: ${scales.focusRing.width}px;`);
+  lines.push(`  --focus-ring-offset: ${scales.focusRing.offset}px;`);
+  for (const [k, lvl] of Object.entries(scales.elevation)) lines.push(`  --elevation-${k}: ${lvl.web};`);
+  return `/* @wowsyler/ds-tokens ölçekleri — otomatik üretildi */\n:root {\n${lines.join("\n")}\n}\n`;
 }
 
 /**
@@ -52,14 +74,14 @@ function colorBlock(colors: ColorTokens, indent: string): string {
  * data-theme attribute alternatifi de desteklenir.
  */
 export function themeToCss(theme: ThemeDefinition): string {
-  const light = `.theme-${theme.name},\n[data-theme="${theme.name}"] {\n${colorBlock(theme.colors.light, "  ")}
+  const light = `.theme-${theme.name},\n[data-theme="${theme.name}"] {\n${colorBlock(resolveColors(theme, "light"), "  ")}
   --radius: ${theme.radius.base}px;
   --font-sans: ${theme.typography.fontSans};
   --font-serif: ${theme.typography.fontSerif};
   --font-mono: ${theme.typography.fontMono};
   --font-display: ${theme.typography.fontDisplay};\n}`;
 
-  const dark = `.theme-${theme.name}.dark,\n.dark .theme-${theme.name},\n[data-theme="${theme.name}"].dark,\n.dark [data-theme="${theme.name}"] {\n${colorBlock(theme.colors.dark, "  ")}\n}`;
+  const dark = `.theme-${theme.name}.dark,\n.dark .theme-${theme.name},\n[data-theme="${theme.name}"].dark,\n.dark [data-theme="${theme.name}"] {\n${colorBlock(resolveColors(theme, "dark"), "  ")}\n}`;
 
   return `/* ${theme.label} — otomatik üretildi, elle düzenlemeyin (@wowsyler/ds-tokens) */\n${light}\n\n${dark}\n`;
 }

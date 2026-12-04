@@ -61,6 +61,16 @@ const inputDevicePlugin = ({ addVariant, addUtilities, addBase }: PluginApi) => 
   });
 };
 
+/** Tonlu yüzey/kenarlık/metin: bg-primary-subtle, text-success-subtle-foreground, border-warning-border … */
+const toneColors: Record<string, string | Record<string, string>> = Object.fromEntries(
+  (["primary", "success", "warning", "destructive", "info"] as const).map((t): [string, string | Record<string, string>] => [
+    `${t}-subtle`,
+    { DEFAULT: v(`${t}-subtle`), foreground: v(`${t}-subtle-foreground`) },
+  ]).concat(
+    (["primary", "success", "warning", "destructive", "info"] as const).map((t) => [`${t}-border`, v(`${t}-border`)]),
+  ),
+);
+
 export const dsPreset = {
   darkMode: "class" as const,
   plugins: [inputDevicePlugin],
@@ -88,6 +98,13 @@ export const dsPreset = {
           "3": v("chart3"),
           "4": v("chart4"),
           "5": v("chart5"),
+          "6": v("chart6"),
+          "7": v("chart7"),
+          "8": v("chart8"),
+          grid: v("chart-grid"),
+          axis: v("chart-axis"),
+          seq: Object.fromEntries([1, 2, 3, 4, 5].map((i) => [String(i), v(`chart-seq${i}`)])),
+          div: Object.fromEntries([1, 2, 3, 4, 5].map((i) => [String(i), v(`chart-div${i}`)])),
         },
         sidebar: {
           DEFAULT: v("sidebar"),
@@ -101,7 +118,26 @@ export const dsPreset = {
         },
         "gradient-from": v("gradient-from"),
         "gradient-to": v("gradient-to"),
+        ...toneColors,
+        "border-strong": v("border-strong"),
+        placeholder: v("placeholder"),
+        disabled: { DEFAULT: v("disabled"), surface: v("disabled-surface") },
+        link: v("link"),
+        "focus-ring": v("focus-ring"),
+        scrim: v("scrim"),
+        "on-media": v("on-media"),
+        surface: { "1": v("surface1"), "2": v("surface2"), "3": v("surface3") },
       },
+      zIndex: Object.fromEntries(Object.entries(scales.zIndex).map(([k, z]) => [k, String(z)])),
+      transitionDuration: Object.fromEntries(
+        Object.entries(scales.motion.duration).map(([k, ms]) => [k, `${ms}ms`]),
+      ),
+      transitionTimingFunction: { ...scales.motion.easing },
+      opacity: Object.fromEntries(Object.entries(scales.opacity).map(([k, o]) => [k, String(o)])),
+      fontSize: { "2xs": [`${scales.fontSize["2xs"]! / 16}rem`, { lineHeight: "1rem" }] as [string, { lineHeight: string }] },
+      ringWidth: { focus: `${scales.focusRing.width}px` },
+      ringOffsetWidth: { focus: `${scales.focusRing.offset}px` },
+      size: Object.fromEntries(Object.entries(scales.iconSize).map(([k, px]) => [`icon-${k}`, `${px / 16}rem`])),
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -132,12 +168,11 @@ export const dsPreset = {
       },
       /** Tema-tonlu katmanlı gölgeler — --shadow-color temadan gelir */
       boxShadow: {
-        sm: "0 1px 2px hsl(var(--shadow-color) / 0.10)",
-        DEFAULT:
-          "0 2px 8px -2px hsl(var(--shadow-color) / 0.14), 0 1px 2px hsl(var(--shadow-color) / 0.08)",
-        md: "0 4px 12px -2px hsl(var(--shadow-color) / 0.16), 0 2px 4px -2px hsl(var(--shadow-color) / 0.08)",
-        lg: "0 12px 24px -6px hsl(var(--shadow-color) / 0.20), 0 4px 8px -4px hsl(var(--shadow-color) / 0.10)",
-        xl: "0 24px 48px -12px hsl(var(--shadow-color) / 0.26), 0 8px 16px -8px hsl(var(--shadow-color) / 0.12)",
+        sm: scales.elevation["1"].web,
+        DEFAULT: scales.elevation["2"].web,
+        md: scales.elevation["3"].web,
+        lg: scales.elevation["4"].web,
+        xl: scales.elevation["5"].web,
         "2xl": "0 32px 64px -16px hsl(var(--shadow-color) / 0.32)",
         glow: "0 0 0 1px hsl(var(--primary) / 0.12), 0 8px 24px -4px hsl(var(--primary) / 0.35)",
         inner: "inset 0 2px 4px 0 hsl(var(--shadow-color) / 0.08)",

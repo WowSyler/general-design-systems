@@ -61,6 +61,64 @@ export interface ColorTokens {
   shadowColor: string;
 }
 
+type ToneName = "primary" | "success" | "warning" | "destructive" | "info";
+
+/**
+ * Türetilmiş semantik token'lar (src/derive.ts). Tema dosyaları bunları yazmaz;
+ * çekirdek renklerden üretilir, istenirse `ThemeDefinition.extended` ile ezilir.
+ */
+export type ExtendedColorTokens = {
+  /** Tonlu yüzey (soft rozet/callout zemini) */
+  [K in `${ToneName}Subtle`]: string;
+} & {
+  /** Tonlu yüzey üzerindeki metin (≥ 4.5:1 garantili) */
+  [K in `${ToneName}SubtleForeground`]: string;
+} & {
+  /** Tonlu kenarlık */
+  [K in `${ToneName}Border`]: string;
+} & {
+  /** Form kontrol kenarlığı — zemine ≥ 3:1 (WCAG 1.4.11) */
+  borderStrong: string;
+  /** Placeholder metni — zemine ≥ 4.5:1 */
+  placeholder: string;
+  /** Devre dışı metin/ikon */
+  disabled: string;
+  /** Devre dışı kontrol zemini */
+  disabledSurface: string;
+  /** Satır içi bağlantı — zemine ≥ 4.5:1 */
+  link: string;
+  /** Odak halkası */
+  focusRing: string;
+  /** Modal/sheet arka örtüsü (opacity.scrim ile kullanılır) */
+  scrim: string;
+  /** Görsel/video üzerindeki metin ve ikon */
+  onMedia: string;
+  /** Yüzey katmanları: 1 kart, 2 yükseltilmiş/hover, 3 overlay vurgusu */
+  surface1: string;
+  surface2: string;
+  surface3: string;
+  /** Kategorik palet genişletmesi (chart1–5 + 6–8 = 8 renk) */
+  chart6: string;
+  chart7: string;
+  chart8: string;
+  chartGrid: string;
+  chartAxis: string;
+  /** Sıralı rampa (düşük → yüksek) */
+  chartSeq1: string;
+  chartSeq2: string;
+  chartSeq3: string;
+  chartSeq4: string;
+  chartSeq5: string;
+  /** Iraksak rampa (negatif → nötr → pozitif) */
+  chartDiv1: string;
+  chartDiv2: string;
+  chartDiv3: string;
+  chartDiv4: string;
+  chartDiv5: string;
+};
+
+export type ResolvedColorTokens = ColorTokens & ExtendedColorTokens;
+
 export interface TypographyTokens {
   /** Gövde metni yazı ailesi (CSS font-family listesi) */
   fontSans: string;
@@ -90,6 +148,28 @@ export interface ThemeDefinition {
   };
   typography: TypographyTokens;
   radius: RadiusTokens;
+  /** İsteğe bağlı: türetilmiş token'ları tema özelinde ezmek için */
+  extended?: {
+    light?: Partial<ExtendedColorTokens>;
+    dark?: Partial<ExtendedColorTokens>;
+  };
+}
+
+/** Tek yükselti seviyesi — web gölgesi ve RN shadow/elevation aynı kaynaktan */
+export interface ElevationLevel {
+  /** Web box-shadow (tema-tonlu, --shadow-color kullanır) */
+  web: string;
+  /** RN: shadowOpacity / shadowRadius / offsetY / Android elevation */
+  native: { opacity: number; radius: number; offsetY: number; elevation: number };
+}
+
+/** Kompozit metin stili */
+export interface TextStyleToken {
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: number;
+  letterSpacing: number;
+  family: "sans" | "display" | "mono" | "serif";
 }
 
 /** Tüm temaların paylaştığı, temadan bağımsız ölçekler */
@@ -104,8 +184,28 @@ export interface SharedScales {
   fontWeight: Record<string, number>;
   /** Responsive kırılım noktaları (px) — web */
   breakpoints: Record<string, number>;
-  /** Gölge ölçeği — web box-shadow dizgeleri */
-  shadows: Record<string, string>;
+  /** Harf aralığı (em) */
+  letterSpacing: Record<string, number>;
+  /** Kompozit metin stilleri (display → caption) */
+  textStyles: Record<
+    "display" | "h1" | "h2" | "h3" | "h4" | "bodyLg" | "body" | "bodySm" | "label" | "caption" | "overline" | "code",
+    TextStyleToken
+  >;
+  /** Tek yükselti ölçeği (0–5) — web ve native buradan üretilir */
+  elevation: Record<"0" | "1" | "2" | "3" | "4" | "5", ElevationLevel>;
   /** z-index katmanları */
-  zIndex: Record<string, number>;
+  zIndex: Record<"base" | "raised" | "dropdown" | "sticky" | "overlay" | "modal" | "popover" | "toast" | "tooltip", number>;
+  /** Hareket: süre (ms) ve easing (cubic-bezier) */
+  motion: {
+    duration: Record<"instant" | "fast" | "base" | "slow" | "slower", number>;
+    easing: Record<"standard" | "emphasized" | "decelerate" | "accelerate" | "linear", string>;
+  };
+  /** Opaklık seviyeleri */
+  opacity: Record<"disabled" | "muted" | "scrim" | "hover" | "pressed", number>;
+  /** Odak halkası */
+  focusRing: { width: number; offset: number };
+  /** Yoğunluk: kontrol yükseklikleri (px) */
+  density: Record<"compact" | "comfortable", { sm: number; md: number; lg: number }>;
+  /** İkon boyutları (px) */
+  iconSize: Record<"xs" | "sm" | "md" | "lg" | "xl", number>;
 }
