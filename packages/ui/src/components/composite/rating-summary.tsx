@@ -80,7 +80,7 @@ const RatingSummary = React.forwardRef<HTMLDivElement, RatingSummaryProps>(
       distribution,
       max = 5,
       total,
-      reviewLabel = "degerlendirme",
+      reviewLabel = "değerlendirme",
       loading = false,
       className,
       ...props
@@ -114,7 +114,7 @@ const RatingSummary = React.forwardRef<HTMLDivElement, RatingSummaryProps>(
 
     const summary = `Ortalama puan ${averageText} / ${max}, ${formatTr(
       totalCount
-    )} ${typeof reviewLabel === "string" ? reviewLabel : "degerlendirme"}`;
+    )} ${typeof reviewLabel === "string" ? reviewLabel : "değerlendirme"}`;
 
     return (
       <div

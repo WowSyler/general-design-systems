@@ -37,13 +37,13 @@ const errorPageStateIllustration = cva(
         forbidden: "bg-destructive/10 text-destructive ring-destructive/20",
       },
       size: {
-        default: "size-28",
+        md: "size-28",
         lg: "size-32",
       },
     },
     defaultVariants: {
       variant: "404",
-      size: "default",
+      size: "md",
     },
   }
 );
@@ -73,9 +73,9 @@ const variantConfig: Record<ErrorPageStateVariant, ErrorPageStateConfig> = {
   "404": {
     icon: FileQuestion,
     code: "Hata 404",
-    title: "Sayfa bulunamadi",
+    title: "Sayfa bulunamadı",
     description:
-      "Aradiginiz sayfa tasinmis ya da hic var olmamis olabilir. Adresi kontrol edin veya panele geri donun.",
+      "Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir. Adresi kontrol edin veya panele geri dönün.",
     glow: "bg-primary/20",
     badge: "bg-primary/10 text-primary ring-primary/20",
     severe: false,
@@ -85,9 +85,9 @@ const variantConfig: Record<ErrorPageStateVariant, ErrorPageStateConfig> = {
   "500": {
     icon: ServerCrash,
     code: "Hata 500",
-    title: "Beklenmeyen bir sorun olustu",
+    title: "Beklenmeyen bir sorun oluştu",
     description:
-      "Sunucularimizda gecici bir hata yasandi. Ekibimiz durumdan haberdar; birkac dakika icinde tekrar deneyebilirsiniz.",
+      "Sunucularımızda geçici bir hata yaşandı. Ekibimiz durumdan haberdar; birkaç dakika içinde tekrar deneyebilirsiniz.",
     glow: "bg-destructive/20",
     badge: "bg-destructive/10 text-destructive ring-destructive/20",
     severe: true,
@@ -96,10 +96,10 @@ const variantConfig: Record<ErrorPageStateVariant, ErrorPageStateConfig> = {
   },
   offline: {
     icon: WifiOff,
-    code: "Baglanti yok",
-    title: "Internet baglantisi kesildi",
+    code: "Bağlantı yok",
+    title: "İnternet bağlantısı kesildi",
     description:
-      "Su an cevrimdisi gorunuyorsunuz. Baglantinizi kontrol edip yeniden deneyin; degisiklikleriniz baglanti gelince eslenecek.",
+      "Şu an çevrimdışı görünüyorsunuz. Bağlantınızı kontrol edip yeniden deneyin; değişiklikleriniz bağlantı gelince eşlenecek.",
     glow: "bg-info/20",
     badge: "bg-info/10 text-info ring-info/20",
     severe: false,
@@ -108,10 +108,10 @@ const variantConfig: Record<ErrorPageStateVariant, ErrorPageStateConfig> = {
   },
   maintenance: {
     icon: Construction,
-    code: "Bakim modu",
-    title: "Kisa bir bakim yapiyoruz",
+    code: "Bakım modu",
+    title: "Kısa bir bakım yapıyoruz",
     description:
-      "Servisi daha iyi hale getirmek icin planli bakim calismasi surdurulyor. Cok yakinda tekrar aramizda olacaksiniz.",
+      "Servisi daha iyi hale getirmek için planlı bakım çalışması sürdürülüyor. Çok yakında tekrar aramızda olacaksınız.",
     glow: "bg-warning/20",
     badge: "bg-warning/10 text-warning ring-warning/20",
     severe: false,
@@ -121,9 +121,9 @@ const variantConfig: Record<ErrorPageStateVariant, ErrorPageStateConfig> = {
   forbidden: {
     icon: ShieldOff,
     code: "Hata 403",
-    title: "Bu sayfaya erisim izniniz yok",
+    title: "Bu sayfaya erişim izniniz yok",
     description:
-      "Bu icerigi goruntulemek icin gerekli yetkiye sahip degilsiniz. Yanlislik oldugunu dusunuyorsaniz hesap yoneticinizle iletisime gecin.",
+      "Bu içeriği görüntülemek için gerekli yetkiye sahip değilsiniz. Yanlışlık olduğunu düşünüyorsanız hesap yöneticinizle iletişime geçin.",
     glow: "bg-destructive/20",
     badge: "bg-destructive/10 text-destructive ring-destructive/20",
     severe: true,
@@ -164,9 +164,9 @@ const actionMeta: Record<
   ErrorPageStateAction,
   { icon: React.ElementType; label: string }
 > = {
-  home: { icon: Home, label: "Ana Sayfaya Don" },
+  home: { icon: Home, label: "Ana Sayfaya Dön" },
   retry: { icon: RotateCw, label: "Tekrar Dene" },
-  back: { icon: ArrowLeft, label: "Geri Don" },
+  back: { icon: ArrowLeft, label: "Geri Dön" },
 };
 
 const ErrorPageState = React.forwardRef<HTMLDivElement, ErrorPageStateProps>(

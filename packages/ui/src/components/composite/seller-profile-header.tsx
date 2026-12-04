@@ -83,7 +83,7 @@ const SellerProfileHeader = React.forwardRef<
       {
         key: "followers",
         value: numberFormatter.format(followers),
-        label: "Takipci",
+        label: "Takipçi",
       },
       {
         key: "rating",
@@ -95,12 +95,12 @@ const SellerProfileHeader = React.forwardRef<
             aria-hidden="true"
           />
         ),
-        srValue: `${rating.toFixed(1)} yildiz`,
+        srValue: `${rating.toFixed(1)} yıldız`,
       },
       {
         key: "sold",
         value: numberFormatter.format(sold),
-        label: "Satilan urun",
+        label: "Satılan ürün",
       },
     ];
 
@@ -223,7 +223,7 @@ function SellerProfileHeaderIdentity({
         {verified ? (
           <BadgeCheck
             className="size-5 shrink-0 fill-info text-info-foreground"
-            aria-label="Dogrulanmis satici"
+            aria-label="Doğrulanmış satıcı"
           />
         ) : null}
       </div>

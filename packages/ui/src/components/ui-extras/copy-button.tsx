@@ -136,7 +136,7 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
   ) => {
     const { copied, copy } = useCopyState(timeout);
     const isIconOnly = !label;
-    const resolvedSize = size ?? (isIconOnly ? "icon" : "default");
+    const resolvedSize = size ?? (isIconOnly ? "icon" : "md");
 
     const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(event);

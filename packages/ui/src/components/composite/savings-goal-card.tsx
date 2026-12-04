@@ -84,8 +84,8 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
     const remainingLabel = formatAmount(remaining, currency);
     const nameText = typeof name === "string" ? name : "Tasarruf hedefi";
     const cardAriaLabel = completed
-      ? `${nameText} hedefine ulasildi: ${savedLabel}`
-      : `${nameText}: ${savedLabel} / ${targetLabel}, yuzde ${percent}, kalan ${remainingLabel}`;
+      ? `${nameText} hedefine ulaşıldı: ${savedLabel}`
+      : `${nameText}: ${savedLabel} / ${targetLabel}, yüzde ${percent}, kalan ${remainingLabel}`;
 
     const amounts = (
       <div className="min-w-0">

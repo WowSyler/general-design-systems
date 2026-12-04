@@ -36,13 +36,13 @@ const welcomeModalIconVariants = cva(
         info: "bg-info/10 text-info shadow-sm",
       },
       size: {
-        default: "size-14",
+        md: "size-14",
         lg: "size-16",
       },
     },
     defaultVariants: {
       tone: "brand",
-      size: "default",
+      size: "md",
     },
   },
 );
@@ -134,7 +134,7 @@ const WelcomeModal = React.forwardRef<
       primaryAction,
       secondaryAction,
       showDontShowAgain = false,
-      dontShowAgainLabel = "Bunu bir daha gosterme",
+      dontShowAgainLabel = "Bunu bir daha gösterme",
       dontShowAgainChecked,
       onDontShowAgainChange,
       className,

@@ -130,7 +130,7 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
 
     const summary =
       series.length > 0 && categories.length > 0
-        ? `Gruplu cubuk grafik. Kategoriler: ${categories.join(", ")}. ` +
+        ? `Gruplu çubuk grafik. Kategoriler: ${categories.join(", ")}. ` +
           series
             .map(
               (s) =>
@@ -139,7 +139,7 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
                   .join(", ")}`
             )
             .join("; ")
-        : "Gruplu cubuk grafik: veri yok";
+        : "Gruplu çubuk grafik: veri yok";
 
     return (
       <div
@@ -172,7 +172,7 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
                 y={tick.y}
                 textAnchor="end"
                 dominantBaseline="middle"
-                className="fill-muted-foreground text-[11px] tabular-nums"
+                className="fill-muted-foreground text-2xs tabular-nums"
               >
                 {formatValue(tick.value)}
               </text>
@@ -246,7 +246,7 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
                   x={groupX + groupWidth / 2}
                   y={baselineY + 18}
                   textAnchor="middle"
-                  className="fill-muted-foreground text-[11px]"
+                  className="fill-muted-foreground text-2xs"
                 >
                   {category}
                 </text>

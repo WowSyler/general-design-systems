@@ -178,7 +178,7 @@ const StackTraceFrame = React.forwardRef<HTMLLIElement, StackTraceFrameProps>(
           {index != null ? (
             <span
               className={cn(
-                "shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums",
+                "shrink-0 rounded-md px-1.5 py-0.5 font-mono text-2xs font-semibold tabular-nums",
                 library ? "bg-muted text-muted-foreground/70" : "bg-primary/10 text-primary"
               )}
               aria-hidden="true"

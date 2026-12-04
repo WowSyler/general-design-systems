@@ -168,7 +168,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
     const oldWidth = String(maxOld || 1).length;
     const newWidth = String(maxNew || 1).length;
 
-    const summary = `${fileName}: ${totalAdd} satir eklendi, ${totalDel} satir silindi`;
+    const summary = `${fileName}: ${totalAdd} satır eklendi, ${totalDel} satır silindi`;
 
     return (
       <div

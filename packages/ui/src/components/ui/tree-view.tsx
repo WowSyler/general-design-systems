@@ -13,6 +13,7 @@ import * as React from "react";
 import { Check, ChevronRight, Minus } from "lucide-react";
 
 import { cn, logicalArrowKey } from "@/lib/utils";
+import { useControllableState } from "@/hooks/use-controllable-state";
 
 export interface TreeViewNode {
   /** Benzersiz dugum kimligi. */
@@ -85,25 +86,6 @@ function flatten(
   }
 }
 
-/** Kontrollu/kontrolsuz ortak durum kancasi. */
-function useControllable<T>(
-  controlled: T | undefined,
-  defaultValue: T,
-  onChange?: (value: T) => void
-) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
-  const isControlled = controlled !== undefined;
-  const value = isControlled ? (controlled as T) : uncontrolled;
-  const setValue = React.useCallback(
-    (next: T) => {
-      if (!isControlled) setUncontrolled(next);
-      onChange?.(next);
-    },
-    [isControlled, onChange]
-  );
-  return [value, setValue] as const;
-}
-
 const TreeView = React.forwardRef<HTMLDivElement, TreeViewProps>(
   (
     {
@@ -123,21 +105,21 @@ const TreeView = React.forwardRef<HTMLDivElement, TreeViewProps>(
     },
     ref
   ) => {
-    const [expanded, setExpanded] = useControllable<string[]>(
-      expandedIds,
-      defaultExpandedIds ?? [],
-      onExpandedChange
-    );
-    const [active, setActive] = useControllable<string>(
-      activeId,
-      defaultActiveId ?? "",
-      onActiveChange
-    );
-    const [checked, setChecked] = useControllable<string[]>(
-      checkedIds,
-      defaultCheckedIds ?? [],
-      onCheckedChange
-    );
+    const [expanded, setExpanded] = useControllableState<string[]>({
+      value: expandedIds,
+      defaultValue: defaultExpandedIds ?? [],
+      onValueChange: onExpandedChange,
+    });
+    const [active, setActive] = useControllableState<string>({
+      value: activeId,
+      defaultValue: defaultActiveId ?? "",
+      onValueChange: onActiveChange,
+    });
+    const [checked, setChecked] = useControllableState<string[]>({
+      value: checkedIds,
+      defaultValue: defaultCheckedIds ?? [],
+      onValueChange: onCheckedChange,
+    });
 
     const expandedSet = React.useMemo(() => new Set(expanded), [expanded]);
     const checkedSet = React.useMemo(() => new Set(checked), [checked]);

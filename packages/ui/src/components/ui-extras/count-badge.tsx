@@ -24,7 +24,7 @@ const countBadgeVariants = cva(
       },
       size: {
         sm: "h-4 min-w-4 px-1 text-[10px]",
-        md: "h-5 min-w-5 px-1.5 text-[11px]",
+        md: "h-5 min-w-5 px-1.5 text-2xs",
         lg: "h-6 min-w-6 px-2 text-xs",
       },
     },

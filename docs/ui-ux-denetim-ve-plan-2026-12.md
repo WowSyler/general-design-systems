@@ -17,7 +17,7 @@ işlevsel, modüler**.
 
 ## İlerleme
 - [x] Faz 1 — Token sözleşmesi v2 (input kenarlığı için `borderStrong` eklendi; bileşenlere bağlama görsel değişiklik olduğundan kullanıcıya bırakıldı)
-- [ ] Faz 2 — API sözleşmesi (görsel sadeleştirme hariç)
+- [x] Faz 2 — API sözleşmesi (görsel sadeleştirme hariç) — docs/api-sozlesmesi.md, docs/migration-0.2.md
 - [ ] Faz 3 — Birleştirme (alias'sız)
 - [ ] Faz 4 — Modüler paket yapısı, ikon, i18n, TW v4
 - [ ] Faz 5 — Yeni bileşenler + RN parity (dilimler: 5a chart+sheet+toast, 5b capture+görsel,

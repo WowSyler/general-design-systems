@@ -134,7 +134,8 @@ export const dsPreset = {
       ),
       transitionTimingFunction: { ...scales.motion.easing },
       opacity: Object.fromEntries(Object.entries(scales.opacity).map(([k, o]) => [k, String(o)])),
-      fontSize: { "2xs": [`${scales.fontSize["2xs"]! / 16}rem`, { lineHeight: "1rem" }] as [string, { lineHeight: string }] },
+      /** text-2xs = 11px; satır yüksekliği bilinçli olarak verilmez (text-[11px] ile birebir) */
+      fontSize: { "2xs": `${scales.fontSize["2xs"]! / 16}rem` },
       ringWidth: { focus: `${scales.focusRing.width}px` },
       ringOffsetWidth: { focus: `${scales.focusRing.offset}px` },
       size: Object.fromEntries(Object.entries(scales.iconSize).map(([k, px]) => [`icon-${k}`, `${px / 16}rem`])),

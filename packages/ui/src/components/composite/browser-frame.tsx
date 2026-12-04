@@ -89,7 +89,7 @@ const BrowserFrame = React.forwardRef<HTMLDivElement, BrowserFrameProps>(
     ref
   ) => {
     const hasTabs = Array.isArray(tabs) && tabs.length > 0;
-    const label = url ? `Tarayici onizleme: ${toPlain(url)}` : "Tarayici onizleme";
+    const label = url ? `Tarayıcı önizleme: ${toPlain(url)}` : "Tarayıcı önizleme";
 
     return (
       <div

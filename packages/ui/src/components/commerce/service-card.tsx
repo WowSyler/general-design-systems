@@ -86,10 +86,10 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
     const ariaParts: string[] = [];
     if (typeof title === "string") ariaParts.push(title);
     if (typeof durationMinutes === "number") {
-      ariaParts.push(`sure ${formatDuration(durationMinutes)}`);
+      ariaParts.push(`süre ${formatDuration(durationMinutes)}`);
     }
     ariaParts.push(
-      `${priceFrom ? "baslangic fiyati " : ""}${formattedPrice}`,
+      `${priceFrom ? "başlangıç fiyatı " : ""}${formattedPrice}`,
     );
     const ariaLabel = ariaParts.join(", ");
 
@@ -151,7 +151,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
         <div className="flex shrink-0 flex-col gap-2 sm:items-end">
           <div className="flex flex-col sm:items-end">
             {priceFrom ? (
-              <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              <span className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                 başlangıç
               </span>
             ) : null}

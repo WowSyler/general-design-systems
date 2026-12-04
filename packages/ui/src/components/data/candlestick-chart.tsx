@@ -90,12 +90,12 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
 
     const summary =
       data.length > 0
-        ? `Mum grafigi: ${data.length} periyot (${first?.date} - ${last?.date}). ` +
+        ? `Mum grafiği: ${data.length} periyot (${first?.date} - ${last?.date}). ` +
           `Acilis ${valueFormatter(first?.open ?? 0)}, son kapanis ${valueFormatter(
             last?.close ?? 0
           )}, ${trend} yuzde ${Math.abs(changePct).toFixed(1)}. ` +
-          `En yuksek ${valueFormatter(maxHigh)}, en dusuk ${valueFormatter(minLow)}.`
-        : "Mum grafigi: veri yok.";
+          `En yüksek ${valueFormatter(maxHigh)}, en düşük ${valueFormatter(minLow)}.`
+        : "Mum grafiği: veri yok.";
 
     return (
       <div

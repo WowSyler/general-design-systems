@@ -112,7 +112,7 @@ function EnvDot({
       {pulse ? (
         <span
           className={cn(
-            "absolute inline-flex size-full animate-ping rounded-full opacity-75",
+            "absolute inline-flex size-full motion-safe:animate-ping rounded-full opacity-75",
             toneHalo[tone]
           )}
         />

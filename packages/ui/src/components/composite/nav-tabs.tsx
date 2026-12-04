@@ -30,7 +30,7 @@ const NavTabsContext = React.createContext<NavTabsContextValue | null>(null);
 function useNavTabsContext(component: string): NavTabsContextValue {
   const context = React.useContext(NavTabsContext);
   if (!context) {
-    throw new Error(`${component}, <NavTabs> icinde kullanilmalidir.`);
+    throw new Error(`${component}, <NavTabs> içinde kullanılmalıdır.`);
   }
   return context;
 }

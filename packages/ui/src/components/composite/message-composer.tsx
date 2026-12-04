@@ -65,12 +65,12 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
       onAttachPhoto,
       onAttachFile,
       onSendOffer,
-      placeholder = "Bir mesaj yazin...",
+      placeholder = "Bir mesaj yazın...",
       "aria-label": ariaLabel = "Mesaj",
       maxRows = 6,
       maxLength,
       hideAttachments = false,
-      offerLabel = "Teklif gonder",
+      offerLabel = "Teklif gönder",
       disabled = false,
       className,
       ...props
@@ -181,7 +181,7 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
                 size="icon"
                 onClick={onAttachPhoto}
                 disabled={disabled}
-                aria-label="Fotograf ekle"
+                aria-label="Fotoğraf ekle"
                 className="size-8 rounded-full text-muted-foreground hover:text-foreground"
               >
                 <ImagePlus />
@@ -232,7 +232,7 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
               type="submit"
               size="icon"
               disabled={!canSend}
-              aria-label="Mesaji gonder"
+              aria-label="Mesajı gönder"
               className="size-8 rounded-full"
             >
               <SendHorizontal className="rtl:-scale-x-100" />

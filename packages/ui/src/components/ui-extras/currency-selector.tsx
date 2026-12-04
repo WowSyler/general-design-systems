@@ -64,16 +64,16 @@ export interface CurrencySelectorProps {
 
 /** Fisly cok-para-birimli akislari icin dengeli bir on tanimli set (kurlar demo). */
 export const currencySelectorPresets: CurrencySelectorOption[] = [
-  { value: "TRY", symbol: "₺", name: "Turk Lirasi", rate: 1 },
-  { value: "USD", symbol: "$", name: "Amerikan Dolari", rate: 34.25 },
+  { value: "TRY", symbol: "₺", name: "Türk Lirası", rate: 1 },
+  { value: "USD", symbol: "$", name: "Amerikan Doları", rate: 34.25 },
   { value: "EUR", symbol: "€", name: "Euro", rate: 37.1 },
-  { value: "GBP", symbol: "£", name: "Ingiliz Sterlini", rate: 43.6 },
-  { value: "CHF", symbol: "₣", name: "Isvicre Frangi", rate: 38.4 },
+  { value: "GBP", symbol: "£", name: "İngiliz Sterlini", rate: 43.6 },
+  { value: "CHF", symbol: "₣", name: "İsviçre Frangı", rate: 38.4 },
   { value: "JPY", symbol: "¥", name: "Japon Yeni", rate: 0.22 },
   { value: "AED", symbol: "د.إ", name: "BAE Dirhemi", rate: 9.32 },
   { value: "SAR", symbol: "﷼", name: "Suudi Riyali", rate: 9.13 },
   { value: "RUB", symbol: "₽", name: "Rus Rublesi", rate: 0.36 },
-  { value: "CNY", symbol: "¥", name: "Cin Yuani", rate: 4.71 },
+  { value: "CNY", symbol: "¥", name: "Çin Yuanı", rate: 4.71 },
 ];
 
 /** Kur degerini tr-TR biciminde, taban sembolle birlikte dondurur. */
@@ -95,9 +95,9 @@ const CurrencySelector = React.forwardRef<
       value,
       defaultValue,
       onValueChange,
-      placeholder = "Para birimi secin...",
+      placeholder = "Para birimi seçin...",
       searchPlaceholder = "Kod, sembol veya ad ara...",
-      emptyMessage = "Para birimi bulunamadi.",
+      emptyMessage = "Para birimi bulunamadı.",
       showRate = true,
       rateSymbol = "₺",
       defaultOpen = false,

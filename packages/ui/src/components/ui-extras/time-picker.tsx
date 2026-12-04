@@ -37,7 +37,7 @@ export interface TimePickerProps {
   /** Kontrolsuz baslangic degeri, "HH:mm" bicimi. */
   defaultValue?: string;
   /** Deger degistiginde 24 saat "HH:mm" dizesiyle tetiklenir. */
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /** 12 ya da 24 saat kipi. Varsayilan 24. */
   hourCycle?: TimePickerHourCycle;
   /** Dakika secenekleri arasindaki adim (dakika). Varsayilan 5. */
@@ -101,7 +101,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
     {
       value,
       defaultValue,
-      onChange,
+      onValueChange,
       hourCycle = 24,
       minuteStep = 5,
       disabled = false,
@@ -143,7 +143,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
     const commit = (hour: number, minute: number) => {
       const next: ParsedTime = { hour, minute };
       if (!isControlled) setInternal(next);
-      onChange?.(`${pad2(hour)}:${pad2(minute)}`);
+      onValueChange?.(`${pad2(hour)}:${pad2(minute)}`);
     };
 
     const handleHourChange = (raw: string) => {

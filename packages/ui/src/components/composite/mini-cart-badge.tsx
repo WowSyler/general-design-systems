@@ -45,7 +45,7 @@ const badgeSizeClasses: Record<
 > = {
   sm: "h-4 min-w-4 px-1 text-[10px]",
   md: "h-[18px] min-w-[18px] px-1 text-[10px]",
-  lg: "h-5 min-w-5 px-1.5 text-[11px]",
+  lg: "h-5 min-w-5 px-1.5 text-2xs",
 };
 
 const iconSizeClasses: Record<
@@ -114,7 +114,7 @@ const MiniCartBadge = React.forwardRef<HTMLElement, MiniCartBadgeProps>(
     const capped = count > max;
     const badgeText = capped ? `${max}+` : `${count}`;
     const computedLabel =
-      label ?? `Sepet: ${count > max ? `${max}+` : count} urun`;
+      label ?? `Sepet: ${count > max ? `${max}+` : count} ürün`;
 
     const cartIcon = icon ?? (
       <ShoppingBag className={iconSizeClasses[resolvedSize]} aria-hidden="true" />

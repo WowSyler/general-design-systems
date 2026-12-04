@@ -265,7 +265,7 @@ const AdaptiveNavigation = React.forwardRef<
           aria-current={active ? "page" : undefined}
           onClick={() => handleSelect(item)}
           className={cn(
-            "relative flex h-full min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium leading-tight outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
+            "relative flex h-full min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-2xs font-medium leading-tight outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
             active ? "text-primary" : "text-muted-foreground hover:text-foreground"
           )}
         >

@@ -3,7 +3,7 @@
  * SettingsRow: solda ikon + baslik + aciklama, sagda kontrol yuvasi
  * (switch, select, chevron veya buton gibi herhangi bir React ogesi).
  * SettingsGroup: baslik + aciklama ve ayrilmis (divide-y) alt satirlari
- * Card icinde toplar; "danger" tonu destructive cerceve/vurgu uygular.
+ * Card icinde toplar; `danger` bayragi "destructive" tonu (cerceve/vurgu) uygular.
  * Tema-agnostik, salt sunum; DeployLens/Dolap/Randevu/GlowScan/Fisly
  * Ayarlar ekranlarinda kullanilir.
  */
@@ -18,11 +18,11 @@ const settingsRowIconVariants = cva(
   {
     variants: {
       tone: {
-        default: "bg-muted text-muted-foreground",
-        danger: "bg-destructive/10 text-destructive",
+        neutral: "bg-muted text-muted-foreground",
+        destructive: "bg-destructive/10 text-destructive",
       },
     },
-    defaultVariants: { tone: "default" },
+    defaultVariants: { tone: "neutral" },
   }
 );
 
@@ -43,7 +43,7 @@ export interface SettingsRowProps
 
 const SettingsRow = React.forwardRef<HTMLDivElement, SettingsRowProps>(
   ({ icon, title, description, control, danger = false, className, ...props }, ref) => {
-    const tone = danger ? "danger" : "default";
+    const tone = danger ? "destructive" : "neutral";
     return (
       <div
         ref={ref}

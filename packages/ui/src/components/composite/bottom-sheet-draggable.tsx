@@ -362,7 +362,7 @@ const BottomSheetDraggable = React.forwardRef<
         {triggerNode}
         {mounted && actualOpen
           ? createPortal(
-              <div className="pointer-events-none fixed inset-0 z-50 font-sans">
+              <div className="pointer-events-none fixed inset-0 z-modal font-sans">
                 {showOverlay ? (
                   <div
                     aria-hidden="true"

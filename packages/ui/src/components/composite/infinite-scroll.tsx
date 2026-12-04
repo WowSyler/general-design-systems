@@ -87,7 +87,7 @@ const InfiniteScroll = React.forwardRef<HTMLDivElement, InfiniteScrollProps>(
       root = null,
       loader,
       endMessage,
-      loadingLabel = "Daha fazla yukleniyor",
+      loadingLabel = "Daha fazla yükleniyor",
       className,
       ...props
     },

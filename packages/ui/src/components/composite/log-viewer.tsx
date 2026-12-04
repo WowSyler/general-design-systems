@@ -74,7 +74,7 @@ const levelMeta: Record<
   },
   warn: {
     short: "UYARI",
-    label: "Uyari",
+    label: "Uyarı",
     text: "text-warning",
     bg: "bg-warning/10",
     dot: "bg-warning",
@@ -88,7 +88,7 @@ const levelMeta: Record<
   },
   debug: {
     short: "AYIKLA",
-    label: "Ayikla",
+    label: "Ayıkla",
     text: "text-muted-foreground",
     bg: "bg-muted-foreground/10",
     dot: "bg-muted-foreground",
@@ -166,8 +166,8 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
       defaultWrap = false,
       showLineNumbers = true,
       showTimestamp = true,
-      searchPlaceholder = "Gunlukte ara...",
-      emptyMessage = "Gosterilecek kayit yok.",
+      searchPlaceholder = "Günlükte ara...",
+      emptyMessage = "Gösterilecek kayıt yok.",
       viewportClassName,
       onCopy,
       className,
@@ -295,12 +295,12 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
           ) : null}
           {live ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-success">
-              <span className="size-1.5 rounded-full bg-success animate-glow-pulse" />
-              Canli
+              <span className="size-1.5 rounded-full bg-success motion-safe:animate-glow-pulse" />
+              Canlı
             </span>
           ) : null}
           <span
-            className="ms-auto shrink-0 text-[11px] tabular-nums text-muted-foreground"
+            className="ms-auto shrink-0 text-2xs tabular-nums text-muted-foreground"
             aria-live="polite"
           >
             {filtered.length} / {entries.length} satir
@@ -311,7 +311,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
             size="sm"
             onClick={handleCopy}
             className="shrink-0"
-            aria-label="Gorunur satirlari kopyala"
+            aria-label="Görünür satırları kopyala"
           >
             {copied ? (
               <Check className="text-success" aria-hidden="true" />
@@ -336,14 +336,14 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={searchPlaceholder}
-              aria-label="Gunlukte ara"
+              aria-label="Günlükte ara"
               className={cn("h-8 ps-8 text-xs", query && "pe-8")}
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Aramayi temizle"
+                aria-label="Aramayı temizle"
                 className="absolute end-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-3.5" aria-hidden="true" />
@@ -395,13 +395,13 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
               pressed={autoScroll}
               onClick={() => setAutoScroll((value) => !value)}
               icon={<ArrowDownToLine aria-hidden="true" />}
-              label="Otomatik kaydir"
+              label="Otomatik kaydır"
             />
             <ToolToggle
               pressed={wrap}
               onClick={() => setWrap((value) => !value)}
               icon={<WrapText aria-hidden="true" />}
-              label="Satir sarma"
+              label="Satır sarma"
             />
           </div>
         </div>
@@ -421,7 +421,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
           ) : (
             <div
               role="log"
-              aria-label={title ? `Gunluk: ${title}` : "Gunluk kayitlari"}
+              aria-label={title ? `Günlük: ${title}` : "Günlük kayıtları"}
               aria-live={live ? "polite" : "off"}
               className={cn(
                 "py-1.5 font-mono text-xs",

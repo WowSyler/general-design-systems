@@ -32,7 +32,7 @@ export interface OtpVerificationProps
   /** Kontrollu deger (opsiyonel). Verilmezse bilesen kendi durumunu tutar. */
   value?: string;
   /** Deger her degistiginde tetiklenir. */
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /** Dogrula tiklaninca, tam kod ile tetiklenir. */
   onVerify?: (code: string) => void;
   /** Tekrar gonder tiklaninca tetiklenir; geri sayim sifirlanir. */
@@ -59,7 +59,7 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
       length = 6,
       resendSeconds = 45,
       value: valueProp,
-      onChange,
+      onValueChange,
       onVerify,
       onResend,
       loading = false,
@@ -92,13 +92,13 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
 
     const handleChange = (next: string) => {
       if (valueProp === undefined) setInternalValue(next);
-      onChange?.(next);
+      onValueChange?.(next);
     };
 
     const handleResend = () => {
       if (!canResend) return;
       if (valueProp === undefined) setInternalValue("");
-      onChange?.("");
+      onValueChange?.("");
       setRemaining(resendSeconds);
       onResend?.();
     };

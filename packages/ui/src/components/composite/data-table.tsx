@@ -97,7 +97,7 @@ function DataTable<T>({
           <TableRow>
             <TableCell colSpan={columns.length} className="py-8 text-center">
               {emptyState ?? (
-                <span className="text-sm text-muted-foreground">Kayit bulunamadi</span>
+                <span className="text-sm text-muted-foreground">Kayıt bulunamadı</span>
               )}
             </TableCell>
           </TableRow>

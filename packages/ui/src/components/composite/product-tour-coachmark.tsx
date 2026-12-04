@@ -82,7 +82,7 @@ type Rect = { top: number; left: number; width: number; height: number };
 
 const defaultLabels = {
   back: "Geri",
-  next: "Ileri",
+  next: "İleri",
   finish: "Bitir",
   skip: "Atla",
   close: "Kapat",
@@ -331,7 +331,7 @@ export const ProductTourCoachmark = React.forwardRef<
     return (
       <div
         ref={setRootRef}
-        className={cn("fixed inset-0 z-50", className)}
+        className={cn("fixed inset-0 z-modal", className)}
         data-slot="product-tour-coachmark"
       >
         {/* Karartma scrim + tiklama engeli */}

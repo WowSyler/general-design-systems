@@ -11,6 +11,14 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       "bg-image": [{ bg: ["sheen", "brand-gradient"] }],
+      // Preset ölçekleri: text-2xs bir yazı BOYUTUDUR (renk sanılıp silinmesin);
+      // semantik z-index katmanları z-10 vb. ile çakışma olarak birleştirilsin.
+      "font-size": [{ text: ["2xs"] }],
+      z: [
+        {
+          z: ["base", "raised", "dropdown", "sticky", "overlay", "modal", "popover", "toast", "tooltip"],
+        },
+      ],
     },
   },
 });

@@ -31,7 +31,7 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button size="sm">Küçük</Button>
-      <Button size="default">Normal</Button>
+      <Button size="md">Normal</Button>
       <Button size="lg">Büyük</Button>
       <Button size="icon" aria-label="Ekle">
         <Plus className="size-4" />

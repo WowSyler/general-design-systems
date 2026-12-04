@@ -92,7 +92,7 @@ const QuotaMeter = React.forwardRef<HTMLDivElement, QuotaMeterProps>(
     const unitSuffix = unit ? <> {unit}</> : null;
     const showAction = action && (!actionOnWarningOnly || status !== "ok");
 
-    const ariaLabel = typeof label === "string" ? `${label} kotasi` : undefined;
+    const ariaLabel = typeof label === "string" ? `${label} kotası` : undefined;
 
     return (
       <div

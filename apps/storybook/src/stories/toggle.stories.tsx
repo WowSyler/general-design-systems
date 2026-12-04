@@ -33,7 +33,7 @@ export const Sizes: Story = {
       <Toggle size="sm" variant="outline" aria-label="Küçük">
         <Heart className="size-4" />
       </Toggle>
-      <Toggle size="default" variant="outline" aria-label="Normal">
+      <Toggle size="md" variant="outline" aria-label="Normal">
         <Heart className="size-4" />
       </Toggle>
       <Toggle size="lg" variant="outline" aria-label="Büyük">

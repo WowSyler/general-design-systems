@@ -8,7 +8,7 @@
  *  - Tiklanabilir siralama basligi: asc -> desc -> none dongusu, ArrowUp/Down
  *    ikonlari, aria-sort. Kontrollu veya kendinden-kontrollu sort state.
  *  - Satir secimi: Checkbox + "tumunu sec" (indeterminate), kontrollu selection.
- *  - Secili satirlar icin opsiyonel BulkActionBar entegrasyonu.
+ *  - Seçili satırlar için opsiyonel BulkActionBar entegrasyonu.
  *  - Yogunluk (compact/comfortable), zebra, yapiskan baslik (sticky-header),
  *    maxHeight ile kaydirma, bos + loading durumlari.
  * DeployLens deploy/log ve Fisly islem tablolari icin uygundur.
@@ -284,7 +284,7 @@ function DataTableAdvanced<T>({
                   <Checkbox
                     checked={headerChecked}
                     onCheckedChange={(checked) => toggleAll(checked === true)}
-                    aria-label="Tumunu sec"
+                    aria-label="Tümünü seç"
                     disabled={loading || visibleKeys.length === 0}
                   />
                 </th>
@@ -425,7 +425,7 @@ function DataTableAdvanced<T>({
                           <Checkbox
                             checked={isSelected}
                             onCheckedChange={() => toggleRow(key)}
-                            aria-label="Satiri sec"
+                            aria-label="Satırı seç"
                           />
                         </td>
                       ) : null}

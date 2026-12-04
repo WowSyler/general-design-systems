@@ -105,13 +105,13 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
     const summary =
       series.length > 0 && categories.length > 0
         ? `Yiginlanmis cubuk grafik (${
-            isPercent ? "yuzde yigin" : "mutlak deger"
+            isPercent ? "yüzde yığın" : "mutlak değer"
           }). Seriler: ${series
             .map((s) => s.label)
             .join(", ")}. ${categories
             .map((c, i) => `${c} toplam ${Math.round(totals[i] ?? 0)}`)
             .join("; ")}.`
-        : "Yiginlanmis cubuk grafik: veri yok";
+        : "Yığınlanmış çubuk grafik: veri yok";
 
     return (
       <div
@@ -124,7 +124,7 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
         <div className="flex gap-2">
           {showAxis ? (
             <div
-              className="flex w-10 shrink-0 flex-col justify-between py-0 text-right text-[10px] tabular-nums text-muted-foreground"
+              className="flex w-10 shrink-0 flex-col justify-between py-0 text-end text-[10px] tabular-nums text-muted-foreground"
               style={{ height }}
               aria-hidden="true"
             >
@@ -205,7 +205,7 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
                     return (
                       <div key={colIndex} className="relative min-w-0 flex-1">
                         <span
-                          className="absolute left-1/2 -translate-x-1/2 -translate-y-1 whitespace-nowrap text-[11px] font-semibold tabular-nums text-foreground"
+                          className="absolute left-1/2 -translate-x-1/2 -translate-y-1 whitespace-nowrap text-2xs font-semibold tabular-nums text-foreground"
                           style={{ bottom: `${bottom}%` }}
                         >
                           {Math.round(totals[colIndex] ?? 0).toLocaleString(

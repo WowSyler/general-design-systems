@@ -22,12 +22,12 @@ const numberFieldVariants = cva(
     variants: {
       size: {
         sm: "h-8 text-xs pointer-coarse:h-[2.875rem]",
-        default: "h-9 text-sm pointer-coarse:h-[2.875rem]",
+        md: "h-9 text-sm pointer-coarse:h-[2.875rem]",
         lg: "h-11 text-base pointer-coarse:h-[2.875rem]",
       },
     },
     defaultVariants: {
-      size: "default",
+      size: "md",
     },
   }
 );

@@ -14,7 +14,7 @@ import { Check, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "@/components/ui/button";
 
-type ActionButtonSize = "sm" | "default" | "lg" | "xl";
+type ActionButtonSize = "sm" | "md" | "lg" | "xl";
 type ActionButtonShape = "default" | "pill";
 type ActionButtonStatus = "idle" | "loading" | "success" | "error";
 
@@ -58,7 +58,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
   (
     {
       variant,
-      size = "default",
+      size = "md",
       shape = "default",
       fullWidth = false,
       loading = false,
@@ -111,7 +111,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
     };
 
     const isXl = size === "xl";
-    const buttonSize = isXl ? "default" : size;
+    const buttonSize = isXl ? "md" : size;
 
     let content: React.ReactNode;
     let announce: string | null = null;

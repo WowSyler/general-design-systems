@@ -25,4 +25,11 @@ describe("cn()", () => {
     expect(cn("ms-2", "ms-4")).toBe("ms-4");
     expect(cn("ps-2 pe-2", "ps-4")).toBe("pe-2 ps-4");
   });
+
+  it("preset ölçekleri: text-2xs boyuttur (rengi silmez), semantik z katmanları birleşir", () => {
+    expect(cn("text-2xs text-muted-foreground")).toBe("text-2xs text-muted-foreground");
+    expect(cn("text-sm", "text-2xs")).toBe("text-2xs");
+    expect(cn("z-popover", "z-10")).toBe("z-10");
+    expect(cn("z-50", "z-modal")).toBe("z-modal");
+  });
 });

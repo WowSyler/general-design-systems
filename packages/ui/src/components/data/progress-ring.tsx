@@ -46,7 +46,7 @@ const ProgressRing = React.forwardRef<HTMLDivElement, ProgressRingProps>(
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={clamped}
-        aria-label={typeof label === "string" ? label : `Ilerleme: %${Math.round(clamped)}`}
+        aria-label={typeof label === "string" ? label : `İlerleme: %${Math.round(clamped)}`}
         className={cn("relative inline-flex items-center justify-center", className)}
         style={{ width: size, height: size }}
         {...props}

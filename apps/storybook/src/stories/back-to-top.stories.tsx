@@ -81,9 +81,9 @@ export const Boyutlar: Story = {
   render: () => (
     <div className="relative min-h-[200px] rounded-xl border border-border bg-card p-6">
       <p className="text-sm text-muted-foreground">
-        Fisly aylık gider dökümü — sm / default / lg boyutları.
+        Fisly aylık gider dökümü — sm / md / lg boyutları.
       </p>
-      {(["sm", "default", "lg"] as const).map((size, index) => (
+      {(["sm", "md", "lg"] as const).map((size, index) => (
         <BackToTop
           key={size}
           forceVisible

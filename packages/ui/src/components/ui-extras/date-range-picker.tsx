@@ -40,21 +40,21 @@ export interface DateRangePreset {
 /** Bugun'e gore hesaplanan varsayilan kisayollar (rapor ve deploy filtreleri icin). */
 export const dateRangePickerPresets: DateRangePreset[] = [
   {
-    label: "Bugun",
+    label: "Bugün",
     getRange: () => {
       const today = startOfDay(new Date());
       return { from: today, to: today };
     },
   },
   {
-    label: "Son 7 gun",
+    label: "Son 7 gün",
     getRange: () => ({
       from: startOfDay(subDays(new Date(), 6)),
       to: startOfDay(new Date()),
     }),
   },
   {
-    label: "Son 30 gun",
+    label: "Son 30 gün",
     getRange: () => ({
       from: startOfDay(subDays(new Date(), 29)),
       to: startOfDay(new Date()),
@@ -68,7 +68,7 @@ export const dateRangePickerPresets: DateRangePreset[] = [
     }),
   },
   {
-    label: "Gecen ay",
+    label: "Geçen ay",
     getRange: () => {
       const previous = subMonths(new Date(), 1);
       return { from: startOfMonth(previous), to: endOfMonth(previous) };
@@ -113,7 +113,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
       defaultValue,
       onValueChange,
       presets = dateRangePickerPresets,
-      placeholder = "Tarih araligi secin",
+      placeholder = "Tarih aralığı seçin",
       numberOfMonths = 2,
       formatString = "d MMM yyyy",
       locale = tr,
@@ -159,7 +159,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
             ref={ref}
             variant="outline"
             disabled={disabled}
-            aria-label={hasValue ? `Secili aralik: ${label}` : placeholder}
+            aria-label={hasValue ? `Seçili aralık: ${label}` : placeholder}
             className={cn(
               "h-11 w-full sm:w-auto sm:min-w-60 justify-start gap-2 font-normal tabular-nums",
               !hasValue && "text-muted-foreground",
@@ -178,7 +178,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
             {presets.length > 0 ? (
               <div className="flex flex-col gap-1 border-b border-border/60 p-2 sm:w-40 sm:border-b-0 sm:border-e">
                 <p className="px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">
-                  Hizli secim
+                  Hızlı seçim
                 </p>
                 {presets.map((preset) => {
                   const presetRange = preset.getRange();
@@ -212,8 +212,8 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
               <div className="flex items-center justify-between gap-2 p-2">
                 <span className="ps-1 text-xs text-muted-foreground tabular-nums">
                   {dayCount > 0
-                    ? `${dayCount} gun secili`
-                    : "Aralik secilmedi"}
+                    ? `${dayCount} gün seçili`
+                    : "Aralık seçilmedi"}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <Button

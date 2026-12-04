@@ -86,7 +86,7 @@ function DeploymentRowStatusDot({ status }: { status: DeploymentRowStatus }) {
       {meta.pulse ? (
         <span
           className={cn(
-            "absolute inline-flex size-full animate-ping rounded-full opacity-75",
+            "absolute inline-flex size-full motion-safe:animate-ping rounded-full opacity-75",
             meta.dot
           )}
           aria-hidden="true"
@@ -172,7 +172,7 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                "shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
+                "shrink-0 rounded-md px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide",
                 env.className
               )}
             >

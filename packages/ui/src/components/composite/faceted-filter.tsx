@@ -67,8 +67,8 @@ const FacetedFilter = React.forwardRef<HTMLButtonElement, FacetedFilterProps>(
       defaultSelected = [],
       onSelectedChange,
       searchPlaceholder = "Ara…",
-      emptyMessage = "Sonuc bulunamadi.",
-      clearLabel = "Secilenleri temizle",
+      emptyMessage = "Sonuç bulunamadı.",
+      clearLabel = "Seçilenleri temizle",
       maxBadges = 2,
       defaultOpen = false,
       disabled,
@@ -113,7 +113,7 @@ const FacetedFilter = React.forwardRef<HTMLButtonElement, FacetedFilterProps>(
             aria-expanded={open}
             aria-label={
               selectedCount > 0
-                ? `${title}: ${selectedCount} secili`
+                ? `${title}: ${selectedCount} seçili`
                 : `${title} filtresi`
             }
             className={cn("h-9 border-dashed", className)}

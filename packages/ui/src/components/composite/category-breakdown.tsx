@@ -46,9 +46,9 @@ function resolveColorIndex(item: CategoryBreakdownItem, index: number): ChartCol
 function describeItems(items: CategoryBreakdownItem[]): string {
   const parts = items.map((item, index) => {
     const label = typeof item.label === "string" ? item.label : `Kategori ${index + 1}`;
-    return `${label} yuzde ${Math.round(item.percent)}`;
+    return `${label} yüzde ${Math.round(item.percent)}`;
   });
-  return `Kategori dagilimi: ${parts.join(", ")}`;
+  return `Kategori dağılımı: ${parts.join(", ")}`;
 }
 
 const CategoryBreakdown = React.forwardRef<HTMLDivElement, CategoryBreakdownProps>(

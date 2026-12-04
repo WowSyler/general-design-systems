@@ -170,7 +170,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
             <div className="text-xs text-muted-foreground">{merchantMeta}</div>
           ) : null}
           {documentNo || date ? (
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-2xs text-muted-foreground">
               {documentNo ? <span>No: {documentNo}</span> : null}
               {documentNo && date ? (
                 <span aria-hidden="true">·</span>
@@ -199,7 +199,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
                   {item.name}
                 </span>
                 {item.note ? (
-                  <span className="mt-0.5 block text-[11px] font-sans text-muted-foreground">
+                  <span className="mt-0.5 block text-2xs font-sans text-muted-foreground">
                     {item.note}
                   </span>
                 ) : null}

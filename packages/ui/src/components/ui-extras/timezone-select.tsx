@@ -64,22 +64,22 @@ export interface TimezoneSelectProps {
 export const timezoneSelectPresets: TimezoneSelectOption[] = [
   { value: "Pacific/Honolulu", label: "Honolulu", description: "ABD, Hawaii" },
   { value: "America/Los_Angeles", label: "Los Angeles", description: "ABD, Pasifik" },
-  { value: "America/Chicago", label: "Sikago", description: "ABD, Merkez" },
-  { value: "America/New_York", label: "New York", description: "ABD, Dogu" },
+  { value: "America/Chicago", label: "Şikago", description: "ABD, Merkez" },
+  { value: "America/New_York", label: "New York", description: "ABD, Doğu" },
   { value: "America/Sao_Paulo", label: "Sao Paulo", description: "Brezilya" },
-  { value: "Europe/London", label: "Londra", description: "Birlesik Krallik" },
+  { value: "Europe/London", label: "Londra", description: "Birleşik Krallık" },
   { value: "Europe/Paris", label: "Paris", description: "Fransa" },
   { value: "Europe/Berlin", label: "Berlin", description: "Almanya" },
-  { value: "Europe/Istanbul", label: "Istanbul", description: "Turkiye" },
+  { value: "Europe/Istanbul", label: "İstanbul", description: "Türkiye" },
   { value: "Europe/Moscow", label: "Moskova", description: "Rusya" },
   { value: "Asia/Dubai", label: "Dubai", description: "BAE" },
   { value: "Asia/Kolkata", label: "Yeni Delhi", description: "Hindistan" },
-  { value: "Asia/Shanghai", label: "Sanghay", description: "Cin" },
+  { value: "Asia/Shanghai", label: "Şanghay", description: "Çin" },
   { value: "Asia/Tokyo", label: "Tokyo", description: "Japonya" },
   { value: "Asia/Singapore", label: "Singapur", description: "Singapur" },
   { value: "Australia/Sydney", label: "Sidney", description: "Avustralya" },
   { value: "Pacific/Auckland", label: "Auckland", description: "Yeni Zelanda" },
-  { value: "UTC", label: "UTC", description: "Koordinatli Evrensel Zaman" },
+  { value: "UTC", label: "UTC", description: "Koordinatlı Evrensel Zaman" },
 ];
 
 /** Tarayicinin cozumlenmis saat dilimini dondurur; erisilemezse "UTC". */
@@ -168,9 +168,9 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
       value,
       defaultValue,
       onValueChange,
-      placeholder = "Saat dilimi secin...",
-      searchPlaceholder = "Sehir veya bolge ara...",
-      emptyMessage = "Saat dilimi bulunamadi.",
+      placeholder = "Saat dilimi seçin...",
+      searchPlaceholder = "Şehir veya bölge ara...",
+      emptyMessage = "Saat dilimi bulunamadı.",
       defaultOpen = false,
       disabled,
       liveClock = true,
@@ -229,7 +229,7 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            aria-label="Saat dilimi secici"
+            aria-label="Saat dilimi seçici"
             disabled={disabled}
             className={cn(
               "h-11 w-full justify-between font-normal",

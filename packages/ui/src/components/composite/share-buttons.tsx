@@ -27,7 +27,7 @@ const shareButtonVariants = cva(
     variants: {
       size: {
         sm: "text-xs [&_svg]:size-3.5",
-        default: "text-sm [&_svg]:size-4",
+        md: "text-sm [&_svg]:size-4",
         lg: "text-sm [&_svg]:size-[1.125rem]",
       },
       shape: {
@@ -41,13 +41,13 @@ const shareButtonVariants = cva(
     },
     compoundVariants: [
       { labeled: false, size: "sm", class: "size-8" },
-      { labeled: false, size: "default", class: "size-9" },
+      { labeled: false, size: "md", class: "size-9" },
       { labeled: false, size: "lg", class: "size-11" },
       { labeled: true, size: "sm", class: "h-8 px-3" },
-      { labeled: true, size: "default", class: "h-9 px-4" },
+      { labeled: true, size: "md", class: "h-9 px-4" },
       { labeled: true, size: "lg", class: "h-11 px-5" },
     ],
-    defaultVariants: { size: "default", shape: "rounded", labeled: false },
+    defaultVariants: { size: "md", shape: "rounded", labeled: false },
   }
 );
 
@@ -91,14 +91,14 @@ interface PlatformDef {
 const platformDefs: Record<Exclude<ShareButtonsPlatform, "copy">, PlatformDef> = {
   whatsapp: {
     label: "WhatsApp",
-    ariaLabel: "WhatsApp'ta paylas",
+    ariaLabel: "WhatsApp'ta paylaş",
     icon: <WhatsAppLogo />,
     buildHref: ({ url, text }) =>
       `https://wa.me/?text=${encodeURIComponent(text ? `${text} ${url}` : url)}`,
   },
   x: {
     label: "X",
-    ariaLabel: "X'te paylas",
+    ariaLabel: "X'te paylaş",
     icon: <XLogo />,
     buildHref: ({ url, text }) =>
       `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}${
@@ -107,17 +107,17 @@ const platformDefs: Record<Exclude<ShareButtonsPlatform, "copy">, PlatformDef> =
   },
   facebook: {
     label: "Facebook",
-    ariaLabel: "Facebook'ta paylas",
+    ariaLabel: "Facebook'ta paylaş",
     icon: <FacebookLogo />,
     buildHref: ({ url }) =>
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
   },
   email: {
     label: "E-posta",
-    ariaLabel: "E-posta ile paylas",
+    ariaLabel: "E-posta ile paylaş",
     icon: <Mail aria-hidden="true" />,
     buildHref: ({ url, text, emailSubject }) =>
-      `mailto:?subject=${encodeURIComponent(emailSubject ?? text ?? "Bir baglanti paylasildi")}&body=${encodeURIComponent(
+      `mailto:?subject=${encodeURIComponent(emailSubject ?? text ?? "Bir bağlantı paylaşıldı")}&body=${encodeURIComponent(
         text ? `${text}\n\n${url}` : url
       )}`,
   },
@@ -135,7 +135,7 @@ export interface ShareButtonsProps
   platforms?: ShareButtonsPlatform[];
   /** Ikon yaninda metin etiketi gosterir. Varsayilan false (icon-only). */
   showLabels?: boolean;
-  /** Buton boyutu. Varsayilan "default". */
+  /** Buton boyutu. Varsayılan "md". */
   size?: ShareButtonsSize;
   /** Buton kose yaricapi. Varsayilan "rounded". */
   shape?: ShareButtonsShape;
@@ -167,10 +167,10 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
       emailSubject,
       platforms = defaultOrder,
       showLabels = false,
-      size = "default",
+      size = "md",
       shape = "rounded",
       showHeading = true,
-      heading = "Paylas",
+      heading = "Paylaş",
       newTab = true,
       onCopyLink,
       onShare,
@@ -215,14 +215,14 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
                   key="copy"
                   type="button"
                   onClick={handleCopy}
-                  title="Baglantiyi kopyala"
-                  aria-label={showLabels ? undefined : "Baglantiyi kopyala"}
+                  title="Bağlantıyı kopyala"
+                  aria-label={showLabels ? undefined : "Bağlantıyı kopyala"}
                   className={cn(
                     shareButtonVariants({ size, shape, labeled: showLabels })
                   )}
                 >
                   <Copy aria-hidden="true" />
-                  {showLabels ? <span>Baglantiyi kopyala</span> : null}
+                  {showLabels ? <span>Bağlantıyı kopyala</span> : null}
                 </button>
               );
             }

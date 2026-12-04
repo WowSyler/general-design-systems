@@ -46,7 +46,7 @@ export type MemberRoleRowStatus = "active" | "invited";
 
 /** Varsayilan RBAC rolleri (DeployLens ekip yonetimi). */
 const DEFAULT_ROLES: MemberRoleRowRole[] = [
-  { value: "owner", label: "Sahip", description: "Tam yetki ve faturalandirma" },
+  { value: "owner", label: "Sahip", description: "Tam yetki ve faturalandırma" },
   { value: "admin", label: "Yönetici", description: "Üyeleri ve dağıtımları yönetir" },
   { value: "member", label: "Üye", description: "Dağıtım yapar ve ortamları düzenler" },
   { value: "viewer", label: "İzleyici", description: "Yalnızca görüntüleme erişimi" },

@@ -138,7 +138,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>(
     const valueCenterY = span === 270 ? cy : cy - r * 0.34;
     const rangeFontSize = Math.max(10, Math.round(size * 0.055));
 
-    const summary = `Gosterge: ${clampedValue}${unit ? ` ${unit}` : ""}${
+    const summary = `Gösterge: ${clampedValue}${unit ? ` ${unit}` : ""}${
       typeof label === "string" ? `, ${label}` : ""
     }. Aralik ${min} ile ${max} arasi.`;
 

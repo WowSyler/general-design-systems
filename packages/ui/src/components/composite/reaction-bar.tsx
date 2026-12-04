@@ -7,7 +7,7 @@
  * durumda vurgulanir. Opsiyonel "tepki ekle" popover'i ile hazir tepki
  * setinden yeni bir tepki secilebilir.
  *
- * Kontrollu (value + onChange) ya da kontrolsuz (defaultValue) kullanilir.
+ * Kontrollu (value + onValueChange) ya da kontrolsuz (defaultValue) kullanilir.
  * Sayac modeli: item.count = "sizin disinizdaki" tepki sayisidir; kullanici
  * bir tepkiyi acinca goruntulenen sayac +1 artar, kapatinca eski degerine
  * doner. Boylece prop mutasyonu olmadan canli artis/azalis saglanir.
@@ -75,7 +75,7 @@ export interface ReactionBarProps
   /** Kontrolsuz baslangic secimi. */
   defaultValue?: string[];
   /** Secim degisince calisir; ikinci arg degisen tepkinin kimligidir. */
-  onChange?: (value: string[], toggledId: string) => void;
+  onValueChange?: (value: string[], toggledId: string) => void;
   /** true ise ayni anda birden fazla tepki secilebilir (varsayilan). */
   allowMultiple?: boolean;
   /** "Tepki ekle" popover'inda sunulacak hazir tepkiler; verilirse + dugmesi cikar. */
@@ -96,7 +96,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
       reactions,
       value,
       defaultValue,
-      onChange,
+      onValueChange,
       allowMultiple = true,
       addOptions,
       onAddReaction,
@@ -128,7 +128,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
 
     const setSelection = (next: string[], toggledId: string) => {
       if (!isControlled) setInternalValue(next);
-      onChange?.(next, toggledId);
+      onValueChange?.(next, toggledId);
     };
 
     const toggle = (id: string) => {

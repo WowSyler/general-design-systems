@@ -70,7 +70,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
       sortOptions,
       sortValue,
       onSortChange,
-      sortLabel = "Sirala",
+      sortLabel = "Sırala",
       view,
       onViewChange,
       className,
@@ -104,7 +104,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
       <div
         ref={ref}
         role="toolbar"
-        aria-label="Liste araclari"
+        aria-label="Liste araçları"
         aria-orientation="horizontal"
         className={cn(
           "flex flex-col gap-3 sm:flex-row sm:items-center",
@@ -130,7 +130,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
             <button
               type="button"
               onClick={() => handleSearch("")}
-              aria-label="Aramayi temizle"
+              aria-label="Aramayı temizle"
               className="absolute end-1 top-1/2 flex size-8 touch-hitbox -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-3.5" aria-hidden="true" />
@@ -173,7 +173,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
                   variant="outline"
                   className="shrink-0"
                   aria-label={
-                    activeSort ? `Sirala: ${activeSort.label}` : sortLabel
+                    activeSort ? `Sırala: ${activeSort.label}` : sortLabel
                   }
                 >
                   <ArrowUpDown aria-hidden="true" />
@@ -205,12 +205,12 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
           {showView ? (
             <div
               role="group"
-              aria-label="Gorunum degistir"
+              aria-label="Görünüm değiştir"
               className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted p-1"
             >
               <button
                 type="button"
-                aria-label="Grid gorunum"
+                aria-label="Grid görünüm"
                 aria-pressed={view === "grid"}
                 onClick={() => onViewChange?.("grid")}
                 className={viewButtonClasses(view === "grid")}
@@ -219,7 +219,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
               </button>
               <button
                 type="button"
-                aria-label="Liste gorunum"
+                aria-label="Liste görünüm"
                 aria-pressed={view === "list"}
                 onClick={() => onViewChange?.("list")}
                 className={viewButtonClasses(view === "list")}

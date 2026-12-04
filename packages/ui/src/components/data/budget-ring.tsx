@@ -82,9 +82,9 @@ const BudgetRing = React.forwardRef<HTMLDivElement, BudgetRingProps>(
     const centerCaption = overspent ? "asildi" : "kalan";
 
     const summary = `${
-      typeof label === "string" ? `${label} butcesi: ` : "Butce: "
+      typeof label === "string" ? `${label} bütçesi: ` : "Bütçe: "
     }${spentText} / ${limitText} harcandi, yuzde ${percent}. ${
-      overspent ? `${remainingText} asildi` : `${remainingText} kaldi`
+      overspent ? `${remainingText} aşıldı` : `${remainingText} kaldı`
     }.`;
 
     return (
@@ -143,7 +143,7 @@ const BudgetRing = React.forwardRef<HTMLDivElement, BudgetRingProps>(
             >
               {overspent ? `-${remainingText}` : remainingText}
             </span>
-            <span className="mt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="mt-1.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
               {centerCaption}
             </span>
           </div>

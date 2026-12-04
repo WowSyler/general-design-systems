@@ -2,11 +2,14 @@
  * ColorSwatches — Renk yuvası seçici.
  * Ürün verisi olan renkleri (hex) yuvarlak yuvalar halinde sunar;
  * seçili yuvada ring vurgusu ve zıt renkli Check işareti gösterir.
+ * Çoklu seçimdir: kontrollü (`value`) veya kontrolsüz (`defaultValue`)
+ * çalışır; `onValueChange` güncel seçili değer dizisini alır.
  */
 import * as React from "react";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useControllableState } from "@/hooks/use-controllable-state";
 
 export interface ColorSwatchItem {
   /** Hex renk değeri — ürün verisidir, tema tokenı değildir. */
@@ -15,10 +18,14 @@ export interface ColorSwatchItem {
 }
 
 export interface ColorSwatchesProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onToggle"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   colors: ColorSwatchItem[];
-  selected?: string[];
-  onToggle?: (value: string) => void;
+  /** Seçili renk değerleri (kontrollü). */
+  value?: string[];
+  /** Başlangıçta seçili renk değerleri (kontrolsüz). */
+  defaultValue?: string[];
+  /** Seçim değiştiğinde güncel seçili değer dizisiyle çağrılır. */
+  onValueChange?: (value: string[]) => void;
   size?: "sm" | "md";
 }
 
@@ -54,45 +61,66 @@ function contrastColor(hex: string): string {
 
 const ColorSwatches = React.forwardRef<HTMLDivElement, ColorSwatchesProps>(
   (
-    { colors, selected = [], onToggle, size = "md", className, ...props },
+    {
+      colors,
+      value: valueProp,
+      defaultValue,
+      onValueChange,
+      size = "md",
+      className,
+      ...props
+    },
     ref
-  ) => (
-    <div
-      ref={ref}
-      role="group"
-      aria-label="Renk seçimi"
-      className={cn("flex flex-wrap items-center gap-2", className)}
-      {...props}
-    >
-      {colors.map((color) => {
-        const isSelected = selected.includes(color.value);
-        return (
-          <button
-            key={color.value}
-            type="button"
-            aria-pressed={isSelected}
-            aria-label={color.label}
-            title={color.label}
-            onClick={() => onToggle?.(color.value)}
-            className={cn(
-              "flex items-center justify-center rounded-full border pointer-coarse:min-h-11 pointer-coarse:min-w-11 border-border/50 transition-all duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              sizeClasses[size],
-              isSelected && "ring-2 ring-ring ring-offset-2 ring-offset-background"
-            )}
-            style={{ backgroundColor: color.value }}
-          >
-            {isSelected ? (
-              <Check
-                className={cn(iconSizeClasses[size], "drop-shadow-sm")}
-                style={{ color: contrastColor(color.value) }}
-                aria-hidden="true"
-              />
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
-  )
+  ) => {
+    const [selected, setSelected] = useControllableState<string[]>({
+      value: valueProp,
+      defaultValue: defaultValue ?? [],
+      onValueChange,
+    });
+    const toggle = (value: string) =>
+      setSelected((prev) =>
+        prev.includes(value)
+          ? prev.filter((v) => v !== value)
+          : [...prev, value]
+      );
+    return (
+      <div
+        ref={ref}
+        role="group"
+        aria-label="Renk seçimi"
+        className={cn("flex flex-wrap items-center gap-2", className)}
+        {...props}
+      >
+        {colors.map((color) => {
+          const isSelected = selected.includes(color.value);
+          return (
+            <button
+              key={color.value}
+              type="button"
+              aria-pressed={isSelected}
+              aria-label={color.label}
+              title={color.label}
+              onClick={() => toggle(color.value)}
+              className={cn(
+                "flex items-center justify-center rounded-full border pointer-coarse:min-h-11 pointer-coarse:min-w-11 border-border/50 transition-all duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                sizeClasses[size],
+                isSelected && "ring-2 ring-ring ring-offset-2 ring-offset-background"
+              )}
+              style={{ backgroundColor: color.value }}
+            >
+              {isSelected ? (
+                <Check
+                  className={cn(iconSizeClasses[size], "drop-shadow-sm")}
+                  style={{ color: contrastColor(color.value) }}
+                  aria-hidden="true"
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 );
 ColorSwatches.displayName = "ColorSwatches";
 

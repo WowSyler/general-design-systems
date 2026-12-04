@@ -90,7 +90,7 @@ export const KayitliKonumdanBaslar: Story = {
       defaultPoint={{ x: 68, y: 46 }}
       defaultAddress="Bağdat Caddesi No:210, Suadiye"
       confirmLabel="Bu konumu kullan"
-      onChange={(value) => console.log("Konum güncellendi:", value)}
+      onValueChange={(value) => console.log("Konum güncellendi:", value)}
       onConfirm={(value) => console.log("Onaylanan konum:", value)}
     />
   ),

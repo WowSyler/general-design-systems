@@ -53,7 +53,7 @@ const ActiveFilterChips = React.forwardRef<
       onClearAll,
       resultCount,
       resultNoun = "sonuc",
-      clearAllLabel = "Tumunu temizle",
+      clearAllLabel = "Tümünü temizle",
       ariaLabel = "Aktif filtreler",
       emptyMessage,
       className,
@@ -125,7 +125,7 @@ const ActiveFilterChips = React.forwardRef<
                     <button
                       type="button"
                       onClick={() => onRemove(filter.id)}
-                      aria-label={`${filter.label} filtresini kaldir`}
+                      aria-label={`${filter.label} filtresini kaldır`}
                       className="ms-0.5 inline-flex size-5 shrink-0 touch-hitbox items-center justify-center rounded-full text-muted-foreground transition-all duration-200 hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.9]"
                     >
                       <X className="size-3.5" aria-hidden="true" />

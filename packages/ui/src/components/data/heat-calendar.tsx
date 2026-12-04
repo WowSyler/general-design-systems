@@ -45,7 +45,7 @@ const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
     }
 
     const activeDays = cells.filter((level) => level > 0).length;
-    const summary = `${label ?? "Yogunluk takvimi"}: ${columns.length} hafta, ${
+    const summary = `${label ?? "Yoğunluk takvimi"}: ${columns.length} hafta, ${
       cells.length
     } gun, ${activeDays} aktif gun`;
 

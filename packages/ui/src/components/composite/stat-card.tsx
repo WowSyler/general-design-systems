@@ -36,7 +36,7 @@ const trendIcons: Record<StatCardTrend, React.ReactNode> = {
 const trendText: Record<StatCardTrend, string> = {
   up: "artis",
   down: "dusus",
-  neutral: "degisim yok",
+  neutral: "değişim yok",
 };
 
 const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(

@@ -10,13 +10,16 @@ import { Minus, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useControllableState } from "@/hooks/use-controllable-state";
 
 export interface QuantityStepperProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
-  /** Guncel adet. */
-  value: number;
-  /** Adet degistiginde cagrilir. */
-  onValueChange: (value: number) => void;
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
+  /** Güncel adet (kontrollü). */
+  value?: number;
+  /** Başlangıç adedi (kontrolsüz); verilmezse `min`. */
+  defaultValue?: number;
+  /** Adet değiştiğinde çağrılır. */
+  onValueChange?: (value: number) => void;
   /** Alt sinir. */
   min?: number;
   /** Ust sinir. */
@@ -30,9 +33,23 @@ export const QuantityStepper = React.forwardRef<
   QuantityStepperProps
 >(
   (
-    { value, onValueChange, min = 1, max, disabled = false, className, ...props },
+    {
+      value: valueProp,
+      defaultValue,
+      onValueChange,
+      min = 1,
+      max,
+      disabled = false,
+      className,
+      ...props
+    },
     ref,
   ) => {
+    const [value, setValue] = useControllableState({
+      value: valueProp,
+      defaultValue: defaultValue ?? min,
+      onValueChange,
+    });
     const canDecrement = !disabled && value > min;
     const canIncrement = !disabled && (max === undefined || value < max);
 
@@ -50,7 +67,7 @@ export const QuantityStepper = React.forwardRef<
           className="h-9 w-9"
           aria-label="Azalt"
           disabled={!canDecrement}
-          onClick={() => onValueChange(Math.max(value - 1, min))}
+          onClick={() => setValue(Math.max(value - 1, min))}
         >
           <Minus aria-hidden="true" />
         </Button>
@@ -68,7 +85,7 @@ export const QuantityStepper = React.forwardRef<
           aria-label="Artır"
           disabled={!canIncrement}
           onClick={() =>
-            onValueChange(max === undefined ? value + 1 : Math.min(value + 1, max))
+            setValue(max === undefined ? value + 1 : Math.min(value + 1, max))
           }
         >
           <Plus aria-hidden="true" />

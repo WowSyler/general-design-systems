@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 const bulkActionBarVariants = cva(
-  "z-30 mx-auto flex w-full max-w-3xl flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/95 px-3 py-2.5 text-card-foreground shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/80 animate-fade-up",
+  "z-sticky mx-auto flex w-full max-w-3xl flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/95 px-3 py-2.5 text-card-foreground shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/80 animate-fade-up",
   {
     variants: {
       position: {
@@ -68,8 +68,8 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
       count,
       actions = [],
       onClearSelection,
-      countLabel = (n) => `${n} secildi`,
-      clearLabel = "Secimi temizle",
+      countLabel = (n) => `${n} seçildi`,
+      clearLabel = "Seçimi temizle",
       forceVisible = false,
       position,
       tone,
@@ -95,7 +95,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
       <div
         ref={ref}
         role="region"
-        aria-label="Toplu islem cubugu"
+        aria-label="Toplu işlem çubuğu"
         className={cn(bulkActionBarVariants({ position, tone }), className)}
         {...props}
       >

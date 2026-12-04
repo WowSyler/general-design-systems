@@ -171,7 +171,7 @@ const ProductMatchCard = React.forwardRef<HTMLDivElement, ProductMatchCardProps>
 
           <div className="min-w-0 flex-1 space-y-0.5">
             {brand ? (
-              <div className="truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="truncate text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                 {brand}
               </div>
             ) : null}
@@ -235,7 +235,7 @@ const ProductMatchCard = React.forwardRef<HTMLDivElement, ProductMatchCardProps>
         </div>
 
         {tone.label ? (
-          <div className={cn("-mt-1 text-end text-[11px] font-semibold", tone.text)}>
+          <div className={cn("-mt-1 text-end text-2xs font-semibold", tone.text)}>
             {tone.label}
           </div>
         ) : null}

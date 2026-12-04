@@ -210,7 +210,7 @@ const RecurringBillItem = React.forwardRef<HTMLDivElement, RecurringBillItemProp
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-foreground">{name}</span>
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">
               {periodText[period]}
             </span>
           </div>

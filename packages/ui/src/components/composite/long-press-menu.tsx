@@ -372,13 +372,13 @@ const LongPressMenu = React.forwardRef<HTMLDivElement, LongPressMenuProps>(
           {pressing ? (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-ring/50 animate-[pulse_600ms_ease-in-out_infinite]"
+              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-ring/50 motion-safe:animate-[pulse_600ms_ease-in-out_infinite]"
             />
           ) : null}
         </div>
 
         {open ? (
-          <div className="fixed inset-0 z-50" role="presentation">
+          <div className="fixed inset-0 z-popover" role="presentation">
             {/* Disari-tik/scrim katmani. */}
             <div
               className={cn(

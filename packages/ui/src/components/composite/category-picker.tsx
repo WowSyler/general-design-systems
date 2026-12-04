@@ -6,13 +6,16 @@
  * gosterir. Opsiyonel arama kutusu etikete gore filtreler; opsiyonel
  * "+ Yeni kategori" karosu yeni kategori olusturmayi tetikler.
  * Grid role="radiogroup", her karo role="radio" olarak isaretlenir.
- * value + onValueChange ile kontrollu kullanilir.
+ * value + onValueChange ile kontrollu ya da defaultValue ile kontrolsuz kullanilir.
+ * Klavye: ok tuslari / Home / End ile gezinip secer (roving tabindex).
  */
 import * as React from "react";
 import { Check, Plus, Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useControllableState } from "@/hooks/use-controllable-state";
+import { useRadioGroupNavigation } from "@/hooks/use-radio-group-navigation";
 
 /** Tonlu ikon karosu icin grafik renk tonu (1-5). */
 export type CategoryPickerTone = 1 | 2 | 3 | 4 | 5;
@@ -101,11 +104,13 @@ const CategoryPickerItem = React.forwardRef<HTMLButtonElement, CategoryPickerIte
 CategoryPickerItem.displayName = "CategoryPickerItem";
 
 export interface CategoryPickerProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Gosterilecek kategoriler. */
   options: CategoryPickerOption[];
-  /** Secili kategori degeri. */
+  /** Secili kategori degeri (kontrollu). */
   value?: string;
+  /** Baslangicta secili kategori (kontrolsuz). */
+  defaultValue?: string;
   /** Secim degistiginde cagrilir. */
   onValueChange?: (value: string) => void;
   /** Genis ekranda sutun sayisi (mobilde daralir). */
@@ -142,7 +147,8 @@ const CategoryPicker = React.forwardRef<HTMLDivElement, CategoryPickerProps>(
   (
     {
       options,
-      value,
+      value: valueProp,
+      defaultValue,
       onValueChange,
       columns = 4,
       searchable = false,
@@ -164,6 +170,16 @@ const CategoryPicker = React.forwardRef<HTMLDivElement, CategoryPickerProps>(
             optionSearchText(option).toLocaleLowerCase("tr-TR").includes(trimmed),
           )
         : options;
+    const [value, setValue] = useControllableState<string | undefined>({
+      value: valueProp,
+      defaultValue,
+      onValueChange: onValueChange as ((next: string | undefined) => void) | undefined,
+    });
+    const { getItemProps } = useRadioGroupNavigation({
+      items: filtered,
+      value,
+      onSelect: setValue,
+    });
 
     return (
       <div ref={ref} className={cn("space-y-3", className)} {...props}>
@@ -193,12 +209,13 @@ const CategoryPicker = React.forwardRef<HTMLDivElement, CategoryPickerProps>(
             {filtered.map((option, index) => (
               <CategoryPickerItem
                 key={option.value}
+                {...getItemProps(index)}
                 icon={option.icon}
                 label={option.label}
                 tone={option.tone ?? (((index % 5) + 1) as CategoryPickerTone)}
                 selected={option.value === value}
                 disabled={option.disabled}
-                onClick={() => onValueChange?.(option.value)}
+                onClick={() => setValue(option.value)}
               />
             ))}
             {onAddCategory ? (

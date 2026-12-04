@@ -13,6 +13,9 @@ import { ChevronRight } from "lucide-react";
 
 import { cn, logicalArrowKey } from "@/lib/utils";
 
+/** Popover katmani (token `zIndex.popover`); dialog (300) ustunde, toast/tooltip altinda kalir. */
+const POPOVER_Z_INDEX = 400;
+
 /** Tiklanabilir menu ogesi. */
 export interface ContextMenuAction {
   icon?: React.ReactNode;
@@ -243,6 +246,7 @@ function ContextMenuPanel({
               className={cn(
                 "relative flex w-full cursor-default select-none items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm pointer-coarse:min-h-11 outline-none transition-colors",
                 "focus:bg-accent focus:text-accent-foreground",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 "disabled:pointer-events-none disabled:opacity-50",
                 "[&_svg]:size-4 [&_svg]:shrink-0",
                 entry.destructive &&
@@ -343,7 +347,7 @@ function ContextMenuPopup({
   return (
     <div
       ref={ref}
-      style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 50 }}
+      style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: POPOVER_Z_INDEX }}
       className="animate-in fade-in-0 zoom-in-95 duration-150"
       onContextMenu={(event) => {
         event.preventDefault();

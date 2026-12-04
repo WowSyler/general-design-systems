@@ -184,7 +184,7 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
       >
         {/* Sol: tarih / saat blogu */}
         <div className={cn(dateBlockVariants({ status }))} aria-hidden="true">
-          <span className="text-[11px] font-medium uppercase tracking-wide opacity-80">
+          <span className="text-2xs font-medium uppercase tracking-wide opacity-80">
             {weekday}
           </span>
           <span className="text-2xl font-bold leading-none tabular-nums">

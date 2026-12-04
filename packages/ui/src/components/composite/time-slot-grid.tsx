@@ -6,6 +6,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useControllableState } from "@/hooks/use-controllable-state";
 
 export interface TimeSlot {
   id: string;
@@ -14,11 +15,13 @@ export interface TimeSlot {
 }
 
 export interface TimeSlotGridProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Gosterilecek saat dilimleri. */
   slots: TimeSlot[];
-  /** Secili slot id'si. */
+  /** Secili slot id'si (kontrollu). */
   value?: string;
+  /** Baslangicta secili slot id'si (kontrolsuz). */
+  defaultValue?: string;
   /** Secim degistiginde cagrilir. */
   onValueChange?: (id: string) => void;
   /** Genis ekranda sutun sayisi (mobilde 2). */
@@ -39,7 +42,8 @@ export const TimeSlotGrid = React.forwardRef<HTMLDivElement, TimeSlotGridProps>(
   (
     {
       slots,
-      value,
+      value: valueProp,
+      defaultValue,
       onValueChange,
       columns = 4,
       loading = false,
@@ -49,6 +53,12 @@ export const TimeSlotGrid = React.forwardRef<HTMLDivElement, TimeSlotGridProps>(
     },
     ref,
   ) => {
+    const [value, setValue] = useControllableState<string | undefined>({
+      value: valueProp,
+      defaultValue,
+      onValueChange: onValueChange as ((next: string | undefined) => void) | undefined,
+    });
+
     if (loading) {
       return (
         <div
@@ -96,7 +106,7 @@ export const TimeSlotGrid = React.forwardRef<HTMLDivElement, TimeSlotGridProps>(
               type="button"
               disabled={slot.disabled}
               aria-pressed={selected}
-              onClick={() => onValueChange?.(slot.id)}
+              onClick={() => setValue(slot.id)}
               className={cn(
                 "rounded-md border py-2 text-sm tabular-nums pointer-coarse:min-h-11 transition-all duration-200",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

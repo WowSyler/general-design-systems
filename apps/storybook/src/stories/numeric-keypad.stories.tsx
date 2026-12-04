@@ -81,7 +81,7 @@ export const CanliTahsilat: Story = {
         <NumericKeypad
           currency="₺"
           value={amount}
-          onChange={(next) => {
+          onValueChange={(next) => {
             setAmount(next);
             if (saved !== null) setSaved(null);
           }}

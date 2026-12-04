@@ -118,7 +118,7 @@ const FavoriteButton = React.forwardRef<
       (isDetail
         ? undefined
         : liked
-          ? "Favorilerden cikar"
+          ? "Favorilerden çıkar"
           : "Favorilere ekle");
 
     return (

@@ -35,7 +35,7 @@ const ToggleCardContext = React.createContext<ToggleCardContextValue | null>(
 function useToggleCardContext(): ToggleCardContextValue {
   const context = React.useContext(ToggleCardContext);
   if (!context) {
-    throw new Error("ToggleCard, ToggleCardGroup icinde kullanilmalidir.");
+    throw new Error("ToggleCard, ToggleCardGroup içinde kullanılmalıdır.");
   }
   return context;
 }

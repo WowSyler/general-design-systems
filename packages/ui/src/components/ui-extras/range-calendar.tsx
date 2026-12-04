@@ -72,14 +72,14 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
         ? `${format(from, formatString, { locale })} — ${format(to, formatString, {
             locale,
           })}`
-        : `${format(from, formatString, { locale })} · bitis tarihini secin`
-      : "Tarih araligi secilmedi";
+        : `${format(from, formatString, { locale })} · bitiş tarihini seçin`
+      : "Tarih aralığı seçilmedi";
 
     return (
       <div
         ref={ref}
         role="group"
-        aria-label="Tarih araligi takvimi"
+        aria-label="Tarih aralığı takvimi"
         className={cn(
           "inline-flex flex-col rounded-lg border border-border bg-card text-card-foreground shadow-sm",
           className

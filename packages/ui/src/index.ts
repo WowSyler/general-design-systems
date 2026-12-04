@@ -7,6 +7,7 @@
 // Yardımcılar
 export { cn } from "./lib/utils";
 export { useIsMobile } from "./hooks/use-mobile";
+export { useControllableState } from "./hooks/use-controllable-state";
 
 // Tema
 export {

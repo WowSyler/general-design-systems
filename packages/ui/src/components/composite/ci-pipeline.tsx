@@ -79,14 +79,14 @@ const statusMeta: Record<
     circle:
       "border-info bg-info/10 text-info ring-4 ring-info/15 shadow-sm",
     label: "text-foreground font-semibold",
-    icon: <Loader2 className="size-4 animate-spin" aria-hidden="true" />,
-    text: "calisiyor",
+    icon: <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />,
+    text: "çalışıyor",
   },
   success: {
     circle: "border-success bg-success text-success-foreground shadow-sm",
     label: "text-foreground",
     icon: <Check className="size-4" aria-hidden="true" />,
-    text: "basarili",
+    text: "başarılı",
   },
   failed: {
     circle:
@@ -99,7 +99,7 @@ const statusMeta: Record<
     circle: "border-dashed border-border bg-muted text-muted-foreground",
     label: "text-muted-foreground line-through",
     icon: <Minus className="size-4" aria-hidden="true" />,
-    text: "atlandi",
+    text: "atlandı",
   },
 };
 
@@ -154,7 +154,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
     const summary = `Dağıtım hattı durumu: ${overallInfo.label}. ${stages
       .map(
         (s) =>
-          `${typeof s.label === "string" ? s.label : "asama"} ${
+          `${typeof s.label === "string" ? s.label : "aşama"} ${
             statusMeta[s.status].text
           }`
       )
@@ -196,7 +196,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
                 {commit ? (
                   <Badge
                     variant="outline"
-                    className="gap-1 font-mono text-[11px]"
+                    className="gap-1 font-mono text-2xs"
                   >
                     <GitCommitHorizontal className="size-3" aria-hidden="true" />
                     {commit}
@@ -212,7 +212,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
           <div className="shrink-0 text-end">
             <Badge variant={overallInfo.variant} className="gap-1">
               {overall === "running" ? (
-                <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                <Loader2 className="size-3 motion-safe:animate-spin" aria-hidden="true" />
               ) : overall === "success" ? (
                 <Check className="size-3" aria-hidden="true" />
               ) : overall === "failed" ? (
@@ -295,7 +295,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
                     onClick={() => onStageSelect?.(stage, index)}
                     aria-pressed={isActive}
                     aria-label={`${
-                      typeof stage.label === "string" ? stage.label : "Asama"
+                      typeof stage.label === "string" ? stage.label : "Aşama"
                     } — ${meta.text}`}
                     className={cn(
                       "relative flex w-full flex-col items-center rounded-lg px-1 py-2 transition-all duration-200",

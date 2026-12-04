@@ -60,12 +60,12 @@ export interface LanguageSelectorProps {
 
 /** DeployLens/Dolap/Randevu/GlowScan/Fisly icin dengeli bir on tanimli dil seti. */
 export const languageSelectorPresets: LanguageSelectorOption[] = [
-  { value: "tr", flag: "🇹🇷", name: "Turkce", nativeName: "Türkçe", code: "TR" },
-  { value: "en", flag: "🇬🇧", name: "Ingilizce", nativeName: "English", code: "EN" },
+  { value: "tr", flag: "🇹🇷", name: "Türkçe", nativeName: "Türkçe", code: "TR" },
+  { value: "en", flag: "🇬🇧", name: "İngilizce", nativeName: "English", code: "EN" },
   { value: "de", flag: "🇩🇪", name: "Almanca", nativeName: "Deutsch", code: "DE" },
-  { value: "fr", flag: "🇫🇷", name: "Fransizca", nativeName: "Français", code: "FR" },
-  { value: "es", flag: "🇪🇸", name: "Ispanyolca", nativeName: "Español", code: "ES" },
-  { value: "ar", flag: "🇸🇦", name: "Arapca", nativeName: "العربية", code: "AR" },
+  { value: "fr", flag: "🇫🇷", name: "Fransızca", nativeName: "Français", code: "FR" },
+  { value: "es", flag: "🇪🇸", name: "İspanyolca", nativeName: "Español", code: "ES" },
+  { value: "ar", flag: "🇸🇦", name: "Arapça", nativeName: "العربية", code: "AR" },
 ];
 
 function shortCodeOf(lang: LanguageSelectorOption): string {
@@ -83,7 +83,7 @@ const LanguageSelector = React.forwardRef<
       defaultValue,
       onValueChange,
       variant = "compact",
-      label = "Dil secin",
+      label = "Dil seçin",
       align = "end",
       defaultOpen = false,
       disabled,
@@ -111,7 +111,7 @@ const LanguageSelector = React.forwardRef<
           <Button
             ref={ref}
             variant="outline"
-            size={variant === "compact" ? "sm" : "default"}
+            size={variant === "compact" ? "sm" : "md"}
             disabled={disabled}
             aria-label={
               selected

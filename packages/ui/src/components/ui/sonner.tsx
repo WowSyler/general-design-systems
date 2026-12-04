@@ -19,7 +19,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       dir={ds?.dir}
-      className="toaster group"
+      className="toaster group z-toast"
       toastOptions={{
         classNames: {
           toast:

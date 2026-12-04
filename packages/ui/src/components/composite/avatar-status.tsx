@@ -66,10 +66,10 @@ const presenceConfig: Record<
   AvatarStatusPresence,
   { dot: string; label: string }
 > = {
-  online: { dot: "bg-success", label: "Cevrimici" },
-  offline: { dot: "bg-muted-foreground/50", label: "Cevrimdisi" },
+  online: { dot: "bg-success", label: "Çevrimiçi" },
+  offline: { dot: "bg-muted-foreground/50", label: "Çevrimdışı" },
   away: { dot: "bg-warning", label: "Uzakta" },
-  busy: { dot: "bg-destructive", label: "Mesgul" },
+  busy: { dot: "bg-destructive", label: "Meşgul" },
 };
 
 const AvatarStatus = React.forwardRef<HTMLSpanElement, AvatarStatusProps>(
@@ -129,7 +129,7 @@ const AvatarStatus = React.forwardRef<HTMLSpanElement, AvatarStatusProps>(
               dims.ring,
               statusPositionClasses[shape],
               presence.dot,
-              pulse && status === "online" ? "animate-glow-pulse" : null
+              pulse && status === "online" ? "motion-safe:animate-glow-pulse" : null
             )}
           />
         ) : null}

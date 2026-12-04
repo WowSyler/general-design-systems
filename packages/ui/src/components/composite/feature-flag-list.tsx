@@ -327,7 +327,7 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
                           {flag.name}
                         </span>
                         {flag.flagKey ? (
-                          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
                             {flag.flagKey}
                           </code>
                         ) : null}
@@ -361,7 +361,7 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
 
                       {hasRollout ? (
                         <div className="space-y-1 pt-0.5">
-                          <div className="flex items-center justify-between text-[11px] font-medium">
+                          <div className="flex items-center justify-between text-2xs font-medium">
                             <span className="text-muted-foreground">
                               Kademeli dağıtım
                             </span>

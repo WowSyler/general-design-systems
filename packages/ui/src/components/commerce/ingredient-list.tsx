@@ -146,7 +146,7 @@ export const IngredientRoleBadge = React.forwardRef<
     <span
       ref={ref}
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-none",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-medium leading-none",
         toneBadge[config.tone],
         className,
       )}
@@ -216,13 +216,13 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {skinTypeLabel ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
                 <Sparkles className="size-3" aria-hidden="true" />
                 {skinTypeLabel} cilt
               </span>
             ) : null}
             {hideCount ? null : (
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+              <span className="rounded-full bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
                 {items.length} içerik
               </span>
             )}
@@ -271,7 +271,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                       </span>
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-none",
+                          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-medium leading-none",
                           toneBadge[role.tone],
                         )}
                       >
@@ -279,14 +279,14 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                         {role.label}
                       </span>
                       {item.concentration ? (
-                        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+                        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-2xs tabular-nums text-muted-foreground">
                           {item.concentration}
                         </span>
                       ) : null}
                       {flag === "allergen" ? (
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-none",
+                            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-medium leading-none",
                             toneBadge.destructive,
                           )}
                         >
@@ -297,7 +297,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                       {flag === "caution" ? (
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-none",
+                            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-medium leading-none",
                             toneBadge.warning,
                           )}
                         >
@@ -314,7 +314,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                     ) : null}
 
                     {highlighted && skinTypeLabel ? (
-                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
                         <Sparkles className="size-3" aria-hidden="true" />
                         {skinTypeLabel} cilde iyi gelir
                       </span>

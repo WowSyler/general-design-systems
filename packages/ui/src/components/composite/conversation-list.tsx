@@ -139,7 +139,7 @@ const ConversationListItem = React.forwardRef<
             {hasUnread ? (
               <span className="flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground shadow-sm">
                 {unreadLabel}
-                <span className="sr-only"> okunmamis mesaj</span>
+                <span className="sr-only"> okunmamış mesaj</span>
               </span>
             ) : null}
           </span>

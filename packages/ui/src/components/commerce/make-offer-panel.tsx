@@ -382,7 +382,7 @@ export const MakeOfferPanel = React.forwardRef<
                 )}
               >
                 <span className="text-sm font-semibold">-%{pct}</span>
-                <span className="text-[11px] font-normal tabular-nums text-muted-foreground">
+                <span className="text-2xs font-normal tabular-nums text-muted-foreground">
                   {formatPrice(amount)}
                 </span>
               </Button>

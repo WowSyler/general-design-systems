@@ -66,7 +66,7 @@ const ResizableSplitPane = React.forwardRef<
       step = 4,
       onRatioChange,
       disabled = false,
-      handleLabel = "Panelleri yeniden boyutlandir",
+      handleLabel = "Panelleri yeniden boyutlandır",
       firstClassName,
       secondClassName,
       className,

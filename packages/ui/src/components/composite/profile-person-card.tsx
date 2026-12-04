@@ -370,7 +370,7 @@ const ProfilePersonCard = React.forwardRef<
               <Badge
                 key={tag}
                 variant="secondary"
-                className="px-2 py-0 text-[11px] font-medium"
+                className="px-2 py-0 text-2xs font-medium"
               >
                 {tag}
               </Badge>
@@ -399,7 +399,7 @@ const ProfilePersonCard = React.forwardRef<
                     <span className="sr-only">{stat.srValue}</span>
                   ) : null}
                 </dd>
-                <dt className="text-[11px] text-muted-foreground">
+                <dt className="text-2xs text-muted-foreground">
                   {stat.label}
                 </dt>
               </div>

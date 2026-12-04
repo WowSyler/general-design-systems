@@ -73,7 +73,7 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
     return (
       <nav
         ref={ref}
-        aria-label="Imlec tabanli sayfalama"
+        aria-label="İmleç tabanlı sayfalama"
         className={cn(
           "flex flex-wrap items-center justify-between gap-3",
           className
@@ -123,10 +123,10 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
             size={iconOnly ? "icon" : "sm"}
             onClick={onPrevious}
             disabled={prevDisabled}
-            aria-label="Onceki sayfa"
+            aria-label="Önceki sayfa"
           >
             <ChevronLeft className="rtl:-scale-x-100" aria-hidden="true" />
-            {iconOnly ? null : <span>Onceki</span>}
+            {iconOnly ? null : <span>Önceki</span>}
           </Button>
 
           {pageLabel != null ? (

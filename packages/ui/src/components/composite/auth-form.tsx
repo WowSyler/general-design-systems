@@ -314,7 +314,7 @@ const AuthForm = React.forwardRef<HTMLFormElement, AuthFormProps>(
       error || success ? (
         <div className="space-y-3">
           {error ? (
-            <AlertCallout tone="error" title="Bir sorun oluştu" description={error} />
+            <AlertCallout tone="destructive" title="Bir sorun oluştu" description={error} />
           ) : null}
           {success ? (
             <AlertCallout tone="success" title="Başarılı" description={success} />

@@ -8,7 +8,7 @@ import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export type ResultStateTone = "success" | "error" | "warning" | "info";
+export type ResultStateTone = "success" | "destructive" | "warning" | "info";
 
 export interface ResultStateProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
@@ -20,21 +20,21 @@ export interface ResultStateProps
 
 const toneCircleClasses: Record<ResultStateTone, string> = {
   success: "bg-success/15 text-success",
-  error: "bg-destructive/15 text-destructive",
+  destructive: "bg-destructive/15 text-destructive",
   warning: "bg-warning/15 text-warning",
   info: "bg-info/15 text-info",
 };
 
 const toneIcons: Record<ResultStateTone, React.ElementType> = {
   success: CheckCircle2,
-  error: XCircle,
+  destructive: XCircle,
   warning: AlertTriangle,
   info: Info,
 };
 
 const toneLabels: Record<ResultStateTone, string> = {
   success: "Başarılı",
-  error: "Hata",
+  destructive: "Hata",
   warning: "Uyarı",
   info: "Bilgi",
 };
@@ -46,7 +46,7 @@ const ResultState = React.forwardRef<HTMLDivElement, ResultStateProps>(
     return (
       <div
         ref={ref}
-        role={tone === "error" ? "alert" : "status"}
+        role={tone === "destructive" ? "alert" : "status"}
         className={cn(
           "flex w-full animate-fade-up flex-col items-center justify-center gap-4 px-6 py-12 text-center",
           className

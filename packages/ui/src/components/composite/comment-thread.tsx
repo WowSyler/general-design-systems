@@ -110,7 +110,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
           {pinned ? (
             <div className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
               <Pin className="size-3 fill-current" aria-hidden="true" />
-              Sabitlenmis
+              Sabitlenmiş
             </div>
           ) : null}
 
@@ -121,7 +121,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
                 {author.verified ? (
                   <BadgeCheck
                     className="size-3.5 shrink-0 fill-info text-info-foreground"
-                    aria-label="Dogrulanmis yazar"
+                    aria-label="Doğrulanmış yazar"
                   />
                 ) : null}
               </span>
@@ -152,7 +152,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
                     className={cn("size-3.5", liked && "fill-current")}
                     aria-hidden="true"
                   />
-                  <span>Begen</span>
+                  <span>Beğen</span>
                   {likeCount != null && likeCount > 0 ? (
                     <span aria-hidden="true">· {numberFormatter.format(likeCount)}</span>
                   ) : null}
@@ -173,7 +173,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
                   className="inline-flex min-h-8 items-center gap-1 rounded-md pointer-coarse:min-h-11 px-2 py-1 font-medium transition-all duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
                 >
                   <MessageSquareReply className="size-3.5" aria-hidden="true" />
-                  Yanitla
+                  Yanıtla
                 </button>
               </>
             ) : null}

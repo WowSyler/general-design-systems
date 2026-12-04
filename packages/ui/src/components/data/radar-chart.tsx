@@ -239,7 +239,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
                     textAnchor={anchor}
                     dominantBaseline={baseline}
                     fill="hsl(var(--muted-foreground))"
-                    className="text-[11px] font-medium"
+                    className="text-2xs font-medium"
                   >
                     {axis.label}
                   </text>

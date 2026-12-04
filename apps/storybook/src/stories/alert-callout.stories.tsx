@@ -30,7 +30,7 @@ export const TumTonlar: Story = {
         description="Bu ay kullanılabilir derleme dakikalarınızın %85’ini tükettiniz."
       />
       <AlertCallout
-        tone="error"
+        tone="destructive"
         title="Bağlantı kurulamadı"
         description="Veritabanı sunucusuna erişilemiyor. Bağlantı ayarlarınızı kontrol edip tekrar deneyin."
       />
@@ -47,7 +47,7 @@ export const FormDogrulama: Story = {
   render: () => (
     <div className="w-full max-w-md">
       <AlertCallout
-        tone="error"
+        tone="destructive"
         title="Formu gönderemedik"
         description="Girdiğiniz e-posta adresi geçersiz görünüyor ve şifre alanı boş bırakılamaz. Lütfen bilgileri kontrol edin."
         actions={

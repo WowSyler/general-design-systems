@@ -21,7 +21,7 @@ export const Boyutlar: Story = {
     <div className="flex flex-col items-start gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <ActionButton size="sm">Kucuk</ActionButton>
-        <ActionButton size="default">Varsayilan</ActionButton>
+        <ActionButton size="md">Varsayilan</ActionButton>
         <ActionButton size="lg">Buyuk</ActionButton>
         <ActionButton size="xl">Ekstra buyuk</ActionButton>
       </div>

@@ -70,7 +70,7 @@ export const KontrolluTekSecim: Story = {
         <ReactionBar
           reactions={puanlar}
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
           allowMultiple={false}
           size="lg"
         />

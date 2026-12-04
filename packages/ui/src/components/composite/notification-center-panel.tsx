@@ -291,7 +291,7 @@ const NotificationCenterPanel = React.forwardRef<
               <TabsTrigger value="unread" className="gap-1.5">
                 Okunmamış
                 {unreadCount > 0 ? (
-                  <span className="rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold tabular-nums text-primary">
+                  <span className="rounded-full bg-primary/15 px-1.5 text-2xs font-semibold tabular-nums text-primary">
                     {unreadCount}
                   </span>
                 ) : null}

@@ -28,7 +28,7 @@ export const RandevuSaati: Story = {
         </label>
         <TimePicker
           value={saat}
-          onChange={setSaat}
+          onValueChange={setSaat}
           minuteStep={15}
           aria-labelledby="randevu-saat-etiket"
         />
@@ -58,7 +58,7 @@ export const HatirlatmaSaati: Story = {
         </span>
         <TimePicker
           value={saat}
-          onChange={setSaat}
+          onValueChange={setSaat}
           hourCycle={12}
           minuteStep={5}
           aria-label="Hatırlatma saati"

@@ -102,7 +102,7 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
         role="group"
         aria-label={cardAriaLabel}
         className={cn(
-          "flex flex-col gap-5 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md",
+          "flex flex-col gap-5 p-5 transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-md",
           className,
         )}
         {...props}

@@ -95,7 +95,7 @@ const NotificationBell = React.forwardRef<
             ref={ref}
             variant="ghost"
             size="icon"
-            aria-label={`Bildirimler (${unreadCount} okunmamis)`}
+            aria-label={`Bildirimler (${unreadCount} okunmamış)`}
             className={cn("relative", className)}
             {...props}
           >
@@ -119,7 +119,7 @@ const NotificationBell = React.forwardRef<
         <PopoverContent
           align={align}
           className="w-80 p-0"
-          aria-label="Bildirim ozeti"
+          aria-label="Bildirim özeti"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
             <div className="text-sm font-semibold text-foreground">

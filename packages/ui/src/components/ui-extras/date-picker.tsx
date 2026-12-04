@@ -5,7 +5,7 @@
  * Outline input-tetik butonu (Calendar ikonu + secili tarihi date-fns TR
  * locale ile bicimler, "Tarih secin" placeholder) -> Popover icinde mevcut
  * Calendar bileseni. min/max sinirlar ve ozel gun devre disi birakma
- * destegi. Controlled `value` + `onChange` (kontrolsuz `defaultValue` de
+ * destegi. Controlled `value` + `onValueChange` (kontrolsuz `defaultValue` de
  * desteklenir).
  */
 import * as React from "react";
@@ -29,7 +29,7 @@ export interface DatePickerProps {
   /** Kontrolsuz baslangic tarihi. */
   defaultValue?: Date;
   /** Secim degistiginde tetiklenir; temizlenirse `undefined` gelir. */
-  onChange?: (date: Date | undefined) => void;
+  onValueChange?: (date: Date | undefined) => void;
   /** date-fns bicim dizesi (varsayilan "d MMMM yyyy" -> 19 Temmuz 2026). */
   dateFormat?: string;
   placeholder?: string;
@@ -53,7 +53,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
     {
       value,
       defaultValue,
-      onChange,
+      onValueChange,
       dateFormat = "d MMMM yyyy",
       placeholder = "Tarih secin",
       minDate,
@@ -86,7 +86,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
 
     const handleSelect = (next: Date | undefined) => {
       setInternalDate(next);
-      onChange?.(next);
+      onValueChange?.(next);
       if (next) setOpen(false);
     };
 

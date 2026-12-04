@@ -2,11 +2,11 @@
 
 /**
  * AlertCallout — Semantik uyari/callout bileseni.
- * Mevcut Alert primitifinden daha zengin: cva ile info/success/warning/error/neutral
+ * Mevcut Alert primitifinden daha zengin: cva ile info/success/warning/destructive/neutral
  * tonlari (ikon ve renk otomatik), inline (karti) ve banner (tam genislik) gorunum,
  * X ile kapatilabilir (dismissible + onDismiss), opsiyonel aksiyon butonlari,
  * baslik + aciklama. Form ve sistem geri bildirimleri icin uygundur; ton'a gore
- * role=alert (error/warning) ya da role=status (info/success/neutral) verir.
+ * role=alert (destructive/warning) ya da role=status (info/success/neutral) verir.
  */
 import * as React from "react";
 import {
@@ -29,7 +29,7 @@ const alertCalloutVariants = cva(
         info: "bg-info/10 border-info/25 border-s-info/70",
         success: "bg-success/10 border-success/25 border-s-success/70",
         warning: "bg-warning/10 border-warning/25 border-s-warning/70",
-        error: "bg-destructive/10 border-destructive/25 border-s-destructive/70",
+        destructive: "bg-destructive/10 border-destructive/25 border-s-destructive/70",
         neutral: "bg-muted/50 border-border border-s-primary/50",
       },
       appearance: {
@@ -52,7 +52,7 @@ const toneIcons: Record<AlertCalloutTone, React.ElementType> = {
   info: Info,
   success: CheckCircle2,
   warning: AlertTriangle,
-  error: XCircle,
+  destructive: XCircle,
   neutral: Sparkles,
 };
 
@@ -60,15 +60,15 @@ const toneIconClasses: Record<AlertCalloutTone, string> = {
   info: "text-info",
   success: "text-success",
   warning: "text-warning",
-  error: "text-destructive",
+  destructive: "text-destructive",
   neutral: "text-muted-foreground",
 };
 
 const toneLabels: Record<AlertCalloutTone, string> = {
   info: "Bilgi",
-  success: "Basarili",
-  warning: "Uyari",
-  error: "Hata",
+  success: "Başarılı",
+  warning: "Uyarı",
+  destructive: "Hata",
   neutral: "Not",
 };
 
@@ -118,7 +118,7 @@ const AlertCallout = React.forwardRef<HTMLDivElement, AlertCalloutProps>(
     const Icon = toneIcons[effectiveTone];
     const resolvedRole =
       role ??
-      (effectiveTone === "error" || effectiveTone === "warning"
+      (effectiveTone === "destructive" || effectiveTone === "warning"
         ? "alert"
         : "status");
 
@@ -170,7 +170,7 @@ const AlertCallout = React.forwardRef<HTMLDivElement, AlertCalloutProps>(
           <button
             type="button"
             onClick={handleDismiss}
-            aria-label="Uyariyi kapat"
+            aria-label="Uyarıyı kapat"
             className={cn(
               "-me-1 -mt-1 inline-flex size-7 touch-hitbox shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-all duration-200",
               "hover:bg-foreground/5 hover:text-foreground active:scale-[0.95]",

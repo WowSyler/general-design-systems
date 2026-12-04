@@ -8,6 +8,8 @@ import * as React from "react";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useControllableState } from "@/hooks/use-controllable-state";
+import { useRadioGroupNavigation } from "@/hooks/use-radio-group-navigation";
 
 export interface ChoiceCardProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value" | "title"> {
@@ -83,7 +85,7 @@ const ChoiceCard = React.forwardRef<HTMLButtonElement, ChoiceCardProps>(
         <div className="flex w-full flex-wrap items-center gap-2 pe-6">
           <span className="text-base font-semibold leading-tight">{title}</span>
           {badge != null ? (
-            <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+            <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
               {badge}
             </span>
           ) : null}
@@ -115,11 +117,13 @@ export interface ChoiceCardOption {
 }
 
 export interface ChoiceCardGroupProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Gosterilecek secenekler (genelde 2-4 adet). */
   options: ChoiceCardOption[];
-  /** Secili secenegin degeri. */
+  /** Secili secenegin degeri (kontrollu). */
   value?: string;
+  /** Baslangicta secili deger (kontrolsuz). */
+  defaultValue?: string;
   /** Secim degistiginde cagrilir. */
   onValueChange?: (value: string) => void;
   /** Genis ekranda sutun sayisi (mobilde daralir). */
@@ -137,9 +141,28 @@ const columnClasses: Record<1 | 2 | 3 | 4, string> = {
 
 const ChoiceCardGroup = React.forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
   (
-    { options, value, onValueChange, columns = 2, label, className, ...props },
+    {
+      options,
+      value: valueProp,
+      defaultValue,
+      onValueChange,
+      columns = 2,
+      label,
+      className,
+      ...props
+    },
     ref,
   ) => {
+    const [value, setValue] = useControllableState<string | undefined>({
+      value: valueProp,
+      defaultValue,
+      onValueChange: onValueChange as ((next: string | undefined) => void) | undefined,
+    });
+    const { getItemProps } = useRadioGroupNavigation({
+      items: options,
+      value,
+      onSelect: setValue,
+    });
     return (
       <div
         ref={ref}
@@ -148,16 +171,17 @@ const ChoiceCardGroup = React.forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
         className={cn("grid gap-3", columnClasses[columns], className)}
         {...props}
       >
-        {options.map((option) => (
+        {options.map((option, index) => (
           <ChoiceCard
             key={option.value}
+            {...getItemProps(index)}
             icon={option.icon}
             title={option.title}
             description={option.description}
             badge={option.badge}
             disabled={option.disabled}
             selected={option.value === value}
-            onClick={() => onValueChange?.(option.value)}
+            onClick={() => setValue(option.value)}
           />
         ))}
       </div>

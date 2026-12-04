@@ -103,7 +103,11 @@ export const PricingTable = React.forwardRef<HTMLDivElement, PricingTableProps>(
           <div className="mb-6 flex justify-center">{periodSwitcher}</div>
         ) : null}
 
-        <div className="relative w-full overflow-x-auto">
+        <div
+          // Yatay kaydirilabilir bolge klavyeyle de odaklanip kaydirilabilsin (axe: scrollable-region-focusable).
+          tabIndex={0}
+          className="relative w-full overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
           <div
             role="table"
             className="grid"

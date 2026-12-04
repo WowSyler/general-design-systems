@@ -113,7 +113,7 @@ const UserAccountMenu = React.forwardRef<
       onThemeSelect,
       onShortcutsSelect,
       onSignOut,
-      signOutLabel = "Cikis yap",
+      signOutLabel = "Çıkış yap",
       align = "end",
       side = "bottom",
       defaultOpen = false,
@@ -149,7 +149,7 @@ const UserAccountMenu = React.forwardRef<
       },
       {
         key: "shortcuts",
-        label: "Klavye kisayollari",
+        label: "Klavye kısayolları",
         icon: <Keyboard aria-hidden="true" />,
         shortcut: ["⌘", "K"],
         onSelect: onShortcutsSelect,
@@ -177,7 +177,7 @@ const UserAccountMenu = React.forwardRef<
               ref={ref}
               type="button"
               disabled={disabled}
-              aria-label={`${user.name} hesap menusu`}
+              aria-label={`${user.name} hesap menüsü`}
               className={cn(
                 "inline-flex rounded-full ring-offset-background touch-hitbox transition-all duration-200 hover:brightness-105 active:scale-[0.97]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -193,7 +193,7 @@ const UserAccountMenu = React.forwardRef<
               ref={ref}
               type="button"
               disabled={disabled}
-              aria-label={`${user.name} hesap menusu`}
+              aria-label={`${user.name} hesap menüsü`}
               className={cn(
                 "group inline-flex w-full max-w-xs items-center gap-2.5 rounded-lg border border-border/60 bg-card p-1.5 pe-2.5 text-start shadow-sm ring-offset-background transition-all duration-200",
                 "hover:border-ring/50 hover:bg-accent/40 hover:shadow-md active:scale-[0.99]",

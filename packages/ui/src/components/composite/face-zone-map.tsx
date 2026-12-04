@@ -64,12 +64,12 @@ const FACE_OUTLINE =
 
 const ZONE_GEOMETRY: Record<FaceZoneMapZoneId, ZoneGeometry> = {
   alin: {
-    label: "Alin",
+    label: "Alın",
     center: [120, 68],
     shapes: [{ type: "ellipse", cx: 120, cy: 68, rx: 52, ry: 26 }],
   },
   "goz-cevresi": {
-    label: "Goz Cevresi",
+    label: "Göz Çevresi",
     center: [120, 100],
     shapes: [
       { type: "ellipse", cx: 92, cy: 106, rx: 19, ry: 11 },
@@ -87,12 +87,12 @@ const ZONE_GEOMETRY: Record<FaceZoneMapZoneId, ZoneGeometry> = {
     shapes: [{ type: "ellipse", cx: 82, cy: 158, rx: 24, ry: 22 }],
   },
   "sag-yanak": {
-    label: "Sag Yanak",
+    label: "Sağ Yanak",
     center: [158, 158],
     shapes: [{ type: "ellipse", cx: 158, cy: 158, rx: 24, ry: 22 }],
   },
   cene: {
-    label: "Cene",
+    label: "Çene",
     center: [120, 210],
     shapes: [{ type: "ellipse", cx: 120, cy: 210, rx: 40, ry: 30 }],
   },
@@ -111,7 +111,7 @@ interface StatusMeta {
 
 const STATUS_META: Record<FaceZoneMapStatus, StatusMeta> = {
   iyi: {
-    label: "Iyi",
+    label: "İyi",
     aria: "durum iyi",
     text: "text-success",
     badge: "bg-success/10 text-success ring-success/25",
@@ -178,7 +178,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
           <div className="flex flex-col items-center gap-3 sm:w-[46%]">
             <svg
               role="group"
-              aria-label="Yuz bolge haritasi"
+              aria-label="Yüz bölge haritası"
               viewBox="0 0 240 290"
               className="h-auto w-full max-w-[240px]"
             >
@@ -255,7 +255,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill="hsl(var(--foreground))"
-                      className="pointer-events-none select-none text-[11px] font-bold tabular-nums"
+                      className="pointer-events-none select-none text-2xs font-bold tabular-nums"
                     >
                       {Math.round(clampScore(zone.score))}
                     </text>
@@ -330,7 +330,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                          Secili bolge
+                          Seçili bölge
                         </p>
                         <h3 className="text-base font-semibold text-foreground">
                           {label}
@@ -391,7 +391,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                   aria-hidden="true"
                 />
                 <p className="text-sm text-muted-foreground">
-                  Bir bolge secerek bolgesel analiz detaylarini gorun.
+                  Bir bölge seçerek bölgesel analiz detaylarını görün.
                 </p>
               </div>
             )}

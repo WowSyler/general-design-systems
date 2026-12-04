@@ -81,7 +81,7 @@ export interface PhoneInputProps {
 /** Kesin var olan geri donus ulkesi (bos liste durumunda tip guvencesi). */
 const DEFAULT_COUNTRY: PhoneInputCountry = {
   code: "TR",
-  name: "Turkiye",
+  name: "Türkiye",
   dial: "+90",
   flag: "🇹🇷",
   groups: [3, 3, 2, 2],
@@ -93,15 +93,15 @@ export const phoneInputCountries: PhoneInputCountry[] = [
   DEFAULT_COUNTRY,
   { code: "DE", name: "Almanya", dial: "+49", flag: "🇩🇪", groups: [3, 3, 4], example: "1XX XXX XXXX" },
   { code: "NL", name: "Hollanda", dial: "+31", flag: "🇳🇱", groups: [1, 2, 3, 3], example: "6 XX XXX XXX" },
-  { code: "GB", name: "Birlesik Krallik", dial: "+44", flag: "🇬🇧", groups: [4, 3, 3], example: "7XXX XXX XXX" },
+  { code: "GB", name: "Birleşik Krallık", dial: "+44", flag: "🇬🇧", groups: [4, 3, 3], example: "7XXX XXX XXX" },
   { code: "FR", name: "Fransa", dial: "+33", flag: "🇫🇷", groups: [1, 2, 2, 2, 2], example: "6 XX XX XX XX" },
-  { code: "US", name: "Amerika Birlesik Devletleri", dial: "+1", flag: "🇺🇸", groups: [3, 3, 4], example: "XXX XXX XXXX" },
+  { code: "US", name: "Amerika Birleşik Devletleri", dial: "+1", flag: "🇺🇸", groups: [3, 3, 4], example: "XXX XXX XXXX" },
   { code: "AZ", name: "Azerbaycan", dial: "+994", flag: "🇦🇿", groups: [2, 3, 2, 2], example: "5X XXX XX XX" },
   { code: "RU", name: "Rusya", dial: "+7", flag: "🇷🇺", groups: [3, 3, 2, 2], example: "9XX XXX XX XX" },
-  { code: "AE", name: "Birlesik Arap Emirlikleri", dial: "+971", flag: "🇦🇪", groups: [2, 3, 4], example: "5X XXX XXXX" },
+  { code: "AE", name: "Birleşik Arap Emirlikleri", dial: "+971", flag: "🇦🇪", groups: [2, 3, 4], example: "5X XXX XXXX" },
   { code: "SA", name: "Suudi Arabistan", dial: "+966", flag: "🇸🇦", groups: [2, 3, 4], example: "5X XXX XXXX" },
   { code: "QA", name: "Katar", dial: "+974", flag: "🇶🇦", groups: [4, 4], example: "XXXX XXXX" },
-  { code: "GE", name: "Gurcistan", dial: "+995", flag: "🇬🇪", groups: [3, 2, 2, 2], example: "5XX XX XX XX" },
+  { code: "GE", name: "Gürcistan", dial: "+995", flag: "🇬🇪", groups: [3, 2, 2, 2], example: "5XX XX XX XX" },
 ];
 
 /** Ulusal numarayi ulkenin grup deseniyle bicimler. */
@@ -130,13 +130,13 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
       defaultValue,
       onValueChange,
       placeholder,
-      searchPlaceholder = "Ulke veya kod ara…",
-      emptyMessage = "Ulke bulunamadi.",
+      searchPlaceholder = "Ülke veya kod ara…",
+      emptyMessage = "Ülke bulunamadı.",
       disabled,
       id,
       name,
       required,
-      numberAriaLabel = "Telefon numarasi",
+      numberAriaLabel = "Telefon numarası",
       defaultOpen = false,
       className,
       contentClassName,
@@ -206,7 +206,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
               type="button"
               role="combobox"
               aria-expanded={open}
-              aria-label={`Ulke kodu: ${selected.name} (${selected.dial})`}
+              aria-label={`Ülke kodu: ${selected.name} (${selected.dial})`}
               disabled={disabled}
               className="inline-flex h-full shrink-0 items-center gap-1.5 rounded-s-md border-e border-input px-2.5 text-sm font-medium text-foreground outline-none transition-colors duration-200 hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none"
             >
@@ -280,7 +280,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           required={required}
           disabled={disabled}
           aria-label={numberAriaLabel}
-          placeholder={placeholder ?? selected.example ?? "Telefon numarasi"}
+          placeholder={placeholder ?? selected.example ?? "Telefon numarası"}
           value={display}
           onChange={handleNumberChange}
           className="h-full min-w-0 flex-1 rounded-e-md bg-transparent px-3 text-sm tabular-nums text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"

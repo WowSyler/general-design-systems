@@ -322,9 +322,9 @@ describe("InputOTP", () => {
 });
 
 describe("DatePicker", () => {
-  it("açılır, gün seçilince onChange çağrılır ve buton etiketi güncellenir", async () => {
-    const onChange = vi.fn();
-    render(<DatePicker defaultValue={new Date(2026, 8, 10)} onChange={onChange} />);
+  it("açılır, gün seçilince onValueChange çağrılır ve buton etiketi güncellenir", async () => {
+    const onValueChange = vi.fn();
+    render(<DatePicker defaultValue={new Date(2026, 8, 10)} onValueChange={onValueChange} />);
     const trigger = screen.getByRole("button");
     expect(trigger).toHaveAccessibleName(/10/);
     await userEvent.click(trigger);
@@ -332,8 +332,8 @@ describe("DatePicker", () => {
     const day15 = within(grid).getAllByRole("button").find((b) => b.textContent?.trim() === "15");
     expect(day15).toBeDefined();
     await userEvent.click(day15!);
-    expect(onChange).toHaveBeenCalled();
-    const picked = onChange.mock.calls.at(-1)![0] as Date;
+    expect(onValueChange).toHaveBeenCalled();
+    const picked = onValueChange.mock.calls.at(-1)![0] as Date;
     expect(picked.getFullYear()).toBe(2026);
     expect(picked.getMonth()).toBe(8);
     expect(picked.getDate()).toBe(15);

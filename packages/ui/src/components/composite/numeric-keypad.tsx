@@ -5,7 +5,7 @@
  * 0-9 rakamlari, ondalik ayirici (virgul) ve geri-sil tuslarini 3x4
  * grid halinde buyuk dokunmatik butonlarla sunar; ustte girilen tutari
  * bicimlenmis (binlik ayirici) olarak gosteren canli bir ekran bulunur.
- * Kontrollu/kontrolsuz calisir; onChange ham deger string'ini ("1234,50"),
+ * Kontrollu/kontrolsuz calisir; onValueChange ham deger string'ini ("1234,50"),
  * onKeyPress ise basilan tusu iletir. Fizyolojik klavye de desteklenir
  * (rakam / virgul / Backspace). Fisly hizli islem ekleme akislari icin.
  * Deger, tuketici tarafinda sayiya cevrilirken virgul noktaya donusturulur:
@@ -38,7 +38,7 @@ export interface NumericKeypadProps
   /** Kontrolsuz baslangic degeri. */
   defaultValue?: string;
   /** Deger her degistiginde ham string ile tetiklenir. */
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /** Herhangi bir tusa basilinca (degeri degistirmese bile) tetiklenir. */
   onKeyPress?: (key: NumericKeypadKey) => void;
   /** Ekranda tutarin onunde gosterilecek para birimi simgesi, orn. "₺". */
@@ -135,7 +135,7 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
     {
       value: valueProp,
       defaultValue = "",
-      onChange,
+      onValueChange,
       onKeyPress,
       currency,
       decimalScale = 2,
@@ -166,7 +166,7 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
         });
         if (next === value) return;
         if (valueProp === undefined) setInternalValue(next);
-        onChange?.(next);
+        onValueChange?.(next);
       },
       [
         disabled,
@@ -176,7 +176,7 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
         allowDecimal,
         maxIntegerDigits,
         valueProp,
-        onChange,
+        onValueChange,
       ]
     );
 

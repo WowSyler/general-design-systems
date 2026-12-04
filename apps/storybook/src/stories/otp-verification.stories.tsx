@@ -88,7 +88,7 @@ export const CanliDogrulama: Story = {
         error={error}
         loading={loading}
         resendSeconds={30}
-        onChange={(next) => {
+        onValueChange={(next) => {
           setCode(next);
           if (error) setError(undefined);
         }}

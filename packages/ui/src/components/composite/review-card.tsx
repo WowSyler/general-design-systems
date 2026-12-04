@@ -167,7 +167,7 @@ const ReviewCard = React.forwardRef<HTMLDivElement, ReviewCardProps>(
               {verifiedBuyer ? (
                 <Badge
                   variant="success-soft"
-                  className="gap-1 px-1.5 py-0 text-[11px] font-medium [&_svg]:size-3"
+                  className="gap-1 px-1.5 py-0 text-2xs font-medium [&_svg]:size-3"
                 >
                   <BadgeCheck aria-hidden="true" />
                   {verifiedLabel}

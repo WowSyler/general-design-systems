@@ -98,13 +98,13 @@ const BulletChart = React.forwardRef<HTMLDivElement, BulletChartProps>(
       rows.length > 0
         ? `Mermi grafigi. ${rows
             .map((r) => {
-              const durum = r.value >= r.target ? "hedef karsilandi" : "hedefin altinda";
+              const durum = r.value >= r.target ? "hedef karşılandı" : "hedefin altında";
               return `${r.label}: gerceklesen ${Math.round(r.value)}, hedef ${Math.round(
                 r.target
               )} (${durum})`;
             })
             .join("; ")}.`
-        : "Mermi grafigi: veri yok";
+        : "Mermi grafiği: veri yok";
 
     return (
       <div

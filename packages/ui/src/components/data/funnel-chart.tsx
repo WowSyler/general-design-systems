@@ -60,10 +60,10 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
       .map((stage, index) => {
         const overall = Math.round(overallPct(stage.value));
         if (index === 0) {
-          return `${stage.label} ${formatValue(stage.value)}, giris asamasi`;
+          return `${stage.label} ${formatValue(stage.value)}, giriş aşaması`;
         }
         const step = Math.round(stepPct(stage.value, stages[index - 1]!.value));
-        return `${stage.label} ${formatValue(stage.value)}, girise gore yuzde ${overall}, onceki asamaya gore yuzde ${step} donusum`;
+        return `${stage.label} ${formatValue(stage.value)}, girişe göre yüzde ${overall}, önceki aşamaya göre yüzde ${step} dönüşüm`;
       })
       .join("; ")}`;
 

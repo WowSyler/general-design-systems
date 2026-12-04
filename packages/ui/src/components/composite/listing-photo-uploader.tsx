@@ -264,7 +264,7 @@ const ListingPhotoUploader = React.forwardRef<
 
                   {/* Kapak rozeti */}
                   {isCover ? (
-                    <span className="absolute start-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-primary-foreground shadow-sm">
+                    <span className="absolute start-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-primary px-1.5 py-0.5 text-2xs font-semibold text-primary-foreground shadow-sm">
                       <Star className="size-3 fill-current" aria-hidden="true" />
                       {coverLabel}
                     </span>

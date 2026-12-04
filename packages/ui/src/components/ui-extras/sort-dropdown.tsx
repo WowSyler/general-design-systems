@@ -71,7 +71,7 @@ const SortDropdown = React.forwardRef<HTMLButtonElement, SortDropdownProps>(
       value,
       defaultValue,
       onValueChange,
-      label = "Sirala",
+      label = "Sırala",
       placeholder,
       align = "end",
       defaultOpen = false,

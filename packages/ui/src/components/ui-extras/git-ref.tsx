@@ -29,7 +29,7 @@ const gitRefVariants = cva(
         tag: "border-primary/25 bg-primary/10 text-primary",
       },
       size: {
-        sm: "gap-1 px-1.5 py-0 text-[11px] [&_svg]:size-3",
+        sm: "gap-1 px-1.5 py-0 text-2xs [&_svg]:size-3",
         md: "gap-1.5 px-2 py-0.5 text-xs [&_svg]:size-3.5",
       },
     },

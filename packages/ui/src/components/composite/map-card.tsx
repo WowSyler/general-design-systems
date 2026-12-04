@@ -126,8 +126,8 @@ const MapCard = React.forwardRef<HTMLDivElement, MapCardProps>(
     const computedMapLabel =
       mapLabel ??
       (typeof place === "string"
-        ? `${place} konumunu gosteren harita`
-        : "Konumu gosteren harita");
+        ? `${place} konumunu gösteren harita`
+        : "Konumu gösteren harita");
 
     return (
       <div
@@ -232,7 +232,7 @@ const MapCard = React.forwardRef<HTMLDivElement, MapCardProps>(
             <span className="relative flex size-8 items-center justify-center">
               <span
                 className={cn(
-                  "absolute inline-flex size-8 rounded-full animate-glow-pulse",
+                  "absolute inline-flex size-8 rounded-full motion-safe:animate-glow-pulse",
                   pulseTone[resolvedTone]
                 )}
                 aria-hidden="true"

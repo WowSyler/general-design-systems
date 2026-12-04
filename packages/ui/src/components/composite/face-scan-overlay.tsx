@@ -157,19 +157,19 @@ const FaceScanOverlay = React.forwardRef<HTMLDivElement, FaceScanOverlayProps>(
 
             {/* Kose ayraclari */}
             <span
-              className="absolute -left-1.5 -top-1.5 size-6 rounded-tl-lg border-l-2 border-t-2 border-current"
+              className="absolute -start-1.5 -top-1.5 size-6 rounded-ss-lg border-s-2 border-t-2 border-current"
               aria-hidden="true"
             />
             <span
-              className="absolute -right-1.5 -top-1.5 size-6 rounded-tr-lg border-r-2 border-t-2 border-current"
+              className="absolute -end-1.5 -top-1.5 size-6 rounded-se-lg border-e-2 border-t-2 border-current"
               aria-hidden="true"
             />
             <span
-              className="absolute -bottom-1.5 -left-1.5 size-6 rounded-bl-lg border-b-2 border-l-2 border-current"
+              className="absolute -bottom-1.5 -start-1.5 size-6 rounded-es-lg border-b-2 border-s-2 border-current"
               aria-hidden="true"
             />
             <span
-              className="absolute -bottom-1.5 -right-1.5 size-6 rounded-br-lg border-b-2 border-r-2 border-current"
+              className="absolute -bottom-1.5 -end-1.5 size-6 rounded-ee-lg border-b-2 border-e-2 border-current"
               aria-hidden="true"
             />
           </div>
@@ -213,7 +213,7 @@ const FaceScanOverlay = React.forwardRef<HTMLDivElement, FaceScanOverlayProps>(
               className={cn(
                 "size-4 shrink-0",
                 badgeIconColor[status],
-                animated && "animate-spin",
+                animated && "motion-safe:animate-spin",
               )}
               aria-hidden="true"
             />

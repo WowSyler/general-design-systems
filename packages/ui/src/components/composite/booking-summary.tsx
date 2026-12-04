@@ -130,7 +130,7 @@ const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
       return (
         <section
           ref={ref}
-          aria-label="Rezervasyon ozeti yukleniyor"
+          aria-label="Rezervasyon özeti yükleniyor"
           aria-busy="true"
           className={baseClass}
           {...props}
@@ -164,7 +164,7 @@ const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
     return (
       <section
         ref={ref}
-        aria-label={typeof title === "string" ? title : "Rezervasyon ozeti"}
+        aria-label={typeof title === "string" ? title : "Rezervasyon özeti"}
         className={baseClass}
         {...props}
       >

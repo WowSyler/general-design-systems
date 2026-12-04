@@ -362,7 +362,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                               </span>
                             </div>
                             {cell.note ? (
-                              <figcaption className="mt-1 truncate text-center text-[11px] text-muted-foreground">
+                              <figcaption className="mt-1 truncate text-center text-2xs text-muted-foreground">
                                 {cell.note}
                               </figcaption>
                             ) : null}
@@ -380,7 +380,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                               <span className="sr-only">{cellLabel}</span>
                             </span>
                             {cell.note ? (
-                              <span className="max-w-[7rem] truncate text-center text-[11px] text-muted-foreground">
+                              <span className="max-w-[7rem] truncate text-center text-2xs text-muted-foreground">
                                 {cell.note}
                               </span>
                             ) : null}

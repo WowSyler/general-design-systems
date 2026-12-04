@@ -93,7 +93,7 @@ const statusMeta: Record<StatusCheckListStatus, StatusMeta> = {
   },
   running: {
     label: "çalışıyor",
-    icon: <Loader2 className="size-5 animate-spin" aria-hidden="true" />,
+    icon: <Loader2 className="size-5 motion-safe:animate-spin" aria-hidden="true" />,
     color: "text-info",
     chip: "bg-info/10 text-info",
   },

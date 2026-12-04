@@ -10,7 +10,7 @@
 
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn, logicalArrowKey } from "@/lib/utils";
 
 export interface DockItem {
   icon: React.ReactNode;
@@ -30,12 +30,48 @@ export interface DockProps
 
 const Dock = React.forwardRef<HTMLDivElement, DockProps>(
   (
-    { items, magnification = 0.45, radius = 110, className, ...props },
+    { items, magnification = 0.45, radius = 110, className, onKeyDown, ...props },
     ref
   ) => {
     const itemsRef = React.useRef<Array<HTMLButtonElement | null>>([]);
     // Boş dizi = duraıan hâl → her öğe scales[i] ?? 1 = 1 (deterministik ilk render).
     const [scales, setScales] = React.useState<number[]>([]);
+    // Roving tabindex: toolbar tek sekme durağıdır; oklar/Home/End ile öğeler arasında gezilir.
+    const activeIndex = items.findIndex((item) => item.active);
+    const [focusIndex, setFocusIndex] = React.useState(() => Math.max(0, activeIndex));
+    const rovingIndex = Math.min(focusIndex, Math.max(0, items.length - 1));
+
+    const focusItem = (index: number) => {
+      setFocusIndex(index);
+      itemsRef.current[index]?.focus();
+    };
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented || items.length === 0) return;
+      const last = items.length - 1;
+      // RTL'de ArrowLeft/ArrowRight yer değiştirir: "ArrowRight" her zaman "sonraki".
+      switch (logicalArrowKey(event.key, event.currentTarget)) {
+        case "ArrowRight":
+          event.preventDefault();
+          focusItem(rovingIndex >= last ? 0 : rovingIndex + 1);
+          break;
+        case "ArrowLeft":
+          event.preventDefault();
+          focusItem(rovingIndex <= 0 ? last : rovingIndex - 1);
+          break;
+        case "Home":
+          event.preventDefault();
+          focusItem(0);
+          break;
+        case "End":
+          event.preventDefault();
+          focusItem(last);
+          break;
+        default:
+          break;
+      }
+    };
 
     const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
       const rect = event.currentTarget.getBoundingClientRect();
@@ -60,6 +96,8 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
         ref={ref}
         role="toolbar"
         aria-label="Uygulama dock"
+        aria-orientation="horizontal"
+        onKeyDown={handleKeyDown}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className={cn(
@@ -77,6 +115,8 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
                 itemsRef.current[index] = el;
               }}
               type="button"
+              tabIndex={index === rovingIndex ? 0 : -1}
+              onFocus={() => setFocusIndex(index)}
               aria-label={item.label}
               aria-current={item.active ? "true" : undefined}
               onClick={item.onClick}
@@ -98,7 +138,7 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
               {/* Etiket tooltip'i — hover'da üstte belirir (statik yakalamada gizli). */}
               <span
                 role="tooltip"
-                className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 scale-90 whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none"
+                className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 scale-90 whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
               >
                 {item.label}
               </span>

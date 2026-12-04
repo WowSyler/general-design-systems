@@ -59,7 +59,7 @@ export interface LightboxViewerProps
   label?: string;
 }
 
-const NAV_LABEL = { prev: "Onceki gorsel", next: "Sonraki gorsel" } as const;
+const NAV_LABEL = { prev: "Önceki görsel", next: "Sonraki görsel" } as const;
 
 const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
   (
@@ -74,7 +74,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
       showTriggerGrid = true,
       showThumbnails = true,
       gridClassName,
-      label = "Gorsel galerisi",
+      label = "Görsel galerisi",
       className,
       ...props
     },
@@ -226,7 +226,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                 key={i}
                 type="button"
                 onClick={() => openAt(i)}
-                aria-label={`Buyut: ${image.alt}`}
+                aria-label={`Büyüt: ${image.alt}`}
                 aria-haspopup="dialog"
                 className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted text-muted-foreground transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
@@ -267,7 +267,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
             onClick={(event) => {
               if (event.target === event.currentTarget) setOpen(false);
             }}
-            className="fixed inset-0 z-[100] flex flex-col bg-black/90 backdrop-blur-sm outline-none animate-fade-up"
+            className="fixed inset-0 z-modal flex flex-col bg-black/90 backdrop-blur-sm outline-none animate-fade-up"
           >
             {/* Ust bar: sayac + zoom + kapat */}
             <div className="flex items-center justify-between gap-3 p-4 text-white">
@@ -369,7 +369,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
               <div
                 className="relative flex items-center justify-start gap-2 overflow-x-auto p-4 sm:justify-center"
                 role="tablist"
-                aria-label="Kucuk resimler"
+                aria-label="Küçük resimler"
               >
                 {images.map((image, i) => {
                   const active = i === activeIndex;
@@ -379,7 +379,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      aria-label={`${i + 1}. gorsel: ${image.alt}`}
+                      aria-label={`${i + 1}. görsel: ${image.alt}`}
                       onClick={() => setIndex(i)}
                       className={cn(
                         "relative size-14 shrink-0 overflow-hidden rounded-md ring-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-white",

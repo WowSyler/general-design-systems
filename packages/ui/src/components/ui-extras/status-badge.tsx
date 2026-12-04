@@ -74,7 +74,7 @@ const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
             className={cn(
               "size-1.5 shrink-0 rounded-full",
               dotColorMap[resolvedVariant],
-              shouldPulse && "animate-glow-pulse"
+              shouldPulse && "motion-safe:animate-glow-pulse"
             )}
             aria-hidden="true"
           />

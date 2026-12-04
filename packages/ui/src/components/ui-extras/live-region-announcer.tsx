@@ -44,7 +44,7 @@ export function useAnnouncer(): LiveRegionAnnouncerHandle {
   const ctx = React.useContext(LiveRegionAnnouncerContext);
   if (!ctx) {
     throw new Error(
-      "useAnnouncer, bir LiveRegionAnnouncer icinde kullanilmalidir"
+      "useAnnouncer, bir LiveRegionAnnouncer içinde kullanılmalıdır"
     );
   }
   return ctx;

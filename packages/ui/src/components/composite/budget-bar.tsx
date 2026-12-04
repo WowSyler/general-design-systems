@@ -68,7 +68,7 @@ const BudgetBar = React.forwardRef<HTMLDivElement, BudgetBarProps>(
     const remaining = safeLimit - safeSpent;
     const isOver = remaining < 0;
 
-    const ariaLabel = typeof label === "string" ? `${label} butcesi` : undefined;
+    const ariaLabel = typeof label === "string" ? `${label} bütçesi` : undefined;
 
     return (
       <div

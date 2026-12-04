@@ -27,7 +27,7 @@ export const OdemeBasarili: Story = {
 
 export const OdemeBasarisiz: Story = {
   args: {
-    tone: "error",
+    tone: "destructive",
     title: "Ödeme tamamlanamadı",
     description:
       "Kartınız bankanız tarafından reddedildi. Kart bilgilerinizi kontrol edip tekrar deneyin veya farklı bir kart kullanın.",

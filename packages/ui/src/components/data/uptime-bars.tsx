@@ -140,7 +140,7 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
                     />
                     {config.label}
                   </span>
-                  <span className="mt-0.5 block text-[11px] tabular-nums text-muted-foreground">
+                  <span className="mt-0.5 block text-2xs tabular-nums text-muted-foreground">
                     {day.date}
                     {day.detail ? ` · ${day.detail}` : ""}
                   </span>
@@ -151,7 +151,7 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
         </div>
 
         <div
-          className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground"
+          className="mt-2 flex items-center justify-between text-2xs text-muted-foreground"
           aria-hidden="true"
         >
           <span>{days.length > 0 ? days[0]?.date : ""}</span>

@@ -57,7 +57,7 @@ export interface ExportShareMenuProps {
   triggerLabel?: string;
   /** Tetik butonu gorunumu (Button varyanti). Varsayilan "outline". */
   triggerVariant?: ButtonProps["variant"];
-  /** Tetik butonu boyutu. Varsayilan "default". */
+  /** Tetik butonu boyutu. Varsayilan "md". */
   triggerSize?: ButtonProps["size"];
   /** Bicim secenekleri. Verilmezse CSV / Excel / PDF / PNG kullanilir. */
   formats?: ExportShareMenuFormatOption[];
@@ -115,7 +115,7 @@ function defaultFormats(): ExportShareMenuFormatOption[] {
     },
     {
       key: "xlsx",
-      label: "Excel calisma kitabi",
+      label: "Excel çalışma kitabı",
       icon: <FileSpreadsheet aria-hidden="true" />,
       hint: ".xlsx",
     },
@@ -127,7 +127,7 @@ function defaultFormats(): ExportShareMenuFormatOption[] {
     },
     {
       key: "png",
-      label: "PNG goruntusu",
+      label: "PNG görüntüsü",
       icon: <ImageIcon aria-hidden="true" />,
       hint: ".png",
     },
@@ -137,26 +137,26 @@ function defaultFormats(): ExportShareMenuFormatOption[] {
 const ExportShareMenu = React.forwardRef<HTMLButtonElement, ExportShareMenuProps>(
   (
     {
-      triggerLabel = "Disa aktar",
+      triggerLabel = "Dışa aktar",
       triggerVariant = "outline",
-      triggerSize = "default",
+      triggerSize = "md",
       formats,
       onExport,
       formatsLabel = "Dosya olarak indir",
       showShare = true,
-      shareLabel = "Paylas",
+      shareLabel = "Paylaş",
       shareUrl,
-      copyLinkLabel = "Baglantiyi kopyala",
-      copiedLabel = "Baglanti kopyalandi",
+      copyLinkLabel = "Bağlantıyı kopyala",
+      copiedLabel = "Bağlantı kopyalandı",
       onCopyLink,
-      emailLabel = "E-posta ile gonder",
+      emailLabel = "E-posta ile gönder",
       onEmailShare,
       showCalendar = true,
       calendarLabel = "Takvime ekle",
       onAddToCalendar,
       exportingKey = null,
       progress = null,
-      progressLabel = "Hazirlaniyor...",
+      progressLabel = "Hazırlanıyor...",
       align = "end",
       side = "bottom",
       defaultOpen = false,
@@ -248,7 +248,7 @@ const ExportShareMenu = React.forwardRef<HTMLButtonElement, ExportShareMenuProps
                   )}
                   <span className="flex-1 truncate">{option.label}</span>
                   {option.hint ? (
-                    <span className="ms-auto font-mono text-[11px] tabular-nums text-muted-foreground/70">
+                    <span className="ms-auto font-mono text-2xs tabular-nums text-muted-foreground/70">
                       {option.hint}
                     </span>
                   ) : null}

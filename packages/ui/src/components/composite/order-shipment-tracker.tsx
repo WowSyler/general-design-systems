@@ -133,7 +133,7 @@ function renderCircleContent(
   if (state === "current") {
     return (
       <span
-        className="size-2.5 rounded-full bg-primary animate-glow-pulse"
+        className="size-2.5 rounded-full bg-primary motion-safe:animate-glow-pulse"
         aria-hidden="true"
       />
     );
@@ -209,7 +209,7 @@ const OrderShipmentTracker = React.forwardRef<
                 {carrier ?? "Kargo firması"}
               </span>
               {orderNumber ? (
-                <Badge variant="outline" className="font-mono text-[11px]">
+                <Badge variant="outline" className="font-mono text-2xs">
                   {orderNumber}
                 </Badge>
               ) : null}

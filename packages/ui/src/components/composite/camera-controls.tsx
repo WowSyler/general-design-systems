@@ -19,7 +19,7 @@ const cameraControlsVariants = cva(
   {
     variants: {
       fixed: {
-        true: "fixed inset-x-0 bottom-0 z-40",
+        true: "fixed inset-x-0 bottom-0 z-sticky",
         false: "relative",
       },
     },

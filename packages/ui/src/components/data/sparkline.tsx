@@ -49,8 +49,8 @@ const Sparkline = React.forwardRef<HTMLDivElement, SparklineProps>(
     const areaPoints = [`0,${height}`, ...points, `${VIEW_WIDTH},${height}`].join(" ");
     const summary =
       data.length > 0
-        ? `Egilim grafigi: ${data.length} veri noktasi, en dusuk ${min}, en yuksek ${max}, son deger ${data[data.length - 1]}`
-        : "Egilim grafigi: veri yok";
+        ? `Eğilim grafiği: ${data.length} veri noktası, en düşük ${min}, en yüksek ${max}, son değer ${data[data.length - 1]}`
+        : "Eğilim grafiği: veri yok";
 
     return (
       <div ref={ref} className={cn("w-full", className)} {...props}>

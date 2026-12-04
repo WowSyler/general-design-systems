@@ -62,7 +62,7 @@ function useResponsiveDialogContext(
   const ctx = React.useContext(ResponsiveDialogContext);
   if (!ctx) {
     throw new Error(
-      `${component}, bir <ResponsiveDialogRoot> (ya da <ResponsiveDialog>) icinde kullanilmalidir.`,
+      `${component}, bir <ResponsiveDialogRoot> (ya da <ResponsiveDialog>) içinde kullanılmalıdır.`,
     );
   }
   return ctx;

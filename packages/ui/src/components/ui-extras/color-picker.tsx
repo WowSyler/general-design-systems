@@ -57,14 +57,14 @@ const defaultSwatches: ColorPickerSwatch[] = [
   { value: "#6b7280", label: "Antrasit" },
   { value: "#f5f0e8", label: "Krem" },
   { value: "#ffffff", label: "Beyaz" },
-  { value: "#b91c1c", label: "Kirmizi" },
+  { value: "#b91c1c", label: "Kırmızı" },
   { value: "#c2410c", label: "Kiremit" },
   { value: "#c9a24b", label: "Hardal" },
-  { value: "#2f7d4f", label: "Cam Yesili" },
+  { value: "#2f7d4f", label: "Cam Yeşili" },
   { value: "#0e7490", label: "Petrol" },
   { value: "#31427a", label: "Lacivert" },
   { value: "#7c3aed", label: "Mor" },
-  { value: "#b0555f", label: "Gul Kurusu" },
+  { value: "#b0555f", label: "Gül Kuruşu" },
 ];
 
 const HEX_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -106,8 +106,8 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
       swatches = defaultSwatches,
       recentColors = [],
       allowCustom = true,
-      placeholder = "Renk secilmedi",
-      label = "Renk sec",
+      placeholder = "Renk seçilmedi",
+      label = "Renk seç",
       defaultOpen = false,
       disabled,
       className,
@@ -247,9 +247,9 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
           {recentSwatches.length > 0 ? (
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">
-                Son kullanilanlar
+                Son kullanılanlar
               </p>
-              {renderGrid(recentSwatches, "Son kullanilan renkler")}
+              {renderGrid(recentSwatches, "Son kullanılan renkler")}
             </div>
           ) : null}
 
@@ -279,7 +279,7 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
                   autoComplete="off"
                   maxLength={7}
                   aria-invalid={draftInvalid || undefined}
-                  aria-label="Ozel HEX renk kodu"
+                  aria-label="Özel HEX renk kodu"
                   onChange={(event) => {
                     setDraft(event.target.value);
                     setDraftTouched(true);
@@ -298,7 +298,7 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
                   variant="secondary"
                   onClick={applyDraft}
                   disabled={!isValidHex(draft)}
-                  aria-label="Ozel rengi uygula"
+                  aria-label="Özel rengi uygula"
                   className="size-9 shrink-0"
                 >
                   <Plus aria-hidden="true" />

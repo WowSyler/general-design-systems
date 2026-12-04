@@ -21,7 +21,7 @@ export const RandevuTarihi: Story = {
         </label>
         <DatePicker
           value={tarih}
-          onChange={setTarih}
+          onValueChange={setTarih}
           placeholder="Tarih seçin"
         />
         <p className="text-xs text-muted-foreground tabular-nums">
@@ -48,7 +48,7 @@ export const SinirliAralik: Story = {
         </label>
         <DatePicker
           value={tarih}
-          onChange={setTarih}
+          onValueChange={setTarih}
           minDate={bugun}
           maxDate={enGec}
           dateFormat="d MMMM yyyy, EEEE"
@@ -71,7 +71,7 @@ export const HaftaSonuKapali: Story = {
         </label>
         <DatePicker
           value={tarih}
-          onChange={setTarih}
+          onValueChange={setTarih}
           defaultOpen
           minDate={new Date(2026, 6, 19)}
           disabledDates={{ dayOfWeek: [0, 6] }}

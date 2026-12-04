@@ -165,7 +165,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
               return `${s.label} ${sign}${format(s.display)}`;
             })
             .join("; ")}.`
-        : "Selale grafigi: veri yok";
+        : "Şelale grafiği: veri yok";
 
     return (
       <div
@@ -178,7 +178,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
         <div className="flex gap-2">
           {showAxis ? (
             <div
-              className="flex w-12 shrink-0 flex-col justify-between py-0 text-right text-[10px] tabular-nums text-muted-foreground"
+              className="flex w-12 shrink-0 flex-col justify-between py-0 text-end text-[10px] tabular-nums text-muted-foreground"
               style={{ height }}
               aria-hidden="true"
             >
@@ -298,7 +298,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
                       {showValues ? (
                         <span
                           className={cn(
-                            "absolute left-1/2 -translate-x-1/2 -translate-y-1 whitespace-nowrap text-[11px] font-semibold tabular-nums",
+                            "absolute left-1/2 -translate-x-1/2 -translate-y-1 whitespace-nowrap text-2xs font-semibold tabular-nums",
                             deltaToneClasses[segment.type]
                           )}
                           style={{ bottom: `${topLevel * 100}%` }}

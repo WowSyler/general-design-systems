@@ -27,12 +27,6 @@ export const GardirobFiltresi: Story = {
       "#1c1c1e",
       "#2f4a3c",
     ]);
-    const toggle = (value: string) =>
-      setSecili((prev) =>
-        prev.includes(value)
-          ? prev.filter((v) => v !== value)
-          : [...prev, value]
-      );
     return (
       <div className="flex w-96 max-w-full flex-col gap-3">
         <p className="text-sm font-medium text-foreground">
@@ -40,8 +34,8 @@ export const GardirobFiltresi: Story = {
         </p>
         <ColorSwatches
           colors={kiyafetRenkleri}
-          selected={secili}
-          onToggle={toggle}
+          value={secili}
+          onValueChange={setSecili}
         />
         <p className="text-xs text-muted-foreground">
           {secili.length} renk seçili — kombin önerileri bu renklerle sınırlanır.
@@ -54,7 +48,7 @@ export const GardirobFiltresi: Story = {
 export const KucukBoy: Story = {
   args: {
     colors: kiyafetRenkleri.slice(0, 5),
-    selected: ["#f5f0e8"],
+    defaultValue: ["#f5f0e8"],
     size: "sm",
   },
 };
@@ -62,6 +56,6 @@ export const KucukBoy: Story = {
 export const SecimsizDurum: Story = {
   args: {
     colors: kiyafetRenkleri,
-    selected: [],
+    defaultValue: [],
   },
 };

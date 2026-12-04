@@ -7,8 +7,8 @@
  * adres onizlemesi ve "Bu konumu kullan" onay dugmesi bulunur. Arama
  * onerileri secildiginde igne ilgili noktaya tasinir; haritaya dokunmak
  * veya igneyi suruklemek koordinat bazli bir konum secer. Klavyeyle
- * (Tab ile igneye odaklanip ok tuslariyla) konum ince ayarlanabilir.
- * Icsel durumu kendisi yonetir; degisimleri onChange, onayi onConfirm
+ * (Tab ile iğneye odaklanıp ok tuşlarıyla) konum ince ayarlanabilir.
+ * Icsel durumu kendisi yonetir; degisimleri onValueChange, onayi onConfirm
  * ile disari bildirir.
  */
 import * as React from "react";
@@ -55,7 +55,7 @@ export interface LocationPickerProps
   confirmLabel?: string;
   emptyMessage?: string;
   /** Konum her degistiginde (arama/tiklama/surukleme) cagrilir. */
-  onChange?: (value: LocationPickerValue) => void;
+  onValueChange?: (value: LocationPickerValue) => void;
   /** "Bu konumu kullan" tiklaninca cagrilir. */
   onConfirm?: (value: LocationPickerValue) => void;
 }
@@ -91,7 +91,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
       searchPlaceholder = "Adres, mahalle veya sokak ara…",
       confirmLabel = "Bu konumu kullan",
       emptyMessage = "Eslesen adres bulunamadi.",
-      onChange,
+      onValueChange,
       onConfirm,
       className,
       ...props
@@ -118,13 +118,13 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
       (next: Selection) => {
         setSelection(next);
         setConfirmed(false);
-        onChange?.({
+        onValueChange?.({
           point: next.point,
           address: next.address,
           description: next.description,
         });
       },
-      [onChange]
+      [onValueChange]
     );
 
     const filtered = React.useMemo(() => {
@@ -384,7 +384,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
           {selection ? (
             <button
               type="button"
-              aria-label={`Secili konum: ${selection.address}. Ok tuslariyla ince ayar yapin.`}
+              aria-label={`Seçili konum: ${selection.address}. Ok tuşlarıyla ince ayar yapın.`}
               onKeyDown={handlePinKeyDown}
               onClick={(event) => event.stopPropagation()}
               style={{
@@ -403,14 +403,14 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
                 aria-hidden="true"
               />
               <span
-                className="absolute left-1/2 top-[70%] size-6 -translate-x-1/2 -translate-y-1/2 animate-glow-pulse rounded-full bg-primary/20"
+                className="absolute left-1/2 top-[70%] size-6 -translate-x-1/2 -translate-y-1/2 motion-safe:animate-glow-pulse rounded-full bg-primary/20"
                 aria-hidden="true"
               />
             </button>
           ) : null}
         </div>
 
-        {/* Secili adres onizlemesi */}
+        {/* Seçili adres önizlemesi */}
         <div
           className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-3"
           aria-live="polite"
@@ -422,8 +422,8 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
             <Navigation className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              Secili adres
+            <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
+              Seçili adres
             </p>
             {selection ? (
               <>

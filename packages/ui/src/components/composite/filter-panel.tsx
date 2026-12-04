@@ -358,7 +358,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
             onValueChange={(next) =>
               setSection(section.id, [next[0], next[1]] as FilterPanelRange)
             }
-            aria-label={`${section.title} araligi`}
+            aria-label={`${section.title} aralığı`}
           />
           <div className="flex items-center justify-between text-xs tabular-nums text-muted-foreground">
             <span>{format(minValue)}</span>
@@ -376,7 +376,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
                 updateRangeBound(section, 0, event.target.value)
               }
               className="h-8 tabular-nums"
-              aria-label={`${section.title} en dusuk deger`}
+              aria-label={`${section.title} en düşük değer`}
             />
             <span aria-hidden="true" className="text-muted-foreground">
               —
@@ -392,7 +392,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
                 updateRangeBound(section, 1, event.target.value)
               }
               className="h-8 tabular-nums"
-              aria-label={`${section.title} en yuksek deger`}
+              aria-label={`${section.title} en yüksek değer`}
             />
           </div>
         </div>
