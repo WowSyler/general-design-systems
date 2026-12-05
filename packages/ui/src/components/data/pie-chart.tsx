@@ -1,16 +1,28 @@
+"use client";
+
 /**
  * PieChart — Tam pasta grafik (donut'tan farkli: ic delik yok).
  * SVG icinde her dilim dolu bir daire kesiti (arc path) olarak
  * hsl(var(--chartN)) renkleriyle cizilir; istege bagli padAngle ile
  * dilimler birbirinden ayrilir. Yuzde etiketleri dilim uzerine
- * (hap seklinde) ya da legend'de gosterilir. Grafik butunu role="img"
- * ve ozet aria-label ile etiketlenir.
+ * (hap seklinde) ya da legend'de gosterilir. Grafik butunu role="figure"
+ * ve ozet aria-label ile etiketlenir; sr-only veri tablosu ve (tooltip=true
+ * iken) klavye/fare ile dilim ipucu bulunur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
+import { useDsMessages } from "@/lib/i18n";
+import {
+  ChartDataTable,
+  ChartInteractionArea,
+  ChartLegend,
+  ChartTooltip,
+  chartColor,
+  resolveChartColorIndex,
+  useChartInteraction,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
 export interface PieChartSegment {
   label: string;
@@ -29,26 +41,12 @@ export interface PieChartProps
   showSliceLabels?: boolean;
   /** Yandaki renkli legend'i goster. Varsayilan true. */
   showLegend?: boolean;
+  /** Fare/klavye ile dilim ipucu (tek sekme duragi, ok tuslari). Varsayilan true. */
+  tooltip?: boolean;
 }
 
-const segmentFills: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
-const dotColorClasses: Record<ChartColorIndex, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
-
 function resolveColorIndex(segment: PieChartSegment, index: number): ChartColorIndex {
-  return segment.colorIndex ?? (((index % 5) + 1) as ChartColorIndex);
+  return resolveChartColorIndex(segment.colorIndex, index);
 }
 
 /** Kutupsal aciyi (derece, tepe = -90) SVG kartezyen noktasina cevirir. */
@@ -84,11 +82,13 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
       padAngle = 0,
       showSliceLabels = false,
       showLegend = true,
+      tooltip = true,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
     const cx = size / 2;
     const cy = size / 2;
     const radius = size / 2;
@@ -111,15 +111,37 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
       return { segment, index, fraction, startAngle, endAngle };
     });
 
+    const interaction = useChartInteraction({ count: segments.length, enabled: tooltip });
+    const active = interaction.activeIndex;
+    const percentLabel = (i: number) => `%${Math.round(percents[i] ?? 0)}`;
+    const activeSlice = active !== null ? slices[active] : undefined;
+    const activePos = activeSlice
+      ? polarToCartesian(
+          cx,
+          cy,
+          radius * 0.62,
+          (activeSlice.startAngle + activeSlice.endAngle) / 2
+        )
+      : { x: cx, y: cy };
+
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("flex flex-wrap items-center gap-6", className)}
         {...props}
       >
-        <div className="relative max-w-full shrink-0" style={{ width: size, height: size }}>
+        <ChartInteractionArea
+          interaction={interaction}
+          className="max-w-full shrink-0"
+          style={{ width: size, height: size }}
+          announcement={
+            active !== null
+              ? `${segments[active]?.label}: ${segments[active]?.value} (${percentLabel(active)})`
+              : undefined
+          }
+        >
           <svg
             width={size}
             height={size}
@@ -128,7 +150,8 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
             aria-hidden="true"
           >
             {slices.map(({ segment, index, startAngle, endAngle }) => {
-              const fill = segmentFills[resolveColorIndex(segment, index)];
+              const fill = chartColor(resolveColorIndex(segment, index));
+              const dim = active !== null && active !== index ? 0.6 : undefined;
               const sweep = endAngle - startAngle;
               // Tek dilim tum daireyi kaplarsa arc yerine daire ciz.
               if (sweep >= 359.999) {
@@ -139,7 +162,9 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
                     cy={cy}
                     r={radius}
                     fill={fill}
+                    fillOpacity={dim}
                     className="transition-opacity duration-300 hover:opacity-90"
+                    {...interaction.getPointerProps(index)}
                   />
                 );
               }
@@ -151,7 +176,9 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
                   key={index}
                   d={wedgePath(cx, cy, radius, drawStart, drawEnd)}
                   fill={fill}
+                  fillOpacity={dim}
                   className="transition-opacity duration-300 hover:opacity-90"
+                  {...interaction.getPointerProps(index)}
                 />
               );
             })}
@@ -174,29 +201,38 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
                 );
               })
             : null}
-        </div>
+          {activeSlice && active !== null ? (
+            <ChartTooltip
+              x={(activePos.x / size) * 100}
+              y={(activePos.y / size) * 100}
+              items={[
+                {
+                  label: activeSlice.segment.label,
+                  value: `${activeSlice.segment.value} (${percentLabel(active)})`,
+                  colorIndex: resolveColorIndex(activeSlice.segment, active),
+                },
+              ]}
+            />
+          ) : null}
+        </ChartInteractionArea>
 
         {showLegend ? (
-          <ul className="min-w-0 space-y-2">
-            {segments.map((segment, index) => (
-              <li key={index} className="flex items-center gap-2 text-sm">
-                <span
-                  className={cn(
-                    "size-2.5 shrink-0 rounded-full",
-                    dotColorClasses[resolveColorIndex(segment, index)]
-                  )}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 truncate text-foreground">
-                  {segment.label}
-                </span>
-                <span className="tabular-nums text-muted-foreground">
-                  %{Math.round(percents[index] ?? 0)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ChartLegend
+            variant="list"
+            items={segments.map((segment, index) => ({
+              label: segment.label,
+              colorIndex: resolveColorIndex(segment, index),
+              value: percentLabel(index),
+            }))}
+          />
         ) : null}
+        <ChartDataTable
+          columns={[m.chart.value, m.chart.percent]}
+          rows={segments.map((segment, index) => ({
+            label: segment.label,
+            values: [segment.value, percentLabel(index)],
+          }))}
+        />
       </div>
     );
   }

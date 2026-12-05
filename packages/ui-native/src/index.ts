@@ -159,3 +159,17 @@ export {
   type DsMessagesOverride,
   type DsLocale,
 } from "./i18n/messages";
+// === Faz 5a — toast kuyruğu, sheet desenleri, haptik ===
+export * from "./components/Haptics";
+export * from "./components/ToastProvider";
+export * from "./components/ActionSheet";
+export * from "./components/FilterSheet";
+export * from "./components/ConfirmSheet";
+export type { SnapPoint } from "./internal/AdaptiveModal";
+
+// Faz 5b — çekim ve görsel araçları
+export * from "./components/Image";
+export * from "./components/ImageViewer";
+export * from "./components/CaptureFrame";
+export * from "./components/CropRotateEditor";
+export * from "./components/PhotoStrip";

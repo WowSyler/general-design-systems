@@ -1,19 +1,32 @@
+"use client";
+
 /**
  * LineChart — Cok serili cizgi grafik.
  * Her seri normalize edilmis noktalarla SVG polyline olarak cizilir;
- * renkler chart-1..5 token'larindan literal harita ile secilir.
- * Grafik butunu role="img" ve ozet aria-label ile etiketlenir.
+ * renkler chart-1..8 token'larindan (chart-primitives) secilir.
+ * Grafik butunu role="figure" ve ozet aria-label ile etiketlenir; sr-only veri
+ * tablosu ve (tooltip=true iken) klavye/fare ile gezilen nokta ipucu bulunur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
+import { useDsMessages } from "@/lib/i18n";
+import {
+  CHART_AXIS_COLOR,
+  ChartDataTable,
+  ChartInteractionArea,
+  ChartLegend,
+  ChartTooltip,
+  chartColor,
+  resolveChartColorIndex,
+  useChartInteraction,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
 export interface LineChartSeries {
   label: string;
   data: number[];
-  /** 1-5 arasi chart rengi. Verilmezse sira ile atanir. */
+  /** 1-8 arasi chart rengi. Verilmezse sira ile (1-5) atanir. */
   colorIndex?: ChartColorIndex;
 }
 
@@ -26,36 +39,35 @@ export interface LineChartProps
   showDots?: boolean;
   /** Altta renk noktali seri lejandi goster. */
   showLegend?: boolean;
+  /** Fare/klavye ile nokta ipucu (tek sekme duragi, ok tuslari). Varsayilan true. */
+  tooltip?: boolean;
+  /** Tooltip ve veri tablosundaki x etiketleri (verilmezse "Nokta n"). */
+  labels?: string[];
 }
-
-const strokeColors: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
-const legendDotClasses: Record<ChartColorIndex, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
 
 const VIEW_WIDTH = 100;
 
 const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
   (
-    { series, height = 200, showDots = false, showLegend = false, className, ...props },
+    {
+      series,
+      height = 200,
+      showDots = false,
+      showLegend = false,
+      tooltip = true,
+      labels,
+      className,
+      ...props
+    },
     ref
   ) => {
+    const m = useDsMessages();
     const allValues = series.flatMap((s) => s.data);
     const min = allValues.length > 0 ? Math.min(...allValues) : 0;
     const max = allValues.length > 0 ? Math.max(...allValues) : 0;
     const range = max - min;
     const pad = 6;
+    const pointCount = Math.max(0, ...series.map((s) => s.data.length));
 
     const toPoint = (value: number, index: number, length: number) => {
       const x =
@@ -77,80 +89,159 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
             .join("; ")}`
         : "Çizgi grafik: veri yok";
 
+    const interaction = useChartInteraction({ count: pointCount, enabled: tooltip });
+    const active = interaction.activeIndex;
+    const xLabel = (i: number) => labels?.[i] ?? m.chart.point(i + 1);
+    const colorOf = (item: LineChartSeries, i: number) =>
+      resolveChartColorIndex(item.colorIndex, i);
+
+    const activeX =
+      active !== null
+        ? pointCount > 1
+          ? (active / (pointCount - 1)) * VIEW_WIDTH
+          : VIEW_WIDTH / 2
+        : 0;
+    const activeYs =
+      active !== null
+        ? series
+            .filter((s) => s.data[active] !== undefined)
+            .map((s) => toPoint(s.data[active]!, active, s.data.length).y)
+        : [];
+    const step = pointCount > 1 ? VIEW_WIDTH / (pointCount - 1) : VIEW_WIDTH;
+
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full", className)}
         {...props}
       >
-        <svg
-          viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
-          preserveAspectRatio="none"
-          className="block w-full"
-          style={{ height }}
-          aria-hidden="true"
+        <ChartInteractionArea
+          interaction={interaction}
+          announcement={
+            active !== null
+              ? `${xLabel(active)}: ${series
+                  .map((s) => `${s.label} ${s.data[active] ?? "-"}`)
+                  .join(", ")}`
+              : undefined
+          }
         >
-          {series.map((item, seriesIndex) => {
-            const colorIndex =
-              item.colorIndex ?? (((seriesIndex % 5) + 1) as ChartColorIndex);
-            const color = strokeColors[colorIndex];
-            const points = item.data.map((value, index) =>
-              toPoint(value, index, item.data.length)
-            );
-
-            return (
-              <g key={seriesIndex}>
-                <polyline
-                  points={points
-                    .map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`)
-                    .join(" ")}
-                  fill="none"
-                  stroke={color}
-                  className="stroke-2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-                {showDots
-                  ? points.map((p, pointIndex) => (
-                      <path
-                        key={pointIndex}
-                        d={`M ${p.x.toFixed(2)} ${p.y.toFixed(2)} l 0.01 0`}
-                        stroke={color}
-                        strokeWidth={6}
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    ))
-                  : null}
-              </g>
-            );
-          })}
-        </svg>
-        {showLegend ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <svg
+            viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
+            preserveAspectRatio="none"
+            className="block w-full"
+            style={{ height }}
+            aria-hidden="true"
+          >
             {series.map((item, seriesIndex) => {
-              const colorIndex =
-                item.colorIndex ?? (((seriesIndex % 5) + 1) as ChartColorIndex);
+              const color = chartColor(colorOf(item, seriesIndex));
+              const points = item.data.map((value, index) =>
+                toPoint(value, index, item.data.length)
+              );
+
               return (
-                <div key={seriesIndex} className="flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full",
-                      legendDotClasses[colorIndex]
-                    )}
-                    aria-hidden="true"
+                <g key={seriesIndex}>
+                  <polyline
+                    points={points
+                      .map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`)
+                      .join(" ")}
+                    fill="none"
+                    stroke={color}
+                    className="stroke-2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
                   />
-                  <span className="text-xs text-muted-foreground">
-                    {item.label}
-                  </span>
-                </div>
+                  {showDots
+                    ? points.map((p, pointIndex) => (
+                        <path
+                          key={pointIndex}
+                          d={`M ${p.x.toFixed(2)} ${p.y.toFixed(2)} l 0.01 0`}
+                          stroke={color}
+                          strokeWidth={6}
+                          strokeLinecap="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      ))
+                    : null}
+                </g>
               );
             })}
-          </div>
+            {active !== null ? (
+              <g>
+                <line
+                  x1={activeX}
+                  y1={0}
+                  x2={activeX}
+                  y2={height}
+                  stroke={CHART_AXIS_COLOR}
+                  strokeOpacity={0.4}
+                  strokeWidth={1}
+                  vectorEffect="non-scaling-stroke"
+                />
+                {series.map((item, seriesIndex) => {
+                  const value = item.data[active];
+                  if (value === undefined) return null;
+                  const p = toPoint(value, active, item.data.length);
+                  return (
+                    <path
+                      key={seriesIndex}
+                      d={`M ${p.x.toFixed(2)} ${p.y.toFixed(2)} l 0.01 0`}
+                      stroke={chartColor(colorOf(item, seriesIndex))}
+                      strokeWidth={9}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  );
+                })}
+              </g>
+            ) : null}
+            {interaction.enabled
+              ? Array.from({ length: pointCount }, (_, i) => {
+                  const cx = pointCount > 1 ? i * step : VIEW_WIDTH / 2;
+                  const x0 = Math.max(0, cx - step / 2);
+                  const x1 = Math.min(VIEW_WIDTH, cx + step / 2);
+                  return (
+                    <rect
+                      key={`hit-${i}`}
+                      x={x0}
+                      y={0}
+                      width={x1 - x0}
+                      height={height}
+                      fill="transparent"
+                      {...interaction.getPointerProps(i)}
+                    />
+                  );
+                })
+              : null}
+          </svg>
+          {active !== null ? (
+            <ChartTooltip
+              x={activeX}
+              y={activeYs.length > 0 ? (Math.min(...activeYs) / height) * 100 : 50}
+              title={xLabel(active)}
+              items={series.map((s, i) => ({
+                label: s.label,
+                value: s.data[active] ?? "-",
+                colorIndex: colorOf(s, i),
+              }))}
+            />
+          ) : null}
+        </ChartInteractionArea>
+        {showLegend ? (
+          <ChartLegend
+            items={series.map((item, i) => ({ label: item.label, colorIndex: colorOf(item, i) }))}
+          />
         ) : null}
+        <ChartDataTable
+          rowHeader={m.chart.label}
+          columns={series.map((s) => s.label)}
+          rows={Array.from({ length: pointCount }, (_, i) => ({
+            label: xLabel(i),
+            values: series.map((s) => s.data[i] ?? ""),
+          }))}
+        />
       </div>
     );
   }

@@ -351,3 +351,206 @@ Breadcrumb "breadcrumb/More" → "İçerik yolu/Diğer", Sidebar "Toggle Sidebar
 "Tarih secin" → "Tarih seçin", "Saat secici" → "Saat seçici", "Ogleden once / sonra" → "Öğleden önce / sonra",
 "Yakinlastir/Uzaklastir" → "Yakınlaştır/Uzaklaştır", "Kopyalandi" → "Kopyalandı", "Kod blogu" → "Kod bloğu".
 Bu metinlerle rol/ad sorgulayan testleri güncelleyin; eski metin gerekiyorsa `DsLocaleProvider messages` ile ezin.
+
+## Faz 5a — Native toast / sheet / grafik
+
+`@wowsyler/ds-ui-native` — yeni bağımlılık **yok** (reanimated / gesture-handler / expo-haptics gerekmez):
+hareketler RN `Animated` + `PanResponder` (mümkün olan yerde `useNativeDriver`), güvenli alan mevcut
+`react-native-safe-area-context` peer'ından.
+
+### Haptik adaptörü
+```tsx
+import * as Haptics from "expo-haptics";
+import { setHapticsAdapter /* ya da <HapticsProvider adapter={…}> */ } from "@wowsyler/ds-ui-native";
+setHapticsAdapter({
+  selection: () => Haptics.selectionAsync(),
+  success: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+  warning: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning),
+  error: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+});
+```
+Varsayılan no-op. `HapticsProvider` globalden önce gelir; `useHaptics()` → `trigger(kind)`. Kullananlar: toast
+(ton → success/warning/error), ActionSheet (selection), sheet snap değişimi (selection), ConfirmSheet.
+
+### Toast kuyruğu
+```tsx
+<ToastProvider max={3} position="bottom">…</ToastProvider>
+const { toast, dismiss } = useToast();   // abone olmaz; kuyruk durumu: useToastState()
+const id = toast({ title: "Fiş silindi", tone: "neutral", action: { label: m.toast.undo, onPress: restore } });
+toast.success("Kaydedildi"); toast.error({ title: "Ödeme başarısız", description: "…" }); toast.warning(…); toast.info(…);
+dismiss(id); dismiss(); // hepsi
+```
+- `tone`: `neutral · primary · success · warning · destructive · info` (`toast.error` = `destructive`).
+- Süre: varsayılan 4000 ms, eylemliyse 6000 ms; `duration: 0` / `Infinity` → kalıcı. Süre yalnızca toast
+  görünürken işler; kaydırma sürerken durur. Aynı `id` ile çağrı toast'u günceller (Yükleniyor → Kaydedildi).
+- FIFO kuyruk: en fazla `max` görünür (yığın), fazlası sırada (`state.queued`). Yatay kaydırma ile kapanır
+  (`swipeToDismiss`). Kenar boşluğu güvenli alanı içerir. destructive/warning `aria-live="assertive"`, diğerleri polite.
+  Hareketi azalt açıkken animasyon yok. iOS'ta ayrıca `AccessibilityInfo.announceForAccessibility` ile duyurulur.
+- Mantık saf store'dadır: `createToastStore({ max, duration, actionDuration, exitDuration })` (test/uygulama dışı
+  tetikleme için `ToastProvider store={…}`).
+- Mevcut `Toast` aynen çalışır; yeni opsiyonel prop'lar: `tone` (variant'ı ezer), `action`, `closeLabel`
+  (varsayılan sözlükten "Kapat"). Görünüm değişmedi (kart `internal/ToastCard`'a taşındı).
+- Not: RN `Modal` ayrı pencere açar; açık bir Sheet'in üstünde toast için Sheet içine ikinci bir `ToastProvider` koyun.
+
+### Sheet snap noktaları
+```tsx
+<Sheet visible onClose={close} title="İşlemler" snapPoints={["40%", "90%"]}
+       defaultSnapPoint={0} /* ya da snapPoint={i} */ onSnapPointChange={setI} />
+```
+- `snapPoints` (artan; `"%"` ya da px) verilince panel tutamaç + başlık alanından sürüklenir, en yakın snap'e oturur
+  (hız projeksiyonlu), en küçük snap'in yarısının altına sürükleme/fırlatma kapatır (`dragToDismiss`, `dismissable` ile).
+  Tutamaç erişilebilir düğmedir ("Sayfa boyutunu değiştir" — basınca sıradaki snap).
+- `avoidKeyboard` (snapPoints varsa varsayılan true) KeyboardAvoidingView ile sarar. Panel `aria-modal` +
+  `accessibilityViewIsModal`. Yeni: `headerRight`, `flush`.
+- **`snapPoints` verilmezse davranış ve görünüm birebir eski** (Select/ConfirmDialog/DatePicker etkilenmez).
+  Tablette (`center`) snap yok sayılır. Alt snap'te içerik görünür yüksekliğe sığacak şekilde alttan boşluk alır.
+
+### Sheet desenleri
+- `ActionSheet` — `actions: { label, onPress, icon? (düğüm ya da Icon adı), description?, destructive?, disabled? }[]`,
+  `title`, `message`, `cancelLabel`, `showCancel`. Basınca önce `onClose`, sonra eylem.
+- `FilterSheet` — başlık (+ etkin sayı rozeti), kaydırılabilir gövde, alt bilgi: `onClear` (etkin yokken pasif) /
+  `onApply` ("Uygula (n)"); `snapPoints` destekler.
+- `ConfirmSheet` — `ConfirmDialog` ile aynı API, varsayılan `presentation="sheet"`, metinler sözlükten.
+
+### Grafik etkileşimi (`@wowsyler/ds-ui-native/charts`)
+- `BarChart`, `LineChart`, `DonutChart`, `HorizontalBarChart`: `onSelect(index | null, datum | null)`,
+  `selectedIndex` / `defaultSelectedIndex`, `interactive`, `showTooltip` (Bar/Line), `accessibilityHint`.
+  Etkileşim **opt-in**: bu prop'lar yoksa çıktı eskisiyle aynı (`role="img"` özet).
+- Etkileşimliyken kap `role="group"` (özet etiketiyle), her çubuk/nokta/lejant satırı etiketli toggle düğme
+  (`aria-pressed`); dokunma seçer, tekrar dokunma kaldırır; Bar/Line'da yatay sürükleme ile seçim. Seçimde
+  `ChartTooltip` balonu (Bar/Line), donut'ta diğer dilimler soluklaşır ve merkez seçili dilimi okur.
+- Yeni `HorizontalBarChart` (kategori dağılımı): değer + yüzde, `sort="desc"`, `maxItems` + `otherLabel`
+  ("Diğer" toplaması), `scale="max" | "total"`, satır ikonları. Yardımcılar: `prepareBreakdown`, `bandIndex`,
+  `nearestIndex`, `sliceAt`. `ChartTooltip` dışa aktarıldı. `ProgressRing`'e `accessibilityHint` eklendi.
+- `Sparkline` zaten vardı (LineChart.tsx); yalnızca varsayılan etiketi sözlüğe taşındı.
+- **Palet:** `chartColors()` artık chart1–chart8 (8 renk). 1–5 seri görünümü aynı; 6+ seride renkler eskiden
+  chart1'den tekrar ediyordu, artık chart6–8 kullanılır.
+
+### Performans
+- `Select` seçenek listesi `FlatList` (sanallaştırılmış; görünüm aynı). `CategoryPicker` yeni `listHeight` verilince
+  kendi içinde kayan `FlatList` ızgarası olur (verilmezse eski düz ızgara — ScrollView içinde iç içe sanal liste uyarısı yok).
+- `ListRow` ve `TransactionRow` `React.memo` (FlatList satırlarında `onPress`'i `useCallback` ile sabitleyin).
+
+### i18n (tr + en)
+Yeni anahtarlar: `toast.{close,undo}`, `sheet.resize`, `actionSheet.cancel`,
+`filterSheet.{title,clear,apply,applyCount(n),activeCount(n)}`, `confirmSheet.{confirm,cancel}`,
+`chart.{bar,line,donut,breakdown,sparkline,selectHint,other}`. Grafiklerin varsayılan erişilebilir etiketleri
+(Çubuk grafik / Çizgi grafik / Dağılım grafiği / Trend) artık sözlükten — `tr` metinleri aynı.
+
+## Faz 5b — Çekim ve görsel araçları
+
+Yeni, genel (alan bağımsız) bileşenler — web'de **kök barrel**, RN'de `src/index.ts`.
+Hiçbiri kameraya bağımlı değildir: `expo-camera` / `<video>` önizlemesini uygulama
+`children` olarak verir; DS piksel işlemez (kırpma/döndürme yalnızca geometri döndürür).
+
+| Bileşen | Web | RN | Not |
+|---|---|---|---|
+| `CaptureFrame` | ✓ (`CameraControls` ile kompozisyon) | ✓ (yeni kontrol çubuğu) | `variant` face/document/product, `status` idle/aligning/ready/capturing/error, `warnings`, `scanBeam`, `documentAspect` a4/receipt/card/sayı |
+| `ImageViewer` | ✓ tekerlek, sıkıştırma, çift tık, +/−, klavye | ✓ PanResponder sıkıştırma + çift dokunma + pan | `zoom` + `defaultZoom` + `onZoomChange` |
+| `CropRotateEditor` | ✓ pointer + klavye | ✓ PanResponder + erişilebilirlik eylemleri (+ rn-web'de oklar) | `value` = `{ crop: {x,y,width,height} (0–1), rotation }` |
+| `PhotoStrip` | ✓ | ✓ (FlatList horizontal) | `value` dizisi; ekle / kaldır / öne-arkaya taşı / kapak / `max` |
+| `Image` | ✓ (`src`, iskelet, hata yedeği, `aspectRatio`) | ✓ (`source`, `placeholderColor`, hata yedeği) | durum `onStatusChange` |
+
+### Kararlar
+
+- **FaceScanOverlay korunur, CaptureFrame onu sarmaz.** Durum enum'ları farklı
+  (`scanning/success` ↔ `capturing/ready`) ve iki canlı bölge oluşurdu. Yeni yüz
+  taraması akışlarında `CaptureFrame variant="face"` önerilir; FaceScanOverlay görseli değişmedi.
+- **CameraControls olduğu gibi kullanılır** (`CaptureFrame` deklanşör/flaş/çevir/galeri
+  çubuğu). Görseli değişmedi. Not: CameraControls'ün flaş/zamanlayıcı etiketleri hâlâ sabit
+  Türkçe; i18n geçişi ayrı iş.
+- **LightboxViewer + ImageViewer:** Lightbox'a isteğe bağlı `viewer` prop'u eklendi
+  (varsayılan `false` → mevcut tıkla-zoom davranışı ve görsel birebir aynı). `viewer`
+  açıkken ana görsel `ImageViewer` ile çizilir; +/− kısayolları kademeli zoom yapar,
+  oklar yakın değilken görsel değiştirir, yakınken görüntüleyici odaklıysa kaydırır.
+- **Kırpma koordinatları DÖNDÜRÜLMÜŞ görsele göredir.** Uygulama önce `rotation` kadar
+  döndürür, sonra `crop`'u uygular. 90° döndürmede kırpma dikdörtgeni de dönüştürülür
+  (saat yönü: `(x, y, w, h) → (1 − y − h, x, h, w)`).
+- **Oran kilidi piksel cinsindendir:** normalize koordinatlarda doğru kare için görselin
+  doğal oranı gerekir — `imageAspectRatio` verin (yoksa yüklenince ölçülür, ölçülemezse 1).
+- **Belge ön ayarları:** A4 = 210 × 297, kart = ISO/IEC 7810 ID-1 (85.6 × 53.98, yatay),
+  fiş için standart yok → 80 × 200 varsayılan; özel oran için sayı verin.
+- **RN'de react-native-svg kullanılmadı** (kök giriş isteğe bağlı peer'a bağımlı olmamalı):
+  oval kılavuz daire + `scaleY`, kılavuz dışı karartma kalın kenarlıklı View ile çizilir.
+- **RN ikonları:** düğmeler `IconProvider` adlarını kullanır (`flash`, `flash-off`,
+  `switch-camera`, `images`, `image-off`, `image-plus`, `plus`, `minus`, `rotate-ccw`,
+  `rotate-ccw-square`, `rotate-cw-square`); sağlayıcı yoksa metin glifine düşer.
+- **RN `Image` adı** `react-native`'in `Image`'ı ile çakışabilir:
+  `import { Image as DsImage } from "@wowsyler/ds-ui-native"`.
+- **Erişilebilirlik:** CaptureFrame yönlendirme + uyarıları tek `role="status"` bölgesinden
+  duyurur (hata durumunda `assertive`); RN'de ayrıca Android live region ve iOS
+  `announceForAccessibility`. Tarama ışını web'de `motion-reduce:hidden`, RN'de
+  `useReducedMotion` açıkken hiç çizilmez.
+- **i18n:** yeni anahtar grupları `captureFrame`, `imageViewer`, `cropRotateEditor`,
+  `photoStrip`, `image` (web + RN, `tr` ve `en`).
+
+## Faz 5a — Grafik ve sheet
+
+Web (`@wowsyler/ds-ui`). Mevcut grafiklerin görseli değişmedi (renk, boyut, gradyan,
+yarıçap aynı); değişiklikler yapısal/erişilebilirlik ve yeni opt-in API'lerdir.
+
+### Yeni API — grafik primitive'leri (`@wowsyler/ds-ui/charts` + kök)
+
+- **Ölçek** (`src/lib/chart-scale.ts`, `chart-primitives` üzerinden export): `linearScale(domain, range)`
+  (+ `invert`), `linearTicks(start, end, count)`, `niceCeil(v)`, `niceTicks(min, max, count)`,
+  `bandScale(count, { start, step | width, fraction })`, `extent(values)`.
+- **Renk:** `ChartColorIndex` artık `1–8` (`chart6–8` token'ları); `chartColor(i)` → `hsl(var(--chartN))`,
+  `chartBgClass(i)` → `bg-chart-N`, `resolveChartColorIndex` (varsayılan döngü yine 1–5),
+  `CHART_GRID_COLOR` (`--chart-grid`), `CHART_AXIS_COLOR` (`--chart-axis`).
+- **`ChartGrid`** (SVG yatay/dikey kılavuz), **`ChartAxis`** (SVG `left`/`bottom` tik etiketleri),
+  **`ChartLegend`** (`variant="inline" | "list"`, list'te değer sütunu).
+- **`ChartTooltip`** — `x`/`y` (kapsayıcıya göre %), `title`, `items[{ label, value, colorIndex }]`,
+  `placement="auto" | "top" | "bottom"`, `logical` (RTL'de aynalanan HTML grafikler). Token'lar:
+  `bg-popover`, `z-tooltip`, `text-xs`/`text-2xs`; kenara yakınken içeri döner (taşmaz),
+  `pointer-events-none`, `motion-safe` giriş animasyonu.
+- **`useChartInteraction({ count, enabled, mirrorInRtl, onActiveIndexChange })`** +
+  **`ChartInteractionArea`** — tek sekme durağı (`role="group"`), ← → ↑ ↓ / Home / End ile gezinme,
+  Esc kapatır, fare ile üzerine gelme, etkin nokta `aria-live="polite"` ile duyurulur.
+- **`ChartDataTable`** — `caption`, `rowHeader`, `columns`, `rows[{ label, values }]`; varsayılan `sr-only`,
+  `visible` ile görünür tablo.
+- Grafiklerdeki ölçek/tik, ızgara, eksen, lejand ve renk haritası tekrarları bu primitive'lere taşındı
+  (line, area, bar, grouped-bar, stacked-bar, scatter, donut, pie, candlestick, radar, waterfall,
+  bullet, funnel, gauge, heat-calendar). Izgara/eksen renkleri `--border`/`--muted-foreground` yerine
+  aynı değerli `--chart-grid`/`--chart-axis` token'larından gelir.
+
+### Yeni prop — `tooltip` (varsayılan `true`)
+
+`LineChart`, `AreaChart`, `BarChart`, `GroupedBarChart`, `StackedBarChart`, `ScatterPlot`,
+`DonutChart`, `PieChart`. `LineChart` ayrıca `labels?: string[]` alır (ipucu/tablo x etiketi).
+
+### Davranış değişiklikleri
+
+- **Rol:** grafik kökleri `role="img"` yerine **`role="figure"`** (aynı `aria-label` özeti). `role="img"`
+  çocukları sunumsal yaptığı için veri tablosu ve odaklanabilir alan onun içinde kullanılamaz.
+  `getByRole("img")` ile grafik arayan testleri `getByRole("figure")` olarak güncelleyin.
+  (`HeatCalendar` iç ızgarasındaki `role="img"` ve `Sparkline`/`UptimeBars` değişmedi.)
+- **Sekme durağı:** `tooltip` açık grafikler **bir sekme durağı** kazanır (çizim alanı, `role="group"`,
+  odakta ilk/son noktanın ipucu açılır). İstemiyorsanız `tooltip={false}`.
+- **Veri tablosu:** sparkline ve uptime-bars dışındaki tüm grafikler sr-only `<table>` içerir.
+- **GroupedBarChart:** `tooltip` açıkken çubuklardaki yerel SVG `<title>` ipuçları çizilmez
+  (çift ipucu olmasın); `tooltip={false}` ile eski davranış.
+- Etkileşim sırasında etkin olmayan çubuk/dilimler hafifçe soluklaşır, çizgi/alan grafiklerinde
+  dikey kılavuz + vurgulu nokta görünür (yalnız hover/odakta).
+
+### Yeni API — sheet desenleri (kök)
+
+Ortak `presentation?: "auto" | "sheet" | "dialog"` (varsayılan `auto` = `useIsMobile`; `sheet` = alttan
+`Drawer variant="sheet"`), `open` + `defaultOpen` + `onOpenChange`, `trigger` (asChild).
+
+- **`ActionSheet`** — `actions[{ key, label, description?, icon?, tone?: "neutral" | "destructive",
+  disabled?, onSelect? }]`, `onAction(key)`, `title`/`description`, `showCancel`, `cancelLabel`.
+  Seçim eylemi çalıştırır ve kapatır. **Masaüstü: `Dialog`** (capa gerektirmeyen, kontrollü açılan
+  kullanım için; capalı menü gerekiyorsa `ResponsiveMenu`).
+- **`FilterSheet`** — başlık + aktif filtre rozeti (`activeCount`), kaydırılabilir gövde (children;
+  `FilterPanel hideActions` doğrudan konabilir), "Temizle" (`onClear`, açık kalır) / "Uygula"
+  (`onApply`, `closeOnApply`). Masaüstü: sağdan `Sheet`.
+- **`ConfirmSheet`** — `title`, `description`, `confirmLabel`, `cancelLabel`,
+  `tone="primary" | "destructive"`, `onConfirm` (Promise ise bitene kadar düğmeler pasif ve açık),
+  `onCancel` (vazgeç / Esc / dışarı). Masaüstü: `AlertDialog`.
+- Yardımcı: `useSheetPresentation(presentation)`, tip `SheetPresentation`.
+
+### i18n
+
+Yeni anahtar grupları (web, `tr` + `en`): `chart` (tablo başlığı, sütun adları, nokta etiketi,
+etkileşim alanı adı), `actionSheet`, `filterSheet` (`active(n)`), `confirmSheet`. Mevcut grafik
+özet (`aria-label`) metinleri birebir korunmuştur.

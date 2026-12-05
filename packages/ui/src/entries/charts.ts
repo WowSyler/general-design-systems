@@ -21,3 +21,4 @@ export * from "../components/data/scatter-plot";
 export * from "../components/data/sparkline";
 export * from "../components/data/stacked-bar-chart";
 export * from "../components/data/waterfall-chart";
+export * from "../components/data/chart-primitives";

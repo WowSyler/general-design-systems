@@ -12,13 +12,15 @@
  * Olcek: max verilmezse her satir kendi max(deger, hedef, ranges)
  * degerine gore olceklenir; verilirse tum satirlar ortak olcegi paylasir.
  *
- * Grafik butunu role="img" ve ozet aria-label ile etiketlenir.
+ * Grafik butunu role="figure" ve ozet aria-label ile etiketlenir; sr-only veri
+ * tablosu alternatifi bulunur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import { ChartDataTable, chartColor, type ChartColorIndex } from "./chart-primitives";
 
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
 
 export interface BulletChartRow {
   /** Satir etiketi (KPI adi). */
@@ -32,7 +34,7 @@ export interface BulletChartRow {
    * Arka planda muted tonlu bantlar olarak cizilir.
    */
   ranges?: number[];
-  /** Olcum cubugu icin 1-5 arasi chart rengi. Verilmezse primary kullanilir. */
+  /** Olcum cubugu icin 1-8 arasi chart rengi. Verilmezse primary kullanilir. */
   colorIndex?: ChartColorIndex;
 }
 
@@ -51,14 +53,6 @@ export interface BulletChartProps
   /** Sol etiket sutununun piksel genisligi. Varsayilan 128. */
   labelWidth?: number;
 }
-
-const measureFills: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
 
 const VIEW_WIDTH = 100;
 
@@ -94,6 +88,7 @@ const BulletChart = React.forwardRef<HTMLDivElement, BulletChartProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const summary =
       rows.length > 0
         ? `Mermi grafigi. ${rows
@@ -109,7 +104,7 @@ const BulletChart = React.forwardRef<HTMLDivElement, BulletChartProps>(
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full space-y-3", className)}
         {...props}
@@ -117,7 +112,7 @@ const BulletChart = React.forwardRef<HTMLDivElement, BulletChartProps>(
         {rows.map((row, rowIndex) => {
           const rowMax = resolveRowMax(row, max);
           const measureFill = row.colorIndex
-            ? measureFills[row.colorIndex]
+            ? chartColor(row.colorIndex)
             : "hsl(var(--primary))";
           const valuePct = Math.min(100, (Math.max(0, row.value) / rowMax) * 100);
           const targetPct = Math.min(100, (Math.max(0, row.target) / rowMax) * 100);
@@ -226,6 +221,13 @@ const BulletChart = React.forwardRef<HTMLDivElement, BulletChartProps>(
             </div>
           );
         })}
+        <ChartDataTable
+          columns={[m.chart.value, m.chart.target]}
+          rows={rows.map((row) => ({
+            label: row.label,
+            values: [formatValue(row.value), formatValue(row.target)],
+          }))}
+        />
       </div>
     );
   }

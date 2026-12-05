@@ -1,22 +1,39 @@
+"use client";
+
 /**
  * GroupedBarChart — Gruplu (yan yana) cubuk grafik.
  * Her x kategorisinde birden cok seri yan yana cubuk olarak SVG icinde cizilir;
  * cubuklar hsl(var(--chartN)) renkleriyle doldurulur, y ekseni izgarasi,
  * kategori etiketleri ve renk noktali seri lejandi eslik eder.
- * Grafik butunu role="img" ve ozet aria-label ile etiketlenir.
+ * Grafik butunu role="figure" ve ozet aria-label ile etiketlenir; sr-only veri
+ * tablosu ve (tooltip=true iken) klavye/fare ile kategori ipucu bulunur.
  * Uniform olcekli viewBox sayesinde metin bozulmadan responsive olur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
+import { useDsMessages } from "@/lib/i18n";
+import {
+  ChartAxis,
+  ChartDataTable,
+  ChartGrid,
+  ChartInteractionArea,
+  ChartLegend,
+  ChartTooltip,
+  bandScale,
+  chartColor,
+  linearTicks,
+  niceCeil,
+  resolveChartColorIndex,
+  useChartInteraction,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
 export interface GroupedBarChartSeries {
   label: string;
   /** categories ile ayni sirada, kategori basina bir deger. */
   data: number[];
-  /** 1-5 arasi chart rengi. Verilmezse sira ile atanir. */
+  /** 1-8 arasi chart rengi. Verilmezse sira ile (1-5) atanir. */
   colorIndex?: ChartColorIndex;
 }
 
@@ -36,40 +53,18 @@ export interface GroupedBarChartProps
   tickCount?: number;
   /** Deger bicimlendirici (etiket, izgara ve ozet icin). */
   valueFormatter?: (value: number) => string;
+  /**
+   * Fare/klavye ile kategori ipucu (tek sekme duragi, ok tuslari). Varsayilan true.
+   * Acikken cubuklardaki yerel SVG `<title>` ipuclari cizilmez.
+   */
+  tooltip?: boolean;
 }
-
-const barFills: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
-const legendDotClasses: Record<ChartColorIndex, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
 
 function resolveColorIndex(
   series: GroupedBarChartSeries,
   index: number
 ): ChartColorIndex {
-  return series.colorIndex ?? (((index % 5) + 1) as ChartColorIndex);
-}
-
-/** Degeri 1/2/5 * 10^n formunda yukari yuvarlar (izgara ust siniri icin). */
-function niceCeil(value: number): number {
-  if (value <= 0) return 0;
-  const exponent = Math.floor(Math.log10(value));
-  const base = Math.pow(10, exponent);
-  const fraction = value / base;
-  const niceFraction =
-    fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
-  return niceFraction * base;
+  return resolveChartColorIndex(series.colorIndex, index);
 }
 
 const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
@@ -82,11 +77,13 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
       showLegend = true,
       tickCount = 4,
       valueFormatter,
+      tooltip = true,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
     const formatValue = React.useCallback(
       (value: number) =>
         valueFormatter ? valueFormatter(value) : String(value),
@@ -122,11 +119,26 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
       (barsAreaWidth - barGap * (seriesCount - 1)) / seriesCount
     );
 
-    const ticks = Array.from({ length: tickCount + 1 }, (_, i) => {
-      const value = (niceMax * i) / tickCount;
-      const y = baselineY - (value / niceMax) * plotHeight;
-      return { value, y };
+    const ticks = linearTicks(0, niceMax, tickCount).map((value) => ({
+      value,
+      y: baselineY - (value / niceMax) * plotHeight,
+    }));
+    const groups = bandScale(categories.length, { start: marginLeft, step: groupWidth });
+
+    const interaction = useChartInteraction({
+      count: categories.length,
+      enabled: tooltip,
     });
+    const active = interaction.activeIndex;
+    const barTop = (value: number) => {
+      const v = Math.max(0, value);
+      const ratio = niceMax > 0 ? v / niceMax : 0;
+      return baselineY - Math.max(v > 0 ? 1.5 : 0, ratio * plotHeight);
+    };
+    const describe = (categoryIndex: number) =>
+      `${categories[categoryIndex]}: ${series
+        .map((s) => `${s.label} ${formatValue(s.data[categoryIndex] ?? 0)}`)
+        .join(", ")}`;
 
     const summary =
       series.length > 0 && categories.length > 0
@@ -144,44 +156,40 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full", className)}
         {...props}
       >
+        <ChartInteractionArea
+          interaction={interaction}
+          announcement={active !== null ? describe(active) : undefined}
+        >
         <svg
           viewBox={`0 0 ${totalWidth} ${height}`}
           className="block w-full"
           aria-hidden="true"
         >
           {/* Y ekseni izgarasi ve etiketleri */}
-          {ticks.map((tick, index) => (
-            <g key={index}>
-              <line
-                x1={marginLeft}
-                y1={tick.y}
-                x2={marginLeft + plotWidth}
-                y2={tick.y}
-                className={index === 0 ? "text-border" : "text-border/60"}
-                stroke="currentColor"
-                strokeWidth={1}
-                vectorEffect="non-scaling-stroke"
-              />
-              <text
-                x={marginLeft - 8}
-                y={tick.y}
-                textAnchor="end"
-                dominantBaseline="middle"
-                className="fill-muted-foreground text-2xs tabular-nums"
-              >
-                {formatValue(tick.value)}
-              </text>
-            </g>
-          ))}
+          <ChartGrid
+            lines={ticks.map((tick, index) => ({
+              position: tick.y,
+              opacity: index === 0 ? 1 : 0.6,
+            }))}
+            start={marginLeft}
+            end={marginLeft + plotWidth}
+          />
+          <ChartAxis
+            ticks={ticks.map((tick) => ({
+              position: tick.y,
+              label: formatValue(tick.value),
+            }))}
+            offset={marginLeft - 8}
+          />
 
           {/* Cubuklar */}
           {categories.map((category, categoryIndex) => {
-            const groupX = marginLeft + categoryIndex * groupWidth;
+            const groupX = groups.start(categoryIndex);
             return (
               <g key={categoryIndex}>
                 {series.map((item, seriesIndex) => {
@@ -203,12 +211,14 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
                       width={barWidth}
                       height={barHeight}
                       rx={2}
-                      fill={barFills[colorIndex]}
+                      fill={chartColor(colorIndex)}
                       className="transition-opacity duration-200 hover:opacity-80"
                     >
-                      <title>{`${item.label} - ${category}: ${formatValue(
-                        item.data[categoryIndex] ?? 0
-                      )}`}</title>
+                      {interaction.enabled ? null : (
+                        <title>{`${item.label} - ${category}: ${formatValue(
+                          item.data[categoryIndex] ?? 0
+                        )}`}</title>
+                      )}
                     </rect>
                   );
                 })}
@@ -241,41 +251,66 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
                     })
                   : null}
 
-                {/* Kategori etiketi */}
-                <text
-                  x={groupX + groupWidth / 2}
-                  y={baselineY + 18}
-                  textAnchor="middle"
-                  className="fill-muted-foreground text-2xs"
-                >
-                  {category}
-                </text>
+                {interaction.enabled ? (
+                  <rect
+                    x={groupX}
+                    y={marginTop}
+                    width={groupWidth}
+                    height={plotHeight}
+                    fill="transparent"
+                    {...interaction.getPointerProps(categoryIndex)}
+                  />
+                ) : null}
               </g>
             );
           })}
+
+          {/* Kategori etiketleri */}
+          <ChartAxis
+            orientation="bottom"
+            ticks={categories.map((category, categoryIndex) => ({
+              position: groups.center(categoryIndex),
+              label: category,
+            }))}
+            offset={baselineY + 18}
+            textClassName=""
+          />
         </svg>
+          {active !== null ? (
+            <ChartTooltip
+              x={(groups.center(active) / totalWidth) * 100}
+              y={
+                (Math.min(baselineY, ...series.map((s) => barTop(s.data[active] ?? 0))) /
+                  height) *
+                100
+              }
+              title={categories[active]}
+              items={series.map((s, i) => ({
+                label: s.label,
+                value: formatValue(s.data[active] ?? 0),
+                colorIndex: resolveColorIndex(s, i),
+              }))}
+            />
+          ) : null}
+        </ChartInteractionArea>
 
         {showLegend ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            {series.map((item, seriesIndex) => {
-              const colorIndex = resolveColorIndex(item, seriesIndex);
-              return (
-                <div key={seriesIndex} className="flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full",
-                      legendDotClasses[colorIndex]
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span className="text-xs text-muted-foreground">
-                    {item.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <ChartLegend
+            className="gap-y-1.5"
+            items={series.map((item, i) => ({
+              label: item.label,
+              colorIndex: resolveColorIndex(item, i),
+            }))}
+          />
         ) : null}
+        <ChartDataTable
+          rowHeader={m.chart.category}
+          columns={series.map((s) => s.label)}
+          rows={categories.map((category, i) => ({
+            label: category,
+            values: series.map((s) => formatValue(s.data[i] ?? 0)),
+          }))}
+        />
       </div>
     );
   }

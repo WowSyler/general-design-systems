@@ -4,12 +4,23 @@
  * govde acilis-kapanis araligini (yukselis hsl(var(--success)) / dusus
  * hsl(var(--destructive))), fitil ise en yuksek-en dusuk araligini gosterir.
  * Solda deger etiketli y ekseni, altta zaman etiketli x ekseni bulunur.
- * Grafik butunu role="img" ve ozet aria-label ile etiketlenir; genis veri
+ * Grafik butunu role="figure" ve ozet aria-label ile etiketlenir (sr-only veri
+ * tablosu alternatifiyle); genis veri
  * yatayda kaydirilabilir. Fisly piyasa/finansal gorunumu icin uygundur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import {
+  CHART_AXIS_COLOR,
+  CHART_GRID_COLOR,
+  ChartAxis,
+  ChartDataTable,
+  ChartGrid,
+  bandScale,
+  linearTicks,
+} from "./chart-primitives";
 
 export interface CandlestickDatum {
   /** Zaman etiketi (orn. gun/ay/saat). x ekseninde gosterilir. */
@@ -33,8 +44,8 @@ export interface CandlestickChartProps
 
 const RISE_COLOR = "hsl(var(--success))";
 const FALL_COLOR = "hsl(var(--destructive))";
-const AXIS_COLOR = "hsl(var(--border))";
-const LABEL_COLOR = "hsl(var(--muted-foreground))";
+const AXIS_COLOR = CHART_GRID_COLOR;
+const LABEL_COLOR = CHART_AXIS_COLOR;
 
 const PAD_TOP = 12;
 const PAD_RIGHT = 12;
@@ -57,7 +68,9 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
     },
     ref
   ) => {
+    const m = useDsMessages();
     const plotHeight = height - PAD_TOP - PAD_BOTTOM;
+    const slots = bandScale(data.length, { start: PAD_LEFT, step: slotWidth });
     const chartWidth = PAD_LEFT + data.length * slotWidth + PAD_RIGHT;
 
     const highs = data.map((d) => d.high);
@@ -74,10 +87,7 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
     const toY = (value: number) =>
       PAD_TOP + ((top - value) / range) * plotHeight;
 
-    const ticks = Array.from(
-      { length: Y_TICKS + 1 },
-      (_, i) => top - (range * i) / Y_TICKS
-    );
+    const ticks = linearTicks(top, top - range, Y_TICKS);
 
     // x etiketlerini seyreltmek icin adim (en fazla ~8 etiket).
     const labelStep = Math.max(1, Math.ceil(data.length / 8));
@@ -100,7 +110,7 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("relative w-full overflow-x-auto", className)}
         {...props}
@@ -113,38 +123,28 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
           aria-hidden="true"
         >
           {/* y ekseni izgara cizgileri ve deger etiketleri */}
-          {ticks.map((tick, i) => {
-            const y = toY(tick);
-            return (
-              <g key={`tick-${i}`}>
-                <line
-                  x1={PAD_LEFT}
-                  y1={y}
-                  x2={chartWidth - PAD_RIGHT}
-                  y2={y}
-                  stroke={AXIS_COLOR}
-                  strokeWidth={1}
-                  strokeOpacity={0.6}
-                  strokeDasharray={i === Y_TICKS ? undefined : "2 4"}
-                />
-                <text
-                  x={PAD_LEFT - 8}
-                  y={y}
-                  textAnchor="end"
-                  dominantBaseline="central"
-                  fontSize={10}
-                  className="tabular-nums"
-                  fill={LABEL_COLOR}
-                >
-                  {valueFormatter(tick)}
-                </text>
-              </g>
-            );
-          })}
+          <ChartGrid
+            lines={ticks.map((tick, i) => ({
+              position: toY(tick),
+              dashArray: i === Y_TICKS ? false : "2 4",
+            }))}
+            start={PAD_LEFT}
+            end={chartWidth - PAD_RIGHT}
+            strokeOpacity={0.6}
+            nonScalingStroke={false}
+            color={AXIS_COLOR}
+          />
+          <ChartAxis
+            ticks={ticks.map((tick) => ({ position: toY(tick), label: valueFormatter(tick) }))}
+            offset={PAD_LEFT - 8}
+            fontSize={10}
+            baseline="central"
+            color={LABEL_COLOR}
+          />
 
           {/* mumlar */}
           {data.map((d, i) => {
-            const cx = PAD_LEFT + i * slotWidth + slotWidth / 2;
+            const cx = slots.center(i);
             const bodyWidth = Math.max(3, slotWidth * 0.58);
             const rising = d.close >= d.open;
             const color = rising ? RISE_COLOR : FALL_COLOR;
@@ -191,6 +191,19 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
             );
           })}
         </svg>
+        <ChartDataTable
+          rowHeader={m.chart.date}
+          columns={[m.chart.open, m.chart.high, m.chart.low, m.chart.close]}
+          rows={data.map((d) => ({
+            label: d.date,
+            values: [
+              valueFormatter(d.open),
+              valueFormatter(d.high),
+              valueFormatter(d.low),
+              valueFormatter(d.close),
+            ],
+          }))}
+        />
       </div>
     );
   }

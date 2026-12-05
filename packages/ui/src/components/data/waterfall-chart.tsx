@@ -6,12 +6,15 @@
  * (deltalar text-destructive); baslangic/toplam sutunlari bg-primary ile
  * cizilir. Ardisik sutunlarin ustunu ince kesikli baglayici cizgiler birlestirir.
  * Kilavuz cizgileri, sol y ekseni ve x ekseni etiketleri isteğe baglidir.
- * Grafik butunu role="img" ve ozet aria-label ile etiketlenir.
+ * Grafik butunu role="figure" ve ozet aria-label ile etiketlenir; sr-only veri
+ * tablosu alternatifi bulunur.
  * Kullanim: Fisly nakit akisi (gelir - gider -> net), DeployLens degisim analizi.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import { CHART_AXIS_COLOR, ChartDataTable, ChartGrid } from "./chart-primitives";
 
 export type WaterfallChartStepType =
   | "baslangic"
@@ -140,6 +143,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const format = valueFormatter ?? defaultFormat;
     const segments = resolveSegments(steps);
 
@@ -170,7 +174,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full", className)}
         {...props}
@@ -202,24 +206,16 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
                 className="absolute inset-0 block h-full w-full overflow-visible"
                 aria-hidden="true"
               >
-                {showAxis
-                  ? GRID_LEVELS.map((level) => {
-                      const y = height * (1 - level);
-                      return (
-                        <line
-                          key={level}
-                          x1={0}
-                          y1={y}
-                          x2={VIEW}
-                          y2={y}
-                          stroke="hsl(var(--border))"
-                          strokeWidth={1}
-                          vectorEffect="non-scaling-stroke"
-                          opacity={level === 0 ? 1 : 0.5}
-                        />
-                      );
-                    })
-                  : null}
+                {showAxis ? (
+                  <ChartGrid
+                    lines={GRID_LEVELS.map((level) => ({
+                      position: height * (1 - level),
+                      opacity: level === 0 ? 1 : 0.5,
+                    }))}
+                    start={0}
+                    end={VIEW}
+                  />
+                ) : null}
 
                 {/* Sifir cizgisi (deger uzayi 0'a denk gelirse) */}
                 {minV < 0 ? (
@@ -228,7 +224,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
                     y1={height * (1 - levelFromBottom(0))}
                     x2={VIEW}
                     y2={height * (1 - levelFromBottom(0))}
-                    stroke="hsl(var(--muted-foreground))"
+                    stroke={CHART_AXIS_COLOR}
                     strokeWidth={1}
                     vectorEffect="non-scaling-stroke"
                     opacity={0.6}
@@ -248,7 +244,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
                       y1={y}
                       x2={x2}
                       y2={y}
-                      stroke="hsl(var(--muted-foreground))"
+                      stroke={CHART_AXIS_COLOR}
                       strokeWidth={1}
                       strokeDasharray="3 3"
                       vectorEffect="non-scaling-stroke"
@@ -326,6 +322,16 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
             </div>
           </div>
         </div>
+        <ChartDataTable
+          rowHeader={m.chart.step}
+          columns={[m.chart.value]}
+          rows={segments.map((s) => ({
+            label: s.label,
+            values: [
+              `${s.type === "artis" ? "+" : s.type === "azalis" ? "-" : ""}${format(s.display)}`,
+            ],
+          }))}
+        />
       </div>
     );
   }

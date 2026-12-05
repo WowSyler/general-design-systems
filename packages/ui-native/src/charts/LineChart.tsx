@@ -3,13 +3,22 @@
  * LineChart: kap genişliğine uyar; alan dolgusu (tema renginden şeffaf
  * gradyan), noktalar, altta ilk/orta/son etiketler. Sparkline: eksensiz küçük
  * trend çizgisi (StatCard/KPI yanında). Renk varsayılan primary.
+ *
+ * Etkileşim (opt-in: `onSelect` / `selectedIndex` / `interactive`): noktaya
+ * dokunma ya da yatay sürükleme en yakın noktayı seçer; dikey kılavuz,
+ * büyütülmüş nokta ve `ChartTooltip` çizilir. Her nokta etiketli bir düğmedir
+ * (yüzde konumlu dokunma şeritleri — genişlik ölçülmeden de erişilebilir).
  */
 import * as React from "react";
-import { View, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from "react-native-svg";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { pressedState } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { ChartTooltip } from "./ChartTooltip";
+import { nearestIndex, useChartSelection, useDragSelect, type ChartSelectionProps } from "./interaction";
 
 export interface LinePoint {
   label?: string;
@@ -37,7 +46,9 @@ function buildPath(points: LinePoint[], w: number, h: number, pad: number): { li
   return { line, area, coords };
 }
 
-export interface LineChartProps {
+const PAD = 6;
+
+export interface LineChartProps extends ChartSelectionProps<LinePoint> {
   data: Input;
   height?: number;
   color?: string;
@@ -59,27 +70,38 @@ export function LineChart({
   showArea = true,
   showDots = true,
   showLabels = true,
-  accessibilityLabel = "Çizgi grafik",
+  accessibilityLabel,
   formatValue = (v) => String(v),
   style,
+  showTooltip = true,
+  accessibilityHint,
+  ...selection
 }: LineChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const label = accessibilityLabel ?? m.chart.line;
   const [width, setWidth] = React.useState(0);
   const gid = React.useRef(`ds-line-${++gradientSeq}`).current;
   const points = normalize(data);
   const stroke = color ?? theme.colors.primary;
   const labelsH = showLabels && points.some((p) => p.label) ? 20 : 0;
   const plotH = height - labelsH;
-  const { line, area, coords } = buildPath(points, width, plotH, 6);
+  const { line, area, coords } = buildPath(points, width, plotH, PAD);
+  const { active: interactive, index: selected, select, toggle } = useChartSelection(points, selection);
+  const drag = useDragSelect(interactive, (x) => nearestIndex(x, width, points.length, PAD), select);
+  const sel = selected !== null ? coords[selected] : undefined;
   const labelIdx = points.length > 2 ? [0, Math.floor((points.length - 1) / 2), points.length - 1] : points.map((_, i) => i);
   const firstV = points[0]?.value;
   const lastV = points[points.length - 1]?.value;
+  const summary = `${label}: ${points.length} nokta${firstV !== undefined && lastV !== undefined ? `, ${formatValue(firstV)} değerinden ${formatValue(lastV)} değerine` : ""}`;
 
   return (
     <View
-      accessible
-      role="img"
-      aria-label={`${accessibilityLabel}: ${points.length} nokta${firstV !== undefined && lastV !== undefined ? `, ${formatValue(firstV)} değerinden ${formatValue(lastV)} değerine` : ""}`}
+      {...(interactive
+        ? { role: "group" as const, "aria-label": summary, accessibilityHint: accessibilityHint ?? m.chart.selectHint }
+        : { accessible: true, role: "img" as const, "aria-label": summary })}
+      ref={drag.ref}
+      {...drag.handlers}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={[{ height }, style]}
     >
@@ -93,12 +115,45 @@ export function LineChart({
           </Defs>
           {showArea ? <Path d={area} fill={`url(#${gid})`} /> : null}
           <Path d={line} stroke={stroke} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          {sel !== undefined ? (
+            <Line x1={sel[0]} y1={0} x2={sel[0]} y2={plotH} stroke={theme.colors.border} strokeWidth={1} strokeDasharray="3 3" />
+          ) : null}
           {showDots
             ? coords.map(([x, y], i) => (
                 <Circle key={i} cx={x} cy={y} r={i === coords.length - 1 ? 4.5 : 3} fill={i === coords.length - 1 ? stroke : theme.colors.background} stroke={stroke} strokeWidth={2} />
               ))
             : null}
+          {sel !== undefined ? <Circle cx={sel[0]} cy={sel[1]} r={6} fill={stroke} stroke={theme.colors.background} strokeWidth={2} /> : null}
         </Svg>
+      ) : null}
+      {interactive ? (
+        <View style={{ position: "absolute", top: 0, start: 0, end: 0, height: plotH }}>
+          {points.map((p, i) => {
+            const n = points.length;
+            const band = 100 / Math.max(1, n);
+            return (
+              <Pressable
+                key={i}
+                role="button"
+                aria-label={`${p.label !== undefined ? `${p.label}: ` : ""}${formatValue(p.value)}`}
+                {...pressedState(selected === i)}
+                onPress={() => toggle(i)}
+                style={{ position: "absolute", top: 0, bottom: 0, start: `${i * band}%`, width: `${band}%` }}
+              />
+            );
+          })}
+        </View>
+      ) : null}
+      {interactive && showTooltip && selected !== null && sel !== undefined && points[selected] !== undefined ? (
+        <ChartTooltip
+          label={points[selected].label}
+          value={formatValue(points[selected].value)}
+          color={stroke}
+          x={sel[0]}
+          y={sel[1]}
+          containerWidth={width}
+          placement={sel[1] < 48 ? "bottom" : "top"}
+        />
       ) : null}
       {labelsH > 0 ? (
         <View style={{ flexDirection: "row", justifyContent: "space-between", height: labelsH, alignItems: "flex-end" }}>
@@ -130,10 +185,11 @@ export function Sparkline({
   height = 32,
   color,
   trendColor = false,
-  accessibilityLabel = "Trend",
+  accessibilityLabel,
   style,
 }: SparklineProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const points = normalize(data);
   const { line } = buildPath(points, width, height, 3);
   const first = data[0] ?? 0;
@@ -142,7 +198,7 @@ export function Sparkline({
     color ?? (trendColor ? (last > first ? theme.colors.success : last < first ? theme.colors.destructive : theme.colors.mutedForeground) : theme.colors.primary);
   const trend = last > first ? "artış" : last < first ? "düşüş" : "yatay";
   return (
-    <View accessible role="img" aria-label={`${accessibilityLabel}: ${trend}`} style={[{ width, height }, style]}>
+    <View accessible role="img" aria-label={`${accessibilityLabel ?? m.chart.sparkline}: ${trend}`} style={[{ width, height }, style]}>
       <Svg width={width} height={height}>
         <Path d={line} stroke={stroke} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
       </Svg>

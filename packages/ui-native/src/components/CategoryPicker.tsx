@@ -3,9 +3,12 @@
  * Dolap kategori seçimi). Tek seçim; seçili döşeme primary çerçeve + tonlu zemin.
  * Sütun sayısı telefonda 4, tablette 6 (kırılım haritasıyla değiştirilebilir).
  * Her kategori opsiyonel `color` (tema chart tokenı önerilir) taşıyabilir.
+ * Uzun listeler: `listHeight` verilince ızgara kendi içinde kayan, sanallaştırılmış
+ * bir FlatList olur (aynı döşeme görünümü). Verilmezse eskisi gibi düz ızgara
+ * (ScrollView içinde iç içe sanal liste uyarısı oluşmaz).
  */
 import * as React from "react";
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { FlatList, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
@@ -31,6 +34,8 @@ export interface CategoryPickerProps<T extends string = string> {
   onValueChange: (value: T) => void;
   columns?: number | ResponsiveValue<number>;
   accessibilityLabel?: string;
+  /** Verilirse ızgara bu yükseklikte kayan, sanallaştırılmış FlatList olur. */
+  listHeight?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -40,6 +45,7 @@ export function CategoryPicker<T extends string = string>({
   onValueChange,
   columns = { base: 4, md: 6 },
   accessibilityLabel = "Kategori",
+  listHeight,
   style,
 }: CategoryPickerProps<T>): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -47,13 +53,7 @@ export function CategoryPicker<T extends string = string>({
   const count = Math.max(1, typeof columns === "number" ? columns : (resolveResponsiveValue(columns, breakpoint) ?? 4));
   const gap = theme.space.sm;
 
-  return (
-    <View
-      role="radiogroup"
-      aria-label={accessibilityLabel}
-      style={[{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -gap / 2, rowGap: gap }, style]}
-    >
-      {options.map((opt) => {
+  const renderTile = (opt: CategoryOption<T>) => {
         const selected = opt.value === value;
         const tone = opt.color ?? theme.colors.primary;
         const isDisabled = opt.disabled === true;
@@ -100,7 +100,34 @@ export function CategoryPicker<T extends string = string>({
             </Pressable>
           </View>
         );
-      })}
+  };
+
+  if (listHeight !== undefined) {
+    return (
+      <FlatList
+        role="radiogroup"
+        aria-label={accessibilityLabel}
+        data={options as CategoryOption<T>[]}
+        key={`cols-${count}`}
+        numColumns={count}
+        keyExtractor={(opt) => opt.value}
+        extraData={value}
+        renderItem={({ item }) => renderTile(item)}
+        ItemSeparatorComponent={() => <View style={{ height: gap }} />}
+        initialNumToRender={count * 6}
+        style={[{ height: listHeight }, style]}
+        contentContainerStyle={{ marginHorizontal: -gap / 2 }}
+      />
+    );
+  }
+
+  return (
+    <View
+      role="radiogroup"
+      aria-label={accessibilityLabel}
+      style={[{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -gap / 2, rowGap: gap }, style]}
+    >
+      {options.map((opt) => renderTile(opt))}
     </View>
   );
 }

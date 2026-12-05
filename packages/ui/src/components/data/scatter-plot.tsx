@@ -1,17 +1,33 @@
+"use client";
+
 /**
  * ScatterPlot — SVG dagilim grafigi.
  * X-Y nokta bulutu; bir ya da coklu seri, her seri hsl(var(--chartN))
  * renginden turetilir. Eksenler, es-araliklarla yatay/dikey izgara ve
  * sayisal eksen etiketleri cizilir. Noktalarda opsiyonel r degeri varsa
- * kabarcik (bubble) olarak boyutlandirilir. Grafik butunu role="img" ve
- * ozet aria-label ile etiketlenir. DeployLens performans dagilimi ve
+ * kabarcik (bubble) olarak boyutlandirilir. Grafik butunu role="figure" ve
+ * ozet aria-label ile etiketlenir; sr-only veri tablosu ve (tooltip=true iken)
+ * klavye/fare ile nokta ipucu bulunur. DeployLens performans dagilimi ve
  * korelasyon incelemesi cekirdegi.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
+import { useDsMessages } from "@/lib/i18n";
+import {
+  CHART_GRID_COLOR,
+  ChartAxis,
+  ChartDataTable,
+  ChartGrid,
+  ChartInteractionArea,
+  ChartLegend,
+  ChartTooltip,
+  chartColor,
+  linearTicks,
+  resolveChartColorIndex,
+  useChartInteraction,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
 export interface ScatterPlotPoint {
   x: number;
@@ -23,7 +39,7 @@ export interface ScatterPlotPoint {
 export interface ScatterPlotSeries {
   label: string;
   points: ScatterPlotPoint[];
-  /** 1-5 arasi chart rengi. Verilmezse sira ile atanir. */
+  /** 1-8 arasi chart rengi. Verilmezse sira ile (1-5) atanir. */
   colorIndex?: ChartColorIndex;
 }
 
@@ -40,23 +56,9 @@ export interface ScatterPlotProps
   showGrid?: boolean;
   /** Altta renk noktali seri lejandi goster. Varsayilan true. */
   showLegend?: boolean;
+  /** Fare/klavye ile nokta ipucu (tek sekme duragi, ok tuslari). Varsayilan true. */
+  tooltip?: boolean;
 }
-
-const seriesColors: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
-const legendDotClasses: Record<ChartColorIndex, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
 
 const VIEW_WIDTH = 360;
 const PAD_LEFT = 46;
@@ -69,7 +71,7 @@ const BUBBLE_MIN = 4;
 const BUBBLE_MAX = 15;
 
 function resolveColorIndex(series: ScatterPlotSeries, index: number): ChartColorIndex {
-  return series.colorIndex ?? (((index % 5) + 1) as ChartColorIndex);
+  return resolveChartColorIndex(series.colorIndex, index);
 }
 
 /** Eksen etiketleri icin sade sayisal bicimleme. */
@@ -89,11 +91,13 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
       height = 260,
       showGrid = true,
       showLegend = true,
+      tooltip = true,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
     const allPoints = series.flatMap((s) => s.points);
     const xs = allPoints.map((p) => p.x);
     const ys = allPoints.map((p) => p.y);
@@ -132,7 +136,19 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
       return BUBBLE_MIN + t * (BUBBLE_MAX - BUBBLE_MIN);
     };
 
-    const ticks = Array.from({ length: GRID + 1 }, (_, i) => i / GRID);
+    const ticks = linearTicks(0, 1, GRID);
+
+    // Gezinme sirasi: seri seri, nokta nokta.
+    const flat = series.flatMap((item, seriesIndex) =>
+      item.points.map((point) => ({ item, seriesIndex, point }))
+    );
+    const interaction = useChartInteraction({ count: flat.length, enabled: tooltip });
+    const active = interaction.activeIndex !== null ? flat[interaction.activeIndex] : undefined;
+    const xName = xLabel ?? m.chart.x;
+    const yName = yLabel ?? m.chart.y;
+    const describe = (entry: (typeof flat)[number]) =>
+      `${entry.item.label}: ${xName} ${formatTick(entry.point.x)}, ${yName} ${formatTick(entry.point.y)}` +
+      (typeof entry.point.r === "number" ? `, ${m.chart.size} ${entry.point.r}` : "");
 
     const summary =
       series.length > 0
@@ -144,79 +160,57 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full", className)}
         {...props}
       >
+        <ChartInteractionArea
+          interaction={interaction}
+          announcement={active ? describe(active) : undefined}
+        >
         <svg
           viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
           className="block w-full"
           aria-hidden="true"
         >
           {/* Izgara + eksen etiketleri */}
-          {ticks.map((t, i) => {
-            const y = PAD_TOP + t * plotH;
-            const value = yMax - t * yRange;
-            return (
-              <g key={`y-${i}`}>
-                {showGrid ? (
-                  <line
-                    x1={PAD_LEFT}
-                    y1={y}
-                    x2={VIEW_WIDTH - PAD_RIGHT}
-                    y2={y}
-                    stroke="hsl(var(--border))"
-                    strokeWidth={1}
-                    strokeOpacity={i === GRID ? 1 : 0.55}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                ) : null}
-                <text
-                  x={PAD_LEFT - 8}
-                  y={y}
-                  textAnchor="end"
-                  dominantBaseline="middle"
-                  fontSize={9}
-                  fill="hsl(var(--muted-foreground))"
-                  className="tabular-nums"
-                >
-                  {formatTick(value)}
-                </text>
-              </g>
-            );
-          })}
-
-          {ticks.map((t, i) => {
-            const x = PAD_LEFT + t * plotW;
-            const value = xMin + t * xRange;
-            return (
-              <g key={`x-${i}`}>
-                {showGrid && i > 0 ? (
-                  <line
-                    x1={x}
-                    y1={PAD_TOP}
-                    x2={x}
-                    y2={PAD_TOP + plotH}
-                    stroke="hsl(var(--border))"
-                    strokeWidth={1}
-                    strokeOpacity={0.35}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                ) : null}
-                <text
-                  x={x}
-                  y={PAD_TOP + plotH + 14}
-                  textAnchor="middle"
-                  fontSize={9}
-                  fill="hsl(var(--muted-foreground))"
-                  className="tabular-nums"
-                >
-                  {formatTick(value)}
-                </text>
-              </g>
-            );
-          })}
+          {showGrid ? (
+            <ChartGrid
+              lines={ticks.map((t, i) => ({
+                position: PAD_TOP + t * plotH,
+                opacity: i === GRID ? 1 : 0.55,
+              }))}
+              start={PAD_LEFT}
+              end={VIEW_WIDTH - PAD_RIGHT}
+            />
+          ) : null}
+          <ChartAxis
+            ticks={ticks.map((t) => ({
+              position: PAD_TOP + t * plotH,
+              label: formatTick(yMax - t * yRange),
+            }))}
+            offset={PAD_LEFT - 8}
+            fontSize={9}
+          />
+          {showGrid ? (
+            <ChartGrid
+              orientation="vertical"
+              lines={ticks.slice(1).map((t) => PAD_LEFT + t * plotW)}
+              start={PAD_TOP}
+              end={PAD_TOP + plotH}
+              strokeOpacity={0.35}
+            />
+          ) : null}
+          <ChartAxis
+            orientation="bottom"
+            ticks={ticks.map((t) => ({
+              position: PAD_LEFT + t * plotW,
+              label: formatTick(xMin + t * xRange),
+            }))}
+            offset={PAD_TOP + plotH + 14}
+            fontSize={9}
+          />
 
           {/* Sol dikey eksen */}
           <line
@@ -224,7 +218,7 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
             y1={PAD_TOP}
             x2={PAD_LEFT}
             y2={PAD_TOP + plotH}
-            stroke="hsl(var(--border))"
+            stroke={CHART_GRID_COLOR}
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
           />
@@ -259,7 +253,8 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
           {/* Nokta bulutu */}
           {series.map((item, seriesIndex) => {
             const colorIndex = resolveColorIndex(item, seriesIndex);
-            const color = seriesColors[colorIndex];
+            const color = chartColor(colorIndex);
+            const offset = flat.findIndex((f) => f.seriesIndex === seriesIndex);
             return (
               <g key={seriesIndex}>
                 {item.points.map((point, pointIndex) => (
@@ -273,29 +268,60 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
                     stroke={color}
                     strokeWidth={1}
                     vectorEffect="non-scaling-stroke"
+                    {...(interaction.enabled
+                      ? interaction.getPointerProps(offset + pointIndex)
+                      : {})}
                   />
                 ))}
               </g>
             );
           })}
+          {active ? (
+            <circle
+              cx={toX(active.point.x)}
+              cy={toY(active.point.y)}
+              r={radiusFor(active.point.r) + 3}
+              fill="none"
+              stroke={chartColor(resolveColorIndex(active.item, active.seriesIndex))}
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+          ) : null}
         </svg>
+          {active ? (
+            <ChartTooltip
+              x={(toX(active.point.x) / VIEW_WIDTH) * 100}
+              y={(toY(active.point.y) / height) * 100}
+              title={active.item.label}
+              items={[
+                { label: xName, value: formatTick(active.point.x) },
+                { label: yName, value: formatTick(active.point.y) },
+                ...(typeof active.point.r === "number"
+                  ? [{ label: m.chart.size, value: active.point.r }]
+                  : []),
+              ]}
+            />
+          ) : null}
+        </ChartInteractionArea>
 
         {showLegend && series.length > 0 ? (
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-            {series.map((item, seriesIndex) => (
-              <div key={seriesIndex} className="flex items-center gap-1.5">
-                <span
-                  className={cn(
-                    "size-2.5 rounded-full",
-                    legendDotClasses[resolveColorIndex(item, seriesIndex)]
-                  )}
-                  aria-hidden="true"
-                />
-                <span className="text-xs text-muted-foreground">{item.label}</span>
-              </div>
-            ))}
-          </div>
+          <ChartLegend
+            className="mt-3"
+            items={series.map((item, i) => ({
+              label: item.label,
+              colorIndex: resolveColorIndex(item, i),
+            }))}
+          />
         ) : null}
+        <ChartDataTable
+          rowHeader={m.chart.series}
+          columns={[xName, yName, ...(hasBubble ? [m.chart.size] : [])]}
+          rows={flat.map(({ item, point }) => ({
+            label: item.label,
+            values: [point.x, point.y, ...(hasBubble ? [point.r ?? ""] : [])],
+          }))}
+        />
       </div>
     );
   }

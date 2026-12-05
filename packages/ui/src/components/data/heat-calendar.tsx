@@ -2,11 +2,14 @@
  * HeatCalendar — GitHub katki izgarasi tarzinda yogunluk takvimi.
  * 0-4 arasi yogunluk kademeleri hafta x 7 sutun akisiyla dizilir;
  * kademe renkleri bg-muted -> bg-primary literal haritasindan gelir.
- * Izgara role="img" ve ozet aria-label ile etiketlenir.
+ * Izgara role="img" ve ozet aria-label ile etiketlenir; yaninda sr-only veri
+ * tablosu (hafta x gun yogunluk) bulunur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import { ChartDataTable } from "./chart-primitives";
 
 type HeatLevel = 0 | 1 | 2 | 3 | 4;
 
@@ -36,6 +39,7 @@ const clampLevel = (value: number): HeatLevel => {
 
 const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
   ({ values, weeks = 12, label, className, ...props }, ref) => {
+    const m = useDsMessages();
     const cells = values.slice(0, weeks * 7).map(clampLevel);
     const columns: HeatLevel[][] = [];
     for (let week = 0; week < weeks; week += 1) {
@@ -80,6 +84,15 @@ const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
           <div className="size-3 rounded-[3px] bg-primary" />
           <span>Çok</span>
         </div>
+        <ChartDataTable
+          caption={label}
+          rowHeader={m.chart.week}
+          columns={Array.from({ length: 7 }, (_, i) => `${m.chart.day} ${i + 1}`)}
+          rows={columns.map((column, weekIndex) => ({
+            label: `${m.chart.week} ${weekIndex + 1}`,
+            values: column,
+          }))}
+        />
       </div>
     );
   }

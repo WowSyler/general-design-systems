@@ -1,20 +1,35 @@
+"use client";
+
 /**
  * AreaChart — SVG alan grafigi.
  * Tek ya da coklu seri; her seri chart-1..5 renginden turetilen bir
  * linearGradient ile doldurulur ve ustune yumusak (Catmull-Rom) cizgi
  * cizilir. Opsiyonel yatay izgara, alt x etiketleri ve son-nokta vurgusu
- * bulunur. Grafik butunu role="img" ve ozet aria-label ile etiketlenir.
+ * bulunur. Grafik butunu role="figure" ve ozet aria-label ile etiketlenir;
+ * sr-only veri tablosu ve (tooltip=true iken) klavye/fare ile nokta ipucu bulunur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
+import { useDsMessages } from "@/lib/i18n";
+import {
+  CHART_AXIS_COLOR,
+  ChartDataTable,
+  ChartGrid,
+  ChartInteractionArea,
+  ChartLegend,
+  ChartTooltip,
+  chartColor,
+  linearTicks,
+  resolveChartColorIndex,
+  useChartInteraction,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
 export interface AreaChartSeries {
   label: string;
   data: number[];
-  /** 1-5 arasi chart rengi. Verilmezse sira ile atanir. */
+  /** 1-8 arasi chart rengi. Verilmezse sira ile (1-5) atanir. */
   colorIndex?: ChartColorIndex;
 }
 
@@ -33,23 +48,9 @@ export interface AreaChartProps
   highlightLast?: boolean;
   /** Altta renk noktali seri lejandi goster. */
   showLegend?: boolean;
+  /** Fare/klavye ile nokta ipucu (tek sekme duragi, ok tuslari). Varsayilan true. */
+  tooltip?: boolean;
 }
-
-const strokeColors: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
-const legendDotClasses: Record<ChartColorIndex, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
 
 const VIEW_WIDTH = 100;
 const GRID_ROWS = 4;
@@ -102,11 +103,13 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
       smooth = true,
       highlightLast = false,
       showLegend = false,
+      tooltip = true,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
     const baseId = React.useId();
 
     const allValues = series.flatMap((s) => s.data);
@@ -134,19 +137,42 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
             .join("; ")}`
         : "Alan grafiği: veri yok";
 
-    const gridYs = Array.from(
-      { length: GRID_ROWS + 1 },
-      (_, i) => pad + (i / GRID_ROWS) * (height - pad * 2)
-    );
+    const gridYs = linearTicks(pad, height - pad, GRID_ROWS);
+
+    const pointCount = Math.max(0, ...series.map((s) => s.data.length));
+    const interaction = useChartInteraction({ count: pointCount, enabled: tooltip });
+    const active = interaction.activeIndex;
+    const colorOf = (item: AreaChartSeries, i: number) =>
+      resolveChartColorIndex(item.colorIndex, i);
+    const xLabel = (i: number) => labels?.[i] ?? m.chart.point(i + 1);
+    const step = pointCount > 1 ? VIEW_WIDTH / (pointCount - 1) : VIEW_WIDTH;
+    const activeX =
+      active !== null ? (pointCount > 1 ? active * step : VIEW_WIDTH / 2) : 0;
+    const activeYs =
+      active !== null
+        ? series
+            .filter((s) => s.data[active] !== undefined)
+            .map((s) => toPoint(s.data[active]!, active, s.data.length).y)
+        : [];
 
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full", className)}
         {...props}
       >
+        <ChartInteractionArea
+          interaction={interaction}
+          announcement={
+            active !== null
+              ? `${xLabel(active)}: ${series
+                  .map((s) => `${s.label} ${s.data[active] ?? "-"}`)
+                  .join(", ")}`
+              : undefined
+          }
+        >
         <svg
           viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
           preserveAspectRatio="none"
@@ -156,8 +182,7 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
         >
           <defs>
             {series.map((item, seriesIndex) => {
-              const colorIndex =
-                item.colorIndex ?? (((seriesIndex % 5) + 1) as ChartColorIndex);
+              const colorIndex = colorOf(item, seriesIndex);
               return (
                 <linearGradient
                   key={seriesIndex}
@@ -169,12 +194,12 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
                 >
                   <stop
                     offset="0%"
-                    stopColor={strokeColors[colorIndex]}
+                    stopColor={chartColor(colorIndex)}
                     stopOpacity={0.32}
                   />
                   <stop
                     offset="100%"
-                    stopColor={strokeColors[colorIndex]}
+                    stopColor={chartColor(colorIndex)}
                     stopOpacity={0.02}
                   />
                 </linearGradient>
@@ -182,27 +207,13 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
             })}
           </defs>
 
-          {showGrid
-            ? gridYs.map((y, i) => (
-                <line
-                  key={`grid-${i}`}
-                  x1={0}
-                  y1={y}
-                  x2={VIEW_WIDTH}
-                  y2={y}
-                  stroke="hsl(var(--border))"
-                  strokeWidth={1}
-                  strokeOpacity={0.7}
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))
-            : null}
+          {showGrid ? (
+            <ChartGrid lines={gridYs} start={0} end={VIEW_WIDTH} strokeOpacity={0.7} />
+          ) : null}
 
           {series.map((item, seriesIndex) => {
             if (item.data.length === 0) return null;
-            const colorIndex =
-              item.colorIndex ?? (((seriesIndex % 5) + 1) as ChartColorIndex);
-            const color = strokeColors[colorIndex];
+            const color = chartColor(colorOf(item, seriesIndex));
             const points = item.data.map((value, index) =>
               toPoint(value, index, item.data.length)
             );
@@ -241,7 +252,67 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
               </g>
             );
           })}
+          {active !== null ? (
+            <g>
+              <line
+                x1={activeX}
+                y1={0}
+                x2={activeX}
+                y2={height}
+                stroke={CHART_AXIS_COLOR}
+                strokeOpacity={0.4}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+              />
+              {series.map((item, seriesIndex) => {
+                const value = item.data[active];
+                if (value === undefined) return null;
+                const p = toPoint(value, active, item.data.length);
+                return (
+                  <path
+                    key={seriesIndex}
+                    d={`M ${p.x.toFixed(2)} ${p.y.toFixed(2)} l 0.01 0`}
+                    stroke={chartColor(colorOf(item, seriesIndex))}
+                    strokeWidth={9}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+            </g>
+          ) : null}
+          {interaction.enabled
+            ? Array.from({ length: pointCount }, (_, i) => {
+                const cx = pointCount > 1 ? i * step : VIEW_WIDTH / 2;
+                const x0 = Math.max(0, cx - step / 2);
+                const x1 = Math.min(VIEW_WIDTH, cx + step / 2);
+                return (
+                  <rect
+                    key={`hit-${i}`}
+                    x={x0}
+                    y={0}
+                    width={x1 - x0}
+                    height={height}
+                    fill="transparent"
+                    {...interaction.getPointerProps(i)}
+                  />
+                );
+              })
+            : null}
         </svg>
+          {active !== null ? (
+            <ChartTooltip
+              x={activeX}
+              y={activeYs.length > 0 ? (Math.min(...activeYs) / height) * 100 : 50}
+              title={xLabel(active)}
+              items={series.map((s, i) => ({
+                label: s.label,
+                value: s.data[active] ?? "-",
+                colorIndex: colorOf(s, i),
+              }))}
+            />
+          ) : null}
+        </ChartInteractionArea>
 
         {labels && labels.length > 0 ? (
           <div className="mt-1.5 flex gap-2">
@@ -257,27 +328,17 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
         ) : null}
 
         {showLegend ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            {series.map((item, seriesIndex) => {
-              const colorIndex =
-                item.colorIndex ?? (((seriesIndex % 5) + 1) as ChartColorIndex);
-              return (
-                <div key={seriesIndex} className="flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full",
-                      legendDotClasses[colorIndex]
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span className="text-xs text-muted-foreground">
-                    {item.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <ChartLegend
+            items={series.map((item, i) => ({ label: item.label, colorIndex: colorOf(item, i) }))}
+          />
         ) : null}
+        <ChartDataTable
+          columns={series.map((s) => s.label)}
+          rows={Array.from({ length: pointCount }, (_, i) => ({
+            label: xLabel(i),
+            values: series.map((s) => s.data[i] ?? ""),
+          }))}
+        />
       </div>
     );
   }

@@ -80,6 +80,8 @@ export interface CameraControlsProps
   onTimerToggle?: () => void;
   /** Tum kontrolleri devre disi birakir. */
   disabled?: boolean;
+  /** Yalnizca deklansoru devre disi birakir (digerleri etkin kalir). */
+  captureDisabled?: boolean;
 }
 
 const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
@@ -97,6 +99,7 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
       timerSeconds,
       onTimerToggle,
       disabled = false,
+      captureDisabled = false,
       fixed,
       className,
       ...props
@@ -183,7 +186,7 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
           <div className="justify-self-center">
             <button
               type="button"
-              disabled={disabled}
+              disabled={disabled || captureDisabled}
               aria-label={captureLabel}
               onClick={onCapture}
               className="group relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow ring-4 ring-primary/20 transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"

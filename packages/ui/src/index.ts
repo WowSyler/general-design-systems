@@ -355,3 +355,16 @@ export {
   type DsMessagesOverride,
   type DsLocale,
 } from "./lib/messages";
+
+// Faz 5b — çekim ve görsel araçları (genel; kök barrel)
+export * from "./components/composite/image";
+export * from "./components/composite/image-viewer";
+export * from "./components/composite/capture-frame";
+export * from "./components/composite/crop-rotate-editor";
+export * from "./components/composite/photo-strip";
+
+// Faz 5a — grafik primitive'leri (alan girişi: /charts) ve sheet desenleri (genel)
+export * from "./components/data/chart-primitives";
+export * from "./components/composite/action-sheet";
+export * from "./components/composite/filter-sheet";
+export * from "./components/composite/confirm-sheet";

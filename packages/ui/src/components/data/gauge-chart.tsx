@@ -3,12 +3,14 @@
  * Yarim (180) veya genis (270) derece yay uzerinde min-max araligindaki
  * bir degeri gosterir. Esik bolgeleri (zones) semantik tonlarla renklenir
  * (destructive/warning/success...), ibre degeri isaret eder ve merkezde
- * buyuk deger + etiket bulunur. Grafik butunu role="img" ile etiketlenir.
+ * buyuk deger + etiket bulunur. Grafik butunu role="figure" ile etiketlenir (+ sr-only veri tablosu).
  * GlowScan cilt skoru, DeployLens web-vitals/saglik gostergesi icin uygundur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import { ChartDataTable } from "./chart-primitives";
 
 type GaugeChartTone =
   | "primary"
@@ -90,6 +92,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const sw = strokeWidth ?? Math.max(10, Math.round(size / 11));
     const pad = sw / 2 + 6;
     const r = size / 2 - pad;
@@ -145,7 +148,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>(
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("relative inline-block max-w-full", className)}
         style={{ width: size, height }}
@@ -271,6 +274,16 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>(
             </span>
           ) : null}
         </div>
+        <ChartDataTable
+          rowHeader={m.chart.label}
+          columns={[m.chart.value, m.chart.min, m.chart.max]}
+          rows={[
+            {
+              label: typeof label === "string" ? label : m.chart.value,
+              values: [`${clampedValue}${unit ? ` ${unit}` : ""}`, min, max],
+            },
+          ]}
+        />
       </div>
     );
   }

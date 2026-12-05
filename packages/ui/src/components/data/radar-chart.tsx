@@ -4,14 +4,22 @@
  * (0-max, varsayilan 100) birlestiren dolgu-opaklikli bir poligon olarak cizilir.
  * Halka izgara (es-merkezli poligonlar), eksen cizgileri ve eksen etiketleri
  * hsl(var(--border))/hsl(var(--muted-foreground)) token'lariyla; seri renkleri
- * hsl(var(--chartN)) ile atanir. Grafik butunu role="img" ve ozet aria-label
- * ile etiketlenir. GlowScan cilt analizi cekirdegi.
+ * hsl(var(--chartN)) ile atanir. Grafik butunu role="figure" ve ozet aria-label
+ * ile etiketlenir; sr-only veri tablosu alternatifi bulunur. GlowScan cilt analizi cekirdegi.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
+import { useDsMessages } from "@/lib/i18n";
+import {
+  CHART_AXIS_COLOR,
+  CHART_GRID_COLOR,
+  ChartDataTable,
+  ChartLegend,
+  chartColor,
+  resolveChartColorIndex,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
 export interface RadarChartAxis {
   label: string;
@@ -23,7 +31,7 @@ export interface RadarChartSeries {
   label: string;
   /** Eksen sirasina karsilik gelen degerler (0-max). */
   values: number[];
-  /** 1-5 arasi chart rengi. Verilmezse sira ile atanir. */
+  /** 1-8 arasi chart rengi. Verilmezse sira ile (1-5) atanir. */
   colorIndex?: ChartColorIndex;
 }
 
@@ -43,22 +51,6 @@ export interface RadarChartProps
   showLegend?: boolean;
 }
 
-const seriesStrokes: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
-const legendDotClasses: Record<ChartColorIndex, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
-
 function clamp01(value: number): number {
   if (Number.isNaN(value)) return 0;
   return Math.max(0, Math.min(1, value));
@@ -68,7 +60,7 @@ function resolveColorIndex(
   series: RadarChartSeries,
   index: number
 ): ChartColorIndex {
-  return series.colorIndex ?? (((index % 5) + 1) as ChartColorIndex);
+  return resolveChartColorIndex(series.colorIndex, index);
 }
 
 const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
@@ -86,6 +78,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const axisCount = axes.length;
     const cx = size / 2;
     const cy = size / 2;
@@ -135,7 +128,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("inline-flex flex-col items-center", className)}
         {...props}
@@ -156,7 +149,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
                     key={`ring-${level}`}
                     points={polygonPoints(() => ratio)}
                     fill="none"
-                    stroke="hsl(var(--border))"
+                    stroke={CHART_GRID_COLOR}
                     strokeWidth={1}
                   />
                 );
@@ -173,7 +166,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
                 y1={cy}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="hsl(var(--border))"
+                stroke={CHART_GRID_COLOR}
                 strokeWidth={1}
               />
             );
@@ -183,7 +176,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
           {axisCount >= 3
             ? series.map((item, seriesIndex) => {
                 const colorIndex = resolveColorIndex(item, seriesIndex);
-                const color = seriesStrokes[colorIndex];
+                const color = chartColor(colorIndex);
                 const points = polygonPoints((axisIndex) =>
                   ratioFor(item, axisIndex)
                 );
@@ -238,7 +231,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
                     y={ly.toFixed(2)}
                     textAnchor={anchor}
                     dominantBaseline={baseline}
-                    fill="hsl(var(--muted-foreground))"
+                    fill={CHART_AXIS_COLOR}
                     className="text-2xs font-medium"
                   >
                     {axis.label}
@@ -249,29 +242,22 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
         </svg>
 
         {showLegend && series.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            {series.map((item, seriesIndex) => {
-              const colorIndex = resolveColorIndex(item, seriesIndex);
-              return (
-                <div
-                  key={`legend-${seriesIndex}`}
-                  className="flex items-center gap-1.5"
-                >
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full",
-                      legendDotClasses[colorIndex]
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span className="text-xs text-muted-foreground">
-                    {item.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <ChartLegend
+            className="justify-center"
+            items={series.map((item, i) => ({
+              label: item.label,
+              colorIndex: resolveColorIndex(item, i),
+            }))}
+          />
         ) : null}
+        <ChartDataTable
+          rowHeader={m.chart.axis}
+          columns={series.map((s) => s.label)}
+          rows={axes.map((axis, i) => ({
+            label: axis.label,
+            values: series.map((s) => s.values[i] ?? 0),
+          }))}
+        />
       </div>
     );
   }

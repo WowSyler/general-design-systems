@@ -6,12 +6,13 @@
  * ile bildirilir. Renk/ölçek yalnızca temadan gelir; arka plan karartması (scrim)
  * Sheet ile aynı tasarım istisnasıdır. Web `Select` karşılığı (Fisly kategori,
  * Randevu). Dokunma hedefleri MIN_TOUCH_TARGET (44pt) altına düşmez.
+ * Seçenek listesi FlatList'tir (uzun listelerde sanallaştırma).
  */
 import * as React from "react";
 import {
   Dimensions,
+  FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
   type StyleProp,
@@ -176,13 +177,19 @@ export function Select<T extends string = string>({
         maxWidth={440}
         flush
       >
-        <ScrollView
+        <FlatList
           role="radiogroup"
           aria-label={title}
           style={{ maxHeight: listMaxHeight }}
           bounces={false}
-        >
-          {options.map((opt) => {
+          data={options as SelectOption<T>[]}
+          keyExtractor={(opt) => opt.value}
+          extraData={value}
+          initialNumToRender={20}
+          maxToRenderPerBatch={20}
+          windowSize={7}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item: opt }) => {
             const isSelected = opt.value === value;
             const isDisabled = opt.disabled === true;
             return (
@@ -239,8 +246,8 @@ export function Select<T extends string = string>({
                 ) : null}
               </Pressable>
             );
-          })}
-        </ScrollView>
+          }}
+        />
       </AdaptiveModal>
     </View>
   );

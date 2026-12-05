@@ -33,7 +33,7 @@ export interface TransactionRowProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function TransactionRow({
+function TransactionRowImpl({
   title,
   amount,
   currency,
@@ -104,3 +104,7 @@ export function TransactionRow({
     </View>
   );
 }
+
+/** Uzun listelerde (FlatList) gereksiz yeniden render'ı önlemek için memo'lu. */
+export const TransactionRow = React.memo(TransactionRowImpl);
+TransactionRow.displayName = "TransactionRow";

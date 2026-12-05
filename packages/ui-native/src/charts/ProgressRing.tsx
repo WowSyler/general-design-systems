@@ -22,6 +22,8 @@ export interface ProgressRingProps {
   valueText?: string;
   label?: string;
   accessibilityLabel?: string;
+  /** Ek ekran okuyucu ipucu (native; ör. "Ayrıntılar için dokunun"). */
+  accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -34,6 +36,7 @@ export function ProgressRing({
   valueText,
   label,
   accessibilityLabel,
+  accessibilityHint,
   style,
 }: ProgressRingProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -49,6 +52,7 @@ export function ProgressRing({
       accessible
       role="progressbar"
       aria-label={accessibilityLabel ?? label ?? m.progress.label}
+      accessibilityHint={accessibilityHint}
       {...ariaValue({ min: 0, max: 100, now: Math.round(clamped) })}
       style={[{ width: size, height: size }, style]}
     >

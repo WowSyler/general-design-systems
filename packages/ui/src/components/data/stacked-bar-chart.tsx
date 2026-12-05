@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * StackedBarChart — SVG yiginlanmis cubuk grafik.
  * Her kategori (x ekseni) icin seriler ust uste segmentler olarak cizilir;
@@ -5,13 +7,25 @@
  * stackMode="percent" ile her cubuk yuzde-100 dolar (yigin orani);
  * "absolute" ile en yuksek toplam olcegi belirler.
  * Renk noktali lejand, y/x eksen etiketleri ve ince kilavuz cizgileri icerir.
- * Grafik butunu role="img" ve ozet aria-label ile etiketlenir.
+ * Grafik butunu role="figure" ve ozet aria-label ile etiketlenir; sr-only veri
+ * tablosu ve (tooltip=true iken) klavye/fare ile kategori ipucu bulunur.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
+import { useDsMessages } from "@/lib/i18n";
+import {
+  ChartDataTable,
+  ChartGrid,
+  ChartInteractionArea,
+  ChartLegend,
+  ChartTooltip,
+  bandScale,
+  chartColor,
+  resolveChartColorIndex,
+  useChartInteraction,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
 export type StackedBarChartMode = "absolute" | "percent";
 
@@ -19,7 +33,7 @@ export interface StackedBarChartSeries {
   label: string;
   /** Her kategori icin bir deger; categories ile ayni sirada. */
   data: number[];
-  /** 1-5 arasi chart rengi. Verilmezse sira ile atanir. */
+  /** 1-8 arasi chart rengi. Verilmezse sira ile (1-5) atanir. */
   colorIndex?: ChartColorIndex;
 }
 
@@ -39,23 +53,9 @@ export interface StackedBarChartProps
   showAxis?: boolean;
   /** Her cubugun ustunde toplam degeri goster. */
   showValues?: boolean;
+  /** Fare/klavye ile kategori ipucu (tek sekme duragi, ok tuslari). Varsayilan true. */
+  tooltip?: boolean;
 }
-
-const segmentFills: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
-const legendDotClasses: Record<ChartColorIndex, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
 
 const GRID_LEVELS = [1, 0.75, 0.5, 0.25, 0] as const;
 const VIEW_WIDTH = 100;
@@ -64,7 +64,7 @@ function resolveColorIndex(
   series: StackedBarChartSeries,
   index: number
 ): ChartColorIndex {
-  return series.colorIndex ?? (((index % 5) + 1) as ChartColorIndex);
+  return resolveChartColorIndex(series.colorIndex, index);
 }
 
 const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
@@ -77,14 +77,16 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
       showLegend = true,
       showAxis = true,
       showValues = false,
+      tooltip = true,
       className,
       ...props
     },
     ref
   ) => {
-    const columnCount = Math.max(categories.length, 1);
-    const columnWidth = VIEW_WIDTH / columnCount;
-    const barWidth = columnWidth * 0.62;
+    const m = useDsMessages();
+    const columns = bandScale(categories.length, { width: VIEW_WIDTH, fraction: 0.62 });
+    const columnWidth = columns.step;
+    const barWidth = columns.bandwidth;
     const isPercent = stackMode === "percent";
 
     // Kategori bazli toplamlar (negatifler 0'a sabitlenir).
@@ -113,10 +115,18 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
             .join("; ")}.`
         : "Yığınlanmış çubuk grafik: veri yok";
 
+    const interaction = useChartInteraction({ count: categories.length, enabled: tooltip });
+    const active = interaction.activeIndex;
+    const formatTotal = (v: number) => Math.round(v).toLocaleString("tr-TR");
+    const describe = (colIndex: number) =>
+      `${categories[colIndex]}: ${series
+        .map((s) => `${s.label} ${s.data[colIndex] ?? 0}`)
+        .join(", ")}; ${m.chart.total} ${formatTotal(totals[colIndex] ?? 0)}`;
+
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full", className)}
         {...props}
@@ -137,7 +147,11 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
           ) : null}
 
           <div className="min-w-0 flex-1">
-            <div className="relative" style={{ height }}>
+            <ChartInteractionArea
+              interaction={interaction}
+              style={{ height }}
+              announcement={active !== null ? describe(active) : undefined}
+            >
               <svg
                 viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
                 preserveAspectRatio="none"
@@ -145,27 +159,19 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
                 aria-hidden="true"
               >
                 {/* Kilavuz cizgileri */}
-                {GRID_LEVELS.map((level) => {
-                  const y = height * (1 - level);
-                  return (
-                    <line
-                      key={level}
-                      x1={0}
-                      y1={y}
-                      x2={VIEW_WIDTH}
-                      y2={y}
-                      stroke="hsl(var(--border))"
-                      strokeWidth={1}
-                      vectorEffect="non-scaling-stroke"
-                      opacity={level === 0 ? 1 : 0.5}
-                    />
-                  );
-                })}
+                <ChartGrid
+                  lines={GRID_LEVELS.map((level) => ({
+                    position: height * (1 - level),
+                    opacity: level === 0 ? 1 : 0.5,
+                  }))}
+                  start={0}
+                  end={VIEW_WIDTH}
+                />
 
                 {/* Yiginlanmis segmentler */}
                 {categories.map((_, colIndex) => {
                   const denom = heightDenom(colIndex);
-                  const x = colIndex * columnWidth + (columnWidth - barWidth) / 2;
+                  const x = columns.position(colIndex);
                   let cumulative = 0;
 
                   return (
@@ -183,13 +189,26 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
                             y={y}
                             width={barWidth}
                             height={segHeight}
-                            fill={segmentFills[resolveColorIndex(s, seriesIndex)]}
+                            fill={chartColor(resolveColorIndex(s, seriesIndex))}
+                            fillOpacity={
+                              active !== null && active !== colIndex ? 0.6 : undefined
+                            }
                             stroke="hsl(var(--background))"
                             strokeWidth={1.5}
                             vectorEffect="non-scaling-stroke"
                           />
                         );
                       })}
+                      {interaction.enabled ? (
+                        <rect
+                          x={columns.start(colIndex)}
+                          y={0}
+                          width={columnWidth}
+                          height={height}
+                          fill="transparent"
+                          {...interaction.getPointerProps(colIndex)}
+                        />
+                      ) : null}
                     </g>
                   );
                 })}
@@ -217,7 +236,26 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
                   })}
                 </div>
               ) : null}
-            </div>
+              {active !== null ? (
+                <ChartTooltip
+                  x={columns.center(active)}
+                  y={
+                    isPercent || globalMax <= 0
+                      ? 0
+                      : (1 - (totals[active] ?? 0) / globalMax) * 100
+                  }
+                  title={categories[active]}
+                  items={[
+                    ...series.map((s, i) => ({
+                      label: s.label,
+                      value: (s.data[active] ?? 0).toLocaleString("tr-TR"),
+                      colorIndex: resolveColorIndex(s, i),
+                    })),
+                    { label: m.chart.total, value: formatTotal(totals[active] ?? 0) },
+                  ]}
+                />
+              ) : null}
+            </ChartInteractionArea>
 
             {/* X ekseni kategori etiketleri */}
             <div className="mt-1.5 flex">
@@ -234,26 +272,22 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
         </div>
 
         {showLegend ? (
-          <div
-            className={cn(
-              "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5",
-              showAxis && "ps-12"
-            )}
-          >
-            {series.map((s, seriesIndex) => (
-              <div key={seriesIndex} className="flex items-center gap-1.5">
-                <span
-                  className={cn(
-                    "size-2.5 rounded-full",
-                    legendDotClasses[resolveColorIndex(s, seriesIndex)]
-                  )}
-                  aria-hidden="true"
-                />
-                <span className="text-xs text-muted-foreground">{s.label}</span>
-              </div>
-            ))}
-          </div>
+          <ChartLegend
+            className={cn("mt-3 gap-y-1.5", showAxis && "ps-12")}
+            items={series.map((s, i) => ({
+              label: s.label,
+              colorIndex: resolveColorIndex(s, i),
+            }))}
+          />
         ) : null}
+        <ChartDataTable
+          rowHeader={m.chart.category}
+          columns={[...series.map((s) => s.label), m.chart.total]}
+          rows={categories.map((category, i) => ({
+            label: category,
+            values: [...series.map((s) => s.data[i] ?? 0), formatTotal(totals[i] ?? 0)],
+          }))}
+        />
       </div>
     );
   }

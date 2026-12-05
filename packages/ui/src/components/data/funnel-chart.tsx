@@ -3,15 +3,21 @@
  * Sirali asamalar (or. Ziyaret -> Sepet -> Odeme -> Tamamlandi) daralan
  * yamuk (trapez) bantlar olarak cizilir; her asama icin deger, girise gore
  * yuzde ve bir onceki asamaya gore donusum orani gosterilir.
- * Dolgu renkleri hsl(var(--chartN)); grafik butunu role="img" + ozet aria-label
+ * Dolgu renkleri hsl(var(--chartN)); grafik butunu role="figure" + ozet aria-label (+ sr-only veri tablosu)
  * ile etiketlenir. Dolap/DeployLens donusum hunisi icin uygundur.
  */
 import * as React from "react";
 import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import {
+  ChartDataTable,
+  chartColor,
+  resolveChartColorIndex,
+  type ChartColorIndex,
+} from "./chart-primitives";
 
-type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
 
 export interface FunnelChartStage {
   label: string;
@@ -29,18 +35,10 @@ export interface FunnelChartProps
   formatValue?: (value: number) => string;
 }
 
-const stageFills: Record<ChartColorIndex, string> = {
-  1: "hsl(var(--chart1))",
-  2: "hsl(var(--chart2))",
-  3: "hsl(var(--chart3))",
-  4: "hsl(var(--chart4))",
-  5: "hsl(var(--chart5))",
-};
-
 const defaultFormat = (value: number) => value.toLocaleString("tr-TR");
 
 function resolveColorIndex(stage: FunnelChartStage, index: number): ChartColorIndex {
-  return stage.colorIndex ?? (((index % 5) + 1) as ChartColorIndex);
+  return resolveChartColorIndex(stage.colorIndex, index);
 }
 
 const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
@@ -48,6 +46,7 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
     { stages, stageHeight = 60, formatValue = defaultFormat, className, ...props },
     ref
   ) => {
+    const m = useDsMessages();
     const max = Math.max(...stages.map((s) => Math.max(0, s.value)), 0);
     const entry = Math.max(0, stages[0]?.value ?? 0);
 
@@ -70,7 +69,7 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
     return (
       <div
         ref={ref}
-        role="img"
+        role="figure"
         aria-label={summary}
         className={cn("w-full space-y-1.5", className)}
         {...props}
@@ -113,7 +112,7 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
                 >
                   <polygon
                     points={points}
-                    fill={stageFills[resolveColorIndex(stage, index)]}
+                    fill={chartColor(resolveColorIndex(stage, index))}
                     className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
                   />
                 </svg>
@@ -144,6 +143,20 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
             </div>
           );
         })}
+        <ChartDataTable
+          rowHeader={m.chart.stage}
+          columns={[m.chart.value, m.chart.fromEntry, m.chart.fromPrevious]}
+          rows={stages.map((stage, index) => ({
+            label: stage.label,
+            values: [
+              formatValue(stage.value),
+              `%${Math.round(overallPct(stage.value))}`,
+              index === 0
+                ? "-"
+                : `%${Math.round(stepPct(stage.value, stages[index - 1]!.value))}`,
+            ],
+          }))}
+        />
       </div>
     );
   }

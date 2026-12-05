@@ -59,6 +59,9 @@ describe("grafikler", () => {
 
   it("chartColors tema paletini döndürür", () => {
     const t = resolveNativeTheme(getTheme("fisly"), "light");
-    expect(chartColors(t)).toEqual([t.colors.chart1, t.colors.chart2, t.colors.chart3, t.colors.chart4, t.colors.chart5]);
+    expect(chartColors(t)).toEqual([
+      t.colors.chart1, t.colors.chart2, t.colors.chart3, t.colors.chart4,
+      t.colors.chart5, t.colors.chart6, t.colors.chart7, t.colors.chart8,
+    ]);
   });
 });

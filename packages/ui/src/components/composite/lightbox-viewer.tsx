@@ -21,6 +21,7 @@ import {
 
 import { cn, logicalArrowKey } from "@/lib/utils";
 import { useDsMessages } from "@/lib/i18n";
+import { ImageViewer } from "@/components/composite/image-viewer";
 
 /** Galerideki tek bir gorsel. */
 export interface LightboxViewerImage {
@@ -58,6 +59,11 @@ export interface LightboxViewerProps
   gridClassName?: string;
   /** Overlay'in erisilebilir baslik etiketi. */
   label?: string;
+  /**
+   * Ana gorseli `ImageViewer` ile goster (tekerlek / sikistirma / surukleme ile
+   * kademeli zoom + pan). Varsayilan false: mevcut tikla-zoom davranisi.
+   */
+  viewer?: boolean;
 }
 
 
@@ -75,6 +81,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
       showThumbnails = true,
       gridClassName,
       label: labelProp,
+      viewer = false,
       className,
       ...props
     },
@@ -95,6 +102,8 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
     const activeIndex = count > 0 ? Math.min(Math.max(rawIndex, 0), count - 1) : 0;
 
     const [zoomed, setZoomed] = React.useState(false);
+    // viewer modunda kademeli zoom duzeyi (1 = sigdir).
+    const [viewerZoom, setViewerZoom] = React.useState(1);
 
     const overlayRef = React.useRef<HTMLDivElement>(null);
     const previouslyFocused = React.useRef<HTMLElement | null>(null);
@@ -137,6 +146,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
     // Indeks veya acik durum degisince zoom sifirla.
     React.useEffect(() => {
       setZoomed(false);
+      setViewerZoom(1);
     }, [activeIndex, actualOpen]);
 
     // Acikken arkaplan kaydirmasini kilitle ve odagi yonet.
@@ -181,17 +191,19 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
           case "+":
           case "=":
             event.preventDefault();
-            setZoomed(true);
+            if (viewer) setViewerZoom((z) => Math.min(4, z + 0.5));
+            else setZoomed(true);
             break;
           case "-":
             event.preventDefault();
-            setZoomed(false);
+            if (viewer) setViewerZoom((z) => Math.max(1, z - 0.5));
+            else setZoomed(false);
             break;
         }
       };
       window.addEventListener("keydown", onKeyDown);
       return () => window.removeEventListener("keydown", onKeyDown);
-    }, [actualOpen, count, goNext, goPrev, setIndex, setOpen]);
+    }, [actualOpen, count, goNext, goPrev, setIndex, setOpen, viewer]);
 
     // Basit odak tuzagi: Tab overlay icinde kalsin.
     const handleTrap = React.useCallback((event: React.KeyboardEvent) => {
@@ -282,13 +294,21 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setZoomed((z) => !z)}
-                  aria-pressed={zoomed}
-                  aria-label={zoomed ? m.lightbox.zoomOut : m.lightbox.zoomIn}
+                  onClick={() =>
+                    viewer
+                      ? setViewerZoom((z) => (z > 1 ? 1 : 2))
+                      : setZoomed((z) => !z)
+                  }
+                  aria-pressed={viewer ? viewerZoom > 1 : zoomed}
+                  aria-label={
+                    (viewer ? viewerZoom > 1 : zoomed)
+                      ? m.lightbox.zoomOut
+                      : m.lightbox.zoomIn
+                  }
                   disabled={!activeImage.src}
                   className="grid size-9 place-content-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-40"
                 >
-                  {zoomed ? (
+                  {(viewer ? viewerZoom > 1 : zoomed) ? (
                     <ZoomOut className="size-4" aria-hidden="true" />
                   ) : (
                     <ZoomIn className="size-4" aria-hidden="true" />
@@ -325,7 +345,17 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                     zoomed ? "relative overflow-auto" : "overflow-hidden",
                   )}
                 >
-                  {activeImage.src ? (
+                  {activeImage.src && viewer ? (
+                    <ImageViewer
+                      src={activeImage.src}
+                      alt={activeImage.alt}
+                      zoom={viewerZoom}
+                      onZoomChange={setViewerZoom}
+                      tone="inverse"
+                      controls={false}
+                      className="h-[70vh] w-[min(90vw,64rem)] bg-transparent"
+                    />
+                  ) : activeImage.src ? (
                     <img
                       src={activeImage.src}
                       alt={activeImage.alt}

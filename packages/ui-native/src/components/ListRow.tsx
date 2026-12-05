@@ -60,7 +60,7 @@ export interface ListRowProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function ListRow({
+function ListRowImpl({
   title,
   subtitle,
   left,
@@ -270,3 +270,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
 });
+
+/** Uzun listelerde (FlatList) gereksiz yeniden render'ı önlemek için memo'lu. */
+export const ListRow = React.memo(ListRowImpl);
+ListRow.displayName = "ListRow";

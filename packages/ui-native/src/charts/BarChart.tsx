@@ -4,13 +4,22 @@
  * opsiyonel değer, altta etiketler. `highlightIndex` çubuğu primary, diğerleri
  * soluk primary (ya da tek renk). Dar ekranda çubuklar esner; çok veri varsa
  * `minBarWidth` ile yatay kaydırma. Sıra yazı yönünü izler.
+ *
+ * Etkileşim (opt-in: `onSelect` / `selectedIndex` / `interactive`): çubuğa
+ * dokunmak ya da yatay sürüklemek seçer, seçili çubuğun üstünde `ChartTooltip`
+ * çıkar. Etkileşimli grafikte kap `group`, her çubuk etiketli bir düğmedir
+ * (ekran okuyucu tek tek gezer); etkileşimsizken eskisi gibi tek `img` özeti.
  */
 import * as React from "react";
-import { ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { pressedState } from "../internal/a11y";
 import { withAlpha } from "../internal/color";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { ChartTooltip } from "./ChartTooltip";
+import { bandIndex, useChartSelection, useDragSelect, type ChartSelectionProps } from "./interaction";
 
 export interface BarDatum {
   label: string;
@@ -18,7 +27,7 @@ export interface BarDatum {
   color?: string;
 }
 
-export interface BarChartProps {
+export interface BarChartProps extends ChartSelectionProps<BarDatum> {
   data: BarDatum[];
   height?: number;
   /** Vurgulanacak çubuk (ör. içinde bulunulan ay). */
@@ -31,6 +40,9 @@ export interface BarChartProps {
   style?: StyleProp<ViewStyle>;
 }
 
+const LABEL_AREA = 24;
+const VALUE_AREA = 18;
+
 export function BarChart({
   data,
   height = 180,
@@ -38,25 +50,38 @@ export function BarChart({
   showValues = false,
   formatValue = (v) => String(v),
   minBarWidth = 28,
-  accessibilityLabel = "Çubuk grafik",
+  accessibilityLabel,
   style,
+  showTooltip = true,
+  accessibilityHint,
+  ...selection
 }: BarChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const label = accessibilityLabel ?? m.chart.bar;
   const [width, setWidth] = React.useState(0);
+  const { active: interactive, index: selected, select, toggle } = useChartSelection(data, selection);
   const max = Math.max(1, ...data.map((d) => d.value));
   const gap = theme.space.sm;
   const needed = data.length * (minBarWidth + gap);
   const scroll = width > 0 && needed > width;
-  const plotH = height - 24 - (showValues ? 18 : 0);
+  const plotH = height - LABEL_AREA - (showValues ? VALUE_AREA : 0);
+  const contentW = scroll ? needed : width;
+  const drag = useDragSelect(interactive && !scroll, (x) => bandIndex(x, contentW, data.length), select);
+  // Seçim varken vurgu seçimi izler.
+  const focus = selected ?? highlightIndex;
+
+  const columnWidth = data.length > 0 ? (contentW - gap * (data.length - 1)) / data.length : 0;
+  const barHeight = (d: BarDatum) => Math.max(2, (d.value / max) * plotH);
 
   const bars = (
     <View style={{ flexDirection: "row", alignItems: "flex-end", height, columnGap: gap, width: scroll ? needed : "100%" }}>
       {data.map((d, i) => {
-        const h = Math.max(2, (d.value / max) * plotH);
-        const active = highlightIndex === undefined || highlightIndex === i;
+        const h = barHeight(d);
+        const active = focus === undefined || focus === i;
         const color = d.color ?? theme.colors.primary;
-        return (
-          <View key={`${d.label}-${i}`} style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", height }}>
+        const body = (
+          <>
             {showValues ? (
               <DsText numberOfLines={1} style={{ color: active ? theme.colors.foreground : theme.colors.mutedForeground, fontSize: 10, fontWeight: "600", fontVariant: ["tabular-nums"], marginBottom: 4 }}>
                 {formatValue(d.value)}
@@ -72,24 +97,56 @@ export function BarChart({
                 backgroundColor: active ? color : withAlpha(color, 0.3),
               }}
             />
-            <DsText numberOfLines={1} style={{ color: highlightIndex === i ? theme.colors.foreground : theme.colors.mutedForeground, fontSize: 11, marginTop: 6, fontWeight: highlightIndex === i ? "700" : "400", height: 18 }}>
+            <DsText numberOfLines={1} style={{ color: focus === i ? theme.colors.foreground : theme.colors.mutedForeground, fontSize: 11, marginTop: 6, fontWeight: focus === i ? "700" : "400", height: 18 }}>
               {d.label}
             </DsText>
+          </>
+        );
+        const columnStyle: ViewStyle = { flex: 1, alignItems: "center", justifyContent: "flex-end", height };
+        return interactive ? (
+          <Pressable
+            key={`${d.label}-${i}`}
+            role="button"
+            aria-label={`${d.label}: ${formatValue(d.value)}`}
+            {...pressedState(selected === i)}
+            onPress={() => toggle(i)}
+            style={columnStyle}
+          >
+            {body}
+          </Pressable>
+        ) : (
+          <View key={`${d.label}-${i}`} style={columnStyle}>
+            {body}
           </View>
         );
       })}
+      {interactive && showTooltip && selected !== null && data[selected] !== undefined ? (
+        <ChartTooltip
+          label={data[selected].label}
+          value={formatValue(data[selected].value)}
+          color={data[selected].color ?? theme.colors.primary}
+          x={selected * (columnWidth + gap) + columnWidth / 2}
+          y={height - LABEL_AREA - barHeight(data[selected]) - (showValues ? VALUE_AREA : 0)}
+          containerWidth={contentW}
+        />
+      ) : null}
     </View>
   );
 
+  const summary = `${label}: ${data.map((d) => `${d.label} ${formatValue(d.value)}`).join(", ")}`;
+  const a11y = interactive
+    ? { role: "group" as const, "aria-label": summary, accessibilityHint: accessibilityHint ?? m.chart.selectHint }
+    : { accessible: true, role: "img" as const, "aria-label": summary };
+
   return (
     <View
-      accessible
-      role="img"
-      aria-label={`${accessibilityLabel}: ${data.map((d) => `${d.label} ${formatValue(d.value)}`).join(", ")}`}
+      {...a11y}
+      ref={drag.ref}
+      {...drag.handlers}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={[{ height }, style]}
     >
-      <View style={{ pointerEvents: "none", position: "absolute", top: showValues ? 18 : 0, start: 0, end: 0, height: plotH, justifyContent: "space-between" }}>
+      <View style={{ pointerEvents: "none", position: "absolute", top: showValues ? VALUE_AREA : 0, start: 0, end: 0, height: plotH, justifyContent: "space-between" }}>
         {[0, 1, 2].map((i) => (
           <View key={i} style={{ height: 1, backgroundColor: theme.colors.border, opacity: 0.6 }} />
         ))}
