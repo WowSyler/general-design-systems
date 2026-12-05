@@ -1,7 +1,7 @@
 /**
  * SkinMetricCard — Cilt metrik karti (GlowScan analiz sonuclari).
  * Metrik adi (Nem/Gozenek/Kirisiklik vb) + 0-100 buyuk skor (tabular-nums),
- * durum rozeti (Iyi/Orta/Dikkat -> semantik renk), mini ProgressRing veya
+ * durum rozeti (Iyi/Orta/Dikkat -> semantik renk), mini Meter (ring) veya
  * yatay bar gostergesi ve opsiyonel trend rozeti (onceki analize gore
  * TrendDeltaBadge) gosterir. loading durumunda Skeleton yer tutucular render eder.
  * Durum semantigi metrigin yonunden bagimsizdir (nem yuksek iyi, gozenek yuksek
@@ -12,7 +12,7 @@ import * as React from "react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProgressRing } from "@/components/data/progress-ring";
+import { Meter } from "@/components/data/meter";
 import {
   TrendDeltaBadge,
   type TrendDeltaBadgeProps,
@@ -169,12 +169,13 @@ const SkinMetricCard = React.forwardRef<HTMLDivElement, SkinMetricCardProps>(
             </div>
 
             {visual === "ring" ? (
-              <ProgressRing
+              <Meter
+                shape="ring"
                 value={pct}
-                size={72}
+                diameter={72}
                 strokeWidth={7}
                 tone={meta.tone}
-                label={<span className="sr-only">gösterge</span>}
+                valueLabel={<span className="sr-only">gösterge</span>}
                 className="shrink-0"
               />
             ) : null}

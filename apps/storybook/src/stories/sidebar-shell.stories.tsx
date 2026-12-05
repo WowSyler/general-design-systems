@@ -18,7 +18,7 @@ import {
   PageHeader,
   Section,
   SidebarShell,
-  StatCard,
+  Stat,
   cn,
 } from "@wowsyler/ds-ui";
 
@@ -96,28 +96,28 @@ export const Default: Story = {
       />
       <Section title="Bugün" description="18 Temmuz 2026, Cumartesi">
         <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="md">
-          <StatCard
+          <Stat
             label="Bugünkü Randevu"
             value="12"
             delta={{ value: "%20", trend: "up" }}
             icon={<CalendarCheck className="size-4" />}
             footer="Geçen cumartesiye göre"
           />
-          <StatCard
+          <Stat
             label="Doluluk Oranı"
             value="%86"
             delta={{ value: "%5", trend: "up" }}
             icon={<TrendingUp className="size-4" />}
             footer="09:00 - 20:00 aralığı"
           />
-          <StatCard
+          <Stat
             label="Yeni Müşteri"
             value="4"
             delta={{ value: "0", trend: "neutral" }}
             icon={<Users className="size-4" />}
             footer="Bu hafta toplam 11"
           />
-          <StatCard
+          <Stat
             label="İptal"
             value="1"
             delta={{ value: "%50", trend: "down" }}
@@ -140,10 +140,10 @@ export const LoadingStats: Story = {
     >
       <PageHeader title="Panel" className="mb-6" />
       <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="md">
-        <StatCard label="Bugünkü Randevu" value="" loading />
-        <StatCard label="Doluluk Oranı" value="" loading />
-        <StatCard label="Yeni Müşteri" value="" loading />
-        <StatCard label="İptal" value="" loading />
+        <Stat label="Bugünkü Randevu" value="" loading />
+        <Stat label="Doluluk Oranı" value="" loading />
+        <Stat label="Yeni Müşteri" value="" loading />
+        <Stat label="İptal" value="" loading />
       </Grid>
     </SidebarShell>
   ),

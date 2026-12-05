@@ -68,7 +68,7 @@ const deployLensItems: PanelItem[] = [
   {
     id: "5",
     icon: <CalendarClock />,
-    tone: "default",
+    tone: "neutral",
     title: "Haftalık kullanım raporu",
     description: "Geçen haftaya göre derleme süresi %12 kısaldı.",
     time: "9 g",
@@ -155,7 +155,7 @@ const glowScanItems: PanelItem[] = [
   {
     id: "3",
     icon: <CalendarClock />,
-    tone: "default",
+    tone: "neutral",
     title: "Ürün son kullanım hatırlatması",
     description: "C vitamini serumunuzun kullanım süresi yakında doluyor.",
     time: "3 hf",

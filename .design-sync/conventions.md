@@ -55,16 +55,16 @@ Layout system: `AppShell` (topbar app), `SidebarShell` (admin dashboard),
 Pick by page type — prefer these over hand-rolling; check each component's
 `.prompt.md` for its API:
 - **Landing/marketing**: `SplitHero`, `GradientHero`, `FeatureCard`,
-  `TestimonialCard`, `LogoCloud`, `StatsStrip`, `CtaBanner`, `PromoBanner`,
+  `TestimonialCard`, `LogoCloud`, `StatsStrip`, `CtaBanner`, `Alert appearance="banner"` (eski PromoBanner),
   `FooterColumns`, `MediaFrame`, `PlanCard`, `GlassCard`, `FeatureCta`
-- **Dashboard/data**: `StatCard`, `DataTable`, `LineChart`, `BarChart`,
-  `DonutChart`, `Sparkline`, `HeatCalendar`, `ProgressRing`, `MetricBar`,
+- **Dashboard/data**: `Stat`, `DataTable`, `LineChart`, `BarChart`,
+  `DonutChart`, `Sparkline`, `HeatCalendar`, `Meter` (bar/ring),
   `CategoryBreakdown`, `ActivityFeed`, `PeriodSwitcher`, `CompareSlider`
 - **Booking/scheduling**: `WeekCalendar`, `TimeSlotGrid`, `Steps`
 - **Commerce**: `ProductCard`, `Rating`, `QuantityStepper`, `CartLineItem`,
   `ImageGrid`+`PhotoCard`
 - **App/content**: `ListRow`+`ListGroup`, `NotificationList`+`NotificationItem`,
-  `ChatBubble`+`ChatList`, `ScoreBadge`, `EmptyState`, `ResultState`,
+  `ChatBubble`+`ChatList`, `ScoreBadge`, `StateView`,
   `AvatarGroup`, `Prose`, `CodeBlock`, `Tag`, `Kbd`+`KbdGroup`, `Spinner`,
   `SearchBar`, `PasswordInput`, `LabeledField`, `Combobox`, `ColorSwatches`,
   `FileDropzone`
@@ -74,10 +74,10 @@ Pick by page type — prefer these over hand-rolling; check each component's
   (asymmetric bento layout), `SpotlightCard` (cursor-glow card), `TiltCard`
   (3D hover), `ShineBorder` (animated gradient border), `Marquee` (infinite
   ticker), `AuroraBackground` (animated mesh backdrop), `GradientMesh`
-  (decorative blob layer), `AnnouncementBar`, `Dock` (magnifying app dock),
+  (decorative blob layer), `Alert appearance="banner" tone="primary"` (eski AnnouncementBar), `Dock` (magnifying app dock),
   `SegmentedControl` (sliding pill), `ShimmerButton`, `CommandPalette`,
-  `AnimatedCounter`, `KpiTile` (hero metric), `Timeline`, `StatRing` (gradient
-  progress ring). These carry motion/effects but degrade to a meaningful static
+  `AnimatedCounter`, `Stat variant="hero"` (hero metric), `Timeline`,
+  `Meter shape="ring" appearance="glow"` (gradient progress ring). These carry motion/effects but degrade to a meaningful static
   state and respect `prefers-reduced-motion` — safe to use anywhere.
 
 ## 4. Truth lives in
@@ -97,7 +97,7 @@ Per-component API: `components/<group>/<Name>/<Name>.d.ts` + `.prompt.md`.
   >
     <PageHeader title="Panel" description="Bu ayki harcama özetin" />
     <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="md">
-      <StatCard label="Toplam Gider" value="₺12.480"
+      <Stat label="Toplam Gider" value="₺12.480"
         delta={{ value: "%8,2", trend: "down" }} />
     </Grid>
   </AppShell>

@@ -54,3 +54,27 @@ export const TamamlanmisAkis: Story = {
     className: "max-w-3xl",
   },
 };
+
+/** variant="emphasis" — FormWizard / SetupProgress göstergesi (aktif adımda halka). */
+export const Vurgulu: Story = {
+  args: {
+    steps: [
+      onboardingSteps[0]!,
+      { ...onboardingSteps[1]!, optional: true },
+      onboardingSteps[2]!,
+      onboardingSteps[3]!,
+    ],
+    current: 1,
+    variant: "emphasis",
+    className: "max-w-3xl",
+  },
+};
+
+/** variant="chips" — SetupProgress "bar" görünümündeki etiket çipleri. */
+export const Cipler: Story = {
+  args: {
+    steps: onboardingSteps.map((s) => ({ label: s.label })),
+    current: 2,
+    variant: "chips",
+  },
+};

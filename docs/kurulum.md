@@ -131,7 +131,7 @@ işleyicisi ya da Radix kullanan her modül kendi `"use client"` direktifini
 taşır. Bu yüzden:
 
 - Server component'lerde bileşenleri doğrudan kullanabilirsiniz
-  (`<Card>`, `<Button>`, `<StatCard>` …) — interaktif olanlar otomatik olarak
+  (`<Card>`, `<Button>`, `<Stat>` …) — interaktif olanlar otomatik olarak
   client sınırı olur.
 - `cn()`, `buttonVariants()`, `badgeVariants()` gibi saf yardımcılar server'da
   **çağrılabilir**.

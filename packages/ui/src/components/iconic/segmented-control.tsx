@@ -5,6 +5,19 @@
  * değişince yumuşakça kayar. Pill konumu ölçüme değil, indeks/adet
  * yüzdesine dayanır → SSR/hydration güvenli ve statik yakalamada aktif
  * pill her zaman görünür (deterministik ilk render).
+ *
+ * Varyantlar:
+ * - `variant="sliding"` (varsayılan): eşit kolonlu, kayan pill'li iOS görünümü.
+ * - `variant="compact"`: içerik genişliğinde, aktif seçeneğin kendisi
+ *   `bg-background shadow-sm` alan sıkı grup (eski PeriodSwitcher segmenti).
+ *
+ * Hangisini ne zaman?
+ * - **SegmentedControl**: tek seçimli (radio) görünüm/dönem/mod seçimi.
+ *   `role="radiogroup"`, roving tabindex, ok tuşları (RTL ters), Home/End.
+ * - **PeriodSwitcher**: SegmentedControl (`compact`) + önceki/sonraki okları
+ *   ve dönem etiketi; yalnızca dönem gezinmesi gerekiyorsa.
+ * - **ToggleGroup** (Radix, `ui/toggle-group`): çoklu seçim (`type="multiple"`)
+ *   veya araç çubuğu (biçimlendirme düğmeleri gibi bağımsız toggle'lar).
  */
 "use client";
 
@@ -20,9 +33,13 @@ export interface SegmentedControlOption {
   icon?: React.ReactNode;
 }
 
+export type SegmentedControlVariant = "sliding" | "compact";
+
 export interface SegmentedControlProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   options: SegmentedControlOption[];
+  /** Görünüm: kayan pill (varsayılan) veya sıkı/kompakt grup. */
+  variant?: SegmentedControlVariant;
   /** Seçili değer (kontrollü). */
   value?: string;
   /** Başlangıç değeri (kontrolsüz); verilmezse ilk seçenek. */
@@ -37,6 +54,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
   (
     {
       options,
+      variant = "sliding",
       value: valueProp,
       defaultValue,
       onValueChange,
@@ -61,6 +79,46 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
       0,
       options.findIndex((option) => option.value === value)
     );
+
+    if (variant === "compact") {
+      return (
+        <div
+          ref={ref}
+          role="radiogroup"
+          aria-label={ariaLabel}
+          className={cn("inline-flex rounded-lg bg-muted p-1", className)}
+          {...props}
+        >
+          {options.map((option, index) => {
+            const isActive = option.value === value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                {...getItemProps(index)}
+                onClick={() => setValue(option.value)}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-sm font-medium transition-all pointer-coarse:min-h-11 pointer-coarse:min-w-11 duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  option.icon && "inline-flex items-center justify-center gap-1.5 [&>svg]:size-4",
+                  isActive
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {option.icon ? (
+                  <span aria-hidden="true" className="flex items-center">
+                    {option.icon}
+                  </span>
+                ) : null}
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
 
     return (
       <div

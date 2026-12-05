@@ -167,7 +167,7 @@ export default {
 
 ```tsx
 import "@wowsyler/ds-tokens/css/themes.css";
-import { DsThemeProvider, Button, StatCard, DataTableAdvanced } from "@wowsyler/ds-ui";
+import { DsThemeProvider, Button, Stat, DataTable } from "@wowsyler/ds-ui";
 
 export function App() {
   return (
@@ -244,7 +244,7 @@ Tasarım sistemi **mobil-öncelikli** ve **web · tablet · mobil** için tasarl
    | `ResponsiveDialog` | Radix Dialog (merkez) | Drawer (alttan) |
    | `ResponsiveMenu` | DropdownMenu | Bottom Sheet |
    | `AdaptiveNavigation` | Üst-nav / sidebar | BottomNav |
-   | `ResponsiveTable` | `<table>` | Yığınlanmış kartlar |
+   | `DataTable mobileLayout="cards"` | `<table>` | Yığınlanmış kartlar |
 
 **Responsive araç kutusu:**
 
@@ -371,15 +371,15 @@ Tüm bileşenler erişilebilirlik gözetilerek yazılmıştır:
 **Bildirim & hesap:** `notification-bell` · `notification-center-panel` ·
 `notification-preferences` · `notification-list` · `user-account-menu` ·
 `account-switcher` · `settings-row-group`
-**Veri & yükleme:** `data-table-advanced` · `data-table` · `load-more` ·
+**Veri & yükleme:** `data-table` · `load-more` ·
 `infinite-scroll` · `cursor-pagination` · `description-list` ·
 `export-share-menu` · `upload-file-list`
 **Adaptif & cihaz:** `responsive-dialog` · `responsive-menu` ·
-`responsive-table` · `adaptive-navigation` · `device-preview` · `phone-frame` ·
+`adaptive-navigation` · `device-preview` · `phone-frame` ·
 `tablet-frame` · `browser-frame` · `bottom-nav` · `nav-tabs`
 **Onboarding & auth:** `onboarding-checklist` · `onboarding-carousel` ·
 `product-tour-coachmark` · `welcome-modal` · `choice-card` · `setup-progress` ·
-`auth-form` · `otp-verification` · `form-wizard` · `error-page-states`
+`auth-form` · `otp-verification` · `form-wizard`
 **Dolap (pazaryeri):** `carousel` · `lightbox-viewer` ·
 `listing-photo-uploader` · `make-offer-panel`* · `seller-profile-header` ·
 `order-shipment-tracker` · `cart-drawer` · `mini-cart-badge` ·
@@ -400,7 +400,7 @@ Tüm bileşenler erişilebilirlik gözetilerek yazılmıştır:
 **Mobil-jest:** `swipeable-row` · `pull-to-refresh` · `bottom-sheet-draggable` ·
 `long-press-menu`
 **Genel:** `stat-card` · `metric-bar` · `score-badge` · `avatar-group` ·
-`avatar-status` · `list-row` · `empty-state` · `result-state` · `alert-callout` ·
+`avatar-status` · `list-row` · `state-view` · `alert-callout` ·
 `action-button` · `stepper` · `profile-person-card` · `category-breakdown` ·
 `period-switcher` · `media-frame` · `image-grid` · `glass-card` ·
 `gradient-hero` · `feature-cta` · `prose` · `chat-bubble` · `plan-card` ·

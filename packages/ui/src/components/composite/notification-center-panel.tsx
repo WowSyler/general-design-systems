@@ -17,23 +17,19 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  NotificationItem,
+  type NotificationItemAction,
+  type NotificationTone,
+} from "@/components/composite/notification-list";
 
 /** Bir bildirimin dustugu zaman kovasi. */
 export type NotificationCenterGroup = "today" | "week" | "older";
 
-/** Ikonun tonu — anlamli renk vurgusu icin. */
-export type NotificationCenterTone =
-  | "default"
-  | "primary"
-  | "success"
-  | "warning"
-  | "destructive"
-  | "info";
+/** Ikonun tonu — anlamli renk vurgusu icin (NotificationItem ile ortak). */
+export type NotificationCenterTone = NotificationTone;
 
-export interface NotificationCenterAction {
-  label: string;
-  onClick?: () => void;
-}
+export type NotificationCenterAction = NotificationItemAction;
 
 export interface NotificationCenterPanelItem {
   /** Benzersiz anahtar. */
@@ -71,15 +67,6 @@ const groupLabels: Record<NotificationCenterGroup, string> = {
   older: "Daha eski",
 };
 
-const toneClasses: Record<NotificationCenterTone, string> = {
-  default: "bg-muted text-muted-foreground",
-  primary: "bg-primary/10 text-primary",
-  success: "bg-success/15 text-success",
-  warning: "bg-warning/15 text-warning",
-  destructive: "bg-destructive/15 text-destructive",
-  info: "bg-info/15 text-info",
-};
-
 /** Ogeleri zaman kovalarina gore siralar ve gruplar. */
 function groupItems(
   items: NotificationCenterPanelItem[]
@@ -88,97 +75,6 @@ function groupItems(
     group,
     items: items.filter((item) => (item.group ?? "today") === group),
   })).filter((section) => section.items.length > 0);
-}
-
-interface NotificationRowProps {
-  item: NotificationCenterPanelItem;
-  onItemClick?: (item: NotificationCenterPanelItem) => void;
-}
-
-function NotificationRow({ item, onItemClick }: NotificationRowProps) {
-  const clickable = Boolean(onItemClick);
-  const unread = Boolean(item.unread);
-
-  const handleActivate = () => {
-    onItemClick?.(item);
-  };
-
-  const titleId = React.useId();
-
-  // Tıklanabilir satır: iç içe etkileşimli öğe olmaması için satırı kaplayan
-  // ayrı bir buton (stretched button) kullanılır; eylem butonu onun üstünde kalır.
-  return (
-    <div
-      className={cn(
-        "group/row relative flex items-start gap-3 rounded-lg px-3 py-2.5 transition-all duration-200",
-        unread && "bg-primary/5",
-        clickable &&
-          "cursor-pointer hover:-translate-y-0.5 hover:bg-muted/60 hover:shadow-sm active:scale-[0.99] has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-ring has-[>button:focus-visible]:ring-offset-2 ring-offset-background"
-      )}
-    >
-      {clickable ? (
-        <button
-          type="button"
-          aria-labelledby={titleId}
-          onClick={handleActivate}
-          className="absolute inset-0 rounded-lg focus-visible:outline-none"
-        />
-      ) : null}
-      {unread ? (
-        <span
-          className="absolute start-1 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-primary shadow-glow"
-          aria-hidden="true"
-        />
-      ) : null}
-      {item.icon ? (
-        <span
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full [&_svg]:size-4",
-            toneClasses[item.tone ?? "default"]
-          )}
-          aria-hidden="true"
-        >
-          {item.icon}
-        </span>
-      ) : null}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <div
-            id={titleId}
-            className={cn(
-              "truncate text-sm text-foreground",
-              unread ? "font-semibold" : "font-medium"
-            )}
-          >
-            {item.title}
-          </div>
-          <div className="shrink-0 text-xs tabular-nums text-muted-foreground">
-            {item.time}
-          </div>
-        </div>
-        {item.description ? (
-          <div className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
-            {item.description}
-          </div>
-        ) : null}
-        {item.action ? (
-          <div className="relative z-10 mt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 px-2.5 text-xs"
-              onClick={(event) => {
-                event.stopPropagation();
-                item.action?.onClick?.();
-              }}
-            >
-              {item.action.label}
-            </Button>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 interface NotificationSectionsProps {
@@ -213,7 +109,18 @@ function NotificationSections({
             {groupLabels[section.group]}
           </h3>
           {section.items.map((item) => (
-            <NotificationRow key={item.id} item={item} onItemClick={onItemClick} />
+            <NotificationItem
+              key={item.id}
+              variant="panel"
+              icon={item.icon}
+              tone={item.tone}
+              title={item.title}
+              description={item.description}
+              time={item.time}
+              unread={item.unread}
+              action={item.action}
+              onActivate={onItemClick ? () => onItemClick(item) : undefined}
+            />
           ))}
         </section>
       ))}

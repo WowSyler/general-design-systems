@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { History, Home, ScanLine, Sparkles, User } from "lucide-react";
 
-import { BottomNav, PhoneFrame, ProgressRing } from "@wowsyler/ds-ui";
+import { BottomNav, Meter, PhoneFrame } from "@wowsyler/ds-ui";
 
 const meta: Meta<typeof PhoneFrame> = {
   title: "Composites/PhoneFrame",
@@ -20,7 +20,7 @@ export const GlowScanEkrani: Story = {
           <h2 className="text-lg font-semibold">Cilt Skorun</h2>
         </header>
         <div className="flex flex-col items-center gap-3 px-5">
-          <ProgressRing value={82} label="82" size={120} />
+          <Meter shape="ring" value={82} valueLabel="82" diameter={120} />
           <p className="text-sm text-muted-foreground">
             Dünden %4 daha iyi görünüyor
           </p>

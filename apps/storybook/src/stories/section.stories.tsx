@@ -7,7 +7,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  EmptyState,
+  StateView,
   Grid,
   Section,
   VStack,
@@ -85,11 +85,11 @@ export const Stacked: Story = {
         description="Henüz kategorize edilmemiş harcamalar."
         actions={<Button variant="outline" size="sm">Tümünü Gör</Button>}
       >
-        <EmptyState
+        <StateView
           icon={<Receipt className="size-6" />}
           title="Bekleyen fiş yok"
           description="Tüm fişleriniz kategorize edildi. Yeni fiş eklediğinizde burada görünür."
-          action={<Button size="sm">Fiş Tara</Button>}
+          actions={<Button size="sm">Fiş Tara</Button>}
         />
       </Section>
     </VStack>

@@ -1,6 +1,6 @@
 /**
  * SavingsGoalCard — Tasarruf hedefi karti (Fisly hedefler).
- * Hedef adi + ikon/emoji, biriken/hedef ilerlemesi (ProgressRing veya cubuk
+ * Hedef adi + ikon/emoji, biriken/hedef ilerlemesi (Meter halkası veya cubuk
  * + yuzde), kalan tutar ve tahmini tamamlanma tarihi gosterir; altta
  * "Para ekle" CTA slotu (verilmezse varsayilan buton) render eder.
  * Hedefe ulasildiginda basari rozeti ile isaretlenir.
@@ -10,7 +10,7 @@ import { CalendarClock, CircleCheck, PiggyBank, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ProgressRing } from "@/components/data/progress-ring";
+import { Meter } from "@/components/data/meter";
 import { cn } from "@/lib/utils";
 
 type SavingsGoalCardVariant = "ring" | "bar";
@@ -141,9 +141,10 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
 
         {variant === "ring" ? (
           <div className="flex items-center gap-4">
-            <ProgressRing
+            <Meter
+              shape="ring"
               value={percent}
-              size={84}
+              diameter={84}
               strokeWidth={8}
               tone={activeTone}
               className="shrink-0"

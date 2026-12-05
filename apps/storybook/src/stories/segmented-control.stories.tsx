@@ -47,3 +47,42 @@ export const FislyDonem: Story = {
     );
   },
 };
+
+/**
+ * Kompakt varyant (eski PeriodSwitcher segmenti) — önceki/sonraki okları
+ * gerekmiyorsa PeriodSwitcher yerine doğrudan bu tarif kullanılır.
+ */
+export const KompaktDonem: Story = {
+  name: "Kompakt (dönem tarifi)",
+  render: function KompaktRender() {
+    const [donem, setDonem] = React.useState("ay");
+    return (
+      <SegmentedControl
+        variant="compact"
+        aria-label="Dönem seçimi"
+        value={donem}
+        onValueChange={setDonem}
+        options={[
+          { value: "hafta", label: "Hafta" },
+          { value: "ay", label: "Ay" },
+          { value: "yil", label: "Yıl" },
+        ]}
+      />
+    );
+  },
+};
+
+/** Kontrolsüz kompakt varyant, ikonlu. */
+export const KompaktIkonlu: Story = {
+  name: "Kompakt / ikonlu",
+  render: () => (
+    <SegmentedControl
+      variant="compact"
+      defaultValue="liste"
+      options={[
+        { value: "izgara", label: "Izgara", icon: <LayoutGrid /> },
+        { value: "liste", label: "Liste", icon: <List /> },
+      ]}
+    />
+  ),
+};

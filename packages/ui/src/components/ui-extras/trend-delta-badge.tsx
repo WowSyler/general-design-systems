@@ -5,7 +5,7 @@
  * Varsayilan semantik: up=success (yesil), down=destructive (kirmizi),
  * flat=muted. invertColors ile ters semantik metrikler icin renkler
  * cevrilir (or. gider artisi kotu, gecikme dususu iyi) — up=destructive,
- * down=success olur. kpi-tile disinda standalone da kullanilabilir.
+ * down=success olur. Stat disinda standalone da kullanilabilir.
  * Kullanim: Fisly gider trendi (dususu iyi), DeployLens gecikme/latency
  * (dususu iyi), Dolap satis artisi (artisi iyi) gibi metrik gostergeleri.
  */

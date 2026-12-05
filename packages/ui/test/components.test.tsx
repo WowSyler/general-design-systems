@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   Button,
   Combobox,
-  DataTableAdvanced,
   DatePicker,
   Dialog,
   DialogContent,
@@ -193,51 +192,6 @@ describe("NumberField", () => {
     await userEvent.type(input, "99");
     await userEvent.tab();
     expect(onValueChange).toHaveBeenLastCalledWith(10);
-  });
-});
-
-describe("DataTableAdvanced", () => {
-  type Row = { id: string; ad: string; puan: number };
-  const data: Row[] = [
-    { id: "1", ad: "Ceren", puan: 70 },
-    { id: "2", ad: "Ali", puan: 90 },
-    { id: "3", ad: "Burak", puan: 80 },
-  ];
-  const columns = [
-    { key: "ad", header: "Ad", accessor: (r: Row) => r.ad, sortable: true },
-    { key: "puan", header: "Puan", accessor: (r: Row) => r.puan, sortable: true, sortAccessor: (r: Row) => r.puan },
-  ];
-  const names = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell").map((c) => c.textContent).join("|"));
-
-  it("başlığa tıklayınca artan/azalan sıralar ve aria-sort günceller", async () => {
-    const onSortChange = vi.fn();
-    render(<DataTableAdvanced columns={columns} data={data} rowKey={(r) => r.id} onSortChange={onSortChange} />);
-    const header = screen.getByRole("columnheader", { name: /Puan/ });
-    await userEvent.click(within(header).getByRole("button"));
-    expect(onSortChange).toHaveBeenLastCalledWith({ key: "puan", direction: "asc" });
-    expect(header).toHaveAttribute("aria-sort", "ascending");
-    expect(names().map((n) => n.split("|").at(-1))).toEqual(["70", "80", "90"]);
-    await userEvent.click(within(header).getByRole("button"));
-    expect(header).toHaveAttribute("aria-sort", "descending");
-    expect(names().map((n) => n.split("|").at(-1))).toEqual(["90", "80", "70"]);
-  });
-
-  it("seçilebilir satırlar: tümünü seç ve tekil seçim", async () => {
-    const onSelectionChange = vi.fn();
-    render(
-      <DataTableAdvanced columns={columns} data={data} rowKey={(r) => r.id} selectable onSelectionChange={onSelectionChange} />,
-    );
-    const boxes = screen.getAllByRole("checkbox");
-    expect(boxes).toHaveLength(4);
-    await userEvent.click(boxes[2]!);
-    expect(onSelectionChange).toHaveBeenLastCalledWith(["2"]);
-    await userEvent.click(boxes[0]!);
-    expect(onSelectionChange.mock.lastCall?.[0]).toEqual(expect.arrayContaining(["1", "2", "3"]));
-  });
-
-  it("boş veri durumunda emptyState gösterir", () => {
-    render(<DataTableAdvanced columns={columns} data={[]} rowKey={(r) => r.id} emptyState="Kayıt yok" />);
-    expect(screen.getByText("Kayıt yok")).toBeInTheDocument();
   });
 });
 

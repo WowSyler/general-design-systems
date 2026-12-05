@@ -6,7 +6,7 @@
  * Moda gore alanlari (ad, e-posta, sifre, sifre-tekrar) otomatik secer;
  * sifre alanlari icin PasswordInput, birincil aksiyon icin ActionButton
  * (async onSubmit'te otomatik yuklenme) kullanir. Hata/basari geri
- * bildirimi AlertCallout ile verilir, moda gore alt navigasyon linkleri
+ * bildirimi Alert (appearance="callout") ile verilir, moda gore alt navigasyon linkleri
  * (Sifremi unuttum / Hesap olustur / Girise don) onModeChange'i tetikler.
  * Opsiyonel social slotu (ornek: SocialAuthButtons) ust ya da alta konur.
  * AuthShell icinde kullanilmak uzere tasarlanmistir.
@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui-extras/password-input";
 import { ActionButton } from "@/components/composite/action-button";
-import { AlertCallout } from "@/components/composite/alert-callout";
+import { Alert } from "@/components/ui/alert";
 
 type AuthFormMode = "login" | "signup" | "forgot" | "reset";
 
@@ -141,9 +141,9 @@ export interface AuthFormProps
   description?: React.ReactNode;
   /** Birincil buton etiketi override. */
   submitLabel?: React.ReactNode;
-  /** Hata mesaji; verilirse ustte error tonlu AlertCallout gosterilir. */
+  /** Hata mesaji; verilirse ustte destructive tonlu Alert callout gosterilir. */
   error?: React.ReactNode;
-  /** Basari mesaji; verilirse ustte success tonlu AlertCallout gosterilir. */
+  /** Basari mesaji; verilirse ustte success tonlu Alert callout gosterilir. */
   success?: React.ReactNode;
   /** Disaridan yuklenme zorlama (async onSubmit ile ayrica otomatik yonetilir). */
   loading?: boolean;
@@ -314,10 +314,10 @@ const AuthForm = React.forwardRef<HTMLFormElement, AuthFormProps>(
       error || success ? (
         <div className="space-y-3">
           {error ? (
-            <AlertCallout tone="destructive" title="Bir sorun oluştu" description={error} />
+            <Alert appearance="callout" tone="destructive" title="Bir sorun oluştu" description={error} />
           ) : null}
           {success ? (
-            <AlertCallout tone="success" title="Başarılı" description={success} />
+            <Alert appearance="callout" tone="success" title="Başarılı" description={success} />
           ) : null}
         </div>
       ) : null;

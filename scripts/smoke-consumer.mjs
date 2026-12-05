@@ -179,7 +179,7 @@ import { dsPreset } from "${T}/tailwind-preset";
 import { themes } from "${T}";
 import {
   Button, Card, CardContent, CardHeader, CardTitle, DsThemeProvider, Dialog, DialogContent,
-  DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger, StatCard, cn,
+  DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger, Stat, cn,
   useBreakpoint, useDsTheme, type ButtonProps,
 } from "${U}";
 import "./index.css";
@@ -197,7 +197,7 @@ function Demo() {
         <Button variant={primary} onClick={() => setN(n + 1)}>Tıkla {n}</Button>
         <Button variant="outline" onClick={() => setTheme(themes[1]!.name)}>Tema</Button>
         <Button variant="ghost" onClick={() => setDir(dir === "rtl" ? "ltr" : "rtl")}>Yön</Button>
-        <StatCard label="Gelir" value="₺12.400" />
+        <Stat label="Gelir" value="₺12.400" />
         <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsContent value="a">A</TabsContent></Tabs>
         <Dialog><DialogTrigger asChild><Button>Aç</Button></DialogTrigger><DialogContent><DialogTitle>Merhaba</DialogTitle></DialogContent></Dialog>
       </CardContent>
@@ -289,7 +289,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   write(
     join(app, "app/page.tsx"),
     `// SERVER component — adlandırılmış import'lar
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, StatCard, Tabs, TabsContent, TabsList, TabsTrigger, buttonVariants, cn } from "${U}";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Stat, Tabs, TabsContent, TabsList, TabsTrigger, buttonVariants, cn } from "${U}";
 import { Counter } from "./counter";
 
 export default function Page() {
@@ -301,7 +301,7 @@ export default function Page() {
           <Badge>Rozet</Badge>
           <Button>Server buton</Button>
           <a className={buttonVariants({ variant: "outline" })} href="#">Link buton</a>
-          <StatCard label="Randevu" value="42" />
+          <Stat label="Randevu" value="42" />
           <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsContent value="a">İçerik</TabsContent></Tabs>
           <Counter />
         </CardContent>
