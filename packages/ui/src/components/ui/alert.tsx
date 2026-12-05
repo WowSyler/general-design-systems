@@ -35,6 +35,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useDsMessages } from "@/lib/i18n"
 
 export type AlertTone =
   | "neutral"
@@ -111,14 +112,6 @@ const toneIconClasses: Record<AlertTone, string> = {
   primary: "text-primary",
 }
 
-const toneLabels: Record<AlertTone, string> = {
-  info: "Bilgi",
-  success: "Başarılı",
-  warning: "Uyarı",
-  destructive: "Hata",
-  neutral: "Not",
-  primary: "Bilgi",
-}
 
 export interface AlertLink {
   /** Bağlantı metni. */
@@ -199,6 +192,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     ref
   ) => {
     const [open, setOpen] = React.useState(true)
+    const m = useDsMessages()
     const handleDismiss = React.useCallback(() => {
       setOpen(false)
       onDismiss?.()
@@ -273,7 +267,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
             <button
               type="button"
               onClick={handleDismiss}
-              aria-label={dismissLabel ?? "Kapat"}
+              aria-label={dismissLabel ?? m.alert.close}
               className={bannerDismissClassName[size]}
             >
               <X className="size-4" aria-hidden="true" />
@@ -309,7 +303,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
               className={cn("mt-0.5 shrink-0", toneIconClasses[tone])}
             >
               {icon ?? <Icon className="size-5" aria-hidden="true" />}
-              <span className="sr-only">{toneLabels[tone]}:</span>
+              <span className="sr-only">{m.alert.tones[tone]}:</span>
             </span>
           ) : null}
 
@@ -336,7 +330,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
             <button
               type="button"
               onClick={handleDismiss}
-              aria-label={dismissLabel ?? "Uyarıyı kapat"}
+              aria-label={dismissLabel ?? m.alert.dismiss}
               className={cn("-me-1 -mt-1", calloutDismissClassName)}
             >
               <X className="size-4" aria-hidden="true" />
@@ -369,7 +363,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           <button
             type="button"
             onClick={handleDismiss}
-            aria-label={dismissLabel ?? "Uyarıyı kapat"}
+            aria-label={dismissLabel ?? m.alert.dismiss}
             className={cn("absolute end-2 top-2", calloutDismissClassName)}
           >
             <X className="size-4" aria-hidden="true" />

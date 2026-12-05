@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export type UploadFileListStatus = "bekliyor" | "yukleniyor" | "tamam" | "hata";
 
@@ -146,7 +147,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
       multiple = true,
       maxSize,
       disabled = false,
-      label = "Dosya seç veya sürükle",
+      label: labelProp,
       hint,
       triggerIcon,
       uploader,
@@ -156,6 +157,8 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp === undefined ? m.uploadFileList.label : labelProp;
     const [items, setItems] = React.useState<InternalItem[]>([]);
     const inputRef = React.useRef<HTMLInputElement>(null);
     const timersRef = React.useRef<Record<string, number>>({});
@@ -295,7 +298,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
           accept={accept}
           multiple={multiple}
           disabled={disabled}
-          aria-label="Dosya seç"
+          aria-label={m.uploadFileList.choose}
           tabIndex={-1}
           className="sr-only"
           onChange={(event) => {
@@ -332,7 +335,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
 
         {items.length > 0 ? (
           <>
-            <ul className="flex flex-col gap-2" aria-label="Yüklenen dosyalar">
+            <ul className="flex flex-col gap-2" aria-label={m.uploadFileList.list}>
               {items.map((item) => {
                 const meta = statusConfig[item.status];
                 const showProgress =
@@ -376,7 +379,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
                         <div className="mt-2 flex items-center gap-2">
                           <Progress
                             value={item.progress}
-                            aria-label={`${item.file.name} yükleme ilerlemesi`}
+                            aria-label={m.uploadFileList.progress(item.file.name)}
                             className="h-1.5"
                           />
                           <span className="w-9 shrink-0 text-end text-xs tabular-nums text-muted-foreground">
@@ -411,7 +414,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
                           size="icon"
                           className="size-8"
                           onClick={() => startUpload(item.id, item.file)}
-                          aria-label={`${item.file.name} yüklemesini tekrar dene`}
+                          aria-label={m.uploadFileList.retry(item.file.name)}
                         >
                           <RotateCcw className="size-4" />
                         </Button>
@@ -422,7 +425,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
                         size="icon"
                         className="size-8 text-muted-foreground hover:text-destructive"
                         onClick={() => handleRemove(item.id)}
-                        aria-label={`${item.file.name} dosyasını kaldır`}
+                        aria-label={m.uploadFileList.remove(item.file.name)}
                       >
                         <X className="size-4" />
                       </Button>

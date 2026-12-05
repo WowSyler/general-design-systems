@@ -12,6 +12,7 @@ import * as React from "react";
 import { Check, ChevronsUpDown, Plus, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import {
   Command,
   CommandGroup,
@@ -68,11 +69,11 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       value,
       defaultValue,
       onValueChange,
-      placeholder = "Seçim yapın…",
-      searchPlaceholder = "Ara…",
-      emptyMessage = "Sonuç bulunamadı.",
+      placeholder: placeholderProp,
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
       creatable = false,
-      createLabel = (query) => `"${query}" ekle`,
+      createLabel: createLabelProp,
       maxItems,
       defaultOpen = false,
       disabled,
@@ -84,6 +85,11 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp === undefined ? m.multiSelect.placeholder : placeholderProp;
+    const searchPlaceholder = searchPlaceholderProp === undefined ? m.multiSelect.searchPlaceholder : searchPlaceholderProp;
+    const emptyMessage = emptyMessageProp === undefined ? m.multiSelect.empty : emptyMessageProp;
+    const createLabel = createLabelProp === undefined ? m.multiSelect.create : createLabelProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [uncontrolled, setUncontrolled] = React.useState<string[]>(
       defaultValue ?? []
@@ -184,7 +190,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                   <span className="max-w-[10rem] truncate">{labelFor(val)}</span>
                   <button
                     type="button"
-                    aria-label={`${labelFor(val)} etiketini kaldır`}
+                    aria-label={m.multiSelect.remove(labelFor(val))}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -266,7 +272,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                 <span className="tabular-nums">
                   {selected.length}/{maxItems}
                 </span>{" "}
-                seçildi
+                {m.multiSelect.selected}
               </div>
             ) : null}
           </Command>

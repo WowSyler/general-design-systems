@@ -7,6 +7,7 @@ import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -52,9 +53,9 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       options,
       value,
       onValueChange,
-      placeholder = "Seçim yapın…",
-      searchPlaceholder = "Ara…",
-      emptyMessage = "Sonuç bulunamadı.",
+      placeholder: placeholderProp,
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
       defaultOpen = false,
       disabled,
       className,
@@ -64,6 +65,10 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp === undefined ? m.combobox.placeholder : placeholderProp;
+    const searchPlaceholder = searchPlaceholderProp === undefined ? m.combobox.searchPlaceholder : searchPlaceholderProp;
+    const emptyMessage = emptyMessageProp === undefined ? m.combobox.empty : emptyMessageProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(value ?? "");
     const currentValue = value ?? internalValue;

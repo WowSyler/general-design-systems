@@ -17,6 +17,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Copy, Mail, Share2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Desteklenen paylasim platformlari. */
 export type ShareButtonsPlatform = "whatsapp" | "x" | "facebook" | "email" | "copy";
@@ -179,6 +180,7 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const handleCopy = () => {
       if (
         typeof navigator !== "undefined" &&
@@ -216,7 +218,7 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
                   type="button"
                   onClick={handleCopy}
                   title="Bağlantıyı kopyala"
-                  aria-label={showLabels ? undefined : "Bağlantıyı kopyala"}
+                  aria-label={showLabels ? undefined : m.shareButtons.copyLink}
                   className={cn(
                     shareButtonVariants({ size, shape, labeled: showLabels })
                   )}

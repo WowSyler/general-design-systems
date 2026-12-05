@@ -12,6 +12,7 @@ import * as React from "react";
 import { Check, ChevronRight } from "lucide-react";
 
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 export interface OnboardingCarouselSlide {
@@ -57,15 +58,20 @@ const OnboardingCarousel = React.forwardRef<
       onSkip,
       onComplete,
       showSkip = true,
-      skipLabel = "Atla",
-      nextLabel = "İleri",
-      ctaLabel = "Başla",
-      ariaLabel = "Tanıtım turu",
+      skipLabel: skipLabelProp,
+      nextLabel: nextLabelProp,
+      ctaLabel: ctaLabelProp,
+      ariaLabel: ariaLabelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const skipLabel = skipLabelProp === undefined ? m.onboardingCarousel.skip : skipLabelProp;
+    const nextLabel = nextLabelProp === undefined ? m.onboardingCarousel.next : nextLabelProp;
+    const ctaLabel = ctaLabelProp === undefined ? m.onboardingCarousel.cta : ctaLabelProp;
+    const ariaLabel = ariaLabelProp === undefined ? m.onboardingCarousel.label : ariaLabelProp;
     const count = slides.length;
     const scrollerRef = React.useRef<HTMLDivElement>(null);
     const tickingRef = React.useRef(false);
@@ -169,7 +175,7 @@ const OnboardingCarousel = React.forwardRef<
               key={index}
               role="group"
               aria-roledescription="slayt"
-              aria-label={`${index + 1} / ${count}`}
+              aria-label={m.onboardingCarousel.position(index + 1, count)}
               className="flex min-h-[19rem] w-full shrink-0 snap-center flex-col items-center justify-center px-8 py-10 text-center"
             >
               {slide.media ? (
@@ -197,7 +203,7 @@ const OnboardingCarousel = React.forwardRef<
         <div className="flex flex-col gap-4 border-t bg-background/40 px-6 py-5">
           <div
             role="group"
-            aria-label="Slayt göstergeleri"
+            aria-label={m.onboardingCarousel.dots}
             className="flex flex-wrap items-center justify-center gap-2 pointer-coarse:gap-0"
           >
             {slides.map((_, index) => {
@@ -207,7 +213,7 @@ const OnboardingCarousel = React.forwardRef<
                   key={index}
                   type="button"
                   onClick={() => goTo(index)}
-                  aria-label={`${index + 1}. slayta git`}
+                  aria-label={m.onboardingCarousel.goTo(index + 1)}
                   aria-current={active ? "true" : undefined}
                   className={cn(
                     // Dokunmatik: nokta görseli aynı kalır, iç boşlukla 44px'lik hedef olur

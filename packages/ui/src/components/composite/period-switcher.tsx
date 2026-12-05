@@ -11,6 +11,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import {
   SegmentedControl,
   type SegmentedControlOption,
@@ -54,6 +55,7 @@ const PeriodSwitcher = React.forwardRef<HTMLDivElement, PeriodSwitcherProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const hasNavigation = Boolean(onPrevious || onNext || periodLabel);
 
     return (
@@ -64,7 +66,7 @@ const PeriodSwitcher = React.forwardRef<HTMLDivElement, PeriodSwitcherProps>(
       >
         <SegmentedControl
           variant="compact"
-          aria-label={labels?.group ?? "Dönem seçimi"}
+          aria-label={labels?.group ?? m.periodSwitcher.group}
           options={options}
           value={value}
           defaultValue={defaultValue}
@@ -76,7 +78,7 @@ const PeriodSwitcher = React.forwardRef<HTMLDivElement, PeriodSwitcherProps>(
               <button
                 type="button"
                 onClick={onPrevious}
-                aria-label={labels?.previous ?? "Önceki dönem"}
+                aria-label={labels?.previous ?? m.periodSwitcher.previous}
                 className={navButtonClassName}
               >
                 <ChevronLeft className="size-5 rtl:-scale-x-100" aria-hidden="true" />
@@ -91,7 +93,7 @@ const PeriodSwitcher = React.forwardRef<HTMLDivElement, PeriodSwitcherProps>(
               <button
                 type="button"
                 onClick={onNext}
-                aria-label={labels?.next ?? "Sonraki dönem"}
+                aria-label={labels?.next ?? m.periodSwitcher.next}
                 className={navButtonClassName}
               >
                 <ChevronRight className="size-5 rtl:-scale-x-100" aria-hidden="true" />

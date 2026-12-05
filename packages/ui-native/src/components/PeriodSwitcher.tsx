@@ -10,6 +10,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 import { DsText } from "../internal/DsText";
 import { Chevron } from "../internal/Glyphs";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { SegmentedControl, type SegmentedControlItem } from "./SegmentedControl";
 
@@ -42,15 +43,16 @@ export function PeriodSwitcher({
   style,
 }: PeriodSwitcherProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   return (
     <View style={[{ rowGap: theme.space.md }, style]}>
       {granularities !== undefined && granularity !== undefined && onGranularityChange !== undefined ? (
-        <SegmentedControl items={granularities} value={granularity} onValueChange={onGranularityChange} size="sm" accessibilityLabel="Dönem türü" />
+        <SegmentedControl items={granularities} value={granularity} onValueChange={onGranularityChange} size="sm" accessibilityLabel={m.periodSwitcher.granularity} />
       ) : null}
       <View style={{ flexDirection: "row", alignItems: "center", columnGap: theme.space.sm }}>
         <IconButton
           variant="outline"
-          accessibilityLabel="Önceki dönem"
+          accessibilityLabel={m.periodSwitcher.previous}
           disabled={!canPrev}
           onPress={onPrev}
           icon={({ color }) => <Chevron direction="back" color={color} size={22} />}
@@ -65,7 +67,7 @@ export function PeriodSwitcher({
         </View>
         <IconButton
           variant="outline"
-          accessibilityLabel="Sonraki dönem"
+          accessibilityLabel={m.periodSwitcher.next}
           disabled={!canNext}
           onPress={onNext}
           icon={({ color }) => <Chevron direction="forward" color={color} size={22} />}

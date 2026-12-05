@@ -85,10 +85,10 @@ export function DsThemeProvider({
     getSystemMode,
   );
 
-  const theme = themeProp ?? themeState;
-  const mode = modeProp ?? modeState;
+  const theme = themeProp === undefined ? themeState : themeProp;
+  const mode = modeProp === undefined ? modeState : modeProp;
   const resolvedMode = mode === "system" ? systemMode : mode;
-  const dir = dirProp ?? dirState;
+  const dir = dirProp === undefined ? dirState : dirProp;
 
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;

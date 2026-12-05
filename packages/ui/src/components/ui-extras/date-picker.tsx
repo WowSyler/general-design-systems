@@ -15,6 +15,7 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import type { Matcher } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -55,7 +56,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       defaultValue,
       onValueChange,
       dateFormat = "d MMMM yyyy",
-      placeholder = "Tarih secin",
+      placeholder: placeholderProp,
       minDate,
       maxDate,
       disabledDates,
@@ -66,6 +67,8 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp === undefined ? m.datePicker.placeholder : placeholderProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalDate, setInternalDate] = React.useState<Date | undefined>(
       value ?? defaultValue

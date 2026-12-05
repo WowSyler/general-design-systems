@@ -15,6 +15,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 /** Sabit sayi ya da kirilim bazli gorunur oge sayisi. */
@@ -121,9 +122,9 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       showDots = true,
       defaultIndex = 0,
       onIndexChange,
-      ariaLabel = "Karusel",
-      prevLabel = "Önceki",
-      nextLabel = "Sonraki",
+      ariaLabel: ariaLabelProp,
+      prevLabel: prevLabelProp,
+      nextLabel: nextLabelProp,
       viewportClassName,
       className,
       children,
@@ -131,6 +132,10 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const ariaLabel = ariaLabelProp === undefined ? m.carousel.label : ariaLabelProp;
+    const prevLabel = prevLabelProp === undefined ? m.carousel.previous : prevLabelProp;
+    const nextLabel = nextLabelProp === undefined ? m.carousel.next : nextLabelProp;
     const scrollerRef = React.useRef<HTMLDivElement>(null);
     const tickingRef = React.useRef(false);
     const pausedRef = React.useRef(false);
@@ -322,7 +327,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
             <div
               ref={scrollerRef}
               role="group"
-              aria-label="Slaytlar"
+              aria-label={m.carousel.slides}
               tabIndex={0}
               onScroll={handleScroll}
               onKeyDown={handleKeyDown}
@@ -372,7 +377,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
         {showDots && scrollable ? (
           <div
             role="group"
-            aria-label="Slayt göstergeleri"
+            aria-label={m.carousel.dots}
             className="flex flex-wrap items-center justify-center gap-2 pointer-coarse:gap-0"
           >
             {Array.from({ length: maxIndex + 1 }).map((_, index) => {
@@ -382,7 +387,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
                   key={index}
                   type="button"
                   onClick={() => goTo(index)}
-                  aria-label={`${index + 1}. konuma git`}
+                  aria-label={m.carousel.goTo(index + 1)}
                   aria-current={active ? "true" : undefined}
                   className={cn(
                     // Dokunmatik: nokta görseli aynı kalır, iç boşlukla 44px'lik hedef olur

@@ -235,3 +235,119 @@ sayfa boyutunda ayrıca `code` (`null` gizler), `homeHref`, `onRetry`, `onBack`,
   `variant="bar"` → `Steps variant="chips"`). API değişmedi.
   Bilinen tek fark: SetupProgress adım öğeleri artık FormWizard ile aynı `min-w-0` sınıfını taşır; yalnızca
   kırılamayan çok uzun etiketlerde satır kaydırması farklılaşabilir (normal etiketlerde piksel aynı).
+
+## Faz 4 — Paket yapısı
+
+### Alt girişler (geriye dönük uyumlu)
+`@wowsyler/ds-ui` artık alan (domain) alt girişleri sunar. Kök barrel bunları **şimdilik** export etmeye devam eder;
+**1.0'da alan bileşenleri kökten kalkacak** — yeni kodda alt girişleri kullanın.
+
+| Giriş | İçerik |
+|---|---|
+| `@wowsyler/ds-ui/charts` | AreaChart, BarChart, BulletChart, CandlestickChart, DonutChart, FunnelChart, GaugeChart, GroupedBarChart, HeatCalendar, LineChart, PieChart, RadarChart, ScatterPlot, Sparkline, StackedBarChart, WaterfallChart |
+| `@wowsyler/ds-ui/commerce` | CartLineItem, CheckoutOrderSummary, ConditionSelector, FavoriteButton, MakeOfferPanel, PaymentMethodCard, PriceTag, ProductCard, ProviderCard, QuantityStepper, ReceiptCard, ServiceCard, VariantSizeSelector, CartDrawer, MiniCartBadge, OrderShipmentTracker, SellerProfileHeader, ListingPhotoUploader, CategoryNavTiles |
+| `@wowsyler/ds-ui/marketing` | CenteredHero, CtaBanner, FeatureCard, FooterColumns, LogoCloud, MediaHero, PricingTable, SplitHero, StatsStrip, TestimonialCard, GradientHero, FeatureCta |
+| `@wowsyler/ds-ui/iconic` | AnimatedCounter, AuroraBackground, BentoGrid, Dock, GradientMesh, Marquee, ShimmerButton, ShineBorder, SpotlightCard, TiltCard, GlassCard |
+| `@wowsyler/ds-ui/devtools` | CiPipeline, BrowserMatrix, DeploymentRow, EnvSwitcher, StackTrace, LogViewer, FeatureFlagList, DiffViewer, StatusCheckList, GitRef, UptimeBars |
+| `@wowsyler/ds-ui/wellness` | FaceScanOverlay, FaceZoneMap, SkinMetricCard, RoutineChecklist, IngredientList, ProductMatchCard |
+| `@wowsyler/ds-ui/finance` | AccountCard, TransactionRow, RecurringBillItem, SavingsGoalCard, IncomeExpenseSummary, CategoryBreakdown, CategoryPicker |
+
+(Her giriş ilgili dosyaların alt parçalarını — BentoCard, DeploymentRowGroup, TransactionRowGroup, IngredientRoleBadge… — ve prop tiplerini de export eder.) Genel bileşenler yalnızca kökte kalır:
+Meter, Stat, ActivityFeed, CompareSlider, Rating/RatingInput, SegmentedControl, CommandPalette, Timeline,
+CountdownTimer, MoneyAmount, CurrencySelector, NumericKeypad, CameraControls, PhoneFrame/TabletFrame/BrowserFrame,
+DevicePreview, ScoreBadge, StreakTracker, IntegrationCard, MemberRoleRow, CodeBlock…
+
+Kök `@wowsyler/ds-ui`'den alan bileşeni import eden kod 0.x'te çalışmaya devam eder; 1.0'a hazırlık için:
+```ts
+import { LineChart, Stat } from "@wowsyler/ds-ui";
+// →
+import { Stat } from "@wowsyler/ds-ui";
+import { LineChart } from "@wowsyler/ds-ui/charts";
+```
+
+### KIRILIM: Form kökten kalktı → `@wowsyler/ds-ui/form`
+`Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormDescription`, `FormMessage`, `useFormField`
+ve yeniden export edilen `useForm`, `useFormContext`, `useWatch`, `useFieldArray`, `Controller`,
+`SubmitHandler`, `UseFormReturn`, `zodResolver` artık **yalnızca** `/form` girişinde.
+```ts
+import { Button, Form, FormField, useForm, zodResolver } from "@wowsyler/ds-ui";
+// →
+import { Button } from "@wowsyler/ds-ui";
+import { Form, FormField, useForm, zodResolver } from "@wowsyler/ds-ui/form";
+```
+Neden: ESM statik import'ları yüzünden, kök barrel bu paketleri import ettiği sürece onları isteğe bağlı
+yapmak mümkün değildi.
+
+### Bağımlılıklar
+- `react-hook-form`, `@hookform/resolvers`, `zod` → **isteğe bağlı peerDependency** (`peerDependenciesMeta.optional`).
+  `/form` kullanan uygulama bunları kendisi kurmalı: `pnpm add react-hook-form @hookform/resolvers zod`
+  (aralıklar: `react-hook-form ^7.55`, `@hookform/resolvers ^5`, `zod ^3.25 || ^4`).
+- `next-themes` bağımlılığı **kaldırıldı**. `Toaster` artık next-themes'i import etmez; tema önceliği:
+  `theme` prop'u → `DsThemeProvider` → `<html>` üzerindeki `dark`/`light` sınıfı (next-themes `attribute="class"`
+  bunu zaten yazar; sınıf değişimi izlenir) → `"system"`. next-themes'i `attribute="data-theme"` gibi sınıf
+  dışı bir ayarla kullanıyorsanız `<Toaster theme={resolvedTheme} />` verin.
+- `tailwindcss` peer aralığı `^3.4.0 || ^4.0.0` (hâlâ isteğe bağlı; v3 preset'i yalnız v3'te kullanılır).
+
+### Tailwind v4 / Tailwind'siz dağıtım
+Yeni `@wowsyler/ds-ui/styles.layered.css`: derlenmiş `styles.css`'in `@layer ds { … }` sarmalı (dosya başında
+`@layer theme, base, ds, components, utilities;`). Greetside'ın elle yaptığı sarmalama (web-public
+`scripts/build-ds-css.mjs`, web-admin `@import … layer(ds)`) yerine bu dosya kullanılabilir:
+```css
+@layer theme, base, ds, components, utilities;
+@import "tailwindcss";
+@import "@wowsyler/ds-tokens/css/v4-bridge.css";
+@import "@wowsyler/ds-ui/styles.layered.css";
+```
+Ayrıntı: kök README → "Web — Tailwind v4".
+
+## Faz 4 — İkon ve i18n
+
+### İkon sistemi
+- **Web** (`@wowsyler/ds-ui`): `<Icon as={Search} size="xs|sm|md|lg|xl" tone? label? />` (forwardRef → `<svg>`). Boyutlar tokens
+  `scales.iconSize` (12/16/20/24/32 → `size-icon-*`). Varsayılan dekoratif (`aria-hidden`, `focusable="false"`);
+  `label` verilirse `role="img"` + `aria-label`. `tone` verilmezse `currentColor`.
+- `<Icon name="close" />` ad kayıt defterinden çözülür. Varsayılan harita (`defaultIcons`) lucide'dan:
+  close/x, check, chevron-left/right/up/down, search, plus, minus, info, alert-triangle, alert-circle,
+  check-circle, loader, more-horizontal, calendar, clock, eye, eye-off, copy, external-link, arrow-up/down.
+  `<IconProvider icons={{ close: MyX }}>` haritayı birleştirerek ezer; bilinmeyen ad hiçbir şey çizmez.
+- **RN** (`@wowsyler/ds-ui-native`): `<IconProvider render={(name, { size, color }) => …}>` + `<Icon name size tone label? />`.
+  Paket bir ikon kütüphanesine bağımlı değildir (lucide-react-native / @expo/vector-icons uygulamada bağlanır).
+  Sağlayıcı yoksa `Icon` hiçbir şey çizmez.
+- Mevcut bileşenler henüz `<Icon>`'a taşınmadı (görsel değişiklik olmaması için); iç ikonlar lucide'dan gelmeye devam eder.
+
+### i18n — `DsLocaleProvider`
+```tsx
+import { DsLocaleProvider } from "@wowsyler/ds-ui"; // RN: "@wowsyler/ds-ui-native"
+<DsLocaleProvider locale="en" messages={{ tag: { remove: "Delete" } }}>…</DsLocaleProvider>
+```
+- `locale`: `"tr"` (varsayılan) | `"en"`. `messages`: kısmi, derin birleşen override (parametreli metinler fonksiyon).
+- `useDsMessages()` etkin sözlüğü, `useDsLocale()` dil kodunu döndürür. Sözlükler: `dsMessagesTr`, `dsMessagesEn`,
+  `dsMessages`, `mergeMessages`; tip `DsMessages` / `DsMessagesOverride`.
+- **Davranış değişikliği yok:** sağlayıcı olmadan çıktı birebir eskisi gibidir. `tr` sözlüğü bugünkü metinleri
+  aynen taşır — shadcn kökenli İngilizce metinler (Dialog/Sheet `Close`, Pagination `Previous/Next`,
+  Breadcrumb `More`, Sidebar `Toggle Sidebar`) ve bazı diakritiksiz metinler (`Tarih secin`, `Saat secici`,
+  `Yakinlastir`, `Kopyalandi`, `Kod blogu`, `Ogleden once / sonra`) dahil. Bunların düzeltilmesi ayrı bir
+  (görünür metni değiştiren) adımdır.
+- Açık prop her zaman sözlükten önce gelir. Yeni override prop'ları: `PasswordInput` `showLabel`/`hideLabel`,
+  `Tag` `removeLabel`. Varsayılan değerli prop'lar (`placeholder`, `emptyMessage`, `optionalLabel`,
+  `pageSizeLabel`, `closeLabel`, `handleLabel`, `prevLabel`/`nextLabel` …) artık sabit varsayılan yerine
+  sözlükten beslenir; `undefined` geçmek sözlüğü kullanır.
+- Kapsanan web bileşenleri: Dialog, Sheet, Drawer, Pagination, Breadcrumb, Sidebar, Alert, Slider, Progress,
+  InputOTP, Combobox, MultiSelect, SearchBar, DatePicker, DateRangePicker, MonthYearPicker, TimePicker,
+  NumberField, PasswordInput, CopyButton/CopyField, Tag, CodeBlock, QrCode, Carousel, LightboxViewer, Steps,
+  CursorPagination, DataTable, StateView, FileDropzone, FilterToolbar, LogViewer, UploadFileList,
+  ListingPhotoUploader, OnboardingChecklist, OnboardingCarousel, MessageComposer, CartLineItem,
+  QuantityStepper, PeriodSwitcher, ShareButtons, LongPressMenu, DescriptionList, ThemeModeToggle,
+  ThemeDirectionToggle, Spinner, CommandPalette, FacetedFilter, FilterPanel, LoadMore, RangeCalendar.
+- RN: Banner, Calendar/DatePicker, SearchBar, PeriodSwitcher, ProductCard, PasswordInput, Spinner,
+  QuantityStepper, ProgressBar, Slider, ProgressRing (`/charts`).
+- Toast (`Toaster`/sonner) ve alan bileşenlerinin (commerce/devtools/wellness) özel metinleri henüz sözlükte
+  değil; bunlar için `labels`/`aria-label` prop'larını kullanın.
+
+### Faz 4 — `tr` sözlüğü düzeltmeleri (görünür/erişilebilir metin değişikliği)
+shadcn'den kalan İngilizce ve diakritiksiz varsayılanlar Türkçeleştirildi: Dialog/Sheet "Close" → "Kapat",
+Pagination "Previous/Next/More pages/Go to … page/pagination" → "Önceki/Sonraki/Diğer sayfalar/… sayfaya git/Sayfalama",
+Breadcrumb "breadcrumb/More" → "İçerik yolu/Diğer", Sidebar "Toggle Sidebar" → "Kenar çubuğunu aç/kapat",
+"Tarih secin" → "Tarih seçin", "Saat secici" → "Saat seçici", "Ogleden once / sonra" → "Öğleden önce / sonra",
+"Yakinlastir/Uzaklastir" → "Yakınlaştır/Uzaklaştır", "Kopyalandi" → "Kopyalandı", "Kod blogu" → "Kod bloğu".
+Bu metinlerle rol/ad sorgulayan testleri güncelleyin; eski metin gerekiyorsa `DsLocaleProvider messages` ile ezin.

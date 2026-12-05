@@ -9,6 +9,7 @@ import Svg, { Circle } from "react-native-svg";
 
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { ariaValue } from "../internal/a11y";
 
 export interface ProgressRingProps {
@@ -36,6 +37,7 @@ export function ProgressRing({
   style,
 }: ProgressRingProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const clamped = Math.max(0, Math.min(100, value));
   const stroke = strokeWidth ?? Math.max(6, Math.round(size * 0.09));
   const r = (size - stroke) / 2;
@@ -46,7 +48,7 @@ export function ProgressRing({
     <View
       accessible
       role="progressbar"
-      aria-label={accessibilityLabel ?? label ?? "İlerleme"}
+      aria-label={accessibilityLabel ?? label ?? m.progress.label}
       {...ariaValue({ min: 0, max: 100, now: Math.round(clamped) })}
       style={[{ width: size, height: size }, style]}
     >

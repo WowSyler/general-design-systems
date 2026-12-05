@@ -9,6 +9,7 @@ import * as React from "react";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -83,13 +84,15 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
       onValueChange,
       minYear,
       maxYear,
-      placeholder = "Dönem seçin…",
+      placeholder: placeholderProp,
       defaultOpen = false,
       disabled,
       className,
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp === undefined ? m.monthYearPicker.placeholder : placeholderProp;
     const currentYear = new Date().getFullYear();
     const lowerYear = minYear ?? currentYear - 5;
     const upperYear = maxYear ?? currentYear + 5;
@@ -149,7 +152,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
         </PopoverTrigger>
         <PopoverContent
           role="dialog"
-          aria-label="Ay ve yıl seçici"
+          aria-label={m.monthYearPicker.label}
           className="w-72 p-3"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -160,7 +163,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
               className="size-8"
               disabled={!canGoPrev}
               onClick={() => setDisplayYear((y) => Math.max(lowerYear, y - 1))}
-              aria-label="Önceki yıl"
+              aria-label={m.monthYearPicker.previousYear}
             >
               <ChevronLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
             </Button>
@@ -177,7 +180,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
               className="size-8"
               disabled={!canGoNext}
               onClick={() => setDisplayYear((y) => Math.min(upperYear, y + 1))}
-              aria-label="Sonraki yıl"
+              aria-label={m.monthYearPicker.nextYear}
             >
               <ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
             </Button>

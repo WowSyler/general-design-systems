@@ -25,6 +25,7 @@ import {
 import { DsText } from "../internal/DsText";
 import { Chevron } from "../internal/Glyphs";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { ariaState, pressedState } from "../internal/a11y";
 
@@ -61,6 +62,7 @@ export function Calendar({
   style,
 }: CalendarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const [month, setMonth] = React.useState(() => {
     const base = initialMonth ?? value ?? today;
     return new Date(base.getFullYear(), base.getMonth(), 1);
@@ -79,7 +81,7 @@ export function Calendar({
     <View style={[{ rowGap: theme.space.sm }, style]}>
       <View style={styles.header}>
         <IconButton
-          accessibilityLabel="Önceki ay"
+          accessibilityLabel={m.datePicker.previousMonth}
           disabled={!canPrev}
           onPress={() => setMonth(prevMonth)}
           icon={({ color }) => <Chevron direction="back" color={color} size={22} />}
@@ -92,7 +94,7 @@ export function Calendar({
           {`${monthNames[month.getMonth()] ?? ""} ${month.getFullYear()}`}
         </DsText>
         <IconButton
-          accessibilityLabel="Sonraki ay"
+          accessibilityLabel={m.datePicker.nextMonth}
           disabled={!canNext}
           onPress={() => setMonth(nextMonth)}
           icon={({ color }) => <Chevron direction="forward" color={color} size={22} />}

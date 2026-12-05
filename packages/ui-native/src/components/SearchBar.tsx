@@ -17,6 +17,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { CloseGlyph, SearchGlyph } from "../internal/Glyphs";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { TextButton } from "./TextButton";
 
@@ -52,6 +53,7 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function Se
   ref,
 ): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const [focused, setFocused] = React.useState(false);
   const inner = React.useRef<TextInput | null>(null);
   React.useImperativeHandle(ref, () => inner.current as TextInput);
@@ -98,7 +100,7 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function Se
           <IconButton
             size="sm"
             bleed
-            accessibilityLabel="Aramayı temizle"
+            accessibilityLabel={m.searchBar.clear}
             onPress={() => {
               onChangeText("");
               inner.current?.focus();

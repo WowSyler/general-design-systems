@@ -22,6 +22,7 @@ import { CalendarRange, X } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
@@ -113,7 +114,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
       defaultValue,
       onValueChange,
       presets = dateRangePickerPresets,
-      placeholder = "Tarih aralığı seçin",
+      placeholder: placeholderProp,
       numberOfMonths = 2,
       formatString = "d MMM yyyy",
       locale = tr,
@@ -124,6 +125,8 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp === undefined ? m.dateRangePicker.placeholder : placeholderProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalRange, setInternalRange] = React.useState<DateRange | undefined>(
       defaultValue
@@ -212,8 +215,8 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
               <div className="flex items-center justify-between gap-2 p-2">
                 <span className="ps-1 text-xs text-muted-foreground tabular-nums">
                   {dayCount > 0
-                    ? `${dayCount} gün seçili`
-                    : "Aralık seçilmedi"}
+                    ? m.dateRangePicker.daysSelected(dayCount)
+                    : m.dateRangePicker.noRange}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <Button
@@ -223,14 +226,14 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
                     onClick={() => commit(undefined)}
                   >
                     <X className="size-3.5" aria-hidden="true" />
-                    Temizle
+                    {m.dateRangePicker.clear}
                   </Button>
                   <Button
                     size="sm"
                     disabled={!currentRange?.to}
                     onClick={() => setOpen(false)}
                   >
-                    Uygula
+                    {m.dateRangePicker.apply}
                   </Button>
                 </div>
               </div>

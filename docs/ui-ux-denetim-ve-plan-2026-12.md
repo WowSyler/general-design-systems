@@ -19,7 +19,7 @@ işlevsel, modüler**.
 - [x] Faz 1 — Token sözleşmesi v2 (input kenarlığı için `borderStrong` eklendi; bileşenlere bağlama görsel değişiklik olduğundan kullanıcıya bırakıldı)
 - [x] Faz 2 — API sözleşmesi (görsel sadeleştirme hariç) — docs/api-sozlesmesi.md, docs/migration-0.2.md
 - [x] Faz 3 — Birleştirme (alias'sız) — 22 bileşen → 9; bkz. migration-0.2.md
-- [ ] Faz 4 — Modüler paket yapısı, ikon, i18n, TW v4
+- [x] Faz 4 — Modüler paket yapısı, ikon, i18n, TW v4 (kalan sabit metinler: ~32 alan bileşeni aria-label; Faz 6)
 - [ ] Faz 5 — Yeni bileşenler + RN parity (dilimler: 5a chart+sheet+toast, 5b capture+görsel,
       5c AI+monetization+sync, 5d scheduler+tag+sortable/kanban+localized+weekly-hours, 5e temel eksikler, 5f RN parity)
 - [ ] Faz 6 — Kalite, dokümantasyon, changeset
@@ -281,6 +281,7 @@ Diğer: `Badge` `<span>` + forwardRef olur. Badge ailesi tone sözleşmesine uya
 Kapsam dışı: zengin metin editörü (bir kütüphane sarmalayıcısıyla, ihtiyaç doğunca), widget'lar ve kat/masa planı. Bunlar uygulamaya özel.
 
 ### Faz 6 — Kalite ve yayın
+- **Design-sync notu (Faz 4):** Form kök barrel'dan `/form` alt girişine taşındı; re-sync öncesi `dist/entries/form.js` ek giriş olarak verilmeli (veya Form katalogdan çıkar). Faz 3'te silinen bileşenler de katalogdan düşecek.
 - **Testler:**
   - Etkileşim testleri: klavye ve controlled/uncontrolled smoke testleri.
   - RN testleri jest-expo + @testing-library/react-native ile.

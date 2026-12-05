@@ -8,6 +8,7 @@ import { TextInput, View } from "react-native";
 
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { Input, type InputProps } from "./Input";
 import { TextButton } from "./TextButton";
 
@@ -29,6 +30,7 @@ export const PasswordInput = React.forwardRef<TextInput, PasswordInputProps>(fun
   ref,
 ): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const [visible, setVisible] = React.useState(false);
   const strengthColor =
     strength === undefined
@@ -53,7 +55,7 @@ export const PasswordInput = React.forwardRef<TextInput, PasswordInputProps>(fun
             size="sm"
             tone="muted"
             title={visible ? hideLabel : showLabel}
-            accessibilityLabel={visible ? "Parolayı gizle" : "Parolayı göster"}
+            accessibilityLabel={visible ? m.passwordInput.hide : m.passwordInput.show}
             onPress={() => setVisible((v) => !v)}
           />
         }

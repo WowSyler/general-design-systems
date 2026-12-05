@@ -12,6 +12,7 @@ import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui-extras/spinner";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface LoadMoreProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onLoad"> {
@@ -59,15 +60,19 @@ const LoadMore = React.forwardRef<HTMLDivElement, LoadMoreProps>(
       loading = false,
       onLoadMore,
       showProgress = false,
-      label = "Daha fazla yükle",
-      loadingLabel = "Yükleniyor",
-      allLoadedLabel = "Tümü yüklendi",
+      label: labelProp,
+      loadingLabel: loadingLabelProp,
+      allLoadedLabel: allLoadedLabelProp,
       formatCount = defaultFormatCount,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp === undefined ? m.loadMore.label : labelProp;
+    const loadingLabel = loadingLabelProp === undefined ? m.loadMore.loading : loadingLabelProp;
+    const allLoadedLabel = allLoadedLabelProp === undefined ? m.loadMore.allLoaded : allLoadedLabelProp;
     const canLoadMore = hasMore ?? loaded < total;
     const percent =
       total > 0 ? Math.min(100, Math.max(0, (loaded / total) * 100)) : 0;
@@ -84,7 +89,7 @@ const LoadMore = React.forwardRef<HTMLDivElement, LoadMoreProps>(
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={loaded}
-            aria-label="Yükleme ilerlemesi"
+            aria-label={m.loadMore.progress}
             className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-muted"
           >
             <div

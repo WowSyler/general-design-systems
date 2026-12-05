@@ -178,13 +178,52 @@ export function App() {
 }
 ```
 
-### Web — Tailwind v4 (ör. Randevu admin)
+### Web — Tailwind v4 (ör. Greetside / Randevu admin)
+
+`@wowsyler/ds-ui` Tailwind v3 ile derlenmiş hazır CSS'i iki biçimde dağıtır:
+
+| Dosya | İçerik | Ne zaman |
+|---|---|---|
+| `@wowsyler/ds-ui/styles.css` | derlenmiş stiller + 5 tema (katmansız) | Tailwind'siz uygulama, DS stilleri tek kaynak |
+| `@wowsyler/ds-ui/styles.layered.css` | aynısı, `@layer ds { … }` içinde | **Tailwind v4** veya kendi CSS'i DS'i ezmesi gereken uygulama |
+
+Katmanlı dosyada DS stilleri `ds` katmanında durur: Tailwind v4 preflight'ının (base) üstünde,
+uygulamanın kendi utility'lerinin (`utilities`) ve katmansız CSS'inin altında — yani
+`<Button className="bg-red-500">` gibi uygulama sınıfları her zaman kazanır. Tailwind v3 preset'i
+ve `content` taraması gerekmez; v4 uygulamasında `tailwindcss` peer'i v4 olabilir.
 
 ```css
+/* app/globals.css — Tailwind v4 */
+@layer theme, base, ds, components, utilities;   /* EN BAŞTA: ds katmanının sırası */
 @import "tailwindcss";
-@import "@wowsyler/ds-tokens/css/v4-bridge.css";
-@import "@wowsyler/ds-tokens/css/themes.css";
+@import "@wowsyler/ds-tokens/css/v4-bridge.css";  /* bg-primary, text-muted-foreground… v4 utility'leri */
+@import "@wowsyler/ds-ui/styles.layered.css";     /* DS bileşen stilleri + temalar, @layer ds */
+@import "@wowsyler/ds-tokens/css/randevu.css";    /* isteğe bağlı: tek tema token'ları (katmansız) */
 ```
+
+- `@layer …;` satırı ilk satır olmalı: Tailwind'in katmanları önce bildirilirse `ds` sona eklenir ve
+  utility'lerin üstüne çıkar. (`styles.layered.css` aynı satırı kendi başında da taşır.)
+- Tailwind'siz uygulama: `import "@wowsyler/ds-ui/styles.layered.css";` (veya `styles.css`) yeterli.
+- Next.js'te CSS'i yalnızca bazı rotalara yüklemek için dosya `<link rel="stylesheet" precedence>` ile de
+  verilebilir (Greetside `DsStylesheet` deseni); artık ayrı bir sarmalama betiği gerekmez.
+
+### Alt girişler (alan paketleri)
+
+Kök `@wowsyler/ds-ui` primitive + genel composite bileşenleri sunar. Alan bileşenleri alt girişlerdedir:
+
+```ts
+import { LineChart, DonutChart } from "@wowsyler/ds-ui/charts";
+import { ProductCard, PriceTag } from "@wowsyler/ds-ui/commerce";
+import { CiPipeline, LogViewer } from "@wowsyler/ds-ui/devtools";
+import { TransactionRow } from "@wowsyler/ds-ui/finance";
+import { FaceScanOverlay } from "@wowsyler/ds-ui/wellness";
+import { PricingTable } from "@wowsyler/ds-ui/marketing";
+import { AuroraBackground } from "@wowsyler/ds-ui/iconic";
+import { Form, FormField, useForm, zodResolver } from "@wowsyler/ds-ui/form"; // + react-hook-form, @hookform/resolvers, zod
+```
+
+0.x'te alan bileşenleri kökten de export edilir; **1.0'da kökten kalkacak**. `Form` ailesi yalnızca
+`/form`'dadır: `react-hook-form`, `@hookform/resolvers` ve `zod` isteğe bağlı peer dependency'dir.
 
 ### React Native
 

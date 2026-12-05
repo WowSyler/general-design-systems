@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { cn, logicalArrowKey } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Galerideki tek bir gorsel. */
 export interface LightboxViewerImage {
@@ -59,7 +60,6 @@ export interface LightboxViewerProps
   label?: string;
 }
 
-const NAV_LABEL = { prev: "Önceki görsel", next: "Sonraki görsel" } as const;
 
 const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
   (
@@ -74,12 +74,14 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
       showTriggerGrid = true,
       showThumbnails = true,
       gridClassName,
-      label = "Görsel galerisi",
+      label: labelProp,
       className,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const label = labelProp === undefined ? m.lightbox.label : labelProp;
     const count = images.length;
 
     const isOpenControlled = open !== undefined;
@@ -226,7 +228,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                 key={i}
                 type="button"
                 onClick={() => openAt(i)}
-                aria-label={`Büyüt: ${image.alt}`}
+                aria-label={m.lightbox.enlarge(image.alt)}
                 aria-haspopup="dialog"
                 className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted text-muted-foreground transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
@@ -282,7 +284,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                   type="button"
                   onClick={() => setZoomed((z) => !z)}
                   aria-pressed={zoomed}
-                  aria-label={zoomed ? "Uzaklastir" : "Yakinlastir"}
+                  aria-label={zoomed ? m.lightbox.zoomOut : m.lightbox.zoomIn}
                   disabled={!activeImage.src}
                   className="grid size-9 place-content-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-40"
                 >
@@ -295,7 +297,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Kapat"
+                  aria-label={m.lightbox.close}
                   className="grid size-9 place-content-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                 >
                   <X className="size-4" aria-hidden="true" />
@@ -309,7 +311,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                 <button
                   type="button"
                   onClick={goPrev}
-                  aria-label={NAV_LABEL.prev}
+                  aria-label={m.lightbox.previous}
                   className="absolute start-2 z-10 grid size-11 place-content-center rounded-full bg-white/10 text-white transition-all hover:bg-white/20 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:start-4"
                 >
                   <ChevronLeft className="size-6 rtl:-scale-x-100" aria-hidden="true" />
@@ -356,7 +358,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                 <button
                   type="button"
                   onClick={goNext}
-                  aria-label={NAV_LABEL.next}
+                  aria-label={m.lightbox.next}
                   className="absolute end-2 z-10 grid size-11 place-content-center rounded-full bg-white/10 text-white transition-all hover:bg-white/20 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:end-4"
                 >
                   <ChevronRight className="size-6 rtl:-scale-x-100" aria-hidden="true" />
@@ -369,7 +371,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
               <div
                 className="relative flex items-center justify-start gap-2 overflow-x-auto p-4 sm:justify-center"
                 role="tablist"
-                aria-label="Küçük resimler"
+                aria-label={m.lightbox.thumbnails}
               >
                 {images.map((image, i) => {
                   const active = i === activeIndex;
@@ -379,7 +381,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      aria-label={`${i + 1}. görsel: ${image.alt}`}
+                      aria-label={m.lightbox.thumbnail(i + 1, image.alt)}
                       onClick={() => setIndex(i)}
                       className={cn(
                         "relative size-14 shrink-0 overflow-hidden rounded-md ring-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-white",

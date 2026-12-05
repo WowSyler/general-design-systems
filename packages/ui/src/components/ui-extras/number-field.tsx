@@ -15,6 +15,7 @@ import { Minus, Plus } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 const numberFieldVariants = cva(
   "group inline-flex items-stretch overflow-hidden rounded-md border border-input bg-transparent shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15",
@@ -130,6 +131,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState<number | null>(
       value ?? defaultValue
@@ -294,7 +296,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Azalt"
+          aria-label={m.quantity.decrement}
           disabled={!canDecrement}
           onClick={() => applyStep(-1)}
           className={cn(stepButtonClass, "border-e border-border")}
@@ -331,7 +333,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Artır"
+          aria-label={m.quantity.increment}
           disabled={!canIncrement}
           onClick={() => applyStep(1)}
           className={cn(stepButtonClass, "border-s border-border")}

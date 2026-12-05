@@ -7,6 +7,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface CodeBlockProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -21,6 +22,7 @@ export interface CodeBlockProps
 
 const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
   ({ code, language, title, showLineNumbers = false, className, ...props }, ref) => {
+    const m = useDsMessages();
     const lines = code.split("\n");
     const numberWidth = String(lines.length).length;
 
@@ -49,7 +51,7 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
         </div>
         <pre
           tabIndex={0}
-          aria-label={title ? `Kod blogu: ${title}` : "Kod blogu"}
+          aria-label={title ? m.codeBlock.titled(title) : m.codeBlock.label}
           className="relative overflow-x-auto p-4 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <code>

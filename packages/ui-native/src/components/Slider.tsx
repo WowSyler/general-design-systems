@@ -21,6 +21,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 import { DsText } from "../internal/DsText";
 import { shadowStyle } from "../internal/shadow";
 import { useIsRTL, useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { ariaState, ariaValue } from "../internal/a11y";
 
 export interface SliderProps {
@@ -63,6 +64,7 @@ export function Slider({
   style,
 }: SliderProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const isRTL = useIsRTL();
   const [width, setWidth] = React.useState(0);
   const startX = React.useRef(0);
@@ -133,7 +135,7 @@ export function Slider({
       <View
         accessible
         role="slider"
-        aria-label={accessibilityLabel ?? label ?? "Kaydırıcı"}
+        aria-label={accessibilityLabel ?? label ?? m.slider.label}
         {...ariaValue({ min, max, now: value, text: formatValue(value) })}
         {...ariaState({ disabled })}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}

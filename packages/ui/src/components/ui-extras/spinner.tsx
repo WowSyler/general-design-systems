@@ -7,6 +7,7 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 type SpinnerSize = "sm" | "md" | "lg";
 
@@ -23,7 +24,9 @@ const sizeClasses: Record<SpinnerSize, string> = {
 };
 
 const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
-  ({ size = "md", label = "Yükleniyor", className, ...props }, ref) => (
+  ({ size = "md", label, className, ...props }, ref) => {
+    const m = useDsMessages();
+    return (
     <span
       ref={ref}
       role="status"
@@ -34,9 +37,10 @@ const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
         className={cn("animate-spin text-muted-foreground", sizeClasses[size])}
         aria-hidden="true"
       />
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label === undefined ? m.spinner.label : label}</span>
     </span>
-  )
+    );
+  }
 );
 Spinner.displayName = "Spinner";
 

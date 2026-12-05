@@ -19,6 +19,7 @@ import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 import { DsText as RNText } from "../internal/DsText";
 import { useReducedMotion } from "../internal/useReducedMotion";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { ariaValue } from "../internal/a11y";
 
 export type ProgressBarTone =
@@ -79,6 +80,7 @@ export function ProgressBar({
   ...rest
 }: ProgressBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
 
   const clamped = Math.min(100, Math.max(0, value));
   const fillColor = toneColor(theme, tone);
@@ -112,7 +114,7 @@ export function ProgressBar({
   return (
     <View
       role="progressbar"
-      aria-label={accessibilityLabel ?? label ?? "İlerleme"}
+      aria-label={accessibilityLabel ?? label ?? m.progress.label}
       {...ariaValue({ min: 0, max: 100, now: Math.round(clamped) })}
       {...rest}
       style={[{ rowGap: theme.space.xs }, style]}

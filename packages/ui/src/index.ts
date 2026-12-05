@@ -2,6 +2,14 @@
  * @wowsyler/ds-ui — shadcn tabanlı, tema-agnostik web bileşen havuzu.
  * Tüm bileşenler semantik tokenlar üzerinden 5 proje temasına ve
  * dark/light moda otomatik uyum sağlar.
+ *
+ * Alt girişler (Faz 4): `@wowsyler/ds-ui/charts`, `/commerce`, `/marketing`, `/iconic`,
+ * `/devtools`, `/wellness`, `/finance` alan (domain) bileşenlerini; `/form` ise
+ * react-hook-form entegrasyonunu sunar (form kökte yoktur).
+ *
+ * NOT: Alan bileşenleri 1.0'da bu kök barrel'dan KALDIRILACAK; şimdilik
+ * geriye dönük uyumluluk için burada da export ediliyor. Yeni kodda alt girişleri kullanın.
+ * Kök barrel 1.0'da yalnızca primitive + genel composite bileşenleri içerecek.
  */
 
 // Yardımcılar
@@ -46,7 +54,7 @@ export * from "./components/ui/command";
 export * from "./components/ui/dialog";
 export * from "./components/ui/drawer";
 export * from "./components/ui/dropdown-menu";
-export * from "./components/ui/form";
+// Form (react-hook-form) kökte DEĞİL → `@wowsyler/ds-ui/form` (isteğe bağlı peer'lar; Faz 4)
 export * from "./components/ui/hover-card";
 export * from "./components/ui/input";
 export * from "./components/ui/input-otp";
@@ -315,3 +323,35 @@ export * from "./components/layout/safe-area";
 export * from "./components/layout/show";
 export * from "./components/ui-extras/touch-target";
 export * from "./components/ui-extras/use-breakpoint";
+
+// İkon sistemi (Faz 4)
+export {
+  Icon,
+  IconProvider,
+  useIcons,
+  defaultIcons,
+  type IconProps,
+  type IconProviderProps,
+  type IconSize,
+  type IconTone,
+  type IconName,
+  type IconMap,
+  type IconComponent,
+} from "./components/ui/icon";
+
+// i18n (Faz 4)
+export {
+  DsLocaleProvider,
+  useDsMessages,
+  useDsLocale,
+  type DsLocaleProviderProps,
+} from "./lib/i18n";
+export {
+  tr as dsMessagesTr,
+  en as dsMessagesEn,
+  dsMessages,
+  mergeMessages,
+  type DsMessages,
+  type DsMessagesOverride,
+  type DsLocale,
+} from "./lib/messages";

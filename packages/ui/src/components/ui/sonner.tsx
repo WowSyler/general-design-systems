@@ -1,19 +1,43 @@
-import { useTheme } from "next-themes"
+import * as React from "react"
 import { Toaster as Sonner, toast } from "sonner"
 
 import { useOptionalDsTheme } from "@/components/theme/theme-provider"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
+type ToasterTheme = NonNullable<ToasterProps["theme"]>
+
+/** `<html>` sınıfından tema: `.dark` → dark, `.light` → light, yoksa system (next-themes `attribute="class"` ile uyumlu). */
+function readDocumentTheme(): ToasterTheme {
+  const cl = document.documentElement.classList
+  if (cl.contains("dark")) return "dark"
+  if (cl.contains("light")) return "light"
+  return "system"
+}
+
+/** SSR güvenli: ilk render "system", ardından `<html>` sınıf değişimlerini izler. */
+function useDocumentTheme(enabled: boolean): ToasterTheme {
+  const [theme, setTheme] = React.useState<ToasterTheme>("system")
+  React.useEffect(() => {
+    if (!enabled || typeof document === "undefined") return
+    setTheme(readDocumentTheme())
+    if (typeof MutationObserver === "undefined") return
+    const observer = new MutationObserver(() => setTheme(readDocumentTheme()))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    return () => observer.disconnect()
+  }, [enabled])
+  return theme
+}
 
 /**
  * Toaster — sonner tabanlı bildirim yığını.
- * DsThemeProvider içindeyse açık/koyu mod ve yazı yönü (ltr/rtl) oradan alınır;
- * değilse next-themes'e (varsa) düşer. Bildirim göstermek için `toast()` kullanın.
+ * Tema önceliği: `theme` prop'u → DsThemeProvider (açık/koyu mod + ltr/rtl) →
+ * `<html>` üzerindeki `dark`/`light` sınıfı (next-themes vb.) → "system".
+ * next-themes'e bağımlılık yoktur. Bildirim göstermek için `toast()` kullanın.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   const ds = useOptionalDsTheme()
-  const { theme: nextTheme = "system" } = useTheme()
-  const theme = ds ? ds.resolvedMode : nextTheme
+  const documentTheme = useDocumentTheme(!ds && props.theme === undefined)
+  const theme = ds ? ds.resolvedMode : documentTheme
 
   return (
     <Sonner

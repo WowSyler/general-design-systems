@@ -10,6 +10,7 @@ import * as React from "react";
 import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 
 import { Kbd } from "./kbd";
@@ -21,7 +22,9 @@ export interface SearchBarProps
 }
 
 const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
-  ({ shortcut, placeholder = "Ara...", className, ...props }, ref) => (
+  ({ shortcut, placeholder, className, ...props }, ref) => {
+    const m = useDsMessages();
+    return (
     <div className={cn("relative w-full", className)}>
       <Search
         className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -30,7 +33,7 @@ const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
       <Input
         ref={ref}
         type="search"
-        placeholder={placeholder}
+        placeholder={placeholder ?? m.searchBar.placeholder}
         className={cn("ps-9", shortcut && "pe-12")}
         {...props}
       />
@@ -43,7 +46,8 @@ const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
         </Kbd>
       ) : null}
     </div>
-  )
+    );
+  }
 );
 SearchBar.displayName = "SearchBar";
 

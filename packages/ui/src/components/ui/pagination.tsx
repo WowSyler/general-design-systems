@@ -2,16 +2,20 @@ import * as React from "react"
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useDsMessages } from "@/lib/i18n"
 import { ButtonProps, buttonVariants } from "@/components/ui/button"
 
-const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
-  <nav
-    role="navigation"
-    aria-label="pagination"
-    className={cn("mx-auto flex w-full justify-center", className)}
-    {...props}
-  />
-)
+const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => {
+  const m = useDsMessages()
+  return (
+    <nav
+      role="navigation"
+      aria-label={m.pagination.nav}
+      className={cn("mx-auto flex w-full justify-center", className)}
+      {...props}
+    />
+  )
+}
 Pagination.displayName = "Pagination"
 
 const PaginationContent = React.forwardRef<
@@ -62,49 +66,58 @@ PaginationLink.displayName = "PaginationLink"
 const PaginationPrevious = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => (
+}: React.ComponentProps<typeof PaginationLink>) => {
+  const m = useDsMessages()
+  return (
   <PaginationLink
-    aria-label="Go to previous page"
+    aria-label={m.pagination.previousLabel}
     size="md"
     className={cn("gap-1 px-2.5 sm:pe-4", className)}
     {...props}
   >
     <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
     {/* Dar ekranda yalnız ikon (aria-label erişilebilir adı taşır) */}
-    <span className="hidden sm:inline">Previous</span>
+    <span className="hidden sm:inline">{m.pagination.previous}</span>
   </PaginationLink>
-)
+  )
+}
 PaginationPrevious.displayName = "PaginationPrevious"
 
 const PaginationNext = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => (
+}: React.ComponentProps<typeof PaginationLink>) => {
+  const m = useDsMessages()
+  return (
   <PaginationLink
-    aria-label="Go to next page"
+    aria-label={m.pagination.nextLabel}
     size="md"
     className={cn("gap-1 px-2.5 sm:ps-4", className)}
     {...props}
   >
-    <span className="hidden sm:inline">Next</span>
+    <span className="hidden sm:inline">{m.pagination.next}</span>
     <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
   </PaginationLink>
-)
+  )
+}
 PaginationNext.displayName = "PaginationNext"
 
 const PaginationEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<"span">) => (
-  <span
-    aria-hidden
-    className={cn("flex h-9 w-9 items-center justify-center", className)}
-    {...props}
-  >
-    <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More pages</span>
-  </span>
-)
+}: React.ComponentProps<"span">) => {
+  const m = useDsMessages()
+  return (
+    <span
+      aria-hidden
+      className={cn("flex h-9 w-9 items-center justify-center", className)}
+      {...props}
+    >
+      <MoreHorizontal className="h-4 w-4" />
+      <span className="sr-only">{m.pagination.more}</span>
+    </span>
+  )
+}
 PaginationEllipsis.displayName = "PaginationEllipsis"
 
 export {

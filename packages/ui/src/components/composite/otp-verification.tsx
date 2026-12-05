@@ -71,7 +71,7 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
     ref
   ) => {
     const [internalValue, setInternalValue] = React.useState("");
-    const value = valueProp ?? internalValue;
+    const value = valueProp === undefined ? internalValue : valueProp;
 
     const [remaining, setRemaining] = React.useState(resendSeconds);
     const reactId = React.useId();

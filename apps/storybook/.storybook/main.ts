@@ -54,6 +54,11 @@ const config: StorybookConfig = {
     viteConfig.resolve.alias = [
       ...existingList,
       // @wowsyler/ds-ui kaynaktan çözülür (HMR + build gerektirmez); @/ ui iç alias'ı
+      // Alt girişler (Faz 4): @wowsyler/ds-ui/<alan> → src/entries/<alan>.ts
+      {
+        find: /^@wowsyler\/ds-ui\/(charts|commerce|devtools|finance|form|iconic|marketing|wellness)$/,
+        replacement: `${resolve(__dirname, "../../../packages/ui/src/entries")}/$1.ts`,
+      },
       { find: /^@wowsyler\/ds-ui$/, replacement: resolve(__dirname, "../../../packages/ui/src/index.ts") },
       { find: /^@\//, replacement: `${resolve(__dirname, "../../../packages/ui/src")}/` },
       // @wowsyler/ds-ui-native kaynaktan (RN → react-native-web)

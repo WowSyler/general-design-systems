@@ -21,6 +21,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Menudeki tek bir aksiyon ogesi. */
 export interface LongPressMenuItem {
@@ -92,6 +93,7 @@ const LongPressMenu = React.forwardRef<HTMLDivElement, LongPressMenuProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const triggerRef = React.useRef<HTMLDivElement | null>(null);
     const menuRef = React.useRef<HTMLDivElement | null>(null);
     const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -394,7 +396,7 @@ const LongPressMenu = React.forwardRef<HTMLDivElement, LongPressMenuProps>(
             <div
               ref={menuRef}
               role="menu"
-              aria-label={label ?? "Aksiyonlar"}
+              aria-label={label ?? m.longPressMenu.label}
               tabIndex={-1}
               onKeyDown={handleMenuKeyDown}
               style={{

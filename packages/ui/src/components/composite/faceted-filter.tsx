@@ -11,6 +11,7 @@ import * as React from "react";
 import { Check, PlusCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -66,9 +67,9 @@ const FacetedFilter = React.forwardRef<HTMLButtonElement, FacetedFilterProps>(
       selected,
       defaultSelected = [],
       onSelectedChange,
-      searchPlaceholder = "Ara…",
-      emptyMessage = "Sonuç bulunamadı.",
-      clearLabel = "Seçilenleri temizle",
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
+      clearLabel: clearLabelProp,
       maxBadges = 2,
       defaultOpen = false,
       disabled,
@@ -76,6 +77,10 @@ const FacetedFilter = React.forwardRef<HTMLButtonElement, FacetedFilterProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const searchPlaceholder = searchPlaceholderProp === undefined ? m.facetedFilter.searchPlaceholder : searchPlaceholderProp;
+    const emptyMessage = emptyMessageProp === undefined ? m.facetedFilter.empty : emptyMessageProp;
+    const clearLabel = clearLabelProp === undefined ? m.facetedFilter.clear : clearLabelProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalSelected, setInternalSelected] =
       React.useState<string[]>(defaultSelected);

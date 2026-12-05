@@ -14,6 +14,7 @@ import * as React from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -182,14 +183,17 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
       onValueChange,
       onApply,
       onClear,
-      applyLabel = "Filtreleri uygula",
-      clearLabel = "Temizle",
+      applyLabel: applyLabelProp,
+      clearLabel: clearLabelProp,
       hideActions = false,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const applyLabel = applyLabelProp === undefined ? m.filterPanel.apply : applyLabelProp;
+    const clearLabel = clearLabelProp === undefined ? m.filterPanel.clear : clearLabelProp;
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState<FilterPanelValue>(
       () => buildValue(sections, defaultValue)

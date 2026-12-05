@@ -7,6 +7,7 @@ import * as React from "react";
 import { UploadCloud } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface FileDropzoneProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Ana etiket. Varsayilan "Dosyaları buraya bırakın". */
@@ -17,7 +18,9 @@ export interface FileDropzoneProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
-  ({ label = "Dosyaları buraya bırakın", hint, icon, className, ...props }, ref) => (
+  ({ label, hint, icon, className, ...props }, ref) => {
+    const m = useDsMessages();
+    return (
     <div
       ref={ref}
       className={cn(
@@ -32,10 +35,11 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
       >
         {icon ?? <UploadCloud className="size-6" />}
       </span>
-      <div className="text-sm font-medium text-foreground">{label}</div>
+      <div className="text-sm font-medium text-foreground">{label === undefined ? m.fileDropzone.label : label}</div>
       {hint ? <div className="text-xs text-muted-foreground">{hint}</div> : null}
     </div>
-  )
+    );
+  }
 );
 FileDropzone.displayName = "FileDropzone";
 

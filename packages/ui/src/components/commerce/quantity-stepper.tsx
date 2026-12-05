@@ -9,6 +9,7 @@ import * as React from "react";
 import { Minus, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
@@ -45,6 +46,7 @@ export const QuantityStepper = React.forwardRef<
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const [value, setValue] = useControllableState({
       value: valueProp,
       defaultValue: defaultValue ?? min,
@@ -65,7 +67,7 @@ export const QuantityStepper = React.forwardRef<
           variant="outline"
           size="icon"
           className="h-9 w-9"
-          aria-label="Azalt"
+          aria-label={m.quantity.decrement}
           disabled={!canDecrement}
           onClick={() => setValue(Math.max(value - 1, min))}
         >
@@ -82,7 +84,7 @@ export const QuantityStepper = React.forwardRef<
           variant="outline"
           size="icon"
           className="h-9 w-9"
-          aria-label="Artır"
+          aria-label={m.quantity.increment}
           disabled={!canIncrement}
           onClick={() =>
             setValue(max === undefined ? value + 1 : Math.min(value + 1, max))

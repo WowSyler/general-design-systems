@@ -4,15 +4,18 @@ import * as React from "react"
 import * as ProgressPrimitive from "@radix-ui/react-progress"
 
 import { cn } from "@/lib/utils"
+import { useDsMessages } from "@/lib/i18n"
 
 const Progress = React.forwardRef<
   React.ElementRef<typeof ProgressPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
->(({ className, value, ...props }, ref) => (
+>(({ className, value, ...props }, ref) => {
+  const m = useDsMessages()
+  return (
   <ProgressPrimitive.Root
     ref={ref}
     // Erişilebilir ad verilmediyse varsayılan (aria-label/aria-labelledby ile ezilir)
-    aria-label={props["aria-labelledby"] ? undefined : "İlerleme"}
+    aria-label={props["aria-labelledby"] ? undefined : m.progress.label}
     className={cn(
       "relative h-2 w-full overflow-hidden rounded-full bg-primary/20",
       className
@@ -25,7 +28,8 @@ const Progress = React.forwardRef<
       style={{ "--ds-progress-offset": `${100 - (value || 0)}%` } as React.CSSProperties}
     />
   </ProgressPrimitive.Root>
-))
+  )
+})
 Progress.displayName = ProgressPrimitive.Root.displayName
 
 export { Progress }

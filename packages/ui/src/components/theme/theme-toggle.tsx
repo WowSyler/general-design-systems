@@ -8,6 +8,7 @@ import * as React from "react";
 import { Languages, Moon, Palette, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useDsMessages } from "@/lib/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,13 +19,14 @@ import { useDsTheme } from "@/components/theme/theme-provider";
 
 export function ThemeModeToggle({ className }: { className?: string }) {
   const { resolvedMode, setMode } = useDsTheme();
+  const m = useDsMessages();
   const next = resolvedMode === "dark" ? "light" : "dark";
   return (
     <Button
       variant="ghost"
       size="icon"
       className={className}
-      aria-label={next === "dark" ? "Koyu moda geç" : "Açık moda geç"}
+      aria-label={next === "dark" ? m.themeToggle.toDark : m.themeToggle.toLight}
       onClick={() => setMode(next)}
     >
       {resolvedMode === "dark" ? (
@@ -38,13 +40,14 @@ export function ThemeModeToggle({ className }: { className?: string }) {
 
 export function ThemeDirectionToggle({ className }: { className?: string }) {
   const { dir, setDir } = useDsTheme();
+  const m = useDsMessages();
   const next = dir === "rtl" ? "ltr" : "rtl";
   return (
     <Button
       variant="ghost"
       size="sm"
       className={className}
-      aria-label={next === "rtl" ? "Sağdan sola yöne geç" : "Soldan sağa yöne geç"}
+      aria-label={next === "rtl" ? m.themeToggle.toRtl : m.themeToggle.toLtr}
       onClick={() => setDir(next)}
     >
       <Languages className="size-4" />

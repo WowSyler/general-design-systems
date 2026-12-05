@@ -6,6 +6,30 @@
       "@wowsyler/ds-ui": [
         "../../packages/ui/src/index.ts"
       ],
+      "@wowsyler/ds-ui/charts": [
+        "../../packages/ui/src/entries/charts.ts"
+      ],
+      "@wowsyler/ds-ui/commerce": [
+        "../../packages/ui/src/entries/commerce.ts"
+      ],
+      "@wowsyler/ds-ui/devtools": [
+        "../../packages/ui/src/entries/devtools.ts"
+      ],
+      "@wowsyler/ds-ui/finance": [
+        "../../packages/ui/src/entries/finance.ts"
+      ],
+      "@wowsyler/ds-ui/form": [
+        "../../packages/ui/src/entries/form.ts"
+      ],
+      "@wowsyler/ds-ui/iconic": [
+        "../../packages/ui/src/entries/iconic.ts"
+      ],
+      "@wowsyler/ds-ui/marketing": [
+        "../../packages/ui/src/entries/marketing.ts"
+      ],
+      "@wowsyler/ds-ui/wellness": [
+        "../../packages/ui/src/entries/wellness.ts"
+      ],
       "@/*": [
         "../../packages/ui/src/*"
       ],

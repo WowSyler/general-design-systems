@@ -14,6 +14,7 @@ import { withAlpha } from "../internal/color";
 import { DsText } from "../internal/DsText";
 import { CloseGlyph } from "../internal/Glyphs";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 
 export type BannerTone = "info" | "success" | "warning" | "destructive" | "neutral";
@@ -68,6 +69,7 @@ export function Banner({
   style,
 }: BannerProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const accent = toneColor(theme, tone);
   const urgent = tone === "destructive" || tone === "warning";
 
@@ -118,7 +120,7 @@ export function Banner({
         <IconButton
           size="sm"
           bleed
-          accessibilityLabel="Kapat"
+          accessibilityLabel={m.banner.close}
           onPress={onDismiss}
           icon={<CloseGlyph color={theme.colors.mutedForeground} size={14} />}
         />

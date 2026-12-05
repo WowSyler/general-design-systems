@@ -21,6 +21,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
+      { find: /^@wowsyler\/ds-ui\/(charts|commerce|devtools|finance|form|iconic|marketing|wellness)$/, replacement: pkg("ui/src/entries") + "/$1.ts" },
       { find: /^@wowsyler\/ds-ui$/, replacement: pkg("ui/src/index.ts") },
       ...(existsSync(nativeCharts) ? [{ find: /^@wowsyler\/ds-ui-native\/charts$/, replacement: nativeCharts }] : []),
       { find: /^@wowsyler\/ds-ui-native$/, replacement: pkg("ui-native/src/index.ts") },

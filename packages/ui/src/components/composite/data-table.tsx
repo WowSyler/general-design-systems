@@ -20,6 +20,7 @@ import * as React from "react";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
@@ -174,15 +175,6 @@ const headHeight: Record<DataTableDensity, string> = {
   comfortable: "h-11",
 };
 
-const defaultLabels: Required<DataTableLabels> = {
-  empty: "Kayıt bulunamadı",
-  selectAll: "Tümünü seç",
-  selectRow: "Satırı seç",
-  previousPage: "Önceki",
-  nextPage: "Sonraki",
-  pageStatus: (page, pageCount) => `Sayfa ${page} / ${pageCount}`,
-};
-
 function readKey<T>(row: T, key: string): unknown {
   return (row as Record<string, unknown>)[key];
 }
@@ -265,7 +257,9 @@ function DataTableInner<T>(
   }: DataTableProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>
 ) {
-  const labels = { ...defaultLabels, ...labelsProp };
+  const m = useDsMessages();
+  const { label: defaultTableLabel, ...dictLabels } = m.dataTable;
+  const labels: Required<DataTableLabels> = { ...dictLabels, ...labelsProp } as Required<DataTableLabels>;
   const isAdvanced = variant === "advanced";
   const isMobile = useIsMobile();
   const asCards = mobileLayout === "cards" && isMobile;
@@ -522,7 +516,7 @@ function DataTableInner<T>(
       >
         <table
           className="w-full caption-bottom border-separate border-spacing-0 text-sm"
-          aria-label={ariaLabelProp ?? "Veri tablosu"}
+          aria-label={ariaLabelProp ?? defaultTableLabel}
         >
           {caption ? (
             <caption className="px-4 py-2 text-start text-xs text-muted-foreground">

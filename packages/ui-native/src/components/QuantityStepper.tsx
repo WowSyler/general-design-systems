@@ -21,6 +21,7 @@ import {
 
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { ariaValue } from "../internal/a11y";
 
@@ -49,6 +50,7 @@ export function QuantityStepper({
   style,
 }: QuantityStepperProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const canDec = !disabled && value - step >= min;
   const canInc = !disabled && value + step <= max;
   const set = (v: number) => onValueChange(Math.min(max, Math.max(min, v)));
@@ -93,7 +95,7 @@ export function QuantityStepper({
       <IconButton
         size={size === "sm" ? "sm" : "md"}
         bleed
-        accessibilityLabel="Azalt"
+        accessibilityLabel={m.quantity.decrement}
         disabled={!canDec}
         onPress={() => set(value - step)}
         icon={glyph("−")}
@@ -110,7 +112,7 @@ export function QuantityStepper({
       <IconButton
         size={size === "sm" ? "sm" : "md"}
         bleed
-        accessibilityLabel="Artır"
+        accessibilityLabel={m.quantity.increment}
         disabled={!canInc}
         onPress={() => set(value + step)}
         icon={glyph("+")}

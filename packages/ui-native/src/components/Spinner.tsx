@@ -8,6 +8,7 @@ import { ActivityIndicator, View, type ViewProps } from "react-native";
 
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { ariaState } from "../internal/a11y";
 
 export type SpinnerTone = "primary" | "muted" | "foreground" | "onPrimary";
@@ -28,6 +29,7 @@ export function Spinner({
   ...rest
 }: SpinnerProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const color =
     tone === "muted"
       ? theme.colors.mutedForeground
@@ -41,7 +43,7 @@ export function Spinner({
     <View
       accessible
       role="progressbar"
-      aria-label={accessibilityLabel ?? label ?? "Yükleniyor"}
+      aria-label={accessibilityLabel ?? label ?? m.spinner.label}
       {...ariaState({ busy: true })}
       {...rest}
       style={[{ flexDirection: "row", alignItems: "center", columnGap: theme.space.sm }, style]}

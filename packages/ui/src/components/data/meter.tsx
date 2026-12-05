@@ -376,7 +376,7 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
       const fillPercent = scaleMax > 0 ? Math.min(100, (safeValue / scaleMax) * 100) : Number.isFinite(ratio) ? 0 : 100;
       const markerPercent = scaleMax > 0 ? Math.min(100, (safeMax / scaleMax) * 100) : 0;
       const showAction = action && (!actionOnAlert || level !== "ok");
-      const ariaLabel = ariaLabelProp ?? labelText;
+      const ariaLabel = ariaLabelProp === undefined ? labelText : ariaLabelProp;
 
       const fill = (
         <div

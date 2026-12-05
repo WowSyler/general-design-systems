@@ -12,6 +12,7 @@ import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface OnboardingChecklistStep {
   /** Adim basligi. */
@@ -44,6 +45,7 @@ const OnboardingChecklist = React.forwardRef<
   HTMLDivElement,
   OnboardingChecklistProps
 >(({ title, description, steps, onClose, className, ...props }, ref) => {
+  const m = useDsMessages();
   const total = steps.length;
   const completed = steps.filter((step) => step.done).length;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -74,7 +76,7 @@ const OnboardingChecklist = React.forwardRef<
               onClick={onClose}
             >
               <X className="size-4" aria-hidden="true" />
-              <span className="sr-only">Kapat</span>
+              <span className="sr-only">{m.onboardingChecklist.close}</span>
             </Button>
           ) : null}
         </div>
@@ -93,7 +95,7 @@ const OnboardingChecklist = React.forwardRef<
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            aria-label="Kurulum ilerlemesi"
+            aria-label={m.onboardingChecklist.progress}
             className="h-2 w-full overflow-hidden rounded-full bg-muted"
           >
             <div

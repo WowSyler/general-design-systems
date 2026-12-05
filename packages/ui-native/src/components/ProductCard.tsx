@@ -10,6 +10,7 @@ import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } fr
 
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { PriceTag } from "./PriceTag";
 
@@ -48,6 +49,7 @@ export function ProductCard({
   style,
 }: ProductCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const [failed, setFailed] = React.useState(false);
   const showImage = imageUri !== undefined && imageUri.length > 0 && !failed;
 
@@ -99,7 +101,7 @@ export function ProductCard({
             variant="solid"
             bleed
             selected={favorite}
-            accessibilityLabel={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
+            accessibilityLabel={favorite ? m.productCard.removeFavorite : m.productCard.addFavorite}
             onPress={() => onToggleFavorite(!favorite)}
             contentStyle={{ backgroundColor: theme.colors.background }}
             icon={

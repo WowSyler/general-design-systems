@@ -3,15 +3,18 @@ import { OTPInput, OTPInputContext } from "input-otp"
 import { Minus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useDsMessages } from "@/lib/i18n"
 
 const InputOTP = React.forwardRef<
   React.ElementRef<typeof OTPInput>,
   React.ComponentPropsWithoutRef<typeof OTPInput>
->(({ className, containerClassName, ...props }, ref) => (
+>(({ className, containerClassName, ...props }, ref) => {
+  const m = useDsMessages()
+  return (
   <OTPInput
     ref={ref}
     // Görünür etiket verilmediğinde varsayılan erişilebilir ad
-    aria-label={props["aria-labelledby"] || props.id ? undefined : "Doğrulama kodu"}
+    aria-label={props["aria-labelledby"] || props.id ? undefined : m.inputOtp.label}
     containerClassName={cn(
       "flex items-center gap-2 has-[:disabled]:opacity-50",
       containerClassName
@@ -19,7 +22,8 @@ const InputOTP = React.forwardRef<
     className={cn("disabled:cursor-not-allowed", className)}
     {...props}
   />
-))
+  )
+})
 InputOTP.displayName = "InputOTP"
 
 const InputOTPGroup = React.forwardRef<

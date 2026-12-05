@@ -28,6 +28,7 @@ import { cva } from "class-variance-authority";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export type StateViewTone =
   | "neutral"
@@ -96,15 +97,6 @@ const toneIcons: Record<StateViewTone, React.ElementType> = {
   destructive: XCircle,
   warning: AlertTriangle,
   info: Info,
-};
-
-const toneLabels: Record<StateViewTone, string> = {
-  neutral: "Bilgi",
-  primary: "Bilgi",
-  success: "Başarılı",
-  destructive: "Hata",
-  warning: "Uyarı",
-  info: "Bilgi",
 };
 
 interface PresetConfig {
@@ -242,11 +234,14 @@ const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const config = preset ? stateViewPresets[preset] : undefined;
+    const presetText: { code?: string; title: string; description?: string } | undefined =
+      preset ? m.stateView.presets[preset] : undefined;
     const tone: StateViewTone = toneProp ?? config?.tone ?? "neutral";
     const size: StateViewSize = sizeProp ?? config?.size ?? "inline";
-    const resolvedTitle = title ?? config?.title;
-    const resolvedDescription = description ?? config?.description;
+    const resolvedTitle = title ?? presetText?.title;
+    const resolvedDescription = description ?? presetText?.description;
     const DefaultIcon = config?.icon ?? toneIcons[tone];
 
     // ------------------------------- Tam sayfa -------------------------------
@@ -254,7 +249,8 @@ const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
       const severe = tone === "destructive";
 
       const renderAction = (kind: StateViewAction, emphasis: "primary" | "secondary") => {
-        const { icon: ActionIcon, label } = actionMeta[kind];
+        const { icon: ActionIcon } = actionMeta[kind];
+        const label = m.stateView.actions[kind];
         const buttonVariant = emphasis === "primary" ? "default" : "outline";
         if (kind === "home") {
           return (
@@ -283,7 +279,7 @@ const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
       const secondaryNode =
         secondaryAction ??
         (config?.secondary ? renderAction(config.secondary, "secondary") : null);
-      const codeNode = code === null ? null : (code ?? config?.code ?? null);
+      const codeNode = code === null ? null : (code ?? presetText?.code ?? null);
 
       return (
         <div
@@ -401,7 +397,7 @@ const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
           )}
         >
           {icon ?? <DefaultIcon className="size-8" aria-hidden="true" />}
-          <span className="sr-only">{toneLabels[tone]}</span>
+          <span className="sr-only">{m.stateView.tones[tone]}</span>
         </div>
         <div className="text-xl font-semibold text-foreground">{resolvedTitle}</div>
         {resolvedDescription ? (

@@ -11,6 +11,7 @@ import * as React from "react";
 import { Check, Circle, CircleCheck, CircleDot } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface StepItem {
   label: React.ReactNode;
@@ -91,12 +92,14 @@ export const Steps = React.forwardRef<HTMLOListElement, StepsProps>(
       current,
       orientation = "horizontal",
       variant = "default",
-      optionalLabel = "İsteğe bağlı",
+      optionalLabel: optionalLabelProp,
       className,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const optionalLabel = optionalLabelProp === undefined ? m.steps.optional : optionalLabelProp;
     if (variant === "chips") {
       return (
         <ol ref={ref} className={cn("flex flex-wrap gap-2", className)} {...props}>

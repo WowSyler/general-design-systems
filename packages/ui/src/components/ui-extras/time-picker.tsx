@@ -13,6 +13,7 @@ import * as React from "react";
 import { Clock } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import {
   Select,
   SelectContent,
@@ -113,6 +114,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const isControlled = value !== undefined;
     const parsedControlled = React.useMemo(() => parseTime(value), [value]);
     const [internal, setInternal] = React.useState<ParsedTime>(() =>
@@ -182,7 +184,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
         ref={ref}
         id={id}
         role="group"
-        aria-label={ariaLabelledby ? undefined : (ariaLabel ?? "Saat secici")}
+        aria-label={ariaLabelledby ? undefined : (ariaLabel ?? m.timePicker.label)}
         aria-labelledby={ariaLabelledby}
         aria-disabled={disabled || undefined}
         className={cn(
@@ -201,7 +203,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
           onValueChange={handleHourChange}
           disabled={disabled}
         >
-          <SelectTrigger aria-label="Saat" className={triggerClassName}>
+          <SelectTrigger aria-label={m.timePicker.hour} className={triggerClassName}>
             <SelectValue placeholder={HOUR_PLACEHOLDER} />
           </SelectTrigger>
           <SelectContent className="min-w-[4rem]">
@@ -229,7 +231,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
           onValueChange={handleMinuteChange}
           disabled={disabled}
         >
-          <SelectTrigger aria-label="Dakika" className={triggerClassName}>
+          <SelectTrigger aria-label={m.timePicker.minute} className={triggerClassName}>
             <SelectValue placeholder={MINUTE_PLACEHOLDER} />
           </SelectTrigger>
           <SelectContent className="min-w-[4rem]">
@@ -252,7 +254,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
             disabled={disabled}
           >
             <SelectTrigger
-              aria-label="Ogleden once / sonra"
+              aria-label={m.timePicker.period}
               className={cn(triggerClassName, "ms-0.5 min-w-[3rem]")}
             >
               <SelectValue placeholder={HOUR_PLACEHOLDER} />

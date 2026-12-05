@@ -17,6 +17,7 @@ import { Check, Copy } from "lucide-react";
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export type DescriptionListOrientation = "horizontal" | "vertical" | "grid";
 
@@ -82,6 +83,7 @@ export interface DescriptionListProps
 
 /** Panoya kopyalayan kucuk ikon butonu; kopyalaninca gecici onay gosterir. */
 function DescriptionListCopyButton({ value }: { value: string }) {
+  const m = useDsMessages();
   const [copied, setCopied] = React.useState(false);
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -108,7 +110,7 @@ function DescriptionListCopyButton({ value }: { value: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      aria-label={copied ? "Kopyalandi" : "Kopyala"}
+      aria-label={copied ? m.descriptionList.copied : m.descriptionList.copy}
       className="inline-flex size-6 shrink-0 items-center touch-hitbox justify-center rounded-md text-muted-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ring-offset-background active:scale-[0.95]"
     >
       {copied ? (

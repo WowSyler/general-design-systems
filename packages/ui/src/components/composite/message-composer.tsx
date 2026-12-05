@@ -16,6 +16,7 @@ import * as React from "react";
 import { ImagePlus, Paperclip, SendHorizontal, Tag } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -65,18 +66,22 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
       onAttachPhoto,
       onAttachFile,
       onSendOffer,
-      placeholder = "Bir mesaj yazın...",
-      "aria-label": ariaLabel = "Mesaj",
+      placeholder: placeholderProp,
+      "aria-label": ariaLabelProp,
       maxRows = 6,
       maxLength,
       hideAttachments = false,
-      offerLabel = "Teklif gönder",
+      offerLabel: offerLabelProp,
       disabled = false,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp === undefined ? m.messageComposer.placeholder : placeholderProp;
+    const offerLabel = offerLabelProp === undefined ? m.messageComposer.offer : offerLabelProp;
+    const ariaLabel = ariaLabelProp === undefined ? m.messageComposer.label : ariaLabelProp;
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState(defaultValue ?? "");
     const currentValue = isControlled ? value : internalValue;
@@ -181,7 +186,7 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
                 size="icon"
                 onClick={onAttachPhoto}
                 disabled={disabled}
-                aria-label="Fotoğraf ekle"
+                aria-label={m.messageComposer.addPhoto}
                 className="size-8 rounded-full text-muted-foreground hover:text-foreground"
               >
                 <ImagePlus />
@@ -192,7 +197,7 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
                 size="icon"
                 onClick={onAttachFile}
                 disabled={disabled}
-                aria-label="Dosya ekle"
+                aria-label={m.messageComposer.addFile}
                 className="size-8 rounded-full text-muted-foreground hover:text-foreground"
               >
                 <Paperclip />
@@ -232,7 +237,7 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
               type="submit"
               size="icon"
               disabled={!canSend}
-              aria-label="Mesajı gönder"
+              aria-label={m.messageComposer.send}
               className="size-8 rounded-full"
             >
               <SendHorizontal className="rtl:-scale-x-100" />

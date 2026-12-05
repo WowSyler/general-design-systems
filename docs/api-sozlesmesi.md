@@ -38,9 +38,28 @@ gibi alan değerleri olduğu gibi kalır.
 - Etkileşimli öğeler `focus-visible:ring-2 ring-ring ring-offset-2`.
 - Sürekli dekoratif animasyonlar `motion-safe:`; global `prefers-reduced-motion` kuralı globals.css'te.
 - Yön sınıfları mantıksal: `ms-/me-/ps-/pe-/start-/end-/text-start`.
-- Varsayılan Türkçe metinler tam diakritikli; çok dilli kullanım için `labels`/`aria-label` prop'ları (Faz 4: `DsLocaleProvider`).
+- Varsayılan Türkçe metinler tam diakritikli; çok dilli kullanım için `DsLocaleProvider` + `labels`/`aria-label` prop'ları (aşağıda).
 
 ## Katmanlar (z-index)
 
 `base 0 < raised 10 < dropdown 50 < sticky 100 < overlay 200 < modal 300 < popover 400 < toast 500 < tooltip 600`
 — dialog içindeki popover dialog'un üstünde, toast her şeyin üstünde (tooltip hariç).
+
+## Metinler ve i18n
+
+- Bileşen içinde kullanıcıya dönük **sabit metin yazılmaz**: aria-label, placeholder, boş durum, düğme
+  metni `useDsMessages()` sözlüğünden gelir (`packages/ui/src/lib/messages.ts`, RN: `packages/ui-native/src/i18n/messages.ts`).
+  Yeni metin eklerken `tr` **ve** `en` sözlüğüne aynı anahtarla ekleyin (anahtar şekli testle doğrulanır).
+- Anahtarlar bileşen bazında gruplanır (`m.dialog.close`, `m.dataTable.selectRow`); parametreli metinler
+  fonksiyondur (`m.carousel.goTo(n)`).
+- Öncelik: **açık prop** (`aria-label`, `labels`, `placeholder`, `closeLabel`…) → `DsLocaleProvider messages` →
+  yerleşik sözlük (`locale`, varsayılan `tr`). Varsayılan değeri olan metin prop'ları parametre varsayılanı
+  yerine `prop ?? m.x.y` ile çözülür. Hook, erken `return`'lerden önce çağrılır.
+
+## İkonlar
+
+- Web: `<Icon as={LucideIcon} size="sm" />` ya da kayıtlı adla `<Icon name="close" />`; boyut yalnız
+  `size` token'ı (`xs·sm·md·lg·xl` → `size-icon-*`), renk `tone` ya da `currentColor`.
+- Dekoratif ikon varsayılandır (`aria-hidden`); tek başına anlam taşıyan ikona `label` verin. İkon-only
+  düğmede erişilebilir ad düğmede (`aria-label`) olur, ikon dekoratif kalır.
+- İkon seti değiştirmek için `IconProvider` (web: ad → bileşen haritası; RN: `render(name, { size, color })`).

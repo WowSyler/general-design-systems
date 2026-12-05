@@ -142,3 +142,20 @@ export * from "./components/PriceTag";
 export * from "./components/Rating";
 export * from "./components/ProductCard";
 export * from "./components/SkinMetricCard";
+// İkon adaptörü + i18n (Faz 4)
+export * from "./components/Icon";
+export {
+  DsLocaleProvider,
+  useDsMessages,
+  useDsLocale,
+  type DsLocaleProviderProps,
+} from "./i18n/DsLocaleProvider";
+export {
+  tr as dsMessagesTr,
+  en as dsMessagesEn,
+  dsMessages,
+  mergeMessages,
+  type DsMessages,
+  type DsMessagesOverride,
+  type DsLocale,
+} from "./i18n/messages";

@@ -9,15 +9,22 @@ import * as React from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 
 export type PasswordInputProps = Omit<
   React.ComponentProps<typeof Input>,
   "type"
->;
+> & {
+  /** Göz butonunun "göster" durumundaki erişilebilir adı (sözlüğü ezer). */
+  showLabel?: string;
+  /** Göz butonunun "gizle" durumundaki erişilebilir adı (sözlüğü ezer). */
+  hideLabel?: string;
+};
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, disabled, ...props }, ref) => {
+  ({ className, disabled, showLabel, hideLabel, ...props }, ref) => {
+    const m = useDsMessages();
     const [visible, setVisible] = React.useState(false);
 
     return (
@@ -33,7 +40,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           type="button"
           onClick={() => setVisible((v) => !v)}
           disabled={disabled}
-          aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"}
+          aria-label={visible ? (hideLabel ?? m.passwordInput.hide) : (showLabel ?? m.passwordInput.show)}
           aria-pressed={visible}
           className="absolute end-1 top-1/2 inline-flex h-7 w-7 touch-hitbox -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-all duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         >

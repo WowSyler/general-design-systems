@@ -9,6 +9,7 @@ import * as React from "react";
 import { ImageOff, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 export interface CartLineItemProps
@@ -45,6 +46,7 @@ export const CartLineItem = React.forwardRef<HTMLDivElement, CartLineItemProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
     return (
       <div
         ref={ref}
@@ -82,7 +84,7 @@ export const CartLineItem = React.forwardRef<HTMLDivElement, CartLineItemProps>(
             variant="ghost"
             size="icon"
             className="shrink-0 text-muted-foreground hover:text-destructive"
-            aria-label="Ürünü kaldır"
+            aria-label={m.cartLineItem.remove}
             onClick={onRemove}
           >
             <Trash2 aria-hidden="true" />

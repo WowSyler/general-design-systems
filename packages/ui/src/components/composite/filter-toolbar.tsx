@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,14 +64,14 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
     {
       searchValue,
       onSearchChange,
-      searchPlaceholder = "Ara...",
+      searchPlaceholder: searchPlaceholderProp,
       onFilterClick,
-      filterLabel = "Filtrele",
+      filterLabel: filterLabelProp,
       activeFilterCount = 0,
       sortOptions,
       sortValue,
       onSortChange,
-      sortLabel = "Sırala",
+      sortLabel: sortLabelProp,
       view,
       onViewChange,
       className,
@@ -78,6 +79,10 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const searchPlaceholder = searchPlaceholderProp === undefined ? m.searchBar.placeholder : searchPlaceholderProp;
+    const filterLabel = filterLabelProp === undefined ? m.filterToolbar.filter : filterLabelProp;
+    const sortLabel = sortLabelProp === undefined ? m.filterToolbar.sort : sortLabelProp;
     const [internalSearch, setInternalSearch] = React.useState(searchValue ?? "");
     const currentSearch = searchValue ?? internalSearch;
 
@@ -104,7 +109,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
       <div
         ref={ref}
         role="toolbar"
-        aria-label="Liste araçları"
+        aria-label={m.filterToolbar.toolbar}
         aria-orientation="horizontal"
         className={cn(
           "flex flex-col gap-3 sm:flex-row sm:items-center",
@@ -123,14 +128,14 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
             value={currentSearch}
             onChange={(event) => handleSearch(event.target.value)}
             placeholder={searchPlaceholder}
-            aria-label="Ara"
+            aria-label={m.filterToolbar.search}
             className={cn("ps-9", currentSearch && "pe-9")}
           />
           {currentSearch ? (
             <button
               type="button"
               onClick={() => handleSearch("")}
-              aria-label="Aramayı temizle"
+              aria-label={m.filterToolbar.clearSearch}
               className="absolute end-1 top-1/2 flex size-8 touch-hitbox -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-3.5" aria-hidden="true" />
@@ -205,12 +210,12 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
           {showView ? (
             <div
               role="group"
-              aria-label="Görünüm değiştir"
+              aria-label={m.filterToolbar.view}
               className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted p-1"
             >
               <button
                 type="button"
-                aria-label="Grid görünüm"
+                aria-label={m.filterToolbar.grid}
                 aria-pressed={view === "grid"}
                 onClick={() => onViewChange?.("grid")}
                 className={viewButtonClasses(view === "grid")}
@@ -219,7 +224,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
               </button>
               <button
                 type="button"
-                aria-label="Liste görünüm"
+                aria-label={m.filterToolbar.list}
                 aria-pressed={view === "list"}
                 onClick={() => onViewChange?.("list")}
                 className={viewButtonClasses(view === "list")}

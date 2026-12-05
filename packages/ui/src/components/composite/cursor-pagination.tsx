@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface CursorPaginationProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -57,7 +58,7 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
       pageSize,
       pageSizeOptions = [10, 25, 50, 100],
       onPageSizeChange,
-      pageSizeLabel = "Sayfa boyutu",
+      pageSizeLabel: pageSizeLabelProp,
       iconOnly = false,
       loading = false,
       className,
@@ -65,6 +66,8 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const pageSizeLabel = pageSizeLabelProp === undefined ? m.cursorPagination.pageSize : pageSizeLabelProp;
     const prevDisabled = loading || !hasPrevious;
     const nextDisabled = loading || !hasNext;
     const showPageSize = pageSize != null;
@@ -73,7 +76,7 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
     return (
       <nav
         ref={ref}
-        aria-label="İmleç tabanlı sayfalama"
+        aria-label={m.cursorPagination.nav}
         className={cn(
           "flex flex-wrap items-center justify-between gap-3",
           className
@@ -123,10 +126,10 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
             size={iconOnly ? "icon" : "sm"}
             onClick={onPrevious}
             disabled={prevDisabled}
-            aria-label="Önceki sayfa"
+            aria-label={m.cursorPagination.previousLabel}
           >
             <ChevronLeft className="rtl:-scale-x-100" aria-hidden="true" />
-            {iconOnly ? null : <span>Önceki</span>}
+            {iconOnly ? null : <span>{m.cursorPagination.previous}</span>}
           </Button>
 
           {pageLabel != null ? (
@@ -144,9 +147,9 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
             size={iconOnly ? "icon" : "sm"}
             onClick={onNext}
             disabled={nextDisabled}
-            aria-label="Sonraki sayfa"
+            aria-label={m.cursorPagination.nextLabel}
           >
-            {iconOnly ? null : <span>Sonraki</span>}
+            {iconOnly ? null : <span>{m.cursorPagination.next}</span>}
             <ChevronRight className="rtl:-scale-x-100" aria-hidden="true" />
           </Button>
         </div>

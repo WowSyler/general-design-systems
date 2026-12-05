@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface ListingPhotoUploaderItem {
   /** Kararli benzersiz kimlik. */
@@ -73,15 +74,18 @@ const ListingPhotoUploader = React.forwardRef<
       accept = "image/*",
       maxFiles = 8,
       disabled = false,
-      label = "Fotoğrafları buraya bırakın",
+      label: labelProp,
       hint = "İlk fotoğraf kapak olarak kullanılır",
-      coverLabel = "Kapak",
+      coverLabel: coverLabelProp,
       onFilesChange,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp === undefined ? m.listingPhotoUploader.label : labelProp;
+    const coverLabel = coverLabelProp === undefined ? m.listingPhotoUploader.cover : coverLabelProp;
     const [photos, setPhotos] = React.useState<InternalPhoto[]>([]);
     const [dragIndex, setDragIndex] = React.useState<number | null>(null);
     const [overIndex, setOverIndex] = React.useState<number | null>(null);
@@ -167,7 +171,7 @@ const ListingPhotoUploader = React.forwardRef<
           accept={accept}
           multiple
           disabled={disabled}
-          aria-label="Dosya seç"
+          aria-label={m.listingPhotoUploader.choose}
           tabIndex={-1}
           className="sr-only"
           onChange={(event) => {
@@ -283,7 +287,7 @@ const ListingPhotoUploader = React.forwardRef<
                       type="button"
                       onClick={() => removeAt(index)}
                       className="absolute end-1.5 top-1.5 inline-flex size-6 items-center justify-center rounded-md bg-background/80 text-foreground opacity-0 shadow-sm backdrop-blur transition-all duration-200 hover:bg-destructive hover:text-destructive-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
-                      aria-label={`${index + 1}. fotoğrafı sil`}
+                      aria-label={m.listingPhotoUploader.remove(index + 1)}
                     >
                       <X className="size-3.5" />
                     </button>
@@ -297,7 +301,7 @@ const ListingPhotoUploader = React.forwardRef<
                         onClick={() => move(index, index - 1)}
                         disabled={index === 0}
                         className="inline-flex size-6 items-center justify-center rounded-md bg-background/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label={`${index + 1}. fotoğrafı geri al`}
+                        aria-label={m.listingPhotoUploader.restore(index + 1)}
                       >
                         <ChevronLeft className="size-3.5 rtl:-scale-x-100" />
                       </button>
@@ -306,7 +310,7 @@ const ListingPhotoUploader = React.forwardRef<
                         onClick={() => move(index, index + 1)}
                         disabled={index === photos.length - 1}
                         className="inline-flex size-6 items-center justify-center rounded-md bg-background/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label={`${index + 1}. fotoğrafı öne al`}
+                        aria-label={m.listingPhotoUploader.makeCover(index + 1)}
                       >
                         <ChevronRight className="size-3.5 rtl:-scale-x-100" />
                       </button>
@@ -329,7 +333,7 @@ const ListingPhotoUploader = React.forwardRef<
                     ? "cursor-not-allowed opacity-60"
                     : "hover:border-ring hover:bg-accent/40 hover:text-foreground"
                 )}
-                aria-label="Fotoğraf ekle"
+                aria-label={m.listingPhotoUploader.add}
               >
                 <ImagePlus className="size-6 transition-transform duration-200 group-hover:-translate-y-0.5" />
                 <span className="text-xs font-medium">Ekle</span>

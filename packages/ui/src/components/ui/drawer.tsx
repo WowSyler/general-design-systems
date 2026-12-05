@@ -20,6 +20,7 @@ import { X } from "lucide-react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
 import { cn } from "@/lib/utils"
+import { useDsMessages } from "@/lib/i18n"
 import { useControllableState } from "@/hooks/use-controllable-state"
 
 export type DrawerSnapPoint = number | string
@@ -197,11 +198,13 @@ const DrawerContent = React.forwardRef<
       children,
       variant = "default",
       surface = "background",
-      handleLabel = "Paneli sürükleyerek boyutlandır",
+      handleLabel,
       ...props
     },
     ref
-  ) => (
+  ) => {
+    const m = useDsMessages()
+    return (
     <DrawerPortal>
       <DrawerOverlay />
       <DrawerPrimitive.Content
@@ -219,7 +222,7 @@ const DrawerContent = React.forwardRef<
       >
         <DrawerVariantContext.Provider value={variant}>
           {variant === "sheet" ? (
-            <SheetHandle label={handleLabel} />
+            <SheetHandle label={handleLabel ?? m.drawer.handle} />
           ) : (
             <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
           )}
@@ -227,7 +230,8 @@ const DrawerContent = React.forwardRef<
         </DrawerVariantContext.Provider>
       </DrawerPrimitive.Content>
     </DrawerPortal>
-  )
+    )
+  }
 )
 DrawerContent.displayName = "DrawerContent"
 
@@ -242,9 +246,11 @@ const DrawerHeader = ({
   className,
   children,
   showCloseButton = true,
-  closeLabel = "Kapat",
+  closeLabel: closeLabelProp,
   ...props
 }: DrawerHeaderProps) => {
+  const m = useDsMessages()
+  const closeLabel = closeLabelProp ?? m.drawer.close
   const variant = React.useContext(DrawerVariantContext)
   const ctx = React.useContext(DrawerContext)
   if (variant === "sheet") {

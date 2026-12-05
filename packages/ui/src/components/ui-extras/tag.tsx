@@ -9,6 +9,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 type TagVariant = "default" | "primary" | "outline";
 
@@ -20,6 +21,8 @@ export interface TagProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** Solda gosterilecek opsiyonel ikon. */
   icon?: React.ReactNode;
   variant?: TagVariant;
+  /** Kaldır butonunun erişilebilir adı (sözlüğü ezer). */
+  removeLabel?: string;
 }
 
 const variantClasses: Record<TagVariant, string> = {
@@ -29,7 +32,9 @@ const variantClasses: Record<TagVariant, string> = {
 };
 
 const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
-  ({ label, onRemove, icon, variant = "default", className, ...props }, ref) => (
+  ({ label, onRemove, icon, variant = "default", removeLabel, className, ...props }, ref) => {
+    const m = useDsMessages();
+    return (
     <span
       ref={ref}
       className={cn(
@@ -45,14 +50,15 @@ const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
         <button
           type="button"
           onClick={onRemove}
-          aria-label="Kaldır"
+          aria-label={removeLabel ?? m.tag.remove}
           className="-me-1 ms-0.5 inline-flex h-4 w-4 touch-hitbox items-center justify-center rounded-full transition-all duration-200 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="h-3 w-3" aria-hidden="true" />
         </button>
       ) : null}
     </span>
-  )
+    );
+  }
 );
 Tag.displayName = "Tag";
 

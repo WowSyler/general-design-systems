@@ -1,7 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import {
   Button,
@@ -12,12 +11,6 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
   Input,
   InputOTP,
   InputOTPGroup,
@@ -34,6 +27,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "../src";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, useForm } from "../src/entries/form";
 
 describe("Button", () => {
   it("tıklamayı iletir; disabled iken iletmez", async () => {

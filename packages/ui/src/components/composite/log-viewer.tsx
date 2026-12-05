@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -175,6 +176,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const [query, setQuery] = React.useState("");
     const [visibleLevels, setVisibleLevels] = React.useState<Set<LogViewerLevel>>(
       () => new Set(defaultLevels ?? LEVEL_ORDER)
@@ -311,7 +313,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
             size="sm"
             onClick={handleCopy}
             className="shrink-0"
-            aria-label="Görünür satırları kopyala"
+            aria-label={m.logViewer.copyVisible}
           >
             {copied ? (
               <Check className="text-success" aria-hidden="true" />
@@ -336,14 +338,14 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={searchPlaceholder}
-              aria-label="Günlükte ara"
+              aria-label={m.logViewer.search}
               className={cn("h-8 ps-8 text-xs", query && "pe-8")}
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Aramayı temizle"
+                aria-label={m.logViewer.clearSearch}
                 className="absolute end-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-3.5" aria-hidden="true" />
@@ -354,7 +356,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
           {presentLevels.length > 0 ? (
             <div
               role="group"
-              aria-label="Seviye filtresi"
+              aria-label={m.logViewer.levelFilter}
               className="flex flex-wrap items-center gap-1"
             >
               {presentLevels.map((level) => {
@@ -421,7 +423,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
           ) : (
             <div
               role="log"
-              aria-label={title ? `Günlük: ${title}` : "Günlük kayıtları"}
+              aria-label={title ? m.logViewer.titled(title) : m.logViewer.logs}
               aria-live={live ? "polite" : "off"}
               className={cn(
                 "py-1.5 font-mono text-xs",

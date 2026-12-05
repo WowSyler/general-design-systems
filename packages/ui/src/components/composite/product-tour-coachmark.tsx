@@ -139,7 +139,7 @@ export const ProductTourCoachmark = React.forwardRef<
     const titleId = `${baseId}-title`;
     const descId = `${baseId}-desc`;
 
-    const open = openProp ?? openState;
+    const open = openProp === undefined ? openState : openProp;
     const total = steps.length;
     const currentStep = clamp(stepProp ?? stepState, 0, Math.max(0, total - 1));
     const activeStep = steps[currentStep];

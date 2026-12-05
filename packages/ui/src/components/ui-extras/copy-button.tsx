@@ -14,6 +14,7 @@ import * as React from "react";
 import { Check, Copy } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 /** Degeri panoya yazar; clipboard API yoksa gizli textarea yedegine duser. */
@@ -121,7 +122,7 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     {
       value,
       label,
-      copiedLabel = "Kopyalandı",
+      copiedLabel: copiedLabelProp,
       timeout = 2000,
       onCopy,
       variant = "outline",
@@ -134,6 +135,8 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const copiedLabel = copiedLabelProp === undefined ? m.copyButton.copied : copiedLabelProp;
     const { copied, copy } = useCopyState(timeout);
     const isIconOnly = !label;
     const resolvedSize = size ?? (isIconOnly ? "icon" : "md");
@@ -154,7 +157,7 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
         disabled={disabled}
         onClick={handleClick}
         data-copied={copied ? "" : undefined}
-        aria-label={isIconOnly ? ariaLabel ?? "Kopyala" : ariaLabel}
+        aria-label={isIconOnly ? ariaLabel ?? m.copyButton.copy : ariaLabel}
         className={className}
         {...props}
       >
@@ -195,7 +198,7 @@ const CopyField = React.forwardRef<HTMLDivElement, CopyFieldProps>(
     {
       value,
       label,
-      copiedLabel = "Kopyalandı",
+      copiedLabel: copiedLabelProp,
       timeout = 2000,
       onCopy,
       truncate = true,
@@ -205,6 +208,8 @@ const CopyField = React.forwardRef<HTMLDivElement, CopyFieldProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const copiedLabel = copiedLabelProp === undefined ? m.copyButton.copied : copiedLabelProp;
     return (
       <div
         ref={ref}
@@ -232,7 +237,7 @@ const CopyField = React.forwardRef<HTMLDivElement, CopyFieldProps>(
           disabled={disabled}
           variant="ghost"
           className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
-          aria-label={label ? `${label} değerini kopyala` : "Kopyala"}
+          aria-label={label ? m.copyButton.copyValue(label) : m.copyButton.copy}
         />
       </div>
     );

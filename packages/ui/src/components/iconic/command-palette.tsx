@@ -11,6 +11,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import {
   Command,
   CommandEmpty,
@@ -45,13 +46,16 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
   (
     {
       groups,
-      placeholder = "Komut ara veya yaz...",
-      emptyMessage = "Sonuç bulunamadı.",
+      placeholder: placeholderProp,
+      emptyMessage: emptyMessageProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp === undefined ? m.commandPalette.placeholder : placeholderProp;
+    const emptyMessage = emptyMessageProp === undefined ? m.commandPalette.empty : emptyMessageProp;
     return (
       <div
         ref={ref}

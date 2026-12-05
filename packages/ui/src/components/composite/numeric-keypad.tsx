@@ -150,7 +150,7 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
     ref
   ) => {
     const [internalValue, setInternalValue] = React.useState(defaultValue);
-    const value = valueProp ?? internalValue;
+    const value = valueProp === undefined ? internalValue : valueProp;
 
     const reactId = React.useId();
     const displayId = `${reactId}-display`;

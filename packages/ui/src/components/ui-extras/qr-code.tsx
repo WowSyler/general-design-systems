@@ -15,6 +15,7 @@ import { Download, Share2 } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 const qrCodeVariants = cva(
@@ -160,6 +161,7 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const resolvedTone: QrCodeTone = tone ?? "card";
     const quiet = 3;
 
@@ -203,7 +205,7 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
         >
           <svg
             role="img"
-            aria-label={ariaLabel ?? "QR kod"}
+            aria-label={ariaLabel ?? m.qrCode.label}
             width="100%"
             height="100%"
             viewBox={`0 0 ${total} ${total}`}

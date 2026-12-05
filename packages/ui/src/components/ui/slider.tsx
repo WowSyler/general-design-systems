@@ -4,6 +4,7 @@ import * as React from "react"
 import * as SliderPrimitive from "@radix-ui/react-slider"
 
 import { cn } from "@/lib/utils"
+import { useDsMessages } from "@/lib/i18n"
 
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
@@ -13,6 +14,7 @@ const Slider = React.forwardRef<
   }
 >(({ className, thumbLabels, "aria-label": ariaLabel, ...props }, ref) => {
   // Değer dizisi kadar tutamaç: [min, max] aralık seçiciler de çalışır
+  const m = useDsMessages()
   const count = (props.value ?? props.defaultValue ?? [props.min ?? 0]).length
   return (
     <SliderPrimitive.Root
@@ -29,7 +31,7 @@ const Slider = React.forwardRef<
       {Array.from({ length: Math.max(1, count) }, (_, i) => (
         <SliderPrimitive.Thumb
           key={i}
-          aria-label={thumbLabels?.[i] ?? ariaLabel ?? (props["aria-labelledby"] ? undefined : "Değer")}
+          aria-label={thumbLabels?.[i] ?? ariaLabel ?? (props["aria-labelledby"] ? undefined : m.slider.value)}
           className="touch-hitbox block h-4 w-4 rounded-full border border-primary/50 bg-background shadow-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         />
       ))}

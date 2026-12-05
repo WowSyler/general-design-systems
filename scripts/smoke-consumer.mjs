@@ -12,6 +12,10 @@
  *         barrel'ının import'u (modül seviyesindeki RSC hataları: client referansına
  *         "nokta ile erişim", server'da createContext…), server'da `cn()`/`buttonVariants()`
  *         çağrısı, client bileşenleri ve `"use client"` sınırları; `next build`.
+ *      Ayrıca: alt girişler (`/charts`, `/form`…) ve `styles.layered.css` (`@layer ds`, Tailwind v4 /
+ *      Tailwind'siz dağıtım) tarball'da doğrulanır; Vite tüketicisi `/charts` + `/form` import eder (tip +
+ *      build), Next tüketicisi alan girişlerini server'da değerlendirir ve katmanlı CSS'i import eder.
+ *      Next tüketicisi react-hook-form/zod KURMAZ: kök barrel'ın isteğe bağlı peer'lar olmadan çalıştığını kanıtlar.
  *      c) React Native (Expo tarzı tsconfig) — `tsc --noEmit` ile ui-native tipleri,
  *         hem `types` hem `react-native` export koşuluyla.
  *
@@ -81,6 +85,22 @@ for (const key of ["tokens", "ui", ...(wantNative ? ["native"] : [])]) {
     String(v).startsWith("workspace:"),
   );
   if (leaked.length) throw new Error(`workspace: protokolü tarball'da kaldı: ${JSON.stringify(leaked)}`);
+  if (key === "ui") {
+    // Alt girişler (Faz 4) + @layer ds sarmalı CSS: exports'taki her hedef tarball'da olmalı
+    const files = new Set(listing.map((f) => f.replace(/^package\//, "")));
+    const targets = Object.values(packed.exports).flatMap((v) => (typeof v === "string" ? [v] : Object.values(v)));
+    const missing = [...new Set(targets)].map((t) => t.replace(/^\.\//, "")).filter((t) => !files.has(t));
+    if (missing.length) throw new Error(`ui exports hedefleri tarball'da yok:\n  ${missing.join("\n  ")}`);
+    if (!packed.exports["./charts"] || !packed.exports["./form"]) throw new Error("ui alt girişleri (./charts, ./form) exports'ta yok");
+    const layered = execSync(`tar -xzOf "${tgz[key]}" package/dist/styles.layered.css`).toString();
+    if (!/^\/\*[^]*?\*\/\s*@layer theme, base, ds, components, utilities;\s*@layer ds \{/.test(layered)) {
+      throw new Error("styles.layered.css @layer ds sarmalı ile başlamıyor");
+    }
+    for (const dep of ["react-hook-form", "@hookform/resolvers", "zod", "next-themes"]) {
+      if (packed.dependencies?.[dep]) throw new Error(`${dep} hâlâ dependency (isteğe bağlı peer olmalı)`);
+    }
+    console.log(`  ✓ ui: ${Object.keys(packed.exports).length} export hedefi tarball'da; styles.layered.css @layer ds`);
+  }
 }
 
 const T = PKGS.tokens.name;
@@ -122,7 +142,15 @@ if (only.includes("vite")) {
     private: true,
     type: "module",
     scripts: { typecheck: "tsc --noEmit", build: "vite build" },
-    dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", ...localDeps(["tokens", "ui"]) },
+    dependencies: {
+      react: "^19.0.0",
+      "react-dom": "^19.0.0",
+      // /form girişinin isteğe bağlı peer'ları (kök barrel bunlar olmadan da çalışır — Next tüketicisi)
+      "react-hook-form": "^7.55.0",
+      "@hookform/resolvers": "^5.0.0",
+      zod: "^4.0.0",
+      ...localDeps(["tokens", "ui"]),
+    },
     devDependencies: {
       "@types/react": "^19.0.0",
       "@types/react-dom": "^19.0.0",
@@ -182,7 +210,25 @@ import {
   DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger, Stat, cn,
   useBreakpoint, useDsTheme, type ButtonProps,
 } from "${U}";
+import { LineChart } from "${U}/charts";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, useForm, zodResolver } from "${U}/form";
+import { z } from "zod";
 import "./index.css";
+
+const schema = z.object({ email: z.string().email() });
+
+function SignupForm() {
+  const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { email: "" } });
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(() => {})}>
+        <FormField control={form.control} name="email" render={({ field }) => (
+          <FormItem><FormLabel>E-posta</FormLabel><FormControl><input {...field} /></FormControl><FormMessage /></FormItem>
+        )} />
+      </form>
+    </Form>
+  );
+}
 
 const primary: ButtonProps["variant"] = "default";
 
@@ -200,6 +246,8 @@ function Demo() {
         <Stat label="Gelir" value="₺12.400" />
         <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsContent value="a">A</TabsContent></Tabs>
         <Dialog><DialogTrigger asChild><Button>Aç</Button></DialogTrigger><DialogContent><DialogTitle>Merhaba</DialogTitle></DialogContent></Dialog>
+        <LineChart series={[{ label: "Gelir", data: [1, 3, 2] }]} />
+        <SignupForm />
       </CardContent>
     </Card>
   );
@@ -315,11 +363,23 @@ export default function Page() {
     join(app, "app/tum-exportlar/page.tsx"),
     `// SERVER component — paketin TÜM modülleri server'da değerlendirilir:
 // modül seviyesinde client referansına erişim / createContext gibi RSC hataları burada patlar.
+// react-hook-form/zod KURULU DEĞİL: kök barrel ve alan girişleri isteğe bağlı peer'lar olmadan yüklenmeli.
 import * as DS from "${U}";
+import * as Charts from "${U}/charts";
+import * as Commerce from "${U}/commerce";
+import * as Devtools from "${U}/devtools";
+import * as Finance from "${U}/finance";
+import * as Iconic from "${U}/iconic";
+import * as Marketing from "${U}/marketing";
+import * as Wellness from "${U}/wellness";
+import "${U}/styles.layered.css";
+
+const domains = { Charts, Commerce, Devtools, Finance, Iconic, Marketing, Wellness };
 
 export default function AllExports() {
   const names = Object.keys(DS).sort();
-  return <p>{names.length} export: {names.slice(0, 5).join(", ")}</p>;
+  const sub = Object.values(domains).reduce((n, m) => n + Object.keys(m).length, 0);
+  return <p>{names.length} export: {names.slice(0, 5).join(", ")} · {sub} alt giriş export</p>;
 }
 `,
   );
@@ -352,6 +412,8 @@ export function Counter() {
   const all = readFileSync(join(app, ".next/server/app/tum-exportlar.html"), "utf8");
   const count = Number(/(\d+)(?:<!-- -->)? export/.exec(all)?.[1] ?? 0);
   if (count < 100) throw new Error(`/tum-exportlar beklenenden az export gösterdi: ${count}`);
+  const sub = Number(/(\d+)(?:<!-- -->)? alt giriş export/.exec(all)?.[1] ?? 0);
+  if (sub < 50) throw new Error(`/tum-exportlar alt giriş export sayısı beklenenden az: ${sub}`);
   console.log(`  ✓ Prerender HTML bileşenleri içeriyor; server'da ${count} export değerlendirildi`);
 }
 

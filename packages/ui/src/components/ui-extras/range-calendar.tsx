@@ -13,6 +13,7 @@ import { CalendarRange } from "lucide-react";
 import type { DateRange, Matcher } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 
@@ -63,6 +64,7 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const from = value?.from;
     const to = value?.to;
     const dayCount = from && to ? differenceInCalendarDays(to, from) + 1 : 0;
@@ -72,14 +74,14 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
         ? `${format(from, formatString, { locale })} — ${format(to, formatString, {
             locale,
           })}`
-        : `${format(from, formatString, { locale })} · bitiş tarihini seçin`
-      : "Tarih aralığı seçilmedi";
+        : `${format(from, formatString, { locale })} · ${m.rangeCalendar.pickEnd}`
+      : m.rangeCalendar.noRange;
 
     return (
       <div
         ref={ref}
         role="group"
-        aria-label="Tarih aralığı takvimi"
+        aria-label={m.rangeCalendar.label}
         className={cn(
           "inline-flex flex-col rounded-lg border border-border bg-card text-card-foreground shadow-sm",
           className

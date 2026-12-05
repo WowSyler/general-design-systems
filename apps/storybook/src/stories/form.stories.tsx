@@ -1,9 +1,8 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { Button, Checkbox, Input } from "@wowsyler/ds-ui";
 import {
-  Button,
-  Checkbox,
   Form,
   FormControl,
   FormDescription,
@@ -11,13 +10,12 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  Input,
   useForm,
-} from "@wowsyler/ds-ui";
+} from "@wowsyler/ds-ui/form";
 
 /**
  * Form — react-hook-form entegrasyonu (zod şeması için `zodResolver` da
- * @wowsyler/ds-ui'den dışa aktarılır). `FormField` her alanı
+ * @wowsyler/ds-ui/form'dan dışa aktarılır). `FormField` her alanı
  * `FormItem/FormLabel/FormControl/FormMessage` ile bağlar: etiket–kontrol
  * ilişkisi, `aria-invalid`, `aria-describedby` ve hata mesajı otomatik kurulur.
  */
