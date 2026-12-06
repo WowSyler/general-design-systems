@@ -20,7 +20,7 @@ export const TetikVeTakvim: Story = {
         <Card style={{ paddingHorizontal: 8 }}>
           <Calendar
             value={d}
-            onChange={setD}
+            onValueChange={setD}
             today={TODAY}
             minDate={new Date(2026, 8, 10)}
             isDateDisabled={(x) => x.getDay() === 0}
@@ -35,6 +35,6 @@ export const Calendar_: Story = {
   name: "Calendar (Pazar kapalı)",
   render: () => {
     const [d, setD] = React.useState<Date | null>(TODAY);
-    return <Calendar value={d} onChange={setD} today={TODAY} isDateDisabled={(x) => x.getDay() === 0} />;
+    return <Calendar value={d} onValueChange={setD} today={TODAY} isDateDisabled={(x) => x.getDay() === 0} />;
   },
 };

@@ -31,7 +31,7 @@ function level(score: number): { label: string; tone: "success" | "warning" | "d
   return { label: "Dikkat", tone: "destructive" };
 }
 
-export function SkinMetricCard({ label, score, delta, levelLabel, icon, hint, style }: SkinMetricCardProps): React.JSX.Element {
+function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style }: SkinMetricCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const lv = level(clamped);
@@ -78,3 +78,6 @@ export function SkinMetricCard({ label, score, delta, levelLabel, icon, hint, st
     </Card>
   );
 }
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const SkinMetricCard = React.memo(SkinMetricCardImpl);

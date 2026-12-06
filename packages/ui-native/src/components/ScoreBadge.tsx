@@ -21,7 +21,7 @@ export interface ScoreBadgeProps extends ViewProps {
   max?: number;
 }
 
-export function ScoreBadge({
+function ScoreBadgeImpl({
   value,
   max = 10,
   style,
@@ -78,3 +78,6 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
 });
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const ScoreBadge = React.memo(ScoreBadgeImpl);

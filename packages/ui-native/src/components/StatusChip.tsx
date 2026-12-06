@@ -43,7 +43,7 @@ export function statusColor(theme: NativeTheme, tone: StatusTone): string {
   }
 }
 
-export function StatusChip({ label, tone = "neutral", pulse = false, size = "md", style }: StatusChipProps): React.JSX.Element {
+function StatusChipImpl({ label, tone = "neutral", pulse = false, size = "md", style }: StatusChipProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const reducedMotion = useReducedMotion();
   const color = statusColor(theme, tone);
@@ -91,3 +91,6 @@ export function StatusChip({ label, tone = "neutral", pulse = false, size = "md"
     </View>
   );
 }
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const StatusChip = React.memo(StatusChipImpl);

@@ -50,7 +50,7 @@ function trendColor(theme: NativeTheme, trend: StatTrend): string {
   }
 }
 
-export function StatCard({
+function StatCardImpl({
   label,
   value,
   delta,
@@ -127,3 +127,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
 });
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const StatCard = React.memo(StatCardImpl);

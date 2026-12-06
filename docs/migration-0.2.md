@@ -746,3 +746,287 @@ Tamamen eklemeli; mevcut bileşenlerin görünümü ve API'si değişmedi. Sür�
 Yeni anahtar grupları — web (`tr` + `en`): `tagInput`, `savedFilterMenu`, `sortable`, `kanban`,
 `localizedField`; native: `tagInput`, `contextSwitcher`, `savedFilterMenu`. Duyuru metinleri parametreli
 fonksiyonlardır (ör. `m.sortable.moved(label, pos, total)`).
+
+## Faz 5e — Temel bileşenler (tipografi, form, layout)
+
+Hepsi eklemedir; mevcut bileşenlerin görünümü ve API'si değişmedi. Yeni alt giriş yok (kök barrel).
+
+### Web (`@wowsyler/ds-ui`) — 5e-1
+
+- **`Text`** — tipografi primitive'i. `variant` token metin stillerine (`scales.textStyles`) birebir:
+  `display` · `h1`–`h4` · `bodyLg` · `body` (varsayılan) · `bodySm` · `label` · `caption` · `overline` · `code`
+  (boyut, satır yüksekliği, ağırlık, harf aralığı, aile — `display`/`h1`–`h3` `font-display`).
+  `tone` (`neutral` · `muted` · `primary` · `success` · `warning` · `destructive` · `info`; verilmezse renk
+  kalıtılır), `weight` (`regular` · `medium` · `semibold` · `bold`), `align` (`start` · `center` · `end`,
+  mantıksal), `truncate`, `lineClamp` (1–6). Polimorfik: `as` (varsayılan `p`) ya da `asChild`.
+  Sınıf üreticisi `textStyles({...})` ve eşlemeler (`textVariantClasses`, `textToneClasses`) dışa aktarılır.
+- **`Heading`** — `level` 1–6 anlamsal öğeyi (`h1`…`h6`), `size` (bir `TextVariant`) görseli belirler; ikisi
+  bağımsızdır. `size` verilmezse düzeyden türetilir (1→`h1` … 4→`h4`, 5→`bodyLg`, 6→`label`, 5–6 yarı kalın).
+- **`Link`** — `text-link` token rengi, `focus-visible:ring-2` odak halkası. `underline`
+  (`always` · `hover` · `none`), `tone` (`link` · `neutral` · `muted`), `asChild` (router bağlantıları; ikon ve
+  sr-only metin çocuğun içine eklenir). `external` → `target="_blank"`, `rel` içine `noopener noreferrer`
+  (verilen `rel` korunur), dekoratif `external-link` ikonu (`hideExternalIcon`) ve sr-only
+  "(yeni sekmede açılır)" (`externalLabel` ya da `m.link.opensInNewTab`).
+- **`Fieldset` + `Legend`** — yerel `<fieldset>`: `disabled` alt kontrollere tarayıcıca yayılır (Input,
+  Textarea, düğmeler, Radix Checkbox/Switch/Radio); mevcut `disabled:` stilleri olduğu gibi çalışır.
+  `legend` prop'u ya da `<Legend>` çocuğu (her zaman ilk çocuğa taşınır; `variant="default" | "label"`),
+  `description`, `error` (ikisi `aria-describedby` ile bağlı; hata `aria-invalid` + `role="alert"`), `gap`
+  (`sm` · `md` · `lg`). `LabeledField` ile birlikte kullanılır. Form öğesi olmayan özel kontroller için
+  `useFieldset()` → `{ disabled }`.
+- **`Inline`** — sararak dizilen yatay küme ("cluster" deseni; ayrı `Cluster` adı yok). `Stack` ile aynı
+  ölçek ve adlar: `gap` (`none` · `xs` · `sm` · `md` · `lg` · `xl`, varsayılan `sm`), `rowGap`, `align`
+  (`Stack` değerleri + `baseline`, varsayılan `center`), `justify`, `wrap` (varsayılan `true`), `as`/`asChild`.
+  Box/Flex primitive'i eklenmedi: `Stack`/`HStack`/`VStack` mevcut.
+- **`Truncate`** — tek satır kırpma; `children` metindir. `position="end"` (CSS üç nokta) ya da `"middle"`
+  (dosya adı / hash: baş kırpılır, son `tailLength` karakter — varsayılan uzantı + 4, en az 6 — sabit kalır).
+  Tam metin `title`'da (`disableTitle`) ya da `tooltip` ile Tooltip'te (kendi `TooltipProvider`'ı vardır);
+  ekran okuyucu metni bir kez ve bütün okur. Saf yardımcılar: `splitMiddle(text, tail)`, `defaultTailLength`.
+- **`InlineEdit`** — görüntü kipinde düğme (tıklama / Enter / Boşluk → düzenle), düzenlemede Input ya da
+  `multiline` Textarea. Enter kaydeder (`multiline`'da Shift+Enter yeni satır), Escape iptal eder, blur kaydeder
+  (`saveOnBlur={false}` → blur iptal). Kaydet/iptal sonrası odak görüntü düğmesine döner.
+  `value` / `defaultValue` / `onValueChange`, `editing` / `defaultEditing` / `onEditingChange`,
+  `validate(next) → string | null` (hata → kipte kalır, `aria-invalid` + `aria-describedby`),
+  `onSave(next) → void | Promise` (beklerken alan salt okunur + `aria-busy` + "Kaydediliyor" durumu; ret →
+  hata, değer işlenmez), `showActions` (kaydet/iptal ikon düğmeleri), `label`, `placeholder`, `renderDisplay`,
+  `selectOnEdit`, `maxLength`, `disabled`.
+- **`PasswordStrength`** — `Meter` çubuğu (0–4) + kural listesi. `password` (salt okunur gösterge; giriş
+  `PasswordInput`'tadır — o bileşen zaten vardı, yenisi eklenmedi), `minLength` (varsayılan 8), `rules`
+  (`{ id, label?, test }`; yerleşik kimlikler `length` · `lowercase` · `uppercase` · `digit` · `symbol`
+  sözlükten etiket alır), `scorer(password, results) → 0–4`, `showChecklist`, `label`, `onStrengthChange`.
+  Seviyeler `veryWeak` · `weak` · `fair` · `good` · `strong` (ton: destructive → warning → success).
+  Seviye `role="status"` canlı bölgesinden duyurulur; her kural sr-only "karşılandı / karşılanmadı" taşır.
+  Saf yardımcılar: `scorePassword(pw, { rules, scorer })`, `createPasswordRules(minLength)`,
+  `defaultPasswordScorer` (karşılanan oran × 4; uzunluk kuralı karşılanmazsa en çok 1; 16+ karakter +1).
+  Büyük/küçük harf Unicode'dur (`\p{Lu}` / `\p{Ll}` — Ş, İ, Ç sayılır).
+
+### i18n
+
+Yeni anahtar grupları — web (`tr` + `en`): `link` (`opensInNewTab`), `inlineEdit`, `passwordStrength`
+(`levels.*`, `rules.length(n)` parametreli).
+
+## Faz 5e — Navigasyon ve sanal liste
+
+Yalnız ekleme; mevcut bileşenlerin görünümü ve davranışı değişmedi. Kök barrel'dan (`@wowsyler/ds-ui`) export edilir.
+
+### Yeni bağımlılıklar (web)
+
+`@radix-ui/react-navigation-menu`, `@radix-ui/react-menubar`, `@radix-ui/react-toolbar` (mevcut Radix ailesi;
+`dependencies`). Sanal liste bağımlılıksızdır — `@tanstack/react-virtual` eklenmedi.
+
+### Bileşenler
+
+- **`NavigationMenu`** (shadcn deseni) — `NavigationMenuList` · `Item` · `Trigger` · `Content` · `Link` ·
+  `Indicator` · `Viewport` + `navigationMenuTriggerStyle()`. Paneller ortak viewport'ta açılır
+  (`viewport={false}` ile kapatılır); kök `z-dropdown`, gösterge `z-raised`, panel boyut animasyonu
+  `motion-safe:`. Yönler mantıksal (`start-0`). **Mobil:** yatay menüyü `md` altında gizleyip `Sheet` /
+  `ResponsiveMenu` / `AdaptiveNavigation` ile hamburger menü gösterin (story: *NavigationMenu › Mobil yedek*).
+- **`Menubar`** (shadcn deseni) — `MenubarMenu` · `Trigger` · `Content` · `Item` · `CheckboxItem` ·
+  `RadioGroup`/`RadioItem` · `Sub`/`SubTrigger`/`SubContent` · `Label` · `Separator` · `Shortcut` · `Group` ·
+  `Portal`. Öğe sınıfları `DropdownMenu` ile birebir (`z-popover`, `pointer-coarse:min-h-11`, `ps-8`); alt menü
+  oku RTL'de döner; kök `gap-1` (shadcn'deki `space-x-1` RTL'de bozulduğu için).
+- **`Toolbar`** — `ToolbarButton` (`buttonVariants`, varsayılan `ghost`) · `ToolbarLink` · `ToolbarToggleGroup`
+  (`type="single" | "multiple"`) · `ToolbarToggleItem` (`toggleVariants`) · `ToolbarSeparator`. Roving tabindex
+  (tek Tab durağı), ok tuşları odağı taşır ama **etkinleştirmez** (radyo grubundan farkı), Home/End, döngüsel.
+  `orientation`, `size` (`sm` varsayılan · `md` · `lg`). Yön: `dir` prop → `DirectionProvider` → hesaplanmış
+  `direction` (RTL'de ←/→ ters). Çoklu toggle grubu iç içe `toolbar` yerine `role="group"` alır. `aria-label` verin.
+  `use-radio-group-navigation` seçim-odak birlikte çalıştığından kullanılmadı.
+- **`KeyboardShortcutsHelp`** — Dialog; `groups: { group, items: [{ keys: ["Mod","K"], label, description? }] }`,
+  `open`/`defaultOpen`/`onOpenChange`, `hotkey` (varsayılan `"?"`, `false` kapatır), `platform`
+  (`"mac" | "other"`; verilmezse `navigator`'dan, SSR'da `other`), `searchable`, `title`, `description`,
+  `searchPlaceholder`, `emptyMessage`. `Mod` macOS'ta ⌘, diğerlerinde Ctrl; sembol kapakları (⌘ ⇧ ⌥ ↵ ← …)
+  `aria-hidden` + sr-only adla okunur. Arama etiket/açıklama/grup/tuşlarda, Türkçe İ/ı ve aksan duyarsız.
+  Tuş kapakları mevcut `Kbd`/`KbdGroup` ile; tek başına `ShortcutKeys` (`keys`, `platform`) da export edilir.
+  Saf yardımcı: `filterShortcutGroups(groups, query)`, hook: `useHotkeyPlatform(override?)`.
+- **`useHotkey(hotkey, handler, options?)`** — tek kısayol hook'u (ayrı `useKeyboardShortcut` adı yok).
+  Söz dizimi `"?"`, `"Mod+K"`, `"Ctrl+Shift+P"`, dizi = herhangi biri. Eşleşme `event.key` ile (Türkçe Q'da `?`
+  doğru çalışır); harf dışı tek karakterde Shift yok sayılır, belirtilmeyen Ctrl/Meta/Alt basılıysa eşleşmez.
+  Varsayılan olarak input/textarea/select/contenteditable ve IME bileşiminde tetiklenmez
+  (`enableOnFormFields`). Seçenekler: `enabled`, `preventDefault` (varsayılan `true`), `event`, `platform`.
+  Yardımcılar: `matchesHotkey`, `isEditableTarget`, `detectHotkeyPlatform`.
+- **`VirtualList`** — bağımlılıksız pencereli liste (generic `<VirtualList<T>>`). `items`, `renderItem(item,
+  index, { active })`, `getKey`, `itemHeight` (sayı ya da `(index) => px`; verilmezse `estimateItemHeight`
+  (varsayılan 40) + ResizeObserver ölçümü), `overscan` (varsayılan 4), `height`, `gap`, `onRangeChange` (sonsuz
+  yükleme), `itemClassName`. `ref` → `{ scrollToIndex(i, { align: "start"|"center"|"end"|"auto", behavior }),
+  scrollToOffset(px), element }`. Erişilebilirlik: `role="list"` (varsayılan) / `"listbox"`, her öğede
+  `aria-setsize`/`aria-posinset`; kök odaklanabilir kaydırma alanı. `listbox` modunda ↑/↓/Home/End/PageUp/PageDown
+  etkin öğeyi taşır (`aria-activedescendant`; etkin öğe pencere dışında da DOM'da tutulur),
+  `activeIndex`/`defaultActiveIndex`/`onActiveIndexChange`, Enter/tıklama `onItemActivate`. Saf yardımcı:
+  `computeVirtualRange(offsets, scrollTop, viewportHeight, overscan)`.
+- **DataTable ile:** `DataTable` değişmedi ve satırları sanallaştırmaz. Binlerce satır için aynı sütun ızgarasını
+  başlık + `VirtualList` satırlarıyla kurun (story: *VirtualList › DataTable satırları*); sıralama/filtreyi veride
+  yapıp `items`'a verin.
+
+### i18n
+
+Yeni anahtar grubu — web (`tr` + `en`): `keyboardShortcuts` (`title`, `description`, `search`,
+`searchPlaceholder`, `empty`, `keyNames.*` — ⌘/⇧/⌥/ok tuşlarının ekran okuyucu adları).
+
+## Faz 5f — Native parity
+
+`@wowsyler/ds-ui-native` için web ile aynı adlı eksik bileşenler, tema köprüsü ve performans geçişi.
+Yeni bağımlılık yok: kaydırma/sürükleme `FlatList` + `Animated` + `PanResponder` ile yapılır
+(reanimated / gesture-handler / expo-* gerekmez). Mevcut bileşenlerin görünümü değişmedi.
+**Alias yok:** web adıyla farklı olan native bileşenler için ikinci bir export eklenmedi; eşleme
+aşağıdaki tabloda.
+
+### Kırıcı değişiklik — `Calendar`
+
+- `Calendar` artık `./components/Calendar`'da (kökten `import { Calendar }` aynı) ve sözleşme v2'ye
+  uyar: **`onChange` kaldırıldı → `onValueChange`**; `defaultValue` (kontrolsüz) eklendi.
+  `<Calendar value={d} onChange={setD} />` → `<Calendar value={d} onValueChange={setD} />`.
+- `mode="range"`: `value` / `defaultValue` / `onValueChange` `DateRange` (`{ start, end }`) taşır. İlk
+  dokunuş başlangıç, ikinci bitiş; bitiş başlangıçtan önceyse yeni başlangıç olur, tam aralıkta dokunuş
+  yeniden başlatır (saf yardımcı `nextRange`). Ara günler `primarySubtle` bantla, uçlar dolu daireyle;
+  ekran okuyucu "aralık başlangıcı / bitişi / aralıkta" der. Tek gün modunun görünümü aynıdır.
+- `locale` (BCP 47; varsayılan `DsLocaleProvider` dili): ay/gün adları tr/en için yerleşik listelerden,
+  diğer dillerde `Intl.DateTimeFormat`'ten (Hermes'te Intl yoksa İngilizce). `monthNames` / `weekdayNames`
+  hâlâ ezer. "bugün" ekleri sözlükten (`calendar.today`).
+- **Davranış değişikliği:** `DsLocaleProvider locale="en"` altında `Calendar` ve `DatePicker` tetik metni
+  artık İngilizce ay/gün adlarıyla gösterilir (önceden her zaman Türkçe). Varsayılan `tr`'de görünüm aynı.
+- `DatePicker` API'si değişmedi (`value` / `onChange`); içte `Calendar`'ı yeni API ile kullanır ve
+  `CalendarSharedProps` (min/max, `isDateDisabled`, `weekStartsOn`, `locale`…) prop'larını iletir.
+
+### Yeni bileşenler (native)
+
+- **`Carousel<T>`** — yatay sayfalı `FlatList` (`pagingEnabled`, sanallaştırılmış). `data`, `renderItem(item,
+  index)`, `keyExtractor`, `index` / `defaultIndex` / `onIndexChange`, `loop`, `autoplay` +
+  `autoplayInterval` (varsayılan 4000; "hareketi azalt" açıkken ve sürüklerken durur), `showDots`
+  (varsayılan açık), `showArrows`, `itemWidth` (verilmezse kapsayıcıdan ölçülür; başlangıç sayfasına ilk
+  ölçümde animasyonsuz gider). Bilinen kısıt: Android RTL'de yatay sayfa ofseti ayrıca ele alınmadı.
+  Erişilebilirlik: native'de
+  nokta satırı "adjustable" (increment/decrement, değer "2 / 5"), web önizlemede her nokta "n. konuma git".
+- **`OnboardingCarousel`** — web ile aynı ad/API: `slides: { icon?, media?, title, description }[]`,
+  `index` / `defaultIndex` / `onIndexChange`, `onSkip`, `onComplete`, `showSkip`, `skipLabel`, `nextLabel`,
+  `ctaLabel`. Altta "Atla" · "n / N" · "İleri" (son slaytta "Başla"). `Carousel` üzerine kurulu.
+- **`WeekCalendar`** (native) — yatay **hafta şeridi**: 7 gün (kısa ad + tarih), önceki/sonraki hafta okları,
+  yatay kaydırmayla hafta değişimi (RTL'de yön ters), `markedDates` / `isDateMarked` ile nokta. Seçili
+  gün (kontrollü `value` dahil) görünen haftanın dışına çıkarsa şerit o haftaya geçer.
+  `value` / `defaultValue` / `onValueChange`, `onWeekChange(weekStart)`, `minDate` / `maxDate` /
+  `isDateDisabled`, `weekStartsOn`, `locale`, `hideArrows`. ⚠️ Web `WeekCalendar` saat ızgaralı etkinlik
+  görünümüdür; adlar aynı, işlev farklı (tabloya bakın).
+- **`Steps`** — web ile aynı API: `steps: { label, description?, optional? }[]`, `current`,
+  `orientation` (`horizontal` | `vertical`), `variant` (`default` | `chips`), `optionalLabel`.
+  Liste "Adım n / N" adını, her adım durumunu ("tamamlandı" / "geçerli adım" / "sıradaki") okur.
+  Yardımcı: `getStepState(index, current)`.
+- **`Tag`** — web `Tag` adı + `label`, `onRemove`, `icon`, `removeLabel`; renk ekseni sözleşmeye uygun `tone`
+  (web'deki `variant` yerine), `size` (`sm` | `md`), native ek: `onPress` + `selected` (aç/kapa filtre).
+  ✕ dokunma kutusu 44pt, görsel çip küçük; `onPress` + `onRemove` birlikteyken aç/kapa ve kaldır kardeş
+  düğmelerdir (iç içe değil). Basit seçilebilir hap için mevcut `Chip` duruyor.
+- **`Tooltip`** — dokunma (`trigger="press"`, varsayılan) ya da basılı tutma (`"longPress"`) ile açılır;
+  çapa `measureInWindow` ile ölçülür, balon şeffaf Modal'da üstte/altta (sığmazsa çevrilir) ve ekran
+  kenarına sıkıştırılarak gösterilir. `duration` (varsayılan 3000 ms, `0` = kapanmaz), dışarı dokunma /
+  geri tuşu kapatır. `open` / `defaultOpen` / `onOpenChange`. İçerik çapanın `accessibilityHint`'idir
+  (ekran okuyucu balonu açmadan duyar) ve açılınca duyurulur. Çapa kendisi ≥44×44 düğmedir: çocuk olarak
+  etkileşimli öğe (`IconButton`, `Button`) vermeyin (iç içe düğme); ikon/metin + `accessibilityLabel` verin.
+- **SkeletonTemplates** — tek paylaşılan nabızla (senkron) atan hazır iskeletler; kapsayıcı tek "meşgul"
+  bölge, parçalar gizli: `SkeletonList` (web adı; `count`, `showAvatar`, `hideTrailing` — ListRow),
+  `SkeletonCard` (web adı; `lines`, `showMedia`, `hideFooter`), `SkeletonProfileHeader` (`stats`,
+  `centered`), `SkeletonTransactionList` (`count` — TransactionRow), `SkeletonThumbnailGrid` (`columns`,
+  `count`, `gap`, `aspectRatio`). Nabız `internal/skeletonPulse`'a taşındı (SkeletonBlock/Text aynı).
+
+### Genişletilen bileşenler (eklemeli)
+
+- **`QuantityStepper`** — genel amaçlı "Stepper" budur (ayrı `Stepper` export'u yok; web adı da
+  `QuantityStepper`). `value` / `onValueChange` artık isteğe bağlı, `defaultValue` (kontrolsüz; varsayılan
+  `min`) eklendi. Basılı tutunca tekrar: `repeatOnLongPress` (varsayılan açık), `repeatDelay` (400 ms),
+  `repeatInterval` (100 ms); sınırda, bırakınca ve unmount'ta durur, bırakış ek adım atmaz. Native'de
+  "adjustable" rol + increment/decrement eylemleri önceden olduğu gibi.
+- **`NativeThemeProvider`** — yeni `overrides` prop'u (tema köprüsü, aşağıda).
+
+### Tema köprüsü (`createThemeBridge` + `overrides`)
+
+NovaDermIQ ve Fisly gibi kendi tema nesnesi olan uygulamalar DS'i çatallamadan renk / aralık / köşe
+değerlerini DS token'larına eşler:
+
+```tsx
+import { NativeThemeProvider, createThemeBridge, type NativeThemeOverrides } from "@wowsyler/ds-ui-native";
+
+// Uygulamanın mevcut teması (herhangi bir biçim)
+const appLight = { colors: { brand: "#0E7490", background: "#F7FBFC", text: "#0B2530" }, radius: 14 };
+const appDark = { colors: { brand: "#67E8F9", background: "#061A21", text: "#E6F6FA" }, radius: 14 };
+
+const mapping = {
+  colors: {
+    primary: "colors.brand",          // nokta yolu
+    background: "colors.background",
+    foreground: (t: typeof appLight) => t.colors.text, // ya da seçici fonksiyon
+  },
+  radiusBase: "radius",               // sm/md/lg/xl bundan türetilir
+};
+
+const overrides: NativeThemeOverrides = {
+  light: createThemeBridge(appLight, mapping),
+  dark: createThemeBridge(appDark, mapping),
+};
+
+<NativeThemeProvider theme="glowscan" overrides={overrides}>{app}</NativeThemeProvider>;
+```
+
+- **Çekirdek renk** (`ColorTokens`: `primary`, `background`, `foreground`, `border`, `ring`…) tema tanımına
+  yazılır ve **türetilmiş token'lar yeniden üretilir** (`primarySubtle`, `primaryBorder`, `link`,
+  `chartSeq*`…). Türetilmiş bir anahtar verilirse (`link`, `surface2`…) doğrudan kullanılır.
+- `space` (`xs…xxl`) ve `radius` (`sm…pill`) çözümlenmiş temaya; `radiusBase` köşe ölçeğinin tamamına.
+- Kök düzey değerler iki moda, `light` / `dark` katmanları yalnız o moda uygulanır.
+- Çözülemeyen eşleme (yanlış yol / tür) atlanır, DS değeri kalır. `overrides` içerikle karşılaştırılır:
+  satır içi nesne her render'da temayı yeniden çözmez. Kontrast denetimi uygulamanın sorumluluğundadır.
+- Düşük düzey: `applyThemeOverrides(definition, overrides)` yalnız renkleri ve `radiusBase`'i tanıma uygular
+  (özel `resolveNativeTheme` akışları için); `space` / `radius` ezmeleri yalnız `NativeThemeProvider
+  overrides` üzerinden uygulanır.
+
+### Performans
+
+- `React.memo`: `ProductCard`, `StatCard`, `SkinMetricCard`, `InsightCard`, `Avatar`, `StatusChip`,
+  `PriceTag`, `BudgetBar`, `MetricBar`, `ScoreBadge` (+ yeni `Steps`, `Tag`, Skeleton şablonları;
+  `ListRow` / `TransactionRow` zaten memo). Prop'ları sabit tutun (satır içi `style` / fonksiyon memo'yu
+  boşa çıkarır).
+- `data` alan liste bileşenleri `FlatList` kullanır: `Select`, `CategoryPicker`, `PhotoStrip`,
+  `Carousel`. Kısa ve kart içi listeler (`ActionSheet`, `ContextSwitcher`, `QueueStatus`,
+  `TimeSlotPicker`) iç içe VirtualizedList uyarısı olmasın diye `map` ile kalır; uzun ekran listeleri için
+  `ListRow` / `TransactionRow`'u doğrudan `FlatList` `renderItem`'ında kullanın.
+
+### Web ↔ native ad eşlemesi
+
+Aynı adlar (API'ler platforma göre sadeleşmiş olabilir): `Accordion`, `ActionSheet`, `Avatar`,
+`AvatarGroup`, `Badge`, `BottomNav`, `Button`, `Calendar`, `Card`, `Carousel`, `Checkbox`, `DatePicker`,
+`ListRow`, `OnboardingCarousel`, `QuantityStepper`, `RadioGroup`, `Rating`, `SearchBar`,
+`SegmentedControl`, `Select`, `Sheet`, `SkeletonCard`, `SkeletonList`, `Slider`, `Spinner`, `Steps`, `Tabs`,
+`Tag`, `TagInput`, `Tooltip`, `SavedFilterMenu`, `Paywall`, `InsightCard`, `AiBadge`.
+
+| Web (`@wowsyler/ds-ui`) | Native (`@wowsyler/ds-ui-native`) | Not |
+|---|---|---|
+| `Dialog` | `ModalDialog` | Bilgi/form diyaloğu; tablette ortada |
+| `AlertDialog` | `ConfirmDialog` / `ConfirmSheet` | Onay; telefonda alt sayfa tercih edilir |
+| `Drawer` (snap) | `Sheet` (`snapPoints`) | Sürüklenebilir alt sayfa |
+| `Sheet` (yan panel) | `Sheet` / `ModalDialog` | Native'de yan panel yok; tablette `presentation="center"` |
+| `Popover` / `HoverCard` | `Tooltip` (kısa metin) / `ActionSheet` (eylemler) | Hover yok |
+| `DropdownMenu` / `ContextMenu` | `ActionSheet` | |
+| `Switch` | `ToggleSwitch` | |
+| `Separator` | `Divider` | |
+| `Alert` | `Banner` | |
+| `MoneyAmount` | `Money` | |
+| `StatusBadge` | `StatusChip` | |
+| `Progress` | `ProgressBar` | |
+| `Meter` | `MetricBar` | |
+| `Stat` | `StatCard` | |
+| `StateView` | `EmptyState` / `LoadingState` / `ErrorState` | |
+| `InputOTP` | `OTPInput` | |
+| `Textarea` | `TextArea` | |
+| `Skeleton` | `SkeletonBlock` / `SkeletonText` | |
+| `SkeletonDetail` | `SkeletonProfileHeader` | Yakın karşılık |
+| `SkeletonTable` / `SkeletonStatGrid` / `SkeletonChart` | — / `SkeletonThumbnailGrid` (ızgara) | Tablo/grafik iskeleti native'de yok |
+| — | `SkeletonTransactionList` | Native'e özgü (TransactionRow) |
+| `Toggle` / `ToggleGroup` | `Chip` / `SegmentedControl` | |
+| `Toaster` + `toast()` (sonner) | `ToastProvider` + `useToast()` | |
+| `PageHeader` | `Header` / `AppBar` | |
+| `Fab` | — | Native'de henüz yok |
+| `WeekCalendar` (saat ızgarası, etkinlikler) | `WeekCalendar` (gün seçen hafta şeridi) | ⚠️ Aynı ad, farklı işlev |
+| `RangeCalendar` / `Calendar mode="range"` | `Calendar mode="range"` | |
+| — | `Screen`, `KeyboardAwareScreen`, `SwipeableRow`, `NumericKeypad`, `HapticsProvider` | Native'e özgü |
+
+### i18n
+
+Yeni anahtar grupları — native (`tr` + `en`): `carousel` (`label`, `previous`, `next`, `dots`, `goTo(n)`,
+`position(n, count)`), `onboardingCarousel` (`label`, `skip`, `next`, `cta`, `position`), `calendar`
+(`today`, `rangeStart`, `rangeEnd`, `inRange`), `weekCalendar` (`label`,
+`previousWeek`, `nextWeek`, `marked`), `steps` (`optional`, `done`, `current`, `upcoming`,
+`progress(n, count)`), `tag.remove(label)`, `tooltip.close`, `skeleton.loading`.

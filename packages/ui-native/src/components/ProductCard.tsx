@@ -33,7 +33,7 @@ export interface ProductCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function ProductCard({
+function ProductCardImpl({
   title,
   price,
   originalPrice,
@@ -121,3 +121,6 @@ const styles = StyleSheet.create({
   badge: { position: "absolute", top: 8, start: 8, paddingHorizontal: 8, paddingVertical: 3 },
   fav: { position: "absolute", top: 8, end: 8 },
 });
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const ProductCard = React.memo(ProductCardImpl);

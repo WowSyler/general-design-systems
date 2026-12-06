@@ -420,3 +420,27 @@ export {
   type TimeRangeIssueCode,
   type WeeklyHoursIssue,
 } from "./lib/schedule";
+
+// Faz 5e-1 — temel bileşenler (tipografi, form, layout)
+export * from "./components/ui-extras/text";
+export * from "./components/ui-extras/link";
+export * from "./components/ui-extras/fieldset";
+export * from "./components/layout/inline";
+export * from "./components/ui-extras/truncate";
+export * from "./components/ui-extras/inline-edit";
+export * from "./components/ui-extras/password-strength";
+
+// Faz 5e-2 — navigasyon (NavigationMenu, Menubar, Toolbar), kısayol yardımı ve sanal liste (genel; kök barrel)
+export * from "./components/ui/navigation-menu";
+export * from "./components/ui/menubar";
+export * from "./components/ui/toolbar";
+export * from "./components/composite/keyboard-shortcuts-help";
+export * from "./components/composite/virtual-list";
+export {
+  useHotkey,
+  matchesHotkey,
+  isEditableTarget,
+  detectHotkeyPlatform,
+  type UseHotkeyOptions,
+  type HotkeyPlatform,
+} from "./hooks/use-hotkey";

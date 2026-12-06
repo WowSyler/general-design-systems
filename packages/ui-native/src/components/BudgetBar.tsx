@@ -24,7 +24,7 @@ export interface BudgetBarProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function BudgetBar({
+function BudgetBarImpl({
   label,
   spent,
   limit,
@@ -70,3 +70,6 @@ export function BudgetBar({
     </View>
   );
 }
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const BudgetBar = React.memo(BudgetBarImpl);

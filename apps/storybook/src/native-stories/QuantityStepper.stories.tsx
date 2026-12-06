@@ -19,3 +19,8 @@ export const Etkilesimli: StoryObj<typeof meta> = {
     );
   },
 };
+
+/** Kontrolsüz + basılı tutunca hızlı artırma (Faz 5f). */
+export const BasiliTutTekrar: StoryObj<typeof meta> = {
+  render: () => <QuantityStepper defaultValue={10} min={0} max={50} accessibilityLabel="Gram" />,
+};

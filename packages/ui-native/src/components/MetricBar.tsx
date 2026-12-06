@@ -44,7 +44,7 @@ function toneColor(theme: NativeTheme, tone: MetricTone): string {
   }
 }
 
-export function MetricBar({
+function MetricBarImpl({
   label,
   value,
   tone = "primary",
@@ -128,3 +128,6 @@ const styles = StyleSheet.create({
     height: "100%",
   },
 });
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const MetricBar = React.memo(MetricBarImpl);

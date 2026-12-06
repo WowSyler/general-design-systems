@@ -190,3 +190,21 @@ export * from "./components/QueueStatus";
 export * from "./components/TagInput";
 export * from "./components/ContextSwitcher";
 export * from "./components/SavedFilterMenu";
+
+// Faz 5f — native parity (web adlarıyla aynı; eşleme tablosu docs/migration-0.2.md)
+export * from "./components/Calendar";
+export * from "./components/WeekCalendar";
+export * from "./components/Carousel";
+export * from "./components/OnboardingCarousel";
+export * from "./components/Steps";
+export * from "./components/Tag";
+export * from "./components/Tooltip";
+export * from "./components/SkeletonTemplates";
+export {
+  createThemeBridge,
+  applyThemeOverrides,
+  type NativeThemeOverrides,
+  type NativeThemeOverrideLayer,
+  type ThemeBridgeMapping,
+  type ThemeBridgeSource,
+} from "./theme/themeBridge";

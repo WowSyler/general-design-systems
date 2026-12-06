@@ -12,6 +12,10 @@
  * - `direction`: "ltr" | "rtl" zorlaması. Verilmezse I18nManager.isRTL okunur.
  *   Yerleşim start/end stilleriyle kendiliğinden aynalanır; bu değer yalnızca
  *   yön ikonları ve animasyon hesapları (translateX) için kullanılır.
+ * - `overrides` (Faz 5f): uygulamanın kendi temasını DS token'larına köprüler
+ *   (bkz. ./themeBridge — `createThemeBridge`). Çekirdek renk ezmeleri türetilmiş
+ *   token'ları yeniden üretir; değer içeriğe göre karşılaştırılır (satır içi
+ *   nesne her render'da temayı yeniden çözmez).
  */
 import * as React from "react";
 import {
@@ -28,6 +32,12 @@ import {
   type NativeTheme,
   type ThemeDefinition,
 } from "@wowsyler/ds-tokens/native";
+
+import {
+  applyResolvedOverrides,
+  applyThemeOverrides,
+  type NativeThemeOverrides,
+} from "./themeBridge";
 
 /** Kullanıcının seçebileceği mod: açık, koyu ya da sistemi takip et. */
 export type ThemeModeSetting = "light" | "dark" | "system";
@@ -84,6 +94,11 @@ export interface NativeThemeProviderProps {
   fonts?: NativeFonts;
   /** Yazı yönü zorlaması; verilmezse I18nManager.isRTL. */
   direction?: TextDirection;
+  /**
+   * Uygulama temasını DS token'larına eşleyen ezmeler (tema köprüsü).
+   * `createThemeBridge(appTheme, mapping)` ile üretilebilir.
+   */
+  overrides?: NativeThemeOverrides;
   children: React.ReactNode;
 }
 
@@ -105,6 +120,7 @@ export function NativeThemeProvider({
   mode = "system",
   fonts,
   direction,
+  overrides,
   children,
 }: NativeThemeProviderProps): React.JSX.Element {
   const systemScheme = useColorScheme();
@@ -115,9 +131,18 @@ export function NativeThemeProvider({
     setModeSetting(mode);
   }, [mode]);
 
+  // Ezmeler içerikle anahtarlanır: satır içi `overrides={{…}}` her render'da
+  // temayı yeniden çözüp makeStyles önbelleklerini boşa çıkarmasın.
+  const overridesKey = overrides === undefined ? "" : JSON.stringify(overrides);
+  const stableOverrides = React.useMemo(
+    () => overrides,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [overridesKey],
+  );
+
   const definition = React.useMemo<ThemeDefinition>(
-    () => (typeof theme === "string" ? getTheme(theme) : theme),
-    [theme],
+    () => applyThemeOverrides(typeof theme === "string" ? getTheme(theme) : theme, stableOverrides),
+    [theme, stableOverrides],
   );
 
   const resolvedMode: ColorMode =
@@ -128,8 +153,8 @@ export function NativeThemeProvider({
       : modeSetting;
 
   const resolved = React.useMemo(
-    () => resolveNativeTheme(definition, resolvedMode),
-    [definition, resolvedMode],
+    () => applyResolvedOverrides(resolveNativeTheme(definition, resolvedMode), stableOverrides),
+    [definition, resolvedMode, stableOverrides],
   );
 
   const resolvedFonts = React.useMemo<NativeFonts>(() => {

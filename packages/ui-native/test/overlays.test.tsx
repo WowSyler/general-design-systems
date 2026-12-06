@@ -2,7 +2,8 @@ import * as React from "react";
 import { fireEvent, screen } from "@testing-library/react";
 
 import { ConfirmDialog } from "../src/components/ConfirmDialog";
-import { Calendar, DatePicker } from "../src/components/DatePicker";
+import { Calendar } from "../src/components/Calendar";
+import { DatePicker } from "../src/components/DatePicker";
 import { ModalDialog } from "../src/components/ModalDialog";
 import { Select } from "../src/components/Select";
 import { Sheet } from "../src/components/Sheet";
@@ -100,7 +101,7 @@ describe("Calendar / DatePicker", () => {
   it("Calendar gün seçer, aralık dışını devre dışı bırakır, ay değiştirir", () => {
     const onChange = vi.fn();
     renderWithTheme(
-      <Calendar value={null} onChange={onChange} today={today} minDate={new Date(2026, 8, 10)} maxDate={new Date(2026, 9, 31)} />,
+      <Calendar value={null} onValueChange={onChange} today={today} minDate={new Date(2026, 8, 10)} maxDate={new Date(2026, 9, 31)} />,
     );
     expect(screen.getByText("Eylül 2026")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "5 Eylül 2026" })).toHaveAttribute("aria-disabled", "true");

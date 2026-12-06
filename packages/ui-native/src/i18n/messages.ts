@@ -226,6 +226,44 @@ export const tr = {
     retryAll: "Tümünü tekrar dene",
     status: { pending: "Bekliyor", syncing: "Eşitleniyor", error: "Hata" },
   },
+  // Faz 5f — native parity
+  carousel: {
+    label: "Karusel",
+    previous: "Önceki",
+    next: "Sonraki",
+    dots: "Slayt göstergeleri",
+    goTo: (n: number): string => `${n}. konuma git`,
+    position: (n: number, count: number): string => `${n} / ${count}`,
+  },
+  onboardingCarousel: {
+    label: "Tanıtım turu",
+    skip: "Atla",
+    next: "İleri",
+    cta: "Başla",
+    position: (n: number, count: number): string => `${n} / ${count}`,
+  },
+  calendar: {
+    today: "bugün",
+    rangeStart: "aralık başlangıcı",
+    rangeEnd: "aralık bitişi",
+    inRange: "aralıkta",
+  },
+  weekCalendar: {
+    label: "Hafta",
+    previousWeek: "Önceki hafta",
+    nextWeek: "Sonraki hafta",
+    marked: "işaretli",
+  },
+  steps: {
+    optional: "İsteğe bağlı",
+    done: "tamamlandı",
+    current: "geçerli adım",
+    upcoming: "sıradaki",
+    progress: (n: number, count: number): string => `Adım ${n} / ${count}`,
+  },
+  tag: { remove: (label: string): string => `${label} etiketini kaldır` },
+  tooltip: { close: "Kapat" },
+  skeleton: { loading: "İçerik yükleniyor" },
 };
 
 export type DsMessages = typeof tr;
@@ -454,6 +492,44 @@ export const en: DsMessages = {
     retryAll: "Retry all",
     status: { pending: "Pending", syncing: "Syncing", error: "Error" },
   },
+  // Phase 5f — native parity
+  carousel: {
+    label: "Carousel",
+    previous: "Previous",
+    next: "Next",
+    dots: "Slide indicators",
+    goTo: (n) => `Go to position ${n}`,
+    position: (n, count) => `${n} / ${count}`,
+  },
+  onboardingCarousel: {
+    label: "Product tour",
+    skip: "Skip",
+    next: "Next",
+    cta: "Get started",
+    position: (n, count) => `${n} / ${count}`,
+  },
+  calendar: {
+    today: "today",
+    rangeStart: "range start",
+    rangeEnd: "range end",
+    inRange: "in range",
+  },
+  weekCalendar: {
+    label: "Week",
+    previousWeek: "Previous week",
+    nextWeek: "Next week",
+    marked: "marked",
+  },
+  steps: {
+    optional: "Optional",
+    done: "completed",
+    current: "current step",
+    upcoming: "upcoming",
+    progress: (n, count) => `Step ${n} of ${count}`,
+  },
+  tag: { remove: (label) => `Remove ${label}` },
+  tooltip: { close: "Close" },
+  skeleton: { loading: "Loading content" },
 };
 
 export const dsMessages: Record<DsLocale, DsMessages> = { tr, en };

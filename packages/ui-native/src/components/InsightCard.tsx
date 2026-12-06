@@ -59,7 +59,7 @@ export interface InsightCardProps {
 
 const PROGRESS_TONE = { success: "success", warning: "warning", destructive: "destructive" } as const;
 
-export function InsightCard({
+function InsightCardImpl({
   title,
   summary,
   verdict,
@@ -206,3 +206,6 @@ const styles = StyleSheet.create({
   bullet: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
   srOnly: { position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0 },
 });
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const InsightCard = React.memo(InsightCardImpl);

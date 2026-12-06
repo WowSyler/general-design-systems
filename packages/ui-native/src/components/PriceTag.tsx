@@ -26,7 +26,7 @@ export interface PriceTagProps {
 
 const FONT = { sm: 14, md: 18, lg: 24 } as const;
 
-export function PriceTag({
+function PriceTagImpl({
   price,
   originalPrice,
   currency,
@@ -65,3 +65,6 @@ export function PriceTag({
     </View>
   );
 }
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const PriceTag = React.memo(PriceTagImpl);

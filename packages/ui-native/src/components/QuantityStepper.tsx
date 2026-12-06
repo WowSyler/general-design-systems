@@ -7,6 +7,10 @@
  * için (klavyeyle ayarlanamayan bir slider yanıltıcı olur) değer, adıyla
  * birlikte değişimi duyuran bir durum bölgesidir (role="status"); ayarlama
  * −/+ butonlarıyla yapılır.
+ *
+ * Faz 5f: kontrolsüz kullanım (`defaultValue`) ve basılı tutunca tekrar
+ * (`repeatDelay` sonra her `repeatInterval` ms'de bir adım; sınırda durur).
+ * Web'deki `QuantityStepper` ile aynı ad; genel amaçlı "Stepper" budur.
  */
 import * as React from "react";
 import {
@@ -24,10 +28,14 @@ import { useNativeTheme } from "../theme/ThemeProvider";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { ariaValue } from "../internal/a11y";
+import { useControllableState } from "../internal/useControllableState";
 
 export interface QuantityStepperProps {
-  value: number;
-  onValueChange: (value: number) => void;
+  /** Kontrollü değer. */
+  value?: number;
+  /** Kontrolsüz başlangıç değeri; varsayılan `min`. */
+  defaultValue?: number;
+  onValueChange?: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -35,11 +43,18 @@ export interface QuantityStepperProps {
   disabled?: boolean;
   /** Ekran okuyucu etiketi (ör. "Adet"). */
   accessibilityLabel?: string;
+  /** Basılı tutunca tekrar; varsayılan true. */
+  repeatOnLongPress?: boolean;
+  /** Tekrarın başlaması için basılı tutma süresi (ms); varsayılan 400. */
+  repeatDelay?: number;
+  /** Tekrar aralığı (ms); varsayılan 100. */
+  repeatInterval?: number;
   style?: StyleProp<ViewStyle>;
 }
 
 export function QuantityStepper({
-  value,
+  value: valueProp,
+  defaultValue,
   onValueChange,
   min = 0,
   max = 99,
@@ -47,13 +62,63 @@ export function QuantityStepper({
   size = "md",
   disabled = false,
   accessibilityLabel = "Adet",
+  repeatOnLongPress = true,
+  repeatDelay = 400,
+  repeatInterval = 100,
   style,
 }: QuantityStepperProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const clamp = (v: number) => Math.min(max, Math.max(min, v));
+  const [value, setValue] = useControllableState<number>({
+    value: valueProp,
+    defaultValue: defaultValue ?? min,
+    onValueChange,
+  });
   const canDec = !disabled && value - step >= min;
   const canInc = !disabled && value + step <= max;
-  const set = (v: number) => onValueChange(Math.min(max, Math.max(min, v)));
+  const set = (v: number) => setValue(clamp(v));
+
+  // Basılı tutunca tekrar: gecikme → aralıklı adım; sınırda, bırakınca ya da
+  // unmount'ta durur. Tekrar olduysa bırakıştaki onPress yeni adım atmaz.
+  const timers = React.useRef<{ delay?: ReturnType<typeof setTimeout>; repeat?: ReturnType<typeof setInterval>; repeated: boolean }>({ repeated: false });
+  const stopRepeat = React.useCallback(() => {
+    const t = timers.current;
+    if (t.delay !== undefined) clearTimeout(t.delay);
+    if (t.repeat !== undefined) clearInterval(t.repeat);
+    t.delay = undefined;
+    t.repeat = undefined;
+  }, []);
+  React.useEffect(() => stopRepeat, [stopRepeat]);
+  const startRepeat = (dir: 1 | -1) => {
+    timers.current.repeated = false;
+    if (!repeatOnLongPress) return;
+    stopRepeat();
+    timers.current.delay = setTimeout(() => {
+      timers.current.repeat = setInterval(() => {
+        timers.current.repeated = true;
+        setValue((prev) => {
+          const next = prev + dir * step;
+          if (next < min || next > max) {
+            stopRepeat();
+            return prev;
+          }
+          return next;
+        });
+      }, repeatInterval);
+    }, repeatDelay);
+  };
+  const pressHandlers = (dir: 1 | -1) => ({
+    onPressIn: () => startRepeat(dir),
+    onPressOut: stopRepeat,
+    onPress: () => {
+      if (timers.current.repeated) {
+        timers.current.repeated = false;
+        return;
+      }
+      set(value + dir * step);
+    },
+  });
 
   const onAction = (e: AccessibilityActionEvent) => {
     if (e.nativeEvent.actionName === "increment" && canInc) set(value + step);
@@ -97,7 +162,7 @@ export function QuantityStepper({
         bleed
         accessibilityLabel={m.quantity.decrement}
         disabled={!canDec}
-        onPress={() => set(value - step)}
+        {...pressHandlers(-1)}
         icon={glyph("−")}
       />
       <View
@@ -114,7 +179,7 @@ export function QuantityStepper({
         bleed
         accessibilityLabel={m.quantity.increment}
         disabled={!canInc}
-        onPress={() => set(value + step)}
+        {...pressHandlers(1)}
         icon={glyph("+")}
       />
     </View>

@@ -83,7 +83,7 @@ function deriveInitials(name?: string): string {
   return (first + last).toUpperCase();
 }
 
-export function Avatar({
+function AvatarImpl({
   uri,
   name,
   initials,
@@ -200,3 +200,6 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
 });
+
+/** Saf sunum bileşeni: aynı prop'larla yeniden render edilmez (Faz 5f performans). */
+export const Avatar = React.memo(AvatarImpl);
