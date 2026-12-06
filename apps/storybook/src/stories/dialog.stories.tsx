@@ -21,7 +21,7 @@ export default meta;
 type Story = StoryObj<typeof Dialog>;
 
 const DeleteDialogBody = () => (
-  <DialogContent className="sm:max-w-md">
+  <DialogContent className="sm:max-w-md" closeLabel="Kapat">
     <DialogHeader>
       <DialogTitle>Öğeyi sil</DialogTitle>
       <DialogDescription>

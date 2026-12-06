@@ -48,14 +48,17 @@ const sheetVariants = cva(
   }
 )
 
-interface SheetContentProps
+export interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  /** Ekran okuyucu icin kapat dugmesi metni. Varsayilan `m.sheet.close` ("Kapat"). */
+  closeLabel?: string
+}
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, ...props }, ref) => {
+>(({ side = "right", className, children, closeLabel, ...props }, ref) => {
   const m = useDsMessages()
   return (
   <SheetPortal>
@@ -65,9 +68,9 @@ const SheetContent = React.forwardRef<
       className={cn(sheetVariants({ side }), className)}
       {...props}
     >
-      <SheetPrimitive.Close className="absolute end-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-        <X className="h-4 w-4" />
-        <span className="sr-only">{m.sheet.close}</span>
+      <SheetPrimitive.Close className="absolute end-3 top-3 inline-flex size-6 items-center justify-center rounded-sm pointer-coarse:end-0.5 pointer-coarse:top-0.5 pointer-coarse:size-11 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+        <X className="size-4" aria-hidden="true" />
+        <span className="sr-only">{closeLabel ?? m.sheet.close}</span>
       </SheetPrimitive.Close>
       {children}
     </SheetPrimitive.Content>

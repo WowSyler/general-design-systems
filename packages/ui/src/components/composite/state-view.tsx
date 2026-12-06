@@ -210,6 +210,11 @@ export interface StateViewProps
   secondaryAction?: React.ReactNode;
   /** page — aksiyonların altındaki ince yardımcı metin. */
   footer?: React.ReactNode;
+  /**
+   * Tonlu inline görünümde ikon dairesindeki ekran okuyucu metni (tonun adı), ör. "Error".
+   * Verilmezse `m.stateView.tones[tone]` sözlüğünden gelir (`DsLocaleProvider` ile yerelleşir).
+   */
+  toneLabel?: string;
 }
 
 const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
@@ -229,6 +234,7 @@ const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
       primaryAction,
       secondaryAction,
       footer,
+      toneLabel,
       className,
       ...props
     },
@@ -397,7 +403,7 @@ const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
           )}
         >
           {icon ?? <DefaultIcon className="size-8" aria-hidden="true" />}
-          <span className="sr-only">{m.stateView.tones[tone]}</span>
+          <span className="sr-only">{toneLabel ?? m.stateView.tones[tone]}</span>
         </div>
         <div className="text-xl font-semibold text-foreground">{resolvedTitle}</div>
         {resolvedDescription ? (

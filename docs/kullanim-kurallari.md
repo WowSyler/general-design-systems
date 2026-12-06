@@ -62,6 +62,7 @@ Kurallar:
 | Deneme süresi geri sayımı | `TrialBanner` | `TrialBanner` |
 | Bağlantı durumu (çevrimdışı → yeniden bağlanıyor → çevrimiçi) | `OfflineBanner` | `OfflineBanner` |
 | Senkronizasyon durumu / bekleyen kuyruk | `SyncBadge`, `QueueStatus` | `SyncBadge`, `QueueStatus` |
+| Aynı anda çıkabilecek birden çok alt bildirimden yalnız en önceliklisi (çerez onayı, reklam engelleyici, ipucu) | `NoticeStackProvider` + `useNotice()` | yok |
 
 Kurallar:
 
@@ -75,6 +76,9 @@ Kurallar:
   vermeyin, eşik gerekiyorsa `thresholds` ile değiştirin.
 - `OfflineBanner` `status` prop'u ile yönetilir. Kendi "çevrimdışısınız" metninizi yazmayın.
 - `SyncBadge` `status` bir durum enum'udur (`synced · syncing · pending · error`), ton değildir.
+- Birden çok kalıcı alt bildirim aynı anda yarışabiliyorsa her birini ayrı `fixed` banner olarak değil,
+  `useNotice({ id, priority, render })` ile `NoticeStack`'e kaydedin. Tek yuva görünür (`z-sticky`, modal
+  katmanlarının altında), kapatılınca sıradaki gelir. Geçici sonuç mesajı için yine `toast()` kullanın.
 
 ### 1.3 Ölçüm: Meter · Progress · QuotaBadge
 
@@ -181,6 +185,32 @@ Kurallar:
   RN `Tooltip` dokunma ile açılır.
 - **AccountSwitcher (web) · ContextSwitcher (RN):** aynı iş (hesap/aile/defter bağlamı). Web'de ayrı `ContextSwitcher` yoktur.
 - **Text · Heading:** `Heading level` anlamsal düzeyi, `size` görseli belirler. Görsel için düzey atlamayın (h2'den h4'e).
+
+### 1.11 Araç sayfaları ve gezinme (0.2–0.3 ile gelenler): MegaMenu · TextWorkspace · SplitWorkspace · OptionForm · LanguageSelector
+
+| İhtiyaç | Web | RN |
+|---|---|---|
+| Başlıkta çok sayıda bağlantıyı adlı gruplarda listeleyen menü ("Araçlar", ~70 bağlantı) | `MegaMenu` | yok |
+| Birkaç üst düzey bağlantı / alt menü (site gezinmesi) | `NavigationMenu` | `BottomNav` |
+| Eylem ya da seçim menüsü | `DropdownMenu` (MegaMenu değil) | `ActionSheet` |
+| Yapıştır/yükle/kopyala/indir eylemli serbest metin girdisi veya çıktısı + sayaçlar | `TextWorkspace` | yok |
+| Girdi \| çıktı gibi iki panelli çalışma alanı (masaüstünde boyutlandırılabilir, mobilde sekmeli) | `SplitWorkspace` | yok |
+| Veriden (şemadan) üretilen araç ayarları paneli | `OptionForm` (`fields`, `value`/`onValueChange(next, name)`) | yok |
+| Doğrulama, gönderim, async durumlu form | `Form` + `FormField` (`/form` girişi), OptionForm değil | `FormField` |
+| Arayüz dilini değiştirme | `LanguageSelector` (menü tembel yüklenirken aynı görünüm için `LanguageSelectorTrigger`) | yok |
+| Genel klavye kısayolu | `useHotkey("mod+k", fn)` (`allowInInputs`, `enabled`) | yok |
+
+Kurallar:
+
+- `TextWorkspace` düzenlenebilir modda bilinçli olarak **kontrolsüzdür** (`defaultValue`); hidrasyondan önce yazılan
+  metin kaybolmaz. Çıktı alanında `readOnly` + `value` kullanın. İkisini `SplitWorkspace` panellerine koyun.
+- `OptionForm` ve `TextWorkspace` / `SplitWorkspace` metinleri `labels` / `tabLabels` / `handleLabel` ile ezilebilir;
+  verilmezse `DsLocaleProvider` sözlüğünden gelir (sözleşme §4). Alan etiketleri (`label`, `description`, `nullLabel`)
+  her zaman tüketicidendir.
+- `LanguageSelector` seçeneğinde `name` arayüz dilindeki ad, `nativeName` dilin kendi adıdır. Tetik `aria-label`'ı
+  görünen kodu/adı içerir (WCAG 2.5.3); `triggerAriaLabel` verirseniz görünen metni koruyun.
+- `MegaMenu` mobilde tek sütundur, uzun listelerde kendi içinde kayar; bölüm başlığı `href` ile bağlantı olabilir.
+- Tema: metin araçları projesi için `textmanipulator` teması kullanılır (`DsThemeProvider theme="textmanipulator"`).
 
 ## 2. Genel yapılması ve yapılmaması gerekenler
 
@@ -325,6 +355,9 @@ Aynı adı ve benzer API'yi taşıyanlar: `ActionSheet`, `ConfirmSheet`, `Filter
 `QuantityStepper`, `SavedFilterMenu`, `Paywall`, `TrialBanner`, `QuotaBadge`, `LockedOverlay`, `OfflineBanner`,
 `SyncBadge`, `QueueStatus`, `InsightCard`, `ConfidenceHint`, `AiBadge`, `CaptureFrame`, `ImageViewer`,
 `CropRotateEditor`, `PhotoStrip`, `Image`, `Icon`, `IconProvider`, `DsLocaleProvider`.
+
+Yalnızca web'de olanlar (0.2–0.3 ile gelenler): `MegaMenu`, `NoticeStack`, `TextWorkspace`, `SplitWorkspace`,
+`OptionForm`, `LanguageSelector` / `LanguageSelectorTrigger`, `useHotkey`.
 
 Yalnızca RN'de olan sağlayıcılar: `HapticsProvider` / `setHapticsAdapter`, `ToastProvider`, `NativeThemeProvider`
 (`overrides` + `createThemeBridge`). Kurulum için [`kurulum.md` § 7](kurulum.md#7-expo--react-native) bölümüne bakın.

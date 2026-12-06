@@ -128,6 +128,9 @@ export const dsPreset = {
         "on-media": v("on-media"),
         surface: { "1": v("surface1"), "2": v("surface2"), "3": v("surface3") },
       },
+      // Çıplak `border` (ve preflight'ın `*` kuralı) Tailwind'in gray-200'ü
+      // (#e5e7eb) yerine tema kenar rengini kullansın; dark mode'da da doğru.
+      borderColor: { DEFAULT: v("border") },
       zIndex: Object.fromEntries(Object.entries(scales.zIndex).map(([k, z]) => [k, String(z)])),
       transitionDuration: Object.fromEntries(
         Object.entries(scales.motion.duration).map(([k, ms]) => [k, `${ms}ms`]),

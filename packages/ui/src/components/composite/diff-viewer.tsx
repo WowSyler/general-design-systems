@@ -23,10 +23,25 @@ export interface DiffViewerLine {
   content: string;
 }
 
+export interface DiffViewerLabels {
+  /** Ekleme satırı sr-only öneki. */
+  added: string;
+  /** Silme satırı sr-only öneki. */
+  removed: string;
+  /** Değişmeyen satır sr-only öneki. */
+  unchanged: string;
+  /** Birleşik görünüm rozeti. */
+  unified: string;
+  /** Yan yana görünüm rozeti. */
+  split: string;
+  /** Grup aria-label'ı; "{additions}" ve "{deletions}" yer tutucuları doldurulur. */
+  summary: string;
+}
+
 export interface DiffViewerProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  /** Basliktaki dosya adi/yolu. */
-  fileName: string;
+  /** Basliktaki dosya adi/yolu; verilmezse dosya adi gosterilmez. */
+  fileName?: string;
   /** Yeniden adlandirmada eski dosya adi (varsa "eski -> yeni" gosterilir). */
   renamedFrom?: string;
   /** Diff satirlari sirali. */
@@ -37,6 +52,11 @@ export interface DiffViewerProps
   additions?: number;
   /** Ozet silme sayisi; verilmezse satirlardan hesaplanir. */
   deletions?: number;
+  /**
+   * Metin ezmeleri; verilmeyen anahtarlar `useDsMessages().diffViewer` sözlüğünden gelir
+   * (öncelik: `labels` → `DsLocaleProvider` → yerleşik `tr`).
+   */
+  labels?: Partial<DiffViewerLabels>;
 }
 
 const rowStyles: Record<DiffViewerLineType, string> = {
@@ -150,6 +170,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
       view = "unified",
       additions,
       deletions,
+      labels,
       className,
       ...props
     },
@@ -164,7 +185,18 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
     const oldWidth = String(maxOld || 1).length;
     const newWidth = String(maxNew || 1).length;
 
-    const summary = m.diffViewer.summary(fileName, totalAdd, totalDel);
+    const summaryText =
+      labels?.summary !== undefined
+        ? labels.summary
+            .replace("{additions}", String(totalAdd))
+            .replace("{deletions}", String(totalDel))
+        : m.diffViewer.summary(totalAdd, totalDel);
+    const summary = fileName ? `${fileName}: ${summaryText}` : summaryText;
+    const srText: Record<DiffViewerLineType, string> = {
+      add: labels?.added ?? m.diffViewer.lineType.add,
+      remove: labels?.removed ?? m.diffViewer.lineType.remove,
+      context: labels?.unchanged ?? m.diffViewer.lineType.context,
+    };
 
     return (
       <div
@@ -188,12 +220,16 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
                 </span>
               </>
             ) : null}
-            <span className="truncate font-medium text-foreground">{fileName}</span>
+            {fileName ? (
+              <span className="truncate font-medium text-foreground">{fileName}</span>
+            ) : null}
           </div>
           <div className="ms-auto flex items-center gap-3">
             <DiffStat additions={totalAdd} deletions={totalDel} />
-            <span className="rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              {view === "split" ? m.diffViewer.split : m.diffViewer.unified}
+            <span className="rounded-md border px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {view === "split"
+                ? (labels?.split ?? m.diffViewer.split)
+                : (labels?.unified ?? m.diffViewer.unified)}
             </span>
           </div>
         </div>
@@ -217,7 +253,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
                 >
                   {markerGlyph[line.type]}
                 </span>
-                <span className="sr-only">{m.diffViewer.lineType[line.type]}: </span>
+                <span className="sr-only">{srText[line.type]}: </span>
                 <span className="whitespace-pre pe-4">{line.content}</span>
               </div>
             ))}

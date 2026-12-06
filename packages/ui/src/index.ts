@@ -187,6 +187,7 @@ export * from "./components/ui-extras/copy-button";
 export * from "./components/ui-extras/date-picker";
 export * from "./components/ui-extras/date-range-picker";
 export * from "./components/ui-extras/language-selector";
+export * from "./components/ui-extras/language-selector-trigger";
 export * from "./components/ui-extras/month-year-picker";
 export * from "./components/ui-extras/range-calendar";
 export * from "./components/ui-extras/sort-dropdown";
@@ -444,3 +445,10 @@ export {
   type UseHotkeyOptions,
   type HotkeyPlatform,
 } from "./hooks/use-hotkey";
+
+// 0.2–0.3 (origin/main) — MegaMenu, NoticeStack, metin çalışma alanı, bölünmüş düzen, şema tabanlı form
+export * from "./components/composite/mega-menu";
+export * from "./components/composite/notice-stack";
+export * from "./components/composite/text-workspace";
+export * from "./components/layout/split-workspace";
+export * from "./components/composite/option-form";

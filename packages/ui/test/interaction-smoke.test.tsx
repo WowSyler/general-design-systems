@@ -599,6 +599,32 @@ const VALUE_CASES: ValueCase[] = [
     interact: () => user().click(screen.getByRole("radio", { name: "Beta" })),
     check: checkedRadio("Alfa"),
   },
+  // ── 0.2–0.3 (origin/main) ───────────────────────────────────────────
+  {
+    name: "OptionForm",
+    file: "composite/option-form.tsx",
+    el: (p) => (
+      <UI.OptionForm
+        idPrefix="smoke"
+        fields={[
+          {
+            name: "mode",
+            type: "enum",
+            label: "Mod",
+            choices: [
+              { value: "a", label: "Alfa" },
+              { value: "b", label: "Beta" },
+            ],
+          },
+        ]}
+        {...p}
+      />
+    ),
+    defaultValue: { mode: "a" },
+    value: { mode: "a" },
+    interact: () => user().click(screen.getByRole("radio", { name: "Beta" })),
+    check: checkedRadio("Alfa"),
+  },
 ];
 
 /**
@@ -621,6 +647,8 @@ const VALUE_SKIP: Record<string, string> = {
   "composite/confirm-sheet.tsx": "Değer tutmaz; open/onOpenChange OPEN_CASES'te",
   "composite/filter-sheet.tsx": "Taslak değer sheet içinde; open/onOpenChange OPEN_CASES'te",
   "composite/keyboard-shortcuts-help.tsx": "Arama değeri dialog içinde; open/onOpenChange OPEN_CASES'te",
+  "composite/text-workspace.tsx":
+    "Düzenlenebilir mod bilinçli kontrolsüz (<textarea defaultValue>, hidrasyon öncesi metni korur); value yalnız readOnly çıktı — text-workspace.test kapsıyor",
 };
 
 describe.each(VALUE_CASES)("değer sözleşmesi: $name", (c) => {

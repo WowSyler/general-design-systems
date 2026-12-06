@@ -1,6 +1,6 @@
 {
   "name": "@wowsyler/ds-ui-native",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "React Native bileşen kütüphanesi — @wowsyler/ds-tokens temalarıyla (token + StyleSheet, NativeWind yok).",
   "type": "module",
   "main": "./dist/index.js",
@@ -32,7 +32,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

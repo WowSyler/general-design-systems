@@ -4,11 +4,33 @@
 geçiş. **Alias tutulmadı** (kullanıcı kararı, 2026-12-04): eski adlar doğrudan kaldırıldı. Greetside
 0.1.0'a pinli; yükseltirken aşağıdaki kontrol listesini uygulayın.
 
-> **Sürüm numarası notu (2026-12-06):** Bu rehber 0.1 → "0.2" olarak adlandırıldı. Ancak `origin/main`'de
-> bu dalla ayrışan bir hatta 0.2.0, 0.2.1 ve 0.3.0 zaten yayınlandı. Bu dal birleştirilip changeset'ler
-> işlendiğinde sürüm büyük olasılıkla **0.4.0** olur. Rehberin içeriği (0.1.0'dan farklar) geçerlidir. Upstream
-> 0.2.0–0.3.0 değişiklikleri (textmanipulator teması, MegaMenu, NoticeStack, OptionForm …) bu
-> rehberde yoktur; paketlerin `CHANGELOG.md` dosyalarına bakın.
+> **Sürüm numarası notu (2026-12-06):** Bu rehber 0.1 → "0.2" olarak adlandırıldı; başlık tarihsel olarak
+> korunuyor. `origin/main`'de ayrışan hatta 0.2.0, 0.2.1 ve 0.3.0 yayınlandı; o hat bu dala birleştirildi ve
+> bu rehberdeki değişiklikler **0.4.0** olarak yayınlanır (üç paket sabit grup). Rehberin içeriği 0.1.0'dan
+> farkları anlatır. 0.2.0–0.3.0 eklemeleri (textmanipulator teması, MegaMenu, NoticeStack, OptionForm,
+> TextWorkspace, SplitWorkspace, LanguageSelectorTrigger, useHotkey …) için paketlerin `CHANGELOG.md` dosyalarına
+> bakın.
+>
+> **0.3.0'dan 0.4.0'a geçenler (ör. textmanipulator) için ek kontrol listesi:**
+> - [ ] Varsayılan metin dili artık `tr` sözlüğüdür (`useDsMessages`). İngilizce sitede uygulamayı
+>       `<DsLocaleProvider locale="en">` ile sarın; aksi halde `Dialog`/`Sheet`/`ResponsiveDialog` kapat düğmesi
+>       "Close" yerine "Kapat", `DiffViewer` metinleri "birleşik/eklendi" (diakritikli), `LanguageSelector` başlığı
+>       "Dil seçin", `NoticeStack` bölgesi "Bildirimler" okunur. Açık prop'lar (`closeLabel`, `labels`, `label` …) önceliklidir.
+> - [ ] `OptionForm`: `values` → `value` (ya da kontrolsüz `defaultValue`), `onValuesChange(next, name)` →
+>       `onValueChange(next, name)`. `labels` artık isteğe bağlı (sözlük: `m.optionForm`, `m.quantity`).
+> - [ ] `TextWorkspace` `labels`, `SplitWorkspace` `tabLabels`/`handleLabel` isteğe bağlı oldu (sözlükten gelir);
+>       `TextWorkspace` `downloadFileName` varsayılanı tr'de `cikti.txt`, en'de `output.txt`.
+> - [ ] `SegmentedControl` (OptionForm enum'u) `role="radiogroup"` + `radio`/`aria-checked`'tir; testlerde
+>       `getByRole("group")`/`button`+`aria-pressed` yerine `radiogroup`/`radio` sorgulayın.
+> - [ ] `ResultState` → `StateView size="inline" tone="…"` (`tone="error"` → `"destructive"`); 0.2.1'deki
+>       `toneLabel` StateView'a taşındı. `BottomSheetDraggable` → `Drawer snapPoints` + `DrawerContent variant="sheet"`
+>       (kapat düğmesi aynı `touch-hitbox` hedefiyle).
+> - [ ] `useHotkey`: davranış upstream ile aynı (`window`, `allowInInputs`, `mod+…` yazı alanında da çalışır);
+>       ek olarak harf kısayollarında Shift birebir eşleşir (`mod+k`, Ctrl+Shift+K ile tetiklenmez) ve
+>       `event`/`platform` seçenekleri, `matchesHotkey`/`isEditableTarget`/`detectHotkeyPlatform` yardımcıları var.
+> - [ ] `NoticeStack` yuvası `z-50` yerine `z-sticky` katmanındadır (modal örtüsünün altında).
+> - [ ] Görsel: textmanipulator light `chart4` `#F59E0B` → `#CE8509` (grafik rengi ≥ 3:1 kontrast testi).
+>       `DiffViewer` görünüm rozeti `text-xs` (0.3.0'daki upstream değişikliği korundu).
 
 İlgili dokümanlar: [`api-sozlesmesi.md`](api-sozlesmesi.md) (prop sözleşmesi v2),
 [`kullanim-kurallari.md`](kullanim-kurallari.md) (hangi bileşen ne zaman), [`kurulum.md`](kurulum.md).
@@ -945,12 +967,14 @@ Yalnız ekleme; mevcut bileşenlerin görünümü ve davranışı değişmedi. K
   `aria-hidden` + sr-only adla okunur. Arama etiket/açıklama/grup/tuşlarda, Türkçe İ/ı ve aksan duyarsız.
   Tuş kapakları mevcut `Kbd`/`KbdGroup` ile; tek başına `ShortcutKeys` (`keys`, `platform`) da export edilir.
   Saf yardımcı: `filterShortcutGroups(groups, query)`, hook: `useHotkeyPlatform(override?)`.
-- **`useHotkey(hotkey, handler, options?)`** — tek kısayol hook'u (ayrı `useKeyboardShortcut` adı yok).
-  Söz dizimi `"?"`, `"Mod+K"`, `"Ctrl+Shift+P"`, dizi = herhangi biri. Eşleşme `event.key` ile (Türkçe Q'da `?`
-  doğru çalışır); harf dışı tek karakterde Shift yok sayılır, belirtilmeyen Ctrl/Meta/Alt basılıysa eşleşmez.
-  Varsayılan olarak input/textarea/select/contenteditable ve IME bileşiminde tetiklenmez
-  (`enableOnFormFields`). Seçenekler: `enabled`, `preventDefault` (varsayılan `true`), `event`, `platform`.
-  Yardımcılar: `matchesHotkey`, `isEditableTarget`, `detectHotkeyPlatform`.
+- **`useHotkey(hotkey, handler, options?)`** — tek kısayol hook'u (ayrı `useKeyboardShortcut` adı yok); 0.2.0'da
+  yayınlanan upstream `useHotkey` ile birleştirildi (aynı ad, aynı `allowInInputs` seçeneği, `window` dinleyicisi).
+  Söz dizimi `"?"`, `"mod+k"`/`"Mod+K"`, `"Ctrl+Shift+P"`, `"escape"`/`"esc"`, dizi = herhangi biri. Eşleşme `event.key`
+  ile (Türkçe Q'da `?` doğru çalışır); Latin olmayan düzende harf kısayolu `event.code`'a düşer (Kiril'de Ctrl+K).
+  Harf dışı tek karakterde Shift yok sayılır, harflerde birebir; belirtilmeyen Ctrl/Meta/Alt basılıysa eşleşmez.
+  Varsayılan olarak input/textarea/select/contenteditable ve IME bileşiminde tetiklenmez (`mod+…` hariç;
+  `allowInInputs` hepsini açar). Seçenekler: `enabled`, `allowInInputs`, `preventDefault` (varsayılan `true`), `event`,
+  `platform`. Yardımcılar: `matchesHotkey`, `isEditableTarget`, `detectHotkeyPlatform`.
 - **`VirtualList`** — bağımlılıksız pencereli liste (generic `<VirtualList<T>>`). `items`, `renderItem(item,
   index, { active })`, `getKey`, `itemHeight` (sayı ya da `(index) => px`; verilmezse `estimateItemHeight`
   (varsayılan 40) + ResizeObserver ölçümü), `overscan` (varsayılan 4), `height`, `gap`, `onRangeChange` (sonsuz

@@ -66,7 +66,9 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
     ref
   ) => {
     const m = useDsMessages();
-    const ariaLabel = ariaLabelProp ?? m.segmentedControl.label;
+    // Görünür etikete aria-labelledby ile bağlıysa sözlükteki genel ad eklenmez.
+    const ariaLabel =
+      ariaLabelProp ?? (props["aria-labelledby"] ? undefined : m.segmentedControl.label);
     const [value, setValue] = useControllableState({
       value: valueProp,
       defaultValue: defaultValue ?? options[0]?.value ?? "",

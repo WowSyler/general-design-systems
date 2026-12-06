@@ -153,12 +153,18 @@ ResponsiveDialogClose.displayName = "ResponsiveDialogClose";
 /* -------------------------------------------------------------------------- */
 
 export interface ResponsiveDialogContentProps
-  extends React.HTMLAttributes<HTMLDivElement> {}
+  extends React.HTMLAttributes<HTMLDivElement> {
+  /**
+   * Masaustu (Dialog) kapat dugmesinin ekran okuyucu metni. Varsayilan "Close".
+   * Mobil Drawer'da kapat dugmesi yoktur; DOM'a aktarilmaz.
+   */
+  closeLabel?: string;
+}
 
 const ResponsiveDialogContent = React.forwardRef<
   HTMLDivElement,
   ResponsiveDialogContentProps
->(({ className, children, ...props }, ref) => {
+>(({ className, children, closeLabel, ...props }, ref) => {
   const { isMobile } = useResponsiveDialogContext("ResponsiveDialogContent");
 
   if (isMobile) {
@@ -177,6 +183,7 @@ const ResponsiveDialogContent = React.forwardRef<
     <DialogContent
       ref={ref}
       className={cn("w-full max-w-lg", className)}
+      closeLabel={closeLabel}
       {...props}
     >
       {children}

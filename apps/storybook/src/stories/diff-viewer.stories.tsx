@@ -74,3 +74,21 @@ export const YenidenAdlandirma: Story = {
     </div>
   ),
 };
+
+export const YerellestirilmisMetinler: Story = {
+  render: () => (
+    <div className="max-w-3xl">
+      <DiffViewer
+        lines={kuralDiff}
+        labels={{
+          added: "added",
+          removed: "removed",
+          unchanged: "unchanged",
+          unified: "unified",
+          split: "split",
+          summary: "{additions} lines added, {deletions} lines removed",
+        }}
+      />
+    </div>
+  ),
+};

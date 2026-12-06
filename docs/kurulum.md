@@ -5,7 +5,7 @@ her zaman **aynı sürümle** yayınlanır.
 
 | Paket | İçerik | Kimler kullanır |
 |---|---|---|
-| `@wowsyler/ds-tokens` | Temalar (5 proje × light/dark), CSS değişkenleri, Tailwind v3 preset'i, Tailwind v4 köprüsü, fontlar, React Native tema objeleri | Hepsi (diğer iki paket bağımlılık olarak getirir) |
+| `@wowsyler/ds-tokens` | Temalar (6 proje × light/dark: deploylens, dolap, randevu, glowscan, fisly, textmanipulator), CSS değişkenleri, Tailwind v3 preset'i, Tailwind v4 köprüsü, fontlar, React Native tema objeleri | Hepsi (diğer iki paket bağımlılık olarak getirir) |
 | `@wowsyler/ds-ui` | React web bileşenleri (Radix + Tailwind), `DsThemeProvider`, hazır `styles.css` / `styles.layered.css`, alan alt girişleri (`/charts`, `/form` …) | Next.js / Vite web uygulamaları |
 | `@wowsyler/ds-ui-native` | React Native bileşenleri (StyleSheet, NativeWind yok), `NativeThemeProvider`, `./charts` | Expo / React Native uygulamaları |
 
@@ -408,7 +408,7 @@ export default function Root() {
 
 | Prop | Varsayılan | Açıklama |
 |---|---|---|
-| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` |
+| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` · `textmanipulator` |
 | `defaultMode` / `mode` | `"system"` | `light` · `dark` · `system` |
 | `defaultDir` / `dir` | `"ltr"` | `ltr` · `rtl` — Radix bileşenlerine de iletilir |
 | `applyTo` | `"root"` | `root`: `<html>`'e sınıf/`dir` yazar (uygulamalar). `self`: sarmalayıcı `div`'e uygular (önizleme, iç içe tema) |
@@ -432,6 +432,11 @@ const { theme, setTheme, mode, setMode, resolvedMode, dir, setDir } = useDsTheme
 `direction`, `overrides` (tema köprüsü); `useNativeTheme()` → `theme` (çözümlenmiş renk/ölçek), `mode`,
 `setMode`, `toggle`, `fonts`, `direction`.
 
+- **`textmanipulator`** (0.2.0'da eklendi, metin araçları sitesi): logo moru `#6C30ED` → mavi, zinc nötrler,
+  Plus Jakarta Sans + JetBrains Mono (`fonts.css` içinde). Web'de `DsThemeProvider theme="textmanipulator"` ya da
+  `<html class="theme-textmanipulator">`; RN'de `NativeThemeProvider theme="textmanipulator"`. Light `chart4`
+  bu dalda kontrast testi (grafik rengi ≥ 3:1) için `#F59E0B` → `#CE8509` koyulaştırıldı.
+
 Yeni bir proje teması eklemek için: [`yeni-tema-ekleme.md`](yeni-tema-ekleme.md).
 
 ## 8a. Metinler (i18n) ve ikonlar
@@ -450,6 +455,12 @@ import { DsLocaleProvider } from "@wowsyler/ds-ui"; // RN: "@wowsyler/ds-ui-nati
 - `useDsMessages()` etkin sözlüğü, `useDsLocale()` dil kodunu verir. Sözlükler `dsMessagesTr` / `dsMessagesEn`
   olarak dışa aktarılır (başka dil için tam sözlük üretmekte kullanılabilir).
 - Tarih adları (`Calendar`, `MonthCalendar`, `Scheduler`) ve sayı biçimleri etkin dilden `Intl` ile üretilir.
+- 0.2–0.3 ile gelen bileşenler de aynı kurala bağlandı: `NoticeStack` (`label`), `TextWorkspace`
+  (`labels`, `downloadFileName`), `SplitWorkspace` (`tabLabels`, `handleLabel`), `OptionForm` (`labels`),
+  `LanguageSelector` (`label`, `triggerAriaLabel`), `DiffViewer` (`labels`), `UserAccountMenu` (`*Label`),
+  `Dialog`/`Sheet`/`ResponsiveDialog` (`closeLabel`). Prop verilmezse metin sözlükten gelir. **Varsayılan dil
+  `tr`'dir**: İngilizce site (ör. textmanipulator) uygulamayı `<DsLocaleProvider locale="en">` ile sarmalıdır,
+  yoksa ör. kapat düğmesi "Kapat" okunur.
 
 **İkonlar — `Icon` + `IconProvider`:**
 

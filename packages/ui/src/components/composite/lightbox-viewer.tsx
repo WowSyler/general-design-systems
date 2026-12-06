@@ -306,7 +306,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                       : m.lightbox.zoomIn
                   }
                   disabled={!activeImage.src}
-                  className="grid size-9 place-content-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-40"
+                  className="grid size-9 touch-hitbox place-content-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-40"
                 >
                   {(viewer ? viewerZoom > 1 : zoomed) ? (
                     <ZoomOut className="size-4" aria-hidden="true" />

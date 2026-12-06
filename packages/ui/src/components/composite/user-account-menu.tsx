@@ -77,8 +77,29 @@ export interface UserAccountMenuProps {
   onShortcutsSelect?: () => void;
   /** Cikis satiri secildiginde. */
   onSignOut?: () => void;
-  /** Cikis satiri etiketi. Varsayilan "Cikis yap". */
+  /** Cikis satiri etiketi. Varsayilan `m.userAccountMenu.signOut` ("Çıkış yap"). */
   signOutLabel?: string;
+  /**
+   * Cikis satirinda Kbd kapaklari olarak gosterilecek kisayol tuslari
+   * (orn. ["⇧", "⌘", "Q"]). Varsayilan yok: kisayol gosterilmez. Yalnizca
+   * uygulamada gercekten bagli bir kisayol varsa verin.
+   */
+  signOutShortcut?: string[];
+  /**
+   * Tetik dugmesinin aria-label'i. compact varyantta varsayilan
+   * `m.userAccountMenu.trigger(user.name)` ("{ad} hesap menüsü"). full varyantta varsayilan YOKTUR: erisilebilir
+   * ad gorunen isim + e-postadan gelir; verirseniz gorunen metni icermeli
+   * (WCAG 2.5.3).
+   */
+  triggerAriaLabel?: string;
+  /** Varsayilan Profil satiri etiketi (`actions` verilmezse). Varsayilan `m.userAccountMenu.profile`. */
+  profileLabel?: string;
+  /** Varsayilan Ayarlar satiri etiketi. Varsayilan `m.userAccountMenu.settings`. */
+  settingsLabel?: string;
+  /** Varsayilan Tema satiri etiketi. Varsayilan `m.userAccountMenu.theme`. */
+  themeLabel?: string;
+  /** Varsayilan Klavye kisayollari satiri etiketi. Varsayilan `m.userAccountMenu.shortcuts`. */
+  shortcutsLabel?: string;
   /** Menu hizalamasi. Varsayilan "end". */
   align?: "start" | "center" | "end";
   /** Menunun tetige gore yonu. Varsayilan "bottom". */
@@ -115,6 +136,12 @@ const UserAccountMenu = React.forwardRef<
       onShortcutsSelect,
       onSignOut,
       signOutLabel: signOutLabelProp,
+      signOutShortcut,
+      triggerAriaLabel,
+      profileLabel,
+      settingsLabel,
+      themeLabel,
+      shortcutsLabel,
       align = "end",
       side = "bottom",
       defaultOpen = false,
@@ -132,27 +159,27 @@ const UserAccountMenu = React.forwardRef<
     const defaultActions: UserAccountMenuAction[] = [
       {
         key: "profile",
-        label: m.userAccountMenu.profile,
+        label: profileLabel ?? m.userAccountMenu.profile,
         icon: <User aria-hidden="true" />,
         shortcut: ["⇧", "⌘", "P"],
         onSelect: onProfileSelect,
       },
       {
         key: "settings",
-        label: m.userAccountMenu.settings,
+        label: settingsLabel ?? m.userAccountMenu.settings,
         icon: <Settings aria-hidden="true" />,
         shortcut: ["⌘", ","],
         onSelect: onSettingsSelect,
       },
       {
         key: "theme",
-        label: m.userAccountMenu.theme,
+        label: themeLabel ?? m.userAccountMenu.theme,
         icon: <Palette aria-hidden="true" />,
         onSelect: onThemeSelect,
       },
       {
         key: "shortcuts",
-        label: m.userAccountMenu.shortcuts,
+        label: shortcutsLabel ?? m.userAccountMenu.shortcuts,
         icon: <Keyboard aria-hidden="true" />,
         shortcut: ["⌘", "K"],
         onSelect: onShortcutsSelect,
@@ -161,8 +188,8 @@ const UserAccountMenu = React.forwardRef<
 
     const items = actions ?? defaultActions;
 
-    const renderAvatar = (size: string) => (
-      <Avatar className={size}>
+    const renderAvatar = (size: string, decorative = false) => (
+      <Avatar className={size} aria-hidden={decorative || undefined}>
         {user.avatarUrl ? (
           <AvatarImage src={user.avatarUrl} alt="" />
         ) : null}
@@ -180,7 +207,7 @@ const UserAccountMenu = React.forwardRef<
               ref={ref}
               type="button"
               disabled={disabled}
-              aria-label={m.userAccountMenu.trigger(user.name)}
+              aria-label={triggerAriaLabel ?? m.userAccountMenu.trigger(user.name)}
               className={cn(
                 "inline-flex rounded-full ring-offset-background touch-hitbox transition-all duration-200 hover:brightness-105 active:scale-[0.97]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -189,14 +216,14 @@ const UserAccountMenu = React.forwardRef<
                 className
               )}
             >
-              {renderAvatar("size-9")}
+              {renderAvatar("size-9", true)}
             </button>
           ) : (
             <button
               ref={ref}
               type="button"
               disabled={disabled}
-              aria-label={m.userAccountMenu.trigger(user.name)}
+              aria-label={triggerAriaLabel}
               className={cn(
                 "group inline-flex w-full max-w-xs items-center gap-2.5 rounded-lg border border-border/60 bg-card p-1.5 pe-2.5 text-start shadow-sm ring-offset-background transition-all duration-200",
                 "hover:border-ring/50 hover:bg-accent/40 hover:shadow-md active:scale-[0.99]",
@@ -206,7 +233,7 @@ const UserAccountMenu = React.forwardRef<
                 className
               )}
             >
-              {renderAvatar("size-9")}
+              {renderAvatar("size-9", true)}
               <span className="grid min-w-0 flex-1 leading-tight">
                 <span className="truncate text-sm font-medium text-foreground">
                   {user.name}
@@ -275,11 +302,13 @@ const UserAccountMenu = React.forwardRef<
             >
               <LogOut className="rtl:-scale-x-100" aria-hidden="true" />
               <span className="flex-1 truncate">{signOutLabel}</span>
-              <KbdGroup className="ms-auto">
-                <Kbd>⇧</Kbd>
-                <Kbd>⌘</Kbd>
-                <Kbd>Q</Kbd>
-              </KbdGroup>
+              {signOutShortcut && signOutShortcut.length > 0 ? (
+                <KbdGroup className="ms-auto">
+                  {signOutShortcut.map((keyCap, index) => (
+                    <Kbd key={`sign-out-${index}`}>{keyCap}</Kbd>
+                  ))}
+                </KbdGroup>
+              ) : null}
             </DropdownMenuItem>
           </div>
         </DropdownMenuContent>

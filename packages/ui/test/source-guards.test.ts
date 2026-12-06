@@ -55,7 +55,6 @@ const ALLOWED_MICRO_TEXT: Record<string, number> = {
   "composite/avatar-status.tsx": 1,
   "composite/browser-matrix.tsx": 2,
   "composite/deployment-row.tsx": 1,
-  "composite/diff-viewer.tsx": 1,
   "composite/feature-flag-list.tsx": 1,
   "composite/log-viewer.tsx": 2,
   "composite/member-role-row.tsx": 1,
@@ -75,7 +74,7 @@ const ALLOWED_MICRO_TEXT: Record<string, number> = {
   "ui-extras/count-badge.tsx": 1,
   "ui-extras/kbd.tsx": 1,
 };
-const ALLOWED_MICRO_TEXT_TOTAL = 31;
+const ALLOWED_MICRO_TEXT_TOTAL = 30;
 
 /**
  * Dilsel olmayan (çevrilmeyen) öz nitelik değerleri — ör. telefon/HEX biçim örnekleri.

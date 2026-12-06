@@ -4,8 +4,9 @@ import { dolap } from "./dolap.js";
 import { randevu } from "./randevu.js";
 import { glowscan } from "./glowscan.js";
 import { fisly } from "./fisly.js";
+import { textmanipulator } from "./textmanipulator.js";
 
-export { deploylens, dolap, randevu, glowscan, fisly };
+export { deploylens, dolap, randevu, glowscan, fisly, textmanipulator };
 
 /**
  * Tema kayıt defteri. Yeni proje eklemek için:
@@ -19,6 +20,7 @@ export const themes: readonly ThemeDefinition[] = [
   randevu,
   glowscan,
   fisly,
+  textmanipulator,
 ];
 
 export type ThemeName = (typeof themes)[number]["name"];

@@ -14,3 +14,6 @@ ds-bundle/
 !.env.example
 audit-report.json
 apps/storybook/test-results/
+
+# Local release tarballs (pnpm pack output)
+.tarballs/

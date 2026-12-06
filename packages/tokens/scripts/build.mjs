@@ -4,24 +4,29 @@
  *
  * Çıktılar:
  *   dist/css/<tema>.css        — tema başına CSS custom property blokları
- *   dist/css/themes.css        — tüm temaları import eden toplayıcı
+ *   dist/css/fonts-fallback.css — :root --font-* yedekleri (themes.css'in ilk import'u)
+ *   dist/css/scales.css        — tema bağımsız ölçek değişkenleri (z, motion, opacity …)
+ *   dist/css/themes.css        — yedeği, ölçekleri ve tüm temaları import eden toplayıcı (yalnız @import)
+ *   dist/tokens/<tema>.json    — DTCG (W3C) token JSON'ları
  *   dist/css/base.css          — global reset-üstü temel stiller (body bg/fg, font)
  *   dist/css/v4-bridge.css     — Tailwind v4 @theme inline köprüsü (Randevu admin gibi
  *                                v4 projeleri utility adlarını CSS değişkenlerine bağlar)
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "..", "dist");
 const cssDir = join(dist, "css");
 
-const { themes } = await import(join(dist, "themes", "index.js"));
-const { themeToCss, scalesToCss } = await import(join(dist, "css.js"));
-const { themeToDtcg } = await import(join(dist, "dtcg.js"));
-const { resolveColors } = await import(join(dist, "derive.js"));
-const { scales } = await import(join(dist, "scales.js"));
+// Windows'ta mutlak yol import() için file:// URL olmalı.
+const load = (...parts) => import(pathToFileURL(join(dist, ...parts)).href);
+const { themes } = await load("themes", "index.js");
+const { themeToCss, scalesToCss } = await load("css.js");
+const { themeToDtcg } = await load("dtcg.js");
+const { resolveColors } = await load("derive.js");
+const { scales } = await load("scales.js");
 
 await mkdir(cssDir, { recursive: true });
 
@@ -38,10 +43,13 @@ for (const theme of themes) {
   await writeFile(join(tokensDir, `${theme.name}.json`), JSON.stringify(themeToDtcg(theme), null, 2) + "\n", "utf8");
 }
 
-const imports = ['@import "./scales.css";', ...themes.map((t) => `@import "./${t.name}.css";`)].join("\n");
-const rootFallbacks = `
-/* Kök fallback'ler: tema sınıfı dışında kalan portallar (Radix dialog/dropdown)
-   asla tarayıcı serif'ine düşmesin. Tema sınıfları bunları her zaman ezer. */
+// Kök fallback'ler ayrı dosyada ve themes.css'in ILK @import'u. `:root` ile
+// `.theme-x` ayni ozgullukte (0,1,0): sonra gelen kazanir. Yedek once yuklenir,
+// <html class="theme-x"> uzerinde tema degerleri onu ezer. Kurali @import'lardan
+// once yazmak gecersiz CSS olur (sonraki @import'lar yok sayilir); sonra yazmak
+// ise tema fontunu ezer. Bu yuzden ayri dosya.
+const rootFallbacks = `/* Kök fallback'ler: tema sınıfı dışında kalan portallar (Radix dialog/dropdown)
+   asla tarayıcı serif'ine düşmesin. themes.css bunu ilk import eder; tema sınıfları ezer. */
 :root {
   --font-sans: ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: ui-serif, Georgia, serif;
@@ -49,7 +57,12 @@ const rootFallbacks = `
   --font-display: ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 `;
-await writeFile(join(cssDir, "themes.css"), imports + "\n" + rootFallbacks, "utf8");
+await writeFile(join(cssDir, "fonts-fallback.css"), rootFallbacks, "utf8");
+
+const imports = ["fonts-fallback", "scales", ...themes.map((t) => t.name)]
+  .map((name) => `@import "./${name}.css";`)
+  .join("\n");
+await writeFile(join(cssDir, "themes.css"), imports + "\n", "utf8");
 
 const base = `/* @wowsyler/ds-tokens taban stilleri — tema sınıfıyla birlikte kullanılır */
 body {

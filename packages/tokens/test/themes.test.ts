@@ -24,7 +24,11 @@ describe("tema kayıt defteri", () => {
       .filter((f) => f.endsWith(".ts") && f !== "index.ts")
       .map((f) => f.replace(/\.ts$/, ""));
     expect([...themes.map((t) => t.name)].sort()).toEqual(files.sort());
-    expect(themes.length).toBeGreaterThanOrEqual(5);
+    expect(themes.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("6 proje temasını içerir (sıra korunur)", () => {
+    expect(themes.map((t) => t.name)).toEqual(["deploylens", "dolap", "randevu", "glowscan", "fisly", "textmanipulator"]);
   });
 
   it("tema adları benzersiz ve kebab-case", () => {

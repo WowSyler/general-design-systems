@@ -31,10 +31,17 @@ export interface FooterColumnsProps
   columns: FooterColumn[];
   /** Alt satir (telif, sosyal linkler vb.). */
   bottom?: React.ReactNode;
+  /**
+   * Link izgarasina (marka hucresi + kolonlar) eklenen siniflar,
+   * or. "max-sm:grid-cols-2". Varsayilan izgara sinifiyla `cn` ile birlesir.
+   */
+  gridClassName?: string;
+  /** Marka hucresine (logo + aciklama) eklenen siniflar, or. "max-sm:col-span-2". */
+  brandClassName?: string;
 }
 
 export const FooterColumns = React.forwardRef<HTMLElement, FooterColumnsProps>(
-  ({ logo, description, columns, bottom, className, children, ...props }, ref) => {
+  ({ logo, description, columns, bottom, gridClassName, brandClassName, className, children, ...props }, ref) => {
     return (
       <footer
         ref={ref}
@@ -42,9 +49,9 @@ export const FooterColumns = React.forwardRef<HTMLElement, FooterColumnsProps>(
         {...props}
       >
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={cn("grid gap-8 sm:grid-cols-2 lg:grid-cols-4", gridClassName)}>
             {logo || description ? (
-              <div className="flex flex-col gap-3 sm:col-span-2 lg:col-span-1">
+              <div className={cn("flex flex-col gap-3 sm:col-span-2 lg:col-span-1", brandClassName)}>
                 {logo ? <div className="flex items-center gap-2">{logo}</div> : null}
                 {description ? (
                   <p className="max-w-xs text-sm text-muted-foreground">

@@ -972,8 +972,8 @@ export const tr = {
     fullWidth: "Tam genişlik",
   },
   diffViewer: {
-    summary: (fileName: string, additions: number, deletions: number) =>
-      `${fileName}: ${additions} satır eklendi, ${deletions} satır silindi`,
+    summary: (additions: number, deletions: number) =>
+      `${additions} satır eklendi, ${deletions} satır silindi`,
     split: "yan yana",
     unified: "birleşik",
     lineType: { add: "eklendi", remove: "silindi", context: "değişmedi" },
@@ -1673,7 +1673,6 @@ export const tr = {
   },
   languageSelector: {
     label: "Dil seçin",
-    selected: (name: string, nativeName: string) => `Dil: ${name} (${nativeName})`,
   },
   moneyAmount: {
     currency: { TRY: "Türk lirası", USD: "ABD doları", EUR: "euro" },
@@ -1721,6 +1720,22 @@ export const tr = {
   trendDeltaBadge: {
     direction: { up: "yükseliş", down: "düşüş", flat: "değişim yok" },
   },
+  // 0.2–0.3 (origin/main) bileşenleri
+  noticeStack: { label: "Bildirimler" },
+  optionForm: { more: "Daha fazla seçenek", less: "Daha az seçenek", legend: "Seçenekler" },
+  textWorkspace: {
+    paste: "Yapıştır",
+    upload: "Dosya yükle",
+    copy: "Kopyala",
+    copied: "Kopyalandı",
+    clear: "Temizle",
+    download: "İndir",
+    characters: (n: number) => `${n.toLocaleString("tr-TR")} karakter`,
+    words: (n: number) => `${n.toLocaleString("tr-TR")} kelime`,
+    lines: (n: number) => `${n.toLocaleString("tr-TR")} satır`,
+    downloadFileName: "cikti.txt",
+  },
+  splitWorkspace: { first: "Girdi", second: "Çıktı", handle: "Panelleri yeniden boyutlandır" },
 };
 
 /** Sözlük şekli (tüm anahtarlar). */
@@ -2677,8 +2692,7 @@ export const en: DsMessages = {
     fullWidth: "Full width",
   },
   diffViewer: {
-    summary: (fileName, additions, deletions) =>
-      `${fileName}: ${additions} lines added, ${deletions} lines removed`,
+    summary: (additions, deletions) => `${additions} lines added, ${deletions} lines removed`,
     split: "split",
     unified: "unified",
     lineType: { add: "added", remove: "removed", context: "unchanged" },
@@ -3349,7 +3363,6 @@ export const en: DsMessages = {
   },
   languageSelector: {
     label: "Select language",
-    selected: (name, nativeName) => `Language: ${name} (${nativeName})`,
   },
   moneyAmount: {
     currency: { TRY: "Turkish lira", USD: "US dollars", EUR: "euros" },
@@ -3397,6 +3410,22 @@ export const en: DsMessages = {
   trendDeltaBadge: {
     direction: { up: "up", down: "down", flat: "no change" },
   },
+  // 0.2–0.3 (origin/main) components
+  noticeStack: { label: "Notifications" },
+  optionForm: { more: "More options", less: "Fewer options", legend: "Options" },
+  textWorkspace: {
+    paste: "Paste",
+    upload: "Upload file",
+    copy: "Copy",
+    copied: "Copied",
+    clear: "Clear",
+    download: "Download",
+    characters: (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "character" : "characters"}`,
+    words: (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "word" : "words"}`,
+    lines: (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "line" : "lines"}`,
+    downloadFileName: "output.txt",
+  },
+  splitWorkspace: { first: "Input", second: "Output", handle: "Resize panels" },
 };
 
 export const dsMessages: Record<DsLocale, DsMessages> = { tr, en };

@@ -54,3 +54,23 @@ export const RandevuHesabi: Story = {
     </div>
   ),
 };
+
+/** Ingilizce etiketler, ozel tetik aria-label'i ve gercek bir cikis kisayolu. */
+export const LocalizedLabels: Story = {
+  render: () => (
+    <div className="flex min-h-72 items-start justify-end p-6">
+      <UserAccountMenu
+        variant="compact"
+        user={{ name: "Ada Lovelace", email: "ada@example.com" }}
+        triggerAriaLabel="Account menu for Ada Lovelace"
+        profileLabel="Profile"
+        settingsLabel="Settings"
+        themeLabel="Theme"
+        shortcutsLabel="Keyboard shortcuts"
+        signOutLabel="Sign out"
+        signOutShortcut={["Ctrl", "Q"]}
+        defaultOpen
+      />
+    </div>
+  ),
+};
