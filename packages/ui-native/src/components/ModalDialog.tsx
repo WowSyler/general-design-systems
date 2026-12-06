@@ -17,6 +17,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 
 import { modalAnimation } from "../internal/AdaptiveModal";
 import { SCRIM } from "../internal/color";
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...ABSOLUTE_FILL,
     // Scrim — tasarım kuralı gereği tek istisna: rgba arka plan karartması.
     backgroundColor: SCRIM,
   },

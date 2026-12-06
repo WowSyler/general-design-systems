@@ -90,5 +90,5 @@ export function useDragSelect(
       }),
     [],
   );
-  return { ref, handlers: enabled ? responder.panHandlers : {} };
+  return { ref: ref as React.RefObject<View>, handlers: enabled ? responder.panHandlers : {} };
 }

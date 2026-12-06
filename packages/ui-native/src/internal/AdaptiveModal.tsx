@@ -25,6 +25,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { ABSOLUTE_FILL } from "./absoluteFill";
 
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
@@ -495,7 +496,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...ABSOLUTE_FILL,
     // Scrim — tasarım kuralı gereği tek istisna: rgba arka plan karartması.
     backgroundColor: SCRIM,
   },

@@ -22,6 +22,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { MediaIcon } from "../internal/MediaIcon";
@@ -136,5 +137,5 @@ export function Image({
 
 const styles = StyleSheet.create({
   root: { overflow: "hidden", position: "relative" },
-  fallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  fallback: { ...ABSOLUTE_FILL, alignItems: "center", justifyContent: "center" },
 });

@@ -63,3 +63,25 @@ describe("native kaynak koruyucuları", () => {
     expect(over).toEqual([]);
   });
 });
+
+describe("RN sürüm uyumu", () => {
+  it("RN 0.86'da kaldırılan API'ler kullanılmaz", async () => {
+    const { readFileSync, readdirSync, statSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const root = join(__dirname, "..", "src");
+    const banned = [/StyleSheet\.absoluteFillObject/, /TextInputFocusEventData/];
+    const hits: string[] = [];
+    const walk = (d: string) => {
+      for (const f of readdirSync(d)) {
+        const p = join(d, f);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (/\.tsx?$/.test(f)) {
+          const src = readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+          for (const b of banned) if (b.test(src)) hits.push(`${p}: ${b}`);
+        }
+      }
+    };
+    walk(root);
+    expect(hits).toEqual([]);
+  });
+});

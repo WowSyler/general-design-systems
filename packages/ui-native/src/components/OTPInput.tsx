@@ -6,6 +6,7 @@
  */
 import * as React from "react";
 import { Platform, Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
+import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   hiddenInput: {
-    ...StyleSheet.absoluteFillObject,
+    ...ABSOLUTE_FILL,
     opacity: 0.01,
     color: "transparent",
   },

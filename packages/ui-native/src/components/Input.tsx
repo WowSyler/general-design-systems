@@ -11,9 +11,7 @@ import {
   StyleSheet,
   TextInput,
   View,
-  type NativeSyntheticEvent,
   type StyleProp,
-  type TextInputFocusEventData,
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
@@ -23,6 +21,10 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
+
+/** RN sürümünden bağımsız odak olayı tipleri (0.86'da FocusEvent/BlurEvent oldu). */
+type FocusEvt = Parameters<NonNullable<TextInputProps["onFocus"]>>[0];
+type BlurEvt = Parameters<NonNullable<TextInputProps["onBlur"]>>[0];
 
 export interface InputProps extends TextInputProps {
   /** Girişin üzerinde gösterilen etiket. */
@@ -67,14 +69,14 @@ export const Input = React.forwardRef<TextInput, InputProps>(function Input(
       : theme.colors.input;
 
   const handleFocus = (
-    e: NativeSyntheticEvent<TextInputFocusEventData>,
+    e: FocusEvt,
   ): void => {
     setFocused(true);
     onFocus?.(e);
   };
 
   const handleBlur = (
-    e: NativeSyntheticEvent<TextInputFocusEventData>,
+    e: BlurEvt,
   ): void => {
     setFocused(false);
     onBlur?.(e);
