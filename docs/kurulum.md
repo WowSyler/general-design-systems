@@ -5,7 +5,7 @@ her zaman **aynı sürümle** yayınlanır.
 
 | Paket | İçerik | Kimler kullanır |
 |---|---|---|
-| `@wowsyler/ds-tokens` | Temalar (6 proje × light/dark: deploylens, dolap, randevu, glowscan, fisly, textmanipulator), CSS değişkenleri, Tailwind v3 preset'i, Tailwind v4 köprüsü, fontlar, React Native tema objeleri | Hepsi (diğer iki paket bağımlılık olarak getirir) |
+| `@wowsyler/ds-tokens` | Temalar (7 proje × light/dark: deploylens, dolap, randevu, glowscan, fisly, textmanipulator, inspectrelease), CSS değişkenleri, Tailwind v3 preset'i, Tailwind v4 köprüsü, fontlar, React Native tema objeleri | Hepsi (diğer iki paket bağımlılık olarak getirir) |
 | `@wowsyler/ds-ui` | React web bileşenleri (Radix + Tailwind), `DsThemeProvider`, hazır `styles.css` / `styles.layered.css`, alan alt girişleri (`/charts`, `/form` …) | Next.js / Vite web uygulamaları |
 | `@wowsyler/ds-ui-native` | React Native bileşenleri (StyleSheet, NativeWind yok), `NativeThemeProvider`, `./charts` | Expo / React Native uygulamaları |
 
@@ -268,8 +268,10 @@ Bileşen stilleri Tailwind v3 ile önceden derlenmiştir. v4 projelerinde **katm
   v4 köprüsüyle DS temasına bağlanır. DS bileşenlerinin sınıflarını v4'ün yeniden üretmesi gerekmez, v3
   preset'i ve `content` taraması da gerekmez.
 - Greetside'daki elle sarmalama (`scripts/build-ds-css.mjs`, `@import … layer(ds)`) artık gerekmez.
-- Bilinen uyarı: `@wowsyler/ds-tokens`'ın `tailwindcss` peer aralığı hâlâ `^3.4.0` (isteğe bağlı). v4
-  projesinde paket yöneticisi peer uyarısı verebilir. Köprü CSS'i v4 ile çalışır, uyarı zararsızdır.
+- Peer aralığı (0.4.0'dan itibaren): `@wowsyler/ds-tokens` ve `@wowsyler/ds-ui` ikisi de `tailwindcss`'i
+  `^3.4.0 || ^4.0.0` olarak ve **isteğe bağlı** peer olarak bildirir. v4 projesinde artık peer uyarısı çıkmaz.
+  ds-tokens'ın v3 preset'i Tailwind'i içe aktarmayan düz bir nesnedir. v4'te preset kullanılmaz, köprü CSS'i kullanılır.
+  (0.3.0 ve öncesinde ds-tokens aralığı `^3.4.0` idi; v4 projesinde zararsız bir peer uyarısı verirdi.)
 - v4'te `pointer-coarse:` yerleşiktir; `hover-none:` gerekiyorsa:
   `@custom-variant hover-none (@media (hover: none));`
 
@@ -408,7 +410,7 @@ export default function Root() {
 
 | Prop | Varsayılan | Açıklama |
 |---|---|---|
-| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` · `textmanipulator` |
+| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` · `textmanipulator` · `inspectrelease` |
 | `defaultMode` / `mode` | `"system"` | `light` · `dark` · `system` |
 | `defaultDir` / `dir` | `"ltr"` | `ltr` · `rtl` — Radix bileşenlerine de iletilir |
 | `applyTo` | `"root"` | `root`: `<html>`'e sınıf/`dir` yazar (uygulamalar). `self`: sarmalayıcı `div`'e uygular (önizleme, iç içe tema) |
@@ -436,6 +438,12 @@ const { theme, setTheme, mode, setMode, resolvedMode, dir, setDir } = useDsTheme
   Plus Jakarta Sans + JetBrains Mono (`fonts.css` içinde). Web'de `DsThemeProvider theme="textmanipulator"` ya da
   `<html class="theme-textmanipulator">`; RN'de `NativeThemeProvider theme="textmanipulator"`. Light `chart4`
   bu dalda kontrast testi (grafik rengi ≥ 3:1) için `#F59E0B` → `#CE8509` koyulaştırıldı.
+- **`inspectrelease`** (0.4.0'da eklendi, browser-compare / InspectRelease): uygulamanın kendi kimliği. Primary
+  neredeyse siyah `#171717` (dark'ta `#F7F7F8`), shadcn neutral nötrler, durum renkleri diff sınıflandırma
+  token'larından (`--signal-*`), grafik/gradyan marka moru `#7C3BED` + camgöbeği. IBM Plex Sans + Archivo + IBM Plex Mono
+  (`fonts.css` içinde), radius 8px. `DsThemeProvider theme="inspectrelease"` / `<html class="theme-inspectrelease">`;
+  RN'de `NativeThemeProvider theme="inspectrelease"`. Uygulamaya özgü `--brand*`, `--signal-*`, `--risk-*` token'ları
+  DS'te yoktur, uygulamanın Tailwind `extend`'inde kalır.
 
 Yeni bir proje teması eklemek için: [`yeni-tema-ekleme.md`](yeni-tema-ekleme.md).
 

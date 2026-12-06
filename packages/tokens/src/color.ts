@@ -77,6 +77,12 @@ export function hexToHsl(hex: string): [number, number, number] {
   return [h * 360, s, l];
 }
 
+/**
+ * HSL → `#RRGGBB`. `h` derece (herhangi bir değer; 360'a göre sarılır), `s` ve `l`
+ * **0–1 kesir** (yüzde değil). shadcn üçlüsü `"262.1 83.3% 57.8%"` →
+ * `hslToHex(262.1, 0.833, 0.578)`. Ters yönü: `hexToHsl` (aynı birimler) ya da CSS
+ * üçlüsü için `hexToHslTriplet`.
+ */
 export function hslToHex(h: number, s: number, l: number): string {
   const hue = (((h % 360) + 360) % 360) / 360;
   if (s === 0) return rgbToHex([l * 255, l * 255, l * 255]);

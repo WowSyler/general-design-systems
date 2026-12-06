@@ -106,7 +106,7 @@ importers:
   packages/tokens:
     dependencies:
       tailwindcss:
-        specifier: ^3.4.0
+        specifier: ^3.4.0 || ^4.0.0
         version: 3.4.19
     devDependencies:
       typescript:

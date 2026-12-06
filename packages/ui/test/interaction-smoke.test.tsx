@@ -521,6 +521,16 @@ const VALUE_CASES: ValueCase[] = [
     value: { crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: 0 },
   },
   {
+    name: "ImageAnnotator",
+    file: "composite/image-annotator.tsx",
+    el: (p) => <UI.ImageAnnotator src="data:image/png;base64," alt="Görsel" imageAspectRatio={1} {...p} />,
+    defaultValue: [{ id: "a", type: "point", x: 0.5, y: 0.5, label: "Kusur", tone: "primary" }],
+    value: [{ id: "a", type: "point", x: 0.5, y: 0.5, label: "Kusur", tone: "primary" }],
+    interact: () => {
+      fireEvent.keyDown(screen.getByRole("button", { name: "Kusur, Nokta" }), { key: "ArrowRight" });
+    },
+  },
+  {
     name: "PhotoStrip",
     file: "composite/photo-strip.tsx",
     el: (p) => <UI.PhotoStrip {...p} />,

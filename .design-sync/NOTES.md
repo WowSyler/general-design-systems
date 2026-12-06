@@ -21,7 +21,7 @@
 - Repo, 5 harici projeye hizmet eden sıfırdan kurulmuş bir DS monorepo'sudur
   (pnpm + turbo). Senkronize edilen yüzey `@wowsyler/ds-ui` (web) + `@wowsyler/ds-tokens`.
 - Storybook: `apps/storybook` (react-vite, port 6006). Tema × mod toolbar
-  global'leri: `theme` (deploylens|dolap|randevu|glowscan|fisly), `mode`
+  global'leri: `theme` (deploylens|dolap|randevu|glowscan|fisly|textmanipulator|inspectrelease), `mode`
   (light|dark). Story'ler decorator ile `DsThemeProvider applyTo="self"`
   içinde sarılır — önizlemelerde de aynı sarmalayıcı gerekir.
 - Tema CSS'i `@wowsyler/ds-tokens/dist/css/themes.css` — `.theme-<ad>` sınıfı +
@@ -164,3 +164,10 @@ NODE_OPTIONS="--max-old-space-size=8192" node .ds-sync/resync.mjs \
 - `.design-sync/learnings/` boş olmalı (doluysa verdict `ok:false`); öğrenimleri bu dosyaya katlayın.
 - DTS çıkarımı ~310 bileşende uzun sürer (276'da ~61 dk); SIGKILL olursa driver'ı yeniden koşturun (idempotent).
 
+
+### 0.4.0 hazırlığı (2026-12-06)
+- 7. tema `inspectrelease` eklendi (tokens). `cfg.provider.props.defaultTheme` **deploylens kalır**
+  (önizlemelerin tek teması); tema CSS'i pakete otomatik girer, tasarımcı `defaultTheme="inspectrelease"`
+  yazarak kullanır. `conventions.md` tema listesi 7 temaya güncellendi.
+- Yeni web bileşeni `ImageAnnotator` (composite) + story'leri → re-sync'te yeni bileşen olarak yüklenmesi beklenir.
+- `SidebarMenuBadge` konum düzeltmesi (`size=md` seçicisi) → Sidebar önizlemesi `changed` olabilir.

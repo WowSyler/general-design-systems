@@ -4,7 +4,9 @@
  * renk ekseni sözleşmeye uygun olarak `tone` (neutral/primary/success/warning/
  * destructive/info). Native'e özgü ekler:
  * - `onPress` + `selected`: filtre çipi gibi aç/kapa (seçiliyken dolu ton).
- * - `onRemove`: sağda ✕; dokunma kutusu 44pt (görsel çip küçük kalır).
+ * - `onRemove`: sonda ✕; dokunma kutusu 44pt (görsel çip küçük kalır). ✕'nin
+ *   dokunma alanı yalnızca kendi tarafına (bitiş + dikey) taşar, etiketin üstüne
+ *   binmez; böylece aç/kapa + kaldır birlikteyken etiket bölgesi aç/kapaya kalır.
  * Basit seçilebilir hap için mevcut `Chip` de kullanılabilir; `Tag` tonlu ve
  * kaldırılabilir varyanttır.
  */
@@ -68,7 +70,14 @@ export const Tag = React.memo(function Tag({
   const fontSize = size === "sm" ? (theme.fontSize["xs"] ?? 12) : (theme.fontSize["sm"] ?? 14);
   const interactive = onPress !== undefined;
   const removeOverhang = touchOverhang(height);
+  const gap = theme.space.xs;
+  // ✕ bölgesinin yerleşimde kapladığı genişlik (etiket–✕ aralığı hariç); görsel
+  // çip genişliği önceki sürümle birebir aynıdır.
+  const removeZone = MIN_TOUCH_TARGET - theme.space.sm - (MIN_TOUCH_TARGET - height) / 2;
+  // ✕ glifinin, ✕ dokunma kutusunun başından merkez uzaklığı (görsel konum aynı).
+  const glyphCenter = Math.max(0, MIN_TOUCH_TARGET / 2 - theme.space.sm + gap);
   const [togglePressed, setTogglePressed] = React.useState(false);
+  const [faceWidth, setFaceWidth] = React.useState(0);
 
   const content = (
     <>
@@ -87,18 +96,21 @@ export const Tag = React.memo(function Tag({
         {...ariaState({ disabled })}
         disabled={disabled}
         onPress={onRemove}
-        // Görsel ✕ alanı çip yüksekliğinde; dokunma kutusu 44pt (negatif margin).
+        // Dokunma kutusu 44×44; YALNIZCA dışa taşar: başlangıcı etiket–✕ aralığında
+        // (etiketin üstüne binmez), fazlası bitiş tarafına ve dikeye negatif margin.
         style={{
           width: MIN_TOUCH_TARGET,
           height: MIN_TOUCH_TARGET,
           marginVertical: -removeOverhang,
-          marginStart: -theme.space.sm,
-          marginEnd: -(MIN_TOUCH_TARGET - height) / 2,
-          alignItems: "center",
+          marginStart: -gap,
+          marginEnd: -(MIN_TOUCH_TARGET - gap - removeZone),
+          alignItems: "flex-start",
           justifyContent: "center",
         }}
       >
-        <CloseGlyph color={fg} size={size === "sm" ? 10 : 12} />
+        <View style={{ width: glyphCenter * 2, alignItems: "center" }}>
+          <CloseGlyph color={fg} size={size === "sm" ? 10 : 12} />
+        </View>
       </Pressable>
     ) : null;
 
@@ -133,30 +145,53 @@ export const Tag = React.memo(function Tag({
 
   if (onRemove !== undefined) {
     // Aç/kapa ve kaldır KARDEŞ düğmelerdir (iç içe düğme ekran okuyucuda ✕'yi gizler).
-    // Aç/kapa düğmesi çipin TAMAMINI 44pt yükseklikte kaplayan saydam bir katmandır
-    // (kısa etiketlerde de ≥44pt dokunma hedefi; görsel çip değişmez); ✕ düğmesi
-    // sonraki kardeş olduğundan üstte kalır ve kendi bölgesinde dokunmayı alır.
+    // Aç/kapa, çipin ARKASINDA dış kutuyu (≥44pt yükseklik) kaplayan saydam katmandır
+    // ve ✕ bölgesinin başında biter; çip yüzü `box-none` olduğundan etiket bölgesine
+    // dokunuş aç/kapaya düşer, ✕ yalnızca kendi bölgesinde dokunmayı alır. Kısa
+    // etiketlerde aç/kapa bölgesi 44pt'den darsa dış kutu başlangıç tarafına negatif
+    // margin + eşit padding ile genişler (yerleşim ve görünüm değişmez).
+    const border = 1;
+    const toggleZone = faceWidth - border - removeZone - gap;
+    const extend = faceWidth > 0 ? Math.max(0, Math.ceil(MIN_TOUCH_TARGET - toggleZone)) : 0;
     return (
-      <View testID={testID} style={[styles.outer, styles.touch, style]}>
-        {face(
-          false,
-          <>
-            <View aria-hidden style={[styles.inline, { columnGap: theme.space.xs, opacity: togglePressed ? 0.85 : 1 }]}>
-              {content}
-            </View>
-            <Pressable
-              role="button"
-              aria-label={label}
-              {...ariaState({ disabled })}
-              {...pressedState(selected)}
-              disabled={disabled}
-              onPress={onPress}
-              onPressIn={() => setTogglePressed(true)}
-              onPressOut={() => setTogglePressed(false)}
-              style={{ position: "absolute", start: 0, end: 0, top: -removeOverhang - 1, bottom: -removeOverhang - 1 }}
-            />
-          </>,
-        )}
+      <View
+        testID={testID}
+        style={[styles.outer, styles.touch, extend > 0 ? { marginStart: -extend, paddingStart: extend } : null, style]}
+      >
+        <Pressable
+          role="button"
+          aria-label={label}
+          {...ariaState({ disabled })}
+          {...pressedState(selected)}
+          disabled={disabled}
+          onPress={onPress}
+          onPressIn={() => setTogglePressed(true)}
+          onPressOut={() => setTogglePressed(false)}
+          style={{ position: "absolute", start: 0, top: 0, bottom: 0, end: border + removeZone + gap }}
+        />
+        <View
+          onLayout={(e) => setFaceWidth(Math.round(e.nativeEvent.layout.width))}
+          style={[
+            styles.face,
+            {
+              height,
+              borderRadius: theme.radius.pill,
+              paddingStart: theme.space.sm + (size === "md" ? 2 : 0),
+              paddingEnd: 0,
+              columnGap: gap,
+              backgroundColor: bg,
+              borderColor: solid ? bg : p.border,
+              opacity: disabled ? 0.5 : 1,
+            },
+            // react-native-web: box-none yalnızca StyleSheet sınıfıyla uygulanır (satır içi stilde düşer).
+            styles.boxNone,
+          ]}
+        >
+          <View aria-hidden style={[styles.inline, styles.noPointer, { columnGap: gap, opacity: togglePressed ? 0.85 : 1 }]}>
+            {content}
+          </View>
+          {removeButton}
+        </View>
       </View>
     );
   }
@@ -200,4 +235,6 @@ const styles = StyleSheet.create({
   touch: { minHeight: MIN_TOUCH_TARGET },
   face: { flexDirection: "row", alignItems: "center", borderWidth: 1 },
   inline: { flexDirection: "row", alignItems: "center" },
+  boxNone: { pointerEvents: "box-none" },
+  noPointer: { pointerEvents: "none" },
 });

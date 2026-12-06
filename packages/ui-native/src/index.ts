@@ -200,6 +200,11 @@ export * from "./components/Steps";
 export * from "./components/Tag";
 export * from "./components/Tooltip";
 export * from "./components/SkeletonTemplates";
+
+// 0.4.0 — Faz 5 #7 tamamlama + NovaDermIQ karşılaştırma (web adlarıyla aynı)
+export * from "./components/Fab";
+export * from "./components/BulkActionBar";
+export * from "./components/CompareSlider";
 export {
   createThemeBridge,
   applyThemeOverrides,

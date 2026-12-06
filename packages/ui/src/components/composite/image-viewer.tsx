@@ -11,6 +11,7 @@
  * - Görsel `Image` ile çizilir (yer tutucu + hata yedeği).
  *
  * `LightboxViewer viewer` (isteğe bağlı) ana görseli bu bileşenle gösterir.
+ * `overlay` görselle birlikte ölçeklenen/kaydırılan katmandır (`ImageAnnotator` bunu kullanır).
  */
 import * as React from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
@@ -45,6 +46,14 @@ export interface ImageViewerProps
   /** Erişilebilir ad (varsayılan sözlük + alt). */
   label?: string;
   imgClassName?: string;
+  /**
+   * Görselin üstünde, görselle birlikte yakınlaştırılan ve kaydırılan katman
+   * (`absolute inset-0`). Görüntüleyicinin oranı görselin oranına eşitse (ör.
+   * `style={{ aspectRatio }}`) katmanın kutusu görselin kutusuyla birebir örtüşür.
+   * Katman içindeki işaretçi/klavye olaylarında `stopPropagation` çağıran öğeler
+   * görüntüleyicinin kaydırma/yakınlaştırma davranışını tetiklemez.
+   */
+  overlay?: React.ReactNode;
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -66,6 +75,7 @@ const ImageViewer = React.forwardRef<HTMLDivElement, ImageViewerProps>(
       tone = "default",
       label: labelProp,
       imgClassName,
+      overlay,
       className,
       onKeyDown,
       ...props
@@ -274,7 +284,7 @@ const ImageViewer = React.forwardRef<HTMLDivElement, ImageViewerProps>(
       >
         <div
           className={cn(
-            "size-full will-change-transform",
+            "relative size-full will-change-transform",
             !dragging && "transition-transform duration-fast ease-standard",
           )}
           style={{
@@ -291,6 +301,7 @@ const ImageViewer = React.forwardRef<HTMLDivElement, ImageViewerProps>(
             imgClassName={cn("pointer-events-none", imgClassName)}
             imgProps={{ draggable: false }}
           />
+          {overlay != null ? <div className="absolute inset-0">{overlay}</div> : null}
         </div>
 
         <span id={hintId} className="sr-only">

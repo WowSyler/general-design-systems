@@ -18,10 +18,11 @@ and only inherit theme variables from the page root. Use `applyTo="self"` ONLY
 for nested sections that mix a second theme inside a page (e.g. theme preview
 panels).
 
-- `defaultTheme` — one of the 5 project themes: `"deploylens"` (dev-tool, blue
+- `defaultTheme` — one of the 7 project themes: `"deploylens"` (dev-tool, blue
   #0B5CFF), `"dolap"` (wardrobe app, violet), `"randevu"` (booking platform,
   indigo), `"glowscan"` (beauty/spa, rose+cream, serif typography), `"fisly"`
-  (finance, emerald). Pick the theme matching the product you're designing for.
+  (finance, emerald), `"textmanipulator"` (online text tools, violet→blue),
+  `"inspectrelease"` (visual regression tool, near-black primary, neutral greys). Pick the theme matching the product you're designing for.
 - `defaultMode` — `"light"` or `"dark"`. Every theme fully supports both.
 
 ## 2. Styling idiom: semantic Tailwind tokens ONLY

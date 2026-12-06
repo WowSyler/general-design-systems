@@ -48,3 +48,26 @@ export const SecilebilirKaldirilabilir: Story = {
     );
   },
 };
+
+/** Çok kısa etiketler: aç/kapa her zaman ≥44pt ulaşılabilir, ✕ yalnız kendi tarafında. */
+export const KisaEtiketler: Story = {
+  render: () => {
+    const [selected, setSelected] = React.useState<string[]>(["İş"]);
+    const [tags, setTags] = React.useState(["Yazlık", "İş", "A", "Ev"]);
+    const toggle = (t: string) => setSelected((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]));
+    return (
+      <VStack gap="md">
+        <HStack gap="sm">
+          {tags.map((t) => (
+            <Tag key={t} label={t} tone="info" selected={selected.includes(t)} onPress={() => toggle(t)} onRemove={() => setTags((s) => s.filter((x) => x !== t))} />
+          ))}
+        </HStack>
+        <HStack gap="sm">
+          {["Hafta sonu", "A", "B"].map((t) => (
+            <Tag key={t} label={t} size="sm" tone="primary" selected={selected.includes(t)} onPress={() => toggle(t)} onRemove={() => undefined} />
+          ))}
+        </HStack>
+      </VStack>
+    );
+  },
+};

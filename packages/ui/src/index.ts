@@ -371,6 +371,7 @@ export * from "./components/composite/image";
 export * from "./components/composite/image-viewer";
 export * from "./components/composite/capture-frame";
 export * from "./components/composite/crop-rotate-editor";
+export * from "./components/composite/image-annotator";
 export * from "./components/composite/photo-strip";
 
 // Faz 5a — grafik primitive'leri (alan girişi: /charts) ve sheet desenleri (genel)

@@ -75,6 +75,7 @@ build sırasında CSS custom property, Tailwind preset ve RN tema objesi olarak
 | `glowscan` | **GlowScan** — face-analizy-app (cilt analizi) | Gül/leylak `#B34F82`, krem zemin | Serif |
 | `fisly` | **Fisly** — gider-gelir-takibi-app (finans) | Zümrüt `#047857`/`#10B981`, slate | Sans |
 | `textmanipulator` | **Text Manipulator** — textmanipulator.com (çevrimiçi metin araçları) | Logo violet `#6C30ED` → logo blue `#4E8EFF`, zinc nötrler | Sans |
+| `inspectrelease` | **InspectRelease** — browser-compare (görsel regresyon / sürüm inceleme) | Neredeyse siyah primary `#171717` (dark'ta neredeyse beyaz), shadcn neutral; marka moru `#7C3BED` grafik/gradyanda | Sans (IBM Plex Sans + Archivo) |
 
 ## Mimari
 
@@ -477,7 +478,7 @@ pnpm changeset          # sürüm notu ekle (yayın: main'e merge → Version Pa
 desing-systems/
 ├── packages/
 │   ├── tokens/                 # @wowsyler/ds-tokens — tek doğruluk kaynağı
-│   │   ├── src/themes/         # 5 ThemeDefinition (deploylens, dolap, ...)
+│   │   ├── src/themes/         # 7 ThemeDefinition (deploylens, dolap, ...)
 │   │   ├── src/scales.ts       # space, radius, fontSize, breakpoints
 │   │   └── dist/               # css/, themes/, native/, tailwind-preset
 │   ├── ui/                     # @wowsyler/ds-ui — web (React + Tailwind v3)

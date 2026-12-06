@@ -341,6 +341,20 @@ export const tr = {
   textArea: { count: (length: number, max: number): string => `${length} / ${max} karakter` },
   timeSlotPicker: { empty: "Bu gün için uygun saat yok.", group: "Saat", booked: "dolu" },
   transactionRow: { pending: "Bekliyor", expense: "gider", income: "gelir" },
+  // 0.4.0 — Fab / BulkActionBar / CompareSlider (native)
+  fab: { label: "Yeni ekle", actions: "İşlemler" },
+  bulkActionBar: {
+    count: (n: number): string => `${n} öğe seçildi`,
+    clear: "Seçimi temizle",
+    label: "Toplu işlem çubuğu",
+    more: "Diğer işlemler",
+  },
+  compareSlider: {
+    before: "Önce",
+    after: "Sonra",
+    label: (before: string, after: string): string => `${before} / ${after} karşılaştırması`,
+    value: (percent: number, before: string): string => `${before} %${percent}`,
+  },
 };
 
 export type DsMessages = typeof tr;
@@ -684,6 +698,20 @@ export const en: DsMessages = {
   textArea: { count: (length: number, max: number): string => `${length} / ${max} characters` },
   timeSlotPicker: { empty: "No available times for this day.", group: "Time", booked: "booked" },
   transactionRow: { pending: "Pending", expense: "expense", income: "income" },
+  // 0.4.0 — Fab / BulkActionBar / CompareSlider (native)
+  fab: { label: "Add new", actions: "Actions" },
+  bulkActionBar: {
+    count: (n: number): string => `${n} ${n === 1 ? "item" : "items"} selected`,
+    clear: "Clear selection",
+    label: "Bulk actions bar",
+    more: "More actions",
+  },
+  compareSlider: {
+    before: "Before",
+    after: "After",
+    label: (before: string, after: string): string => `${before} / ${after} comparison`,
+    value: (percent: number, before: string): string => `${before} ${percent}%`,
+  },
 };
 
 export const dsMessages: Record<DsLocale, DsMessages> = { tr, en };

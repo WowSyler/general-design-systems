@@ -2,7 +2,18 @@ export * from "./types.js";
 export { scales } from "./scales.js";
 export { hexToHslTriplet, tokenToCssVarName, themeToCss, scalesToCss } from "./css.js";
 export { deriveExtendedColors, resolveColors, type Tone } from "./derive.js";
-export { contrastRatio, luminance, mix, ensureContrast } from "./color.js";
+export {
+  contrastRatio,
+  luminance,
+  mix,
+  ensureContrast,
+  isDark,
+  hexToRgb,
+  rgbToHex,
+  hexToHsl,
+  hslToHex,
+  rotateHue,
+} from "./color.js";
 export { themeToDtcg } from "./dtcg.js";
 export {
   themes,
@@ -13,6 +24,7 @@ export {
   glowscan,
   fisly,
   textmanipulator,
+  inspectrelease,
   type ThemeName,
 } from "./themes/index.js";
 export { dsPreset } from "./tailwind-preset.js";

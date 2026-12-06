@@ -105,7 +105,7 @@ Kurulu 0.1.0 (`apps/web-public/node_modules/@wowsyler/ds-ui/dist`) ile DS `packa
    - Düzeltme iki yoldan biriyle yapılır:
      - (a) `renderThemeCss` aynı türetilmiş seti üretir. Türetme mantığı kopyalanır ya da bağımlılık kabul edilir.
      - (b) Test yalnızca çekirdek renk bloğunu (`--radius`/`--font-*` dahil) karşılaştıracak şekilde daraltılır.
-   - **(b) önerilir.**
+   - **(b) önerilir.** Karar (2026-12-06, § 6.5 d): site temaları Greetside'da kalır, yani yol (b).
      - Site blokları kendi `sb-*` stillerini kullanıyor.
      - `_site-preview/theme` rotasında render edilen marketing bileşenleri ve kırılmaması gereken set türetilmiş değişkenleri okumuyor
        (0.2 `dist` JS'inde `subtle|border-strong|focus-ring|surface[123]` araması: Button/Card/Badge/Input/Textarea/Label/marketing/MarketingShell → eşleşme yok).
@@ -256,7 +256,7 @@ Yerel bileşen envanteri (`apps/web/src`):
 | `src/features/notification-center/NotificationBell.tsx`, `NotificationCenter.tsx` | `NotificationBell`, `NotificationCenterPanel` (kök) | uyarlama gerekir | |
 | `src/features/diff-viewer/components/DiffModeToggle.tsx`, `AccessibleSlider.tsx` | `SegmentedControl` (kök), `CompareSlider` (kök) | uyarlama gerekir | CompareSlider 0.2'de klavye ve RTL düzeltmesi aldı |
 | `src/features/diff-viewer/components/AiSummaryPanel.tsx` | `InsightCard` + `ConfidenceHint` + `AiBadge` (kök) | uyarlama gerekir | Faz 5c'de InspectRelease için eklendi |
-| `src/features/diff-viewer/components/DrawRegionOverlay.tsx`, `IgnoreRegionEditOverlay.tsx`, `DiffRegionLayer.tsx`, `RegionNavigator.tsx` | — (`ImageAnnotator`) | DS'te yok | Plan Faz 5 #6'daki ImageAnnotator DS'e **eklenmedi** (`packages/ui/src` içinde yok). Yerel kalır |
+| `src/features/diff-viewer/components/DrawRegionOverlay.tsx`, `IgnoreRegionEditOverlay.tsx`, `DiffRegionLayer.tsx`, `RegionNavigator.tsx` | `ImageAnnotator` (kök, composite; 0.4.0) | uyarlama gerekir | 0.4.0'da eklendi: dikdörtgen/elips/nokta/serbest çizim, 0–1 normalize koordinat, `label` + `tone`, `readOnly`, klavye ve erişilebilir liste. IR bölge modeli (`DiffRegion`) → `ImageAnnotation` eşlemesi gerekir. `RegionNavigator` → bileşenin listesi ya da `selectedId` ile dış gezinme |
 | `src/features/builds/components/BuildListTable.tsx`, `features/billing/components/InvoiceHistoryTable.tsx` | `DataTable` (kök) | uyarlama gerekir | `@tanstack/react-virtual` kullanan listeler için `VirtualList` |
 | `src/features/builds/components/BuildFilters.tsx` | `FilterToolbar` / `FacetedFilter` / `SavedFilterMenu` (kök) | uyarlama gerekir | nuqs URL durumu korunmalı |
 | `src/features/builds/components/StatusBadges.tsx` | `StatusBadge` (kök) | uyarlama gerekir | Durum → ton eşlemesi (`badgeMaps.ts`) |
@@ -275,13 +275,15 @@ Yerel bileşen envanteri (`apps/web/src`):
   - `--primary-subtle`, `--*-subtle-foreground`, `--*-border`, `--border-strong`, `--surface1..3`
   - `--success`, `--warning`, `--info`, `--sidebar-*`, `--chart1..8`
   - `--duration-*`, `--ease-*`, `--z-*` (`styles.css` referansları tarandı)
-- İki seçenek (kullanıcı kararı gerekir, bkz. §7):
+- **Karar (2026-12-06, § 6.5 a): B — kendi tema.** DS'e 7. tema `inspectrelease` eklendi (0.4.0, `packages/tokens/src/themes/inspectrelease.ts`).
+  Değerler bu uygulamanın `globals.css`'inden alındı: primary `#171717` / dark `#F7F7F8`, IBM Plex Sans + Archivo + IBM Plex Mono, radius 8px.
+  Uygulama `<html class="theme-inspectrelease">` (ya da `DsThemeProvider defaultTheme="inspectrelease"`) kullanır; override seçicisine gerek kalmaz.
+  Aşağıdaki seçenekler kayıt için korunuyor:
   - **A — `deploylens`'i benimse.** Mavi birincil; görsel değişikliği bilinçli kabul et.
   - **B — `deploylens` + `extended`/override.**
     - `themes.css` + `<html class="theme-deploylens">` yüklenir. Ardından daha özgül bir seçiciyle (`.theme-deploylens[data-app="ir"]`) `--primary`, `--ring` ve **türetilmiş** `--primary-subtle`, `--primary-border`, `--link`, `--focus-ring` değerleri ezilir.
     - Yalnızca `--primary` ezilirse türetilmiş tonlar mavi kalır.
-    - Temiz yol: DS'e 6. tema olarak `inspectrelease` eklemek (`themes/inspectrelease.ts`; "6. temayı ekleme rehberi" Faz 6'da).
-    - B, görseli korumak için önerilir.
+    - Temiz yol: DS'e ayrı tema olarak `inspectrelease` eklemek. **Seçilen ve uygulanan yol budur** (7. tema, 0.4.0).
 - IR'ye özgü token'lar (`--brand*`, `--signal-*`, `--risk-*`) DS'te yok ve kalır. Uygulama tailwind config'inde `extend` olarak durmaya devam eder.
 
 ### 2.4 Tailwind
@@ -308,7 +310,7 @@ Yerel bileşen envanteri (`apps/web/src`):
 | # | Adım | Efor | Risk |
 |---|---|---|---|
 | 1 | `.npmrc` + `NPM_TOKEN` (CI/Coolify). DS paketlerini kur. `optimizePackageImports: ["@wowsyler/ds-ui"]` | S | Düşük |
-| 2 | Tema kararı (A/B). B için DS'e `inspectrelease` teması (DS repo işi) | S–M | Orta: kimlik |
+| 2 | Tema: `theme-inspectrelease` uygula (DS'te 0.4.0 ile hazır; karar B). `globals.css` `:root` shadcn bloğunu kaldır | S | Düşük |
 | 3 | Tailwind preset + `dsUiContent` + `themes.css`. `darkMode` ve `surface` çatışmalarını çöz | M | Orta: karanlık mod kapsamları |
 | 4 | `components/ui/*` 17 dosyayı DS'e yönlendir (önce yeniden ihraç sarmalayıcısı, sonra çağrı yerleri) | M | Düşük–orta |
 | 5 | app-shell/states/empty-state → DS composite | M | Orta |
@@ -390,7 +392,7 @@ Paradigma notu: DS native `StyleSheet` + `useNativeTheme()` ile çalışıyor; D
 | `mobile/src/subscription` | `Paywall`, `PlanOptionGroup`, `TrialBanner`, `QuotaBadge`, `LockedOverlay` | uyarlama gerekir | |
 | `mobile/src/stylist` | `InsightCard`, `AiBadge`, `ConfidenceHint` | uyarlama gerekir | |
 | `mobile/src/stats` | `@wowsyler/ds-ui-native/charts` (`DonutChart`, `BarChart`) | uyarlama gerekir | react-native-svg kurulu |
-| Toplu seçim çubuğu / FAB | — | DS'te yok | Native'de `BulkActionBar` ve `Fab` yok (web'de var) |
+| Toplu seçim çubuğu / FAB | `BulkActionBar`, `Fab` (native; 0.4.0) | uyarlama gerekir | 0.4.0'da native çalışma kolunda eklendi (§ 6.5 e) |
 
 ### 3.4 Tema
 
@@ -399,6 +401,8 @@ Paradigma notu: DS native `StyleSheet` + `useNativeTheme()` ile çalışıyor; D
   - Radius: DS `dolap` `radius.base = 14`, Dolap `0.5rem` (8px).
   - Font: DS Manrope gövde + Fraunces başlık, Dolap sistem fontu.
   - Dark kart: DS'te ayrıştırılmış yüzeyler, Dolap'ta `card == background`.
+- **Karar (2026-12-06, § 6.5 b):** entegrasyon sırasında uygulamanın mevcut görünümü (8px radius, sistem fontu)
+  tema override'larıyla korunur, yani seçenek (B). DS `dolap` teması **değişmez**. `@dolap/ui-tokens` geçiş bitince emekliye ayrılır, yani tek kaynak seçeneği (a).
 - Seçenekler:
   - (A) DS teması benimsenir.
   - (B) Web'de `--radius: 0.5rem` ve font değişkenleri `.theme-dolap` altında ezilir.
@@ -411,12 +415,19 @@ Paradigma notu: DS native `StyleSheet` + `useNativeTheme()` ile çalışıyor; D
 - **Mobil köprü taslağı.** Gerekli yalnızca (B) seçilirse ya da geçiş sırasında Dolap değerleri korunacaksa.
   `createThemeBridge` **yalnızca `#rrggbb` hex** kabul eder: `color.ts` `hexToRgb` hex dışı değerde hata fırlatır.
   `hsl()` dizesi verilirse tema çözümü çöker. Dolap HSL üçlüleri önce hex'e çevrilmeli.
-  `hslToHex` ds-tokens'tan export edilmiyor, uygulamada küçük bir yardımcı gerekir.
+  0.4.0'dan itibaren `hslToHex` ds-tokens'tan export ediliyor. `s` ve `l` 0–1 kesirdir:
+  `"262.1 83.3% 57.8%"` → `hslToHex(262.1, 0.833, 0.578)`. Üçlüyü ayrıştıran tek satırlık yardımcı uygulamada kalır.
 
   ```ts
   import { COLOR_TOKENS } from '@dolap/ui-tokens';
   import { createThemeBridge, type NativeThemeOverrides } from '@wowsyler/ds-ui-native';
-  import { hslTripletToHex } from '@/theme/hsl'; // yerel yardımcı: "262.1 83.3% 57.8%" → "#7C3AED"
+  import { hslToHex } from '@wowsyler/ds-tokens';
+
+  // "262.1 83.3% 57.8%" → "#7C3AED" (s ve l yüzde değil kesir)
+  const hslTripletToHex = (triplet: string) => {
+    const [h, s, l] = triplet.replace(/%/g, '').split(/\s+/).map(Number);
+    return hslToHex(h, s / 100, l / 100);
+  };
 
   const pick = (mode: 'light' | 'dark') => (key: keyof typeof COLOR_TOKENS) => () =>
     hslTripletToHex(COLOR_TOKENS[key][mode]);
@@ -512,15 +523,17 @@ Test:
 | `src/features/analysis/screens/AnalysisResultScreen.tsx` | `SkinMetricCard`, `InsightCard`, `ConfidenceHint`, `AiBadge` | uyarlama gerekir | |
 | `src/features/progress/components/ScoreTrendChart.tsx` | `LineChart` (`/charts`) | uyarlama gerekir | Dokunmatik tooltip dahil |
 | `src/features/progress/components/SessionHistoryList.tsx` | `ListRow` + `FlatList` | doğrudan | |
-| `src/features/progress/components/ComparisonView.tsx` | — | DS'te yok | Native `CompareSlider` yok |
+| `src/features/progress/components/ComparisonView.tsx` | `CompareSlider` (native; 0.4.0) | uyarlama gerekir | 0.4.0'da native çalışma kolunda eklendi (§ 6.5 e) |
 | `src/features/packages/components/PlanCard.tsx`, `CurrentPlanCard.tsx` | `Paywall` + `PlanOptionGroup` | uyarlama gerekir | IAP akışı (`useIap`) değişmez |
 | `src/features/*/ClientPicker.tsx` | `Select` / `SearchBar` + `ListRow` | uyarlama gerekir | |
 
 ### 4.3 Tema köprüsü (`createThemeBridge`)
 
 DS teması: **`glowscan`**. Bu tema NovaDermIQ'dan türetildi; dark değerleri birebir aynı (`#120506` zemin, `#E89DC0` primary).
-Light'ta DS primary `#B34F82` (kontrast için koyulaştırılmış). Uygulama prototip paritesi nedeniyle `#C66897` kullanıyor (beyaz metinle 3.6:1, bilinçli kullanıcı kararı).
-Köprü uygulamanın değerlerini korur.
+Light'ta DS primary `#B34F82` (kontrast için koyulaştırılmış). Uygulama prototip paritesi nedeniyle `#C66897` kullanıyordu (beyaz metinle 3.6:1).
+**Karar (2026-12-06, § 6.5 c):** NovaDermIQ, AA uyumlu DS primary'sini (`#B34F82`) benimser: erişilebilirlik prototip renginden önce gelir.
+Uygulamanın light `colors.primary` (ve `ring`) değeri `#B34F82`'ye güncellenir. Ya da köprüde `primary`/`ring` eşlenmez, DS `glowscan` değeri kalır.
+Köprü diğer değerlerde uygulamanın değerlerini korur.
 
 ```ts
 // src/theme/dsBridge.ts
@@ -646,13 +659,13 @@ Test:
 | `src/features/expenses/components/StatusBadge.tsx` | `StatusChip` | doğrudan | |
 | `src/features/expenses/components/DuplicateNotice.tsx` | `Banner tone="warning"` | doğrudan | |
 | `src/features/expenses/components/ReceiptImageViewer.tsx` | `ImageViewer` | uyarlama gerekir | |
-| `src/features/expenses/components/BulkActionBar.tsx` | — | DS'te yok | Native `BulkActionBar` yok |
+| `src/features/expenses/components/BulkActionBar.tsx` | `BulkActionBar` (native; 0.4.0) | uyarlama gerekir | 0.4.0'da native çalışma kolunda eklendi (§ 6.5 e) |
 | `src/features/receipts/capture/components/ReceiptFrameOverlay.tsx` | `CaptureFrame variant="document"` (fiş oranı) | uyarlama gerekir | |
 | `src/features/receipts/capture/components/CropRotateEditor.tsx` | `CropRotateEditor` | uyarlama gerekir | DS sürümü Reanimated olmadan çalışıyor. Davranış eşliği test edilmeli |
 | `src/features/receipts/capture/components/AddActionSheet.tsx` | `ActionSheet` | doğrudan | |
 | `src/features/receipts/capture/components/SyncStatusBadge.tsx` | `SyncBadge` / `QueueStatus` | doğrudan | |
 | `src/features/receipts/capture/components/VerifyEmailBanner.tsx`, `review/ClarifyBanner.tsx` | `Banner` | doğrudan | |
-| `src/features/receipts/capture/components/ScanFab.tsx` | — | DS'te yok | Native `Fab` yok |
+| `src/features/receipts/capture/components/ScanFab.tsx` | `Fab` (native; 0.4.0) | uyarlama gerekir | 0.4.0'da native çalışma kolunda eklendi (§ 6.5 e) |
 | `src/features/receipts/review/ConfidenceHint.tsx` | `ConfidenceHint` | doğrudan | Faz 5c'de Fisly için eklendi |
 | `src/features/receipts/review/ProcessingView.tsx`, `FailedView.tsx` | `LoadingState`, `ErrorState` | uyarlama gerekir | |
 | `src/features/subscription/PaywallSheet.tsx` | `Paywall` + `PlanOptionGroup` | uyarlama gerekir | `PaywallLegalLinks` testleri korunmalı |
@@ -761,7 +774,7 @@ Test:
 | 1 | **Greetside** (0.1 → 0.2) | Zaten tüketici. Bileşen API'sinde kırılım yok, iş CSS/test düzeyinde (S–M). 0.2 yayınının gerçek bir projede ilk doğrulaması olur. Görsel temelleri olan tek proje |
 | 2 | **NovaDermIQ** | RN pilotu. En küçük yüzey (26 bileşen), dark değerler DS `glowscan` ile birebir. Reanimated/RNGH yok, yani DS'in "bağımlılıksız" iddiası gerçek koşulda sınanır. Köprü + mode senkronu deseni burada oturtulur |
 | 3 | **Fisly** | NovaDermIQ'daki köprü desenini tekrar kullanır. Faz 5'teki en çok bileşen (PeriodSwitcher, ConfidenceHint, CaptureFrame, Paywall, QuotaBadge, ContextSwitcher) Fisly için yazıldı, bu yüzden kazanç yüksek. RTL'nin en zorlu sınavı |
-| 4 | **InspectRelease** | TW 3.4 + shadcn: primitive'ler neredeyse 1:1. Ama tema kimliği (siyah primary) ve `media` karanlık modu için karar gerekiyor. Pazarlama katmanı ayrı dalga |
+| 4 | **InspectRelease** | TW 3.4 + shadcn: primitive'ler neredeyse 1:1. Tema kimliği kararlaştırıldı: DS `inspectrelease` teması (0.4.0). `media` karanlık modu için `.dark` köprüsü gerekiyor. Pazarlama katmanı ayrı dalga |
 | 5 | **Dolap** (web + mobil) | En büyük ve en çok karar isteyen iş: `@dolap/ui-tokens` tek kaynağının kaderi, radius/font kimliği, NativeWind + gluestack ile DS'in bir arada yaşaması. Expo 54 (diğer RN projeleri 57) |
 
 RN projeleri (2–3) ile web projeleri (4) birbirinden bağımsızdır, paralel yürüyebilir.
@@ -810,19 +823,34 @@ RN projeleri (2–3) ile web projeleri (4) birbirinden bağımsızdır, paralel 
 - RN: kontrast testleri köprülenmiş renklerle geçiyor. Light/dark/system tercihi DS bileşenlerinde de uygulanıyor. Fisly'de Arapça RTL ekran turu sorunsuz.
 - Yerel `components/ui` dosya sayısı azalmış (hedef: primitive'lerin %80'i DS'ten). Kalan yerel bileşenler bu belgede "DS'te yok" olarak gerekçelendirilmiş.
 - DS'te karşılığı olmadığı için yerel kalanlar DS backlog'una işlenmiş:
-  - native `Fab`, `BulkActionBar`, `CompareSlider`
-  - web `ImageAnnotator`
+  - ~~native `Fab`, `BulkActionBar`, `CompareSlider`~~ ve ~~web `ImageAnnotator`~~: 0.4.0'da eklendi (§ 6.5 e)
   - IR `signal`/`risk` rozet tonları
 
-### 6.5 Kullanıcıya açık sorular
+### 6.5 Kararlar (2026-12-06)
 
-1. **InspectRelease tema kimliği:** `deploylens` mavi primary benimsensin mi (A), yoksa siyah primary + mor `brand` korunup DS'e 6. tema `inspectrelease` mi eklensin (B)?
-2. **Dolap kimliği:** radius 8px + sistem fontu korunsun mu (override), yoksa DS `dolap` (14px, Manrope/Fraunces) mi benimsensin?
-   `@dolap/ui-tokens` emekliye ayrılıp `@wowsyler/ds-tokens` tek kaynak olsun mu?
-3. **NovaDermIQ primary:** prototip paritesi için `#C66897` (beyazla 3.6:1) köprüyle korunsun mu, yoksa DS `glowscan`'ın AA uyumlu `#B34F82`'si mi kullanılsın?
-4. **ui-native yayını:** `publishConfig` eklenip 0.2.0 ile ilk kez GitHub Packages'a mı çıkacak? (0.1.0'ın registry'de olup olmadığı bu belge hazırlanırken doğrulanamadı.)
-5. **Greetside site temaları:** `packages/site-themes/src/export.ts`, DS `packages/tokens/src/themes/site-<key>.ts` üretiyor. Ama bu dosyalar DS'te **yok** (yalnızca 5 tema var).
-   Site temaları DS'e alınacak mı, yoksa Greetside'da mı kalacak? Karar, parity testi düzeltmesinin yönünü de belirler ((a) mı (b) mi).
-6. **Greetside ikinci dalga:** web-admin yerel `toast.tsx` (130 kullanım) sonner'a adaptörle mi geçsin, yoksa yerel mi kalsın? Yerel `dialog.tsx` → DS `Dialog`/`Sheet` geçişi isteniyor mu?
-7. **DS eksikleri:** native `Fab`/`BulkActionBar`, web `ImageAnnotator`, native `CompareSlider`, `hslToHex` export'u (Dolap köprüsü için) DS backlog'una alınsın mı, yoksa ilgili projelerde yerel mi kalsın?
-8. **Sıra:** RN pilotu NovaDermIQ mi olsun (en küçük yüzey), yoksa en çok kazanç sağlayan Fisly mi?
+Önceki "Kullanıcıya açık sorular" listesindeki 1, 2, 3, 5 ve 7. sorular karara bağlandı:
+
+- **(a) InspectRelease tema kimliği.** Kendi teması olur: DS'e 7. tema `inspectrelease` eklendi (0.4.0).
+  Primary neredeyse siyah, değerler uygulamanın `globals.css`'inden alındı. Mavi `deploylens` benimsenmez (§ 2.3).
+- **(b) Dolap kimliği.** Entegrasyon sırasında uygulamanın mevcut görünümü korunur: 8px radius ve sistem fontu,
+  tema override'larıyla (web: `.theme-dolap` altında `--radius`/font değişkenleri; mobil: `overrides={{ radiusBase: 8 }}`, `fonts` verilmez).
+  DS `dolap` teması değişmez. Geçiş bitince `@dolap/ui-tokens` emekliye ayrılır, tek kaynak `@wowsyler/ds-tokens` olur (§ 3.4).
+- **(c) NovaDermIQ primary.** DS `glowscan`'ın AA uyumlu `#B34F82`'si benimsenir: erişilebilirlik prototip renginden önce gelir.
+  `#C66897` köprüyle korunmaz (§ 4.3).
+- **(d) Greetside site temaları.** `site-*` tenant temaları Greetside'da kalır, DS'e alınmaz.
+  Parity testi çekirdek renk bloğuna daraltılır, yani yol (b) (§ 1.2). `packages/site-themes/src/export.ts`'in DS'e
+  `site-<key>.ts` üretmesi beklenmez.
+- **(e) DS eksikleri.** 0.4.0'da DS'e eklendi:
+  - native `Fab`, `BulkActionBar`, `CompareSlider` (native çalışma kolu);
+  - web `ImageAnnotator` (composite);
+  - `hslToHex` export'u (kardeşleri `hexToHsl`, `hexToRgb`, `rgbToHex`, `rotateHue`, `isDark` ile).
+
+  Eşleme tablolarındaki ilgili satırlar "uyarlama gerekir" olarak güncellendi (§ 2.2, 3.3, 3.4, 4.2, 5.2).
+
+**Ek kararlar (2026-12-06):**
+
+4. **ui-native yayını:** `publishConfig` eklendi; ui-native 0.4.0 ile (sabit grup) GitHub Packages'a çıkar.
+6. **Greetside ikinci dalga:** web-admin yerel `toast.tsx` yerel kalır (130 kullanım, düşük kazanç); yeni
+   ekranlar DS `Toaster`/`toast` kullanır. Yerel `dialog.tsx` kademeli olarak DS `Dialog`/`Sheet`'e taşınır
+   (dokunulan ekranlarda, toplu değişiklik yok).
+8. **RN pilotu:** NovaDermIQ (en küçük yüzey, düşük risk); kalıp oturunca Fisly.

@@ -64,6 +64,7 @@ const PROPS: Record<string, P> = {
   "charts/LineChart": { data: [3, 5, 4] },
   "charts/Sparkline": { data: [3, 5, 4] },
   Steps: { steps: [{ label: "Bir" }, { label: "İki" }], current: 0 },
+  BulkActionBar: { count: 2, actions: [{ id: "sil", label: "Sil", onPress: noop }], onClearSelection: noop },
 };
 
 /** Render smoke dışı bırakılanlar — gerekçeli. */

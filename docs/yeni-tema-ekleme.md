@@ -6,6 +6,10 @@ DTCG ve React Native çıktıları otomatik üretilir. Kontrast testleri yeni te
 
 > **Not (2026-12-06):** `origin/main`'de bu rehberden bağımsız olarak 6. tema `textmanipulator` eklenmiş
 > ve yayınlanmıştır (0.2.0–0.3.0). Yerel dal birleştirildiğinde bir sonraki tema 7. olur. Adımlar aynıdır.
+>
+> **Not (0.4.0):** 7. tema `inspectrelease` (InspectRelease, `browser-compare`) bu rehberle eklendi:
+> değerler uygulamanın `globals.css` HSL değişkenlerinden `hslToHex` ile çevrildi, eşiği tutmayan iki light
+> değer (`info`, `chart2`) `ensureContrast` ile koyulaştırıldı. Gerçek bir örnek olarak `src/themes/inspectrelease.ts`'e bakın.
 
 İçindekiler:
 

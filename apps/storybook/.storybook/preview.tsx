@@ -37,6 +37,7 @@ const preview: Preview = {
           { value: "glowscan", title: "GlowScan" },
           { value: "fisly", title: "Fisly" },
           { value: "textmanipulator", title: "Text Manipulator" },
+          { value: "inspectrelease", title: "InspectRelease" },
         ],
         dynamicTitle: true,
       },

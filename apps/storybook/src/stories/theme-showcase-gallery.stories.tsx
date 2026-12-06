@@ -33,3 +33,7 @@ export const Fisly: Story = {
 export const TextManipulator: Story = {
   args: { theme: "textmanipulator", label: "Text Manipulator" },
 };
+
+export const InspectRelease: Story = {
+  args: { theme: "inspectrelease", label: "InspectRelease" },
+};

@@ -82,7 +82,7 @@ function ShowcasePanel({ modeLabel }: { modeLabel: string }) {
 }
 
 export interface ThemeShowcaseProps {
-  /** Tema adı: deploylens | dolap | randevu | glowscan | fisly | textmanipulator */
+  /** Tema adı: deploylens | dolap | randevu | glowscan | fisly | textmanipulator | inspectrelease */
   theme: string;
   /** Kart başlığı (varsayılan: tema adı) */
   label?: string;

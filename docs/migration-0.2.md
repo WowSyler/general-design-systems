@@ -1254,3 +1254,60 @@ trendUp/trendDown/trendFlat`.
   sınıflandırılmadan meta test düşer.
 - `packages/ui-native/test/render-smoke.test.tsx`: kök ve `charts` girişindeki her bileşen sağlayıcılar
   içinde asgari prop'larla render edilir (vitest + react-native-web; jest-expo gerekmedi).
+
+## 0.4.0 — web ve token eklemeleri (2026-12-06)
+
+Kırıcı değişiklik yok. Yükseltme için kod değişikliği gerekmez.
+
+### Görsel hata düzeltmesi: `SidebarMenuBadge` konumu
+
+`default` → `md` boyut adı değişikliğinden beri `SidebarMenuBadge`'deki `peer-data-[size=default]/menu-button:top-1.5`
+seçicisi hiçbir öğeyle eşleşmiyordu: `md` boyutlu menü düğmesinin yanındaki rozet dikeyde ortalanmıyordu.
+Seçici `peer-data-[size=md]` olarak düzeltildi ve rozet yeniden doğru konuma oturuyor. Bu, onaylı bir **görsel
+hata düzeltmesidir**. Sidebar içeren görsel temel (snapshot) testlerinde rozet konumu değişebilir. Temelleri
+inceleyip güncelleyin.
+
+### Yeni: `inspectrelease` teması (ds-tokens)
+
+7. tema. InspectRelease (`browser-compare`) kendi kimliğini korur: primary neredeyse siyah `#171717`, dark'ta neredeyse
+beyaz `#F7F7F8`. Font ailesi IBM Plex Sans + Archivo + IBM Plex Mono, radius 8px. Değerler uygulamanın
+`globals.css`'inden alındı. Ayrıntı: `packages/tokens/src/themes/inspectrelease.ts`, `docs/kurulum.md` § 8.
+
+### Yeni: renk yardımcıları dışa açıldı (ds-tokens)
+
+`hslToHex`, `hexToHsl`, `hexToRgb`, `rgbToHex`, `rotateHue`, `isDark` artık `@wowsyler/ds-tokens` kökünden
+export ediliyor. Önceden bunlar iç yardımcıydı; `contrastRatio`, `luminance`, `mix` ve `ensureContrast` zaten
+dışa açıktı. `hslToHex(h, s, l)` fonksiyonunda `s` ve `l` **0–1 kesirdir**. Örnek:
+`"262.1 83.3% 57.8%"` → `hslToHex(262.1, 0.833, 0.578)`.
+
+### Yeni: `ImageAnnotator` (ds-ui, composite)
+
+Görsel üzerinde dikdörtgen, elips, nokta ve serbest çizim işaretleri oluşturur. İşaretler seçilir, taşınır,
+boyutlandırılır ve silinir. Her işaretin bir `label` ve `tone` alanı vardır. API'si:
+
+- `value` / `defaultValue` / `onValueChange`, 0–1 normalize koordinatlarla;
+- `selectedId` üçlüsü ve `tool` üçlüsü;
+- `readOnly`.
+
+Klavye: ok tuşları taşır (Shift ile 10 kat), Delete siler, Escape seçimi kaldırır, Tab işaretler arasında gezinir.
+Yakınlaştırma `ImageViewer` bileşimiyle gelir. Bunun için `ImageViewer`'a ek bir `overlay` prop'u eklendi. Bu prop
+isteğe bağlıdır ve görünümü değiştirmez. Yeni sözlük grubu: `imageAnnotator` (`tr` + `en`).
+
+### Peer aralığı
+
+`@wowsyler/ds-tokens` paketinin `tailwindcss` peer aralığı `^3.4.0` idi, artık `^3.4.0 || ^4.0.0`. Peer hâlâ
+isteğe bağlıdır. Tailwind v4 projelerinde peer uyarısı artık çıkmaz.
+
+## 0.4.0 ekleri — native
+
+Kırıcı değişiklik yok. Faz 5 planında (#7) yer alıp yapılmamış native bileşenler eklendi. Adlar web ile aynı, alias yok.
+
+| Native | Web karşılığı | Not |
+|---|---|---|
+| `Fab` | `Fab` | `icon`, `label` (extended), `position="static" \| "bottom-right"` web ile aynı. `bottom-right` web'deki gibi mantıksal uçtur (`end`): RTL'de sol alt, güvenli alan boşlukları eklenir. Native ekleri: `tone`, `size` (sm 40 · md 56 · lg 72), `visible` (kaydırınca gizle), haptik, `actions` hız menüsü (`open`/`defaultOpen`/`onOpenChange`, perde). |
+| `BulkActionBar` | `BulkActionBar` | `count`, `actions[].id`, `onClearSelection`, `countLabel`, `clearLabel`, `forceVisible`, `tone` web ile aynı. Native'de eylem `onPress` alır, tehlike rengi `tone: "destructive"` ile verilir (web'deki `onClick`/`variant` yerine). `position` yalnızca `"fixed" \| "static"` olabilir. 3'ten fazla eylem varsa ilk 2'si satırda, kalanı "Diğer işlemler" ile ActionSheet'te. |
+| `CompareSlider` | `CompareSlider` | `before`, `after`, `beforeLabel`, `afterLabel` web ile aynı. Native'de konum, sözleşmeye uygun olarak `value`/`defaultValue`/`onValueChange` ile ve **0–1** aralığında verilir. Web hâlâ statik `position` (0–100) kullanıyor; web tarafının sözleşmeye taşınması ayrı bir iş. Ek olarak `beforeSource`/`afterSource` görsel kaynakları, sürüklenebilir ayırıcı ve `role="slider"` (adjustable) var. |
+
+Yeni sözlük grupları (`tr` + `en`): `fab`, `bulkActionBar` (web anahtarları + `more`), `compareSlider` (web anahtarları + `value`).
+
+`Tag` (aç/kapa + kaldır birlikte): görünüm değişmedi. ✕'nin dokunma alanı artık etiketin üstüne binmiyor, yalnızca bitiş tarafına ve dikeye taşıyor. Aç/kapa en az 44pt ulaşılabilir; kısa etiketlerde başlangıç tarafına doğru genişler.
