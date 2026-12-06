@@ -38,6 +38,7 @@ export function DatePicker({
   formatDate,
   presentation = "auto",
   style,
+  testID,
   ...calendarProps
 }: DatePickerProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -51,7 +52,7 @@ export function DatePicker({
   const text = value ? (formatDate ?? ((d: Date) => formatDateLong(d, triggerMonths)))(value) : placeholder;
 
   return (
-    <View style={[{ rowGap: theme.space.xs }, style]}>
+    <View testID={testID} style={[{ rowGap: theme.space.xs }, style]}>
       {label !== undefined ? (
         <DsText style={{ color: theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, fontWeight: "500" }}>{label}</DsText>
       ) : null}

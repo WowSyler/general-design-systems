@@ -23,11 +23,13 @@ export interface AvatarGroupProps {
   size?: AvatarSize;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const PX: Record<AvatarSize, number> = { sm: 32, md: 40, lg: 48, xl: 64 };
 
-export function AvatarGroup({ items, max = 4, size = "md", accessibilityLabel, style }: AvatarGroupProps): React.JSX.Element {
+export function AvatarGroup({ items, max = 4, size = "md", accessibilityLabel, style, testID }: AvatarGroupProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
   const shown = items.slice(0, max);
@@ -38,6 +40,7 @@ export function AvatarGroup({ items, max = 4, size = "md", accessibilityLabel, s
 
   return (
     <View
+      testID={testID}
       accessible
       role="img"
       aria-label={accessibilityLabel ?? m.avatarGroup.label(items.length, items.slice(0, 3).map((i) => i.name ?? "").filter(Boolean).join(", "), items.length > 3)}

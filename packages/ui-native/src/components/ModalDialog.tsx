@@ -62,6 +62,8 @@ export interface ModalDialogProps {
    * Kritik onaylarda false verilerek yalnızca aksiyonla kapanması sağlanır.
    */
   dismissable?: boolean;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function ModalDialog({
@@ -72,6 +74,7 @@ export function ModalDialog({
   children,
   actions,
   dismissable = true,
+  testID,
 }: ModalDialogProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -93,7 +96,7 @@ export function ModalDialog({
       animationType={modalAnimation("fade", reducedMotion)}
       onRequestClose={handleDismiss}
     >
-      <View style={[styles.container, { padding: theme.space.xl }]}>
+      <View testID={testID} style={[styles.container, { padding: theme.space.xl }]}>
         <Pressable
           role="button"
           aria-label={m.modalDialog.close}

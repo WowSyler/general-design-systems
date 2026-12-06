@@ -35,6 +35,8 @@ export interface HeaderProps {
   /** Büyük başlık (ekran başı, h1 boyutunda). */
   large?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function Header({
@@ -49,6 +51,7 @@ export function Header({
   safeTop = false,
   large = false,
   style,
+  testID,
 }: HeaderProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -72,7 +75,7 @@ export function Header({
     ) : null);
 
   return (
-    <View
+    <View testID={testID}
       style={[
         {
           backgroundColor:

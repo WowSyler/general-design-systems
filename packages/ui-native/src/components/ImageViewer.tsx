@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   srOnly: { position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0 },
   controls: {
     position: "absolute",
-    right: 12,
+    end: 12,
     bottom: 12,
     flexDirection: "row",
     alignItems: "center",

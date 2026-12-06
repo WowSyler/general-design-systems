@@ -57,6 +57,8 @@ export interface SegmentedControlProps {
   accessibilityLabel?: string;
   /** Dış kapsayıcı stili. */
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const SIZE_HEIGHT: Record<SegmentedControlSize, number> = {
@@ -71,6 +73,7 @@ export function SegmentedControl({
   size = "md",
   accessibilityLabel,
   style,
+  testID,
 }: SegmentedControlProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const isRTL = useIsRTL();
@@ -126,7 +129,7 @@ export function SegmentedControl({
       : (theme.fontSize["base"] ?? 16);
 
   return (
-    <View
+    <View testID={testID}
       role="tablist"
       aria-label={accessibilityLabel}
       onLayout={onLayout}

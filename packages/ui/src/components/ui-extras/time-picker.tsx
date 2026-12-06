@@ -51,6 +51,8 @@ export interface TimePickerProps {
   "aria-label"?: string;
   /** Grup elemanini bir etikete baglar. */
   "aria-labelledby"?: string;
+  /** Gecersiz durum: ic alan(lar)a aria-invalid iletilir, cerceve ve odak halkasi destructive olur (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   id?: string;
   className?: string;
 }
@@ -109,6 +111,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
       name,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
+      "aria-invalid": ariaInvalid,
       id,
       className,
     },
@@ -188,7 +191,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
         aria-labelledby={ariaLabelledby}
         aria-disabled={disabled || undefined}
         className={cn(
-          "inline-flex w-fit items-center gap-0.5 rounded-md border border-input bg-transparent px-2.5 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-ring/40 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15",
+          "inline-flex w-fit items-center gap-0.5 rounded-md border border-input bg-transparent px-2.5 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-ring/40 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:focus-within:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/15",
           disabled && "pointer-events-none opacity-50",
           className
         )}
@@ -203,7 +206,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
           onValueChange={handleHourChange}
           disabled={disabled}
         >
-          <SelectTrigger aria-label={m.timePicker.hour} className={triggerClassName}>
+          <SelectTrigger aria-label={m.timePicker.hour} aria-invalid={ariaInvalid} className={triggerClassName}>
             <SelectValue placeholder={HOUR_PLACEHOLDER} />
           </SelectTrigger>
           <SelectContent className="min-w-[4rem]">
@@ -231,7 +234,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
           onValueChange={handleMinuteChange}
           disabled={disabled}
         >
-          <SelectTrigger aria-label={m.timePicker.minute} className={triggerClassName}>
+          <SelectTrigger aria-label={m.timePicker.minute} aria-invalid={ariaInvalid} className={triggerClassName}>
             <SelectValue placeholder={MINUTE_PLACEHOLDER} />
           </SelectTrigger>
           <SelectContent className="min-w-[4rem]">

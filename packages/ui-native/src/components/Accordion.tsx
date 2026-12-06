@@ -47,6 +47,8 @@ export interface AccordionProps {
   /** Kart görünümü (çerçeveli) ya da düz; varsayılan "plain". */
   variant?: "plain" | "card";
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function Accordion({
@@ -57,6 +59,7 @@ export function Accordion({
   onValueChange,
   variant = "plain",
   style,
+  testID,
 }: AccordionProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const reducedMotion = useReducedMotion();
@@ -80,7 +83,7 @@ export function Accordion({
   const isCard = variant === "card";
 
   return (
-    <View
+    <View testID={testID}
       style={[
         isCard
           ? {

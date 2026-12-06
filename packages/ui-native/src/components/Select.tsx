@@ -28,6 +28,7 @@ import {
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { fieldBackground, type FieldTone } from "../internal/field";
 import { ariaState } from "../internal/a11y";
 
 export interface SelectOption<T extends string = string> {
@@ -62,6 +63,12 @@ export interface SelectProps<T extends string = string> {
   presentation?: ModalPresentation;
   /** Dış kapsayıcı stili. */
   style?: StyleProp<ViewStyle>;
+  /** Alan zemini token'ı (0.4.2); varsayılan "background". Kart/sheet üstünde "surface". */
+  fieldTone?: FieldTone;
+  /** Alan kapsayıcısına (kenarlıklı kutu) en son uygulanan stil — ör. özel zemin. */
+  fieldStyle?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function Select<T extends string = string>({
@@ -76,6 +83,9 @@ export function Select<T extends string = string>({
   accessibilityLabel,
   presentation = "auto",
   style,
+  fieldTone = "background",
+  fieldStyle,
+  testID,
 }: SelectProps<T>): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -98,7 +108,7 @@ export function Select<T extends string = string>({
   };
 
   return (
-    <View style={style}>
+    <View testID={testID} style={style}>
       {label !== undefined ? (
         <RNText
           style={{
@@ -124,13 +134,14 @@ export function Select<T extends string = string>({
         style={({ pressed }) => [
           styles.trigger,
           {
-            backgroundColor: theme.colors.background,
+            backgroundColor: fieldBackground(theme, fieldTone),
             borderColor,
             borderRadius: theme.radius.md,
             minHeight: MIN_TOUCH_TARGET,
             paddingHorizontal: theme.space.md,
             columnGap: theme.space.sm,
           },
+          fieldStyle,
           disabled ? styles.disabled : null,
           pressed && !disabled ? styles.pressed : null,
         ]}

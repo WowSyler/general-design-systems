@@ -19,11 +19,13 @@ const badgeVariants = cva(
         warning:
           "border-transparent bg-warning text-warning-foreground shadow-sm hover:bg-warning/80",
         info: "border-transparent bg-info text-info-foreground shadow-sm hover:bg-info/80",
-        // Yumuşak (soft) varyantlar — durum rozetleri için (liste satırları, tablolar)
-        "success-soft": "border-transparent bg-success/15 text-success",
-        "warning-soft": "border-transparent bg-warning/15 text-warning",
-        "info-soft": "border-transparent bg-info/15 text-info",
-        "destructive-soft": "border-transparent bg-destructive/15 text-destructive",
+        // Yumuşak (soft) varyantlar — durum rozetleri için (liste satırları, tablolar).
+        // 0.4.2: ton/15 zemin üzerinde ham ton metni AA'yı garanti etmiyordu (açık temalarda 3.5–4.3);
+        // token çifti `{ton}-subtle` / `{ton}-subtle-foreground` ≥ 4.5 testlidir.
+        "success-soft": "border-transparent bg-success-subtle text-success-subtle-foreground",
+        "warning-soft": "border-transparent bg-warning-subtle text-warning-subtle-foreground",
+        "info-soft": "border-transparent bg-info-subtle text-info-subtle-foreground",
+        "destructive-soft": "border-transparent bg-destructive-subtle text-destructive-subtle-foreground",
         outline: "text-foreground",
       },
     },

@@ -74,7 +74,7 @@ export const TimeSlotGrid = React.forwardRef<HTMLDivElement, TimeSlotGridProps>(
           {Array.from({ length: columns * 2 }, (_, index) => (
             <div
               key={index}
-              className="h-9 animate-pulse rounded-md bg-muted"
+              className="h-9 motion-safe:animate-pulse rounded-md bg-muted"
             />
           ))}
         </div>

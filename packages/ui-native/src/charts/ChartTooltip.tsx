@@ -27,6 +27,8 @@ export interface ChartTooltipProps {
   /** "top" (varsayılan): noktanın üstünde; "bottom": altında. */
   placement?: "top" | "bottom";
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const GAP = 8;
@@ -40,6 +42,7 @@ export function ChartTooltip({
   containerWidth,
   placement = "top",
   style,
+  testID,
 }: ChartTooltipProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const [size, setSize] = React.useState({ w: 0, h: 0 });
@@ -51,7 +54,7 @@ export function ChartTooltip({
   const e = theme.elevation["3"].native;
 
   return (
-    <View
+    <View testID={testID}
       aria-live="polite"
       onLayout={(ev) => {
         const { width, height } = ev.nativeEvent.layout;

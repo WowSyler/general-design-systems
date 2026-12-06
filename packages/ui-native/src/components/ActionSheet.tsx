@@ -41,6 +41,8 @@ export interface ActionSheetProps {
   /** Vazgeç düğmesi; varsayılan true. */
   showCancel?: boolean;
   presentation?: ModalPresentation;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function ActionSheet({
@@ -52,6 +54,7 @@ export function ActionSheet({
   cancelLabel,
   showCancel = true,
   presentation = "auto",
+  testID,
 }: ActionSheetProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -65,7 +68,7 @@ export function ActionSheet({
   };
 
   return (
-    <AdaptiveModal visible={visible} onClose={onClose} title={title} presentation={presentation} maxWidth={440} flush>
+    <AdaptiveModal testID={testID} visible={visible} onClose={onClose} title={title} presentation={presentation} maxWidth={440} flush>
       {message !== undefined ? (
         <DsText
           style={{

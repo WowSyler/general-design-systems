@@ -14,7 +14,8 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { resolveResponsiveValue, useBreakpoint, type ResponsiveValue } from "../hooks/useBreakpoint";
 import { withAlpha } from "../internal/color";
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
@@ -38,6 +39,8 @@ export interface CategoryPickerProps<T extends string = string> {
   /** Verilirse ızgara bu yükseklikte kayan, sanallaştırılmış FlatList olur. */
   listHeight?: number;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function CategoryPicker<T extends string = string>({
@@ -48,9 +51,11 @@ export function CategoryPicker<T extends string = string>({
   accessibilityLabel: accessibilityLabelProp,
   listHeight,
   style,
+  testID,
 }: CategoryPickerProps<T>): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const dsLocale = useDsLocale();
   const accessibilityLabel = accessibilityLabelProp ?? m.categoryPicker.label;
   const { breakpoint } = useBreakpoint();
   const count = Math.max(1, typeof columns === "number" ? columns : (resolveResponsiveValue(columns, breakpoint) ?? 4));
@@ -85,7 +90,7 @@ export function CategoryPicker<T extends string = string>({
               <View style={[styles.iconCircle, { backgroundColor: withAlpha(tone, 0.16) }]}>
                 {opt.icon ?? (
                   <DsText allowFontScaling={false} style={{ color: tone, fontWeight: "700", fontSize: 16 }}>
-                    {opt.label.slice(0, 1).toLocaleUpperCase("tr-TR")}
+                    {opt.label.slice(0, 1).toLocaleUpperCase(intlLocale(dsLocale))}
                   </DsText>
                 )}
               </View>
@@ -107,7 +112,7 @@ export function CategoryPicker<T extends string = string>({
 
   if (listHeight !== undefined) {
     return (
-      <FlatList
+      <FlatList testID={testID}
         role="radiogroup"
         aria-label={accessibilityLabel}
         data={options as CategoryOption<T>[]}
@@ -125,7 +130,7 @@ export function CategoryPicker<T extends string = string>({
   }
 
   return (
-    <View
+    <View testID={testID}
       role="radiogroup"
       aria-label={accessibilityLabel}
       style={[{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -gap / 2, rowGap: gap }, style]}

@@ -39,6 +39,8 @@ export interface SwipeableRowProps {
   onClose?: () => void;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export interface SwipeableRowHandle {
@@ -47,7 +49,7 @@ export interface SwipeableRowHandle {
 }
 
 export const SwipeableRow = React.forwardRef<SwipeableRowHandle, SwipeableRowProps>(function SwipeableRow(
-  { actions, actionWidth = 80, disabled = false, onOpen, onClose, style, children },
+  { actions, actionWidth = 80, disabled = false, onOpen, onClose, style, testID, children },
   ref,
 ) {
   const { theme } = useNativeTheme();
@@ -113,7 +115,7 @@ export const SwipeableRow = React.forwardRef<SwipeableRowHandle, SwipeableRowPro
         : theme.colors.secondaryForeground;
 
   return (
-    <View style={[styles.container, style]}>
+    <View testID={testID} style={[styles.container, style]}>
       <View style={[styles.actions, { width: total }]} importantForAccessibility={isOpen ? "auto" : "no-hide-descendants"} aria-hidden={!isOpen}>
         {actions.map((a) => (
           <Pressable

@@ -8,8 +8,6 @@
  */
 import { addDays, differenceInCalendarDays, startOfDay, startOfMonth, startOfWeek } from "date-fns";
 
-import type { DsLocale } from "./messages";
-
 export const MINUTES_PER_DAY = 24 * 60;
 
 /** Haftanın günü anahtarları (JSON dostu). */
@@ -48,12 +46,8 @@ export const DEFAULT_WEEKLY_HOURS: Record<WeekdayKey, DayHours> = {
   sun: { open: false, ranges: [] },
 };
 
-/** DsLocale → Intl yerel ayarı. */
-export function intlLocale(locale: DsLocale | string): string {
-  if (locale === "tr") return "tr-TR";
-  if (locale === "en") return "en-US";
-  return locale;
-}
+/** DsLocale → Intl yerel ayarı (tanım: `./locale`). */
+export { intlLocale } from "./locale";
 
 /** "HH:mm" → gün başından dakika. Geçersizse `NaN`. "24:00" = 1440. */
 export function parseTimeOfDay(value: string): number {

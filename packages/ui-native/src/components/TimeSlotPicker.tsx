@@ -38,6 +38,8 @@ export interface TimeSlotPickerProps {
   /** Hiç uygun dilim yokken gösterilecek metin. */
   emptyText?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function TimeSlotPicker({
@@ -48,6 +50,7 @@ export function TimeSlotPicker({
   columns = { base: 3, md: 5 },
   emptyText: emptyTextProp,
   style,
+  testID,
 }: TimeSlotPickerProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -60,7 +63,7 @@ export function TimeSlotPicker({
 
   if (total === 0) {
     return (
-      <View style={[{ padding: theme.space.lg }, style]}>
+      <View testID={testID} style={[{ padding: theme.space.lg }, style]}>
         <DsText style={{ color: theme.colors.mutedForeground, fontSize: theme.fontSize["sm"] ?? 14, textAlign: "center" }}>
           {emptyText}
         </DsText>
@@ -69,7 +72,7 @@ export function TimeSlotPicker({
   }
 
   return (
-    <View style={[{ rowGap: theme.space.lg }, style]}>
+    <View testID={testID} style={[{ rowGap: theme.space.lg }, style]}>
       {groups.map((group) => (
         <View key={group.title || "all"} style={{ rowGap: theme.space.sm }}>
           {group.title ? (

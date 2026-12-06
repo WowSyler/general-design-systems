@@ -2,7 +2,9 @@
  * MetricBar — 0-100 arası değeri yatay çubukla gösteren ilerleme/metric bileşeni.
  * Ray: 8pt yükseklik, colors.muted, pill yarıçap; dolgu genişliği %değer.
  * role="progressbar" + aria-value* ile ekran okuyucuya
- * sayısal değer bildirilir; showValue ile "%NN" metni de gösterilir.
+ * sayısal değer bildirilir; showValue ile yüzde metni de gösterilir — etkin dile
+ * göre Intl ile biçimlenir (tr "%72", en "72%", de "72 %"). `valueLabel` metni
+ * doğrudan verir, `format` biçimlendiriciyi değiştirir.
  */
 import * as React from "react";
 import {
@@ -13,7 +15,10 @@ import {
 
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
+import { useDsLocale } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
 import { DsText as RNText } from "../internal/DsText";
+import { formatPercent } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaValue } from "../internal/a11y";
 
@@ -26,8 +31,12 @@ export interface MetricBarProps extends ViewProps {
   value: number;
   /** Dolgu rengi tonu; varsayılan "primary". */
   tone?: MetricTone;
-  /** Sağda "%NN" metni gösterilsin mi; varsayılan true. */
+  /** Sağda yüzde metni gösterilsin mi; varsayılan true. */
   showValue?: boolean;
+  /** Görünen değer metni (ör. "7/10"); verilirse `format`'ı ezer ve aria-valuetext olur. */
+  valueLabel?: string;
+  /** Kırpılmış 0-100 değerden metin üretir; varsayılan etkin dile göre yüzde. */
+  format?: (value: number) => string;
 }
 
 function toneColor(theme: NativeTheme, tone: MetricTone): string {
@@ -49,19 +58,23 @@ function MetricBarImpl({
   value,
   tone = "primary",
   showValue = true,
+  valueLabel,
+  format,
   style,
   ...rest
 }: MetricBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const locale = useDsLocale();
 
   const clamped = Math.min(100, Math.max(0, value));
   const fillColor = toneColor(theme, tone);
+  const valueText = valueLabel ?? (format ? format(clamped) : formatPercent(Math.round(clamped), intlLocale(locale)));
 
   return (
     <View
       role="progressbar"
       aria-label={label}
-      {...ariaValue({ min: 0, max: 100, now: clamped })}
+      {...ariaValue({ min: 0, max: 100, now: clamped, text: valueText })}
       {...rest}
       style={[{ rowGap: theme.space.xs }, style]}
     >
@@ -85,7 +98,7 @@ function MetricBarImpl({
               color: theme.colors.mutedForeground,
             }}
           >
-            {`%${Math.round(clamped)}`}
+            {valueText}
           </RNText>
         ) : null}
       </View>

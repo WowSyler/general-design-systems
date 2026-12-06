@@ -58,6 +58,8 @@ export interface PlanOptionGroupProps {
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function PlanOptionGroup({
@@ -68,6 +70,7 @@ export function PlanOptionGroup({
   disabled = false,
   accessibilityLabel,
   style,
+  testID,
 }: PlanOptionGroupProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -75,7 +78,7 @@ export function PlanOptionGroup({
   const [value, setValue] = useControllable<string | undefined>(valueProp, defaultValue, onValueChange as ((v: string | undefined) => void) | undefined);
 
   return (
-    <View role="radiogroup" aria-label={accessibilityLabel ?? m.paywall.plans} style={[{ rowGap: theme.space.sm }, style]}>
+    <View testID={testID} role="radiogroup" aria-label={accessibilityLabel ?? m.paywall.plans} style={[{ rowGap: theme.space.sm }, style]}>
       {options.map((opt) => {
         const selected = opt.value === value;
         const isDisabled = disabled || opt.disabled === true;

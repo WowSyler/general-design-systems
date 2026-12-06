@@ -59,6 +59,8 @@ export interface CurrencySelectorProps {
   /** Statik onizleme icin listeyi acik baslatir. */
   defaultOpen?: boolean;
   disabled?: boolean;
+  /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   className?: string;
   contentClassName?: string;
 }
@@ -103,6 +105,7 @@ const CurrencySelector = React.forwardRef<
       rateSymbol = "₺",
       defaultOpen = false,
       disabled,
+      "aria-invalid": ariaInvalid,
       className,
       contentClassName,
     },
@@ -140,9 +143,11 @@ const CurrencySelector = React.forwardRef<
                 ? m.currencySelector.selected(selected.name, selected.value)
                 : placeholder
             }
+            aria-invalid={ariaInvalid}
             disabled={disabled}
             className={cn(
               "h-11 w-full justify-between font-normal",
+              "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
               !selected && "text-muted-foreground",
               className
             )}

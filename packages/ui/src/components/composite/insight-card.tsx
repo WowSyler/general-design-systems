@@ -17,6 +17,7 @@ import { Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { intlLocale } from "@/lib/locale";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -70,7 +71,7 @@ export interface InsightCardProps
 }
 
 function formatPercent(percent: number, locale: string): string {
-  return new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { style: "percent" }).format(percent / 100);
+  return new Intl.NumberFormat(intlLocale(locale), { style: "percent" }).format(percent / 100);
 }
 
 const InsightCard = React.forwardRef<HTMLElement, InsightCardProps>(

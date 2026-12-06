@@ -32,6 +32,8 @@ export interface StepsProps {
   /** "İsteğe bağlı" etiketi (sözlüğü ezer). */
   optionalLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function getStepState(index: number, current: number): StepState {
@@ -49,6 +51,7 @@ export const Steps = React.memo(function Steps({
   variant = "default",
   optionalLabel,
   style,
+  testID,
 }: StepsProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -66,7 +69,7 @@ export const Steps = React.memo(function Steps({
 
   if (variant === "chips") {
     return (
-      <View role="list" aria-label={progress} style={[styles.chips, { gap: theme.space.sm }, style]}>
+      <View testID={testID} role="list" aria-label={progress} style={[styles.chips, { gap: theme.space.sm }, style]}>
         {steps.map((step, i) => {
           const state = getStepState(i, current);
           return (
@@ -141,7 +144,7 @@ export const Steps = React.memo(function Steps({
 
   if (orientation === "vertical") {
     return (
-      <View role="list" aria-label={progress} style={style}>
+      <View testID={testID} role="list" aria-label={progress} style={style}>
         {steps.map((step, i) => {
           const state = getStepState(i, current);
           const isLast = i === steps.length - 1;
@@ -162,7 +165,7 @@ export const Steps = React.memo(function Steps({
   }
 
   return (
-    <View role="list" aria-label={progress} style={[styles.hRow, style]}>
+    <View testID={testID} role="list" aria-label={progress} style={[styles.hRow, style]}>
       {steps.map((step, i) => {
         const state = getStepState(i, current);
         const isFirst = i === 0;

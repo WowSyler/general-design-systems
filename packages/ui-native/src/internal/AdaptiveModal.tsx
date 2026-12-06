@@ -95,6 +95,8 @@ export interface AdaptiveModalProps {
   dragToDismiss?: boolean;
   /** Klavye açılınca paneli yukarı it; varsayılan snapPoints varsa true. */
   avoidKeyboard?: boolean;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function useResolvedPresentation(
@@ -123,6 +125,7 @@ export function AdaptiveModal({
   onSnapPointChange,
   dragToDismiss = true,
   avoidKeyboard,
+  testID,
 }: AdaptiveModalProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -275,11 +278,11 @@ export function AdaptiveModal({
       supportedOrientations={["portrait", "landscape"]}
     >
       {keyboard ? (
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={containerStyle}>
+        <KeyboardAvoidingView testID={testID} behavior={Platform.OS === "ios" ? "padding" : undefined} style={containerStyle}>
           {content}
         </KeyboardAvoidingView>
       ) : (
-        <View style={containerStyle}>{content}</View>
+        <View testID={testID} style={containerStyle}>{content}</View>
       )}
     </Modal>
   );

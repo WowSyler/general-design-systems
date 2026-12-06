@@ -40,6 +40,8 @@ export interface SkeletonBlockProps {
   /** Verilirse blok "meşgul" durumuyla seslendirilir; aksi halde dekoratiftir. */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export interface SkeletonTextProps {
@@ -58,6 +60,8 @@ export interface SkeletonTextProps {
   /** Bloğun tamamı için seslendirme; varsayılan "İçerik yükleniyor". */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 /** Köşe yarıçapını temadan ya da sayıdan çözer. */
@@ -72,13 +76,14 @@ export function SkeletonBlock({
   animated = true,
   accessibilityLabel,
   style,
+  testID,
 }: SkeletonBlockProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const opacity = usePulseOpacity(animated);
   const decorative = accessibilityLabel === undefined;
 
   return (
-    <Animated.View
+    <Animated.View testID={testID}
       accessible={!decorative}
       role={decorative ? undefined : "progressbar"}
       aria-hidden={decorative}
@@ -108,6 +113,7 @@ export function SkeletonText({
   animated = true,
   accessibilityLabel: accessibilityLabelProp,
   style,
+  testID,
 }: SkeletonTextProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -118,7 +124,7 @@ export function SkeletonText({
   const rowRadius = resolveSkeletonRadius(theme, radius);
 
   return (
-    <View
+    <View testID={testID}
       accessible
       role="progressbar"
       aria-label={accessibilityLabel}

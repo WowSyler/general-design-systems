@@ -52,6 +52,8 @@ export interface ToastProps {
   offset?: number;
   /** Dış (mutlak konumlu) sarmalayıcı için ek stil. */
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function Toast({
@@ -68,6 +70,7 @@ export function Toast({
   closeLabel,
   offset,
   style,
+  testID,
 }: ToastProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -149,7 +152,7 @@ export function Toast({
   const edge = offset ?? theme.space.xl;
 
   return (
-    <View
+    <View testID={testID}
       style={[
         styles.wrapper,
         position === "top" ? { top: edge } : { bottom: edge },

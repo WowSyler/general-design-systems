@@ -22,6 +22,7 @@ export const Variants: Story = {
       <Button variant="outline">Çerçeveli</Button>
       <Button variant="ghost">Hayalet</Button>
       <Button variant="destructive">Sil</Button>
+      <Button variant="cta">Analizi başlat</Button>
       <Button variant="link">Bağlantı</Button>
     </div>
   ),

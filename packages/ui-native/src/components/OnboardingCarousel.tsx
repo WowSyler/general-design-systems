@@ -41,6 +41,8 @@ export interface OnboardingCarouselProps {
   ctaLabel?: string;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function OnboardingCarousel({
@@ -56,6 +58,7 @@ export function OnboardingCarousel({
   ctaLabel,
   accessibilityLabel,
   style,
+  testID,
 }: OnboardingCarouselProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -63,7 +66,7 @@ export function OnboardingCarousel({
   const isLast = index >= slides.length - 1;
 
   return (
-    <View style={[styles.root, { rowGap: theme.space.lg }, style]}>
+    <View testID={testID} style={[styles.root, { rowGap: theme.space.lg }, style]}>
       <Carousel
         data={slides}
         index={index}

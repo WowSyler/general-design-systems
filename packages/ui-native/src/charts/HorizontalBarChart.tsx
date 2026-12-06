@@ -13,7 +13,10 @@
 import * as React from "react";
 import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
+import { tr } from "../i18n/messages";
+import { formatPercent } from "../internal/format";
 import { pressedState } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
 import { touchOverhang, touchSize } from "../internal/touch";
@@ -46,12 +49,14 @@ export interface HorizontalBarChartProps extends Omit<ChartSelectionProps<Horizo
   scale?: "max" | "total";
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 /** Sıralama + "Diğer" toplaması (saf; testlenebilir). */
 export function prepareBreakdown(
   data: ReadonlyArray<HorizontalBarDatum>,
-  { sort = "none", maxItems, otherLabel = "Diğer" }: { sort?: "none" | "desc"; maxItems?: number; otherLabel?: string } = {},
+  { sort = "none", maxItems, otherLabel = tr.chart.other }: { sort?: "none" | "desc"; maxItems?: number; otherLabel?: string } = {},
 ): HorizontalBarDatum[] {
   const rows = sort === "desc" ? [...data].sort((a, b) => b.value - a.value) : [...data];
   if (maxItems === undefined || maxItems < 1 || rows.length <= maxItems) return rows;
@@ -72,10 +77,13 @@ export function HorizontalBarChart({
   accessibilityLabel,
   style,
   accessibilityHint,
+  testID,
   ...selection
 }: HorizontalBarChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const locale = useDsLocale();
+  const percentText = (v: number) => formatPercent(Math.round(v), intlLocale(locale));
   const rows = React.useMemo(
     () => prepareBreakdown(data, { sort, maxItems, otherLabel: otherLabel ?? m.chart.other }),
     [data, sort, maxItems, otherLabel, m.chart.other],
@@ -84,11 +92,11 @@ export function HorizontalBarChart({
   const total = rows.reduce((s, d) => s + Math.max(0, d.value), 0);
   const max = Math.max(1, ...rows.map((d) => d.value));
   const pct = (v: number) => (total > 0 ? (Math.max(0, v) / total) * 100 : 0);
-  const describe = (d: HorizontalBarDatum) => `${d.label} ${formatValue(d.value)}${showPercent ? `, %${Math.round(pct(d.value))}` : ""}`;
+  const describe = (d: HorizontalBarDatum) => `${d.label} ${formatValue(d.value)}${showPercent ? `, ${percentText(pct(d.value))}` : ""}`;
   const summary = `${accessibilityLabel ?? m.chart.breakdown}: ${rows.map(describe).join("; ")}`;
 
   return (
-    <View
+    <View testID={testID}
       {...(interactive
         ? { role: "group" as const, "aria-label": summary, accessibilityHint: accessibilityHint ?? m.chart.selectHint }
         : { accessible: true, role: "img" as const, "aria-label": summary })}
@@ -113,7 +121,7 @@ export function HorizontalBarChart({
               </DsText>
               {showPercent ? (
                 <DsText style={{ minWidth: 40, textAlign: "right", color: theme.colors.mutedForeground, fontSize: theme.fontSize["xs"] ?? 12, fontVariant: ["tabular-nums"] }}>
-                  {`%${Math.round(pct(d.value))}`}
+                  {percentText(pct(d.value))}
                 </DsText>
               ) : null}
             </View>

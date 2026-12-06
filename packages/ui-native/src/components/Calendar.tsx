@@ -60,6 +60,8 @@ export interface CalendarSharedProps {
   /** Bugünün tarihi (test/önizleme için sabitlenebilir). */
   today?: Date;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export interface CalendarSingleProps extends CalendarSharedProps {
@@ -146,7 +148,7 @@ export function Calendar(props: CalendarProps): React.JSX.Element {
   };
 
   return (
-    <View style={[{ rowGap: theme.space.sm }, style]}>
+    <View testID={props.testID} style={[{ rowGap: theme.space.sm }, style]}>
       <View style={styles.header}>
         <IconButton
           accessibilityLabel={m.datePicker.previousMonth}

@@ -7,9 +7,11 @@ import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
 import { withAlpha } from "../internal/color";
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
+
 import { DsText } from "../internal/DsText";
-import { formatMoney } from "../internal/format";
+import { formatMoney, formatPercent } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
 export interface PriceTagProps {
@@ -23,6 +25,8 @@ export interface PriceTagProps {
   /** İndirim rozetini gizle. */
   hideDiscount?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const FONT = { sm: 14, md: 18, lg: 24 } as const;
@@ -36,16 +40,18 @@ function PriceTagImpl({
   size = "md",
   hideDiscount = false,
   style,
+  testID,
 }: PriceTagProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const dsLocale = useDsLocale();
   const discounted = originalPrice !== undefined && originalPrice > price;
   const pct = discounted ? Math.round((1 - price / originalPrice!) * 100) : 0;
   const now = formatMoney(price, currency, locale, fractionDigits);
   const was = discounted ? formatMoney(originalPrice!, currency, locale, fractionDigits) : null;
 
   return (
-    <View
+    <View testID={testID}
       accessible
       
       aria-label={was ? m.priceTag.discounted(now, was, pct) : m.priceTag.price(now)}
@@ -61,7 +67,7 @@ function PriceTagImpl({
       ) : null}
       {discounted && !hideDiscount ? (
         <View style={{ backgroundColor: withAlpha(theme.colors.destructive, 0.12), borderRadius: theme.radius.pill, paddingHorizontal: 6, paddingVertical: 1 }}>
-          <DsText style={{ color: theme.colors.destructive, fontSize: 11, fontWeight: "700" }}>{`%${pct}`}</DsText>
+          <DsText style={{ color: theme.colors.destructive, fontSize: 11, fontWeight: "700" }}>{formatPercent(pct, locale ?? intlLocale(dsLocale))}</DsText>
         </View>
       ) : null}
     </View>

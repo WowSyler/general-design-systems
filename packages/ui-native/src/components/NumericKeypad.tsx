@@ -28,6 +28,8 @@ export interface NumericKeypadProps {
   /** Tuş yüksekliği; varsayılan 60. */
   keyHeight?: number;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const ROWS: KeypadKey[][] = [
@@ -67,6 +69,7 @@ export function NumericKeypad({
   maxDecimals = 2,
   keyHeight = 60,
   style,
+  testID,
 }: NumericKeypadProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -79,7 +82,7 @@ export function NumericKeypad({
   };
 
   return (
-    <View style={[{ rowGap: theme.space.sm }, style]}>
+    <View testID={testID} style={[{ rowGap: theme.space.sm }, style]}>
       {ROWS.map((row, r) => (
         <View key={r} style={{ flexDirection: "row", columnGap: theme.space.sm }}>
           {row.map((key) => {

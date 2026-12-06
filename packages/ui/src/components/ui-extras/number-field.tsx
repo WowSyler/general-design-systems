@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { useDsMessages } from "@/lib/i18n";
 
 const numberFieldVariants = cva(
-  "group inline-flex items-stretch overflow-hidden rounded-md border border-input bg-transparent shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15",
+  "group inline-flex items-stretch overflow-hidden rounded-md border border-input bg-transparent shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:focus-within:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/15",
   {
     variants: {
       size: {
@@ -77,6 +77,8 @@ export interface NumberFieldProps
   "aria-labelledby"?: string;
   /** Aciklama metninin id'si; ic input'a iletilir. */
   "aria-describedby"?: string;
+  /** Gecersiz durum; ic input'a iletilir, cerceve ve odak halkasi destructive olur (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   /** Artir dugmesinin erisilebilir adi. Varsayilan `m.quantity.increment` ("Artır"). */
   incrementLabel?: string;
   /** Azalt dugmesinin erisilebilir adi. Varsayilan `m.quantity.decrement` ("Azalt"). */
@@ -135,6 +137,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
       "aria-describedby": ariaDescribedby,
+      "aria-invalid": ariaInvalid,
       incrementLabel,
       decrementLabel,
     },
@@ -325,6 +328,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby}
           aria-describedby={ariaDescribedby}
+          aria-invalid={ariaInvalid}
           autoComplete="off"
           autoFocus={autoFocus}
           disabled={disabled}

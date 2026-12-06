@@ -54,6 +54,8 @@ export interface TabsProps {
   accessibilityLabel?: string;
   /** Dış kapsayıcı stili. */
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 interface TabButtonPalette {
@@ -71,6 +73,7 @@ export function Tabs({
   fullWidth = false,
   accessibilityLabel,
   style,
+  testID,
 }: TabsProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const isSolid = variant === "solid";
@@ -158,7 +161,7 @@ export function Tabs({
 
   if (scrollable) {
     return (
-      <ScrollView
+      <ScrollView testID={testID}
         horizontal
         showsHorizontalScrollIndicator={false}
         role="tablist"
@@ -172,7 +175,7 @@ export function Tabs({
   }
 
   return (
-    <View
+    <View testID={testID}
       role="tablist"
       aria-label={accessibilityLabel}
       style={[listStyle, style]}

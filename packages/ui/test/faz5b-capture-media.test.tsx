@@ -113,7 +113,7 @@ describe("Image", () => {
     const root = container.firstElementChild as HTMLElement;
     expect(root.dataset.status).toBe("loading");
     expect(root.style.aspectRatio).toBe("1");
-    expect(root.querySelector(".animate-shimmer")).not.toBeNull();
+    expect(root.querySelector('[class*="animate-shimmer"]')).not.toBeNull();
 
     fireEvent.error(container.querySelector("img")!);
     expect(root.dataset.status).toBe("error");

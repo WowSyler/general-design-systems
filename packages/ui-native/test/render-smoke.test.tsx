@@ -10,6 +10,7 @@
  * edilemiyorsa `SKIP`'e gerekçesiyle ekleyin.
  */
 import * as React from "react";
+import { screen } from "@testing-library/react";
 import { Text } from "react-native";
 
 import * as charts from "../src/charts";
@@ -39,6 +40,7 @@ const PROPS: Record<string, P> = {
   SearchBar: { children: undefined, value: "", onChangeText: noop },
   CurrencyInput: { children: undefined, value: 10, onChangeValue: noop },
   ScoreBadge: { value: 72 },
+  Toast: { visible: true, message: "Kaydedildi", duration: null },
   BottomNav: { items: nav, value: "a", onValueChange: noop },
   NavigationRail: { items: nav, value: "a", onValueChange: noop },
   AdaptiveNavigation: { items: nav, value: "a", onValueChange: noop },
@@ -71,6 +73,16 @@ const PROPS: Record<string, P> = {
 const SKIP: Record<string, string> = {
   NativeThemeProvider: "Sağlayıcı; tüm testler zaten bunun içinde render ediliyor",
   DsLocaleProvider: "Sağlayıcı; tüm testler zaten bunun içinde render ediliyor",
+};
+
+/** testID geçişinden muaf olanlar — kökü olmayan/sağlayıcı bileşenler (gerekçeli). */
+const TESTID_EXEMPT: Record<string, string> = {
+  Show: "Koşullu render yardımcısı; kendi kök öğesi yok (çocukları olduğu gibi döner)",
+  Hide: "Koşullu render yardımcısı; kendi kök öğesi yok (çocukları olduğu gibi döner)",
+  IconProvider: "Sağlayıcı; kök öğe yok",
+  HapticsProvider: "Sağlayıcı; kök öğe yok",
+  ToastProvider: "Sağlayıcı; kuyruk görünümü kendi Toast'larını çizer",
+  Icon: "IconProvider render'ı olmadan hiçbir şey çizmez; testID geçişi novaderm-0.4.2.test.tsx'te sağlayıcıyla doğrulanır",
 };
 
 function componentEntries(mod: Record<string, unknown>): [string, React.ComponentType<P>][] {
@@ -107,5 +119,26 @@ describe("native render smoke", () => {
       </DsLocaleProvider>,
     );
     expect(container).toBeTruthy();
+  });
+
+  /**
+   * 0.4.2 — testID geçişi: her bileşen `testID`'yi kök öğesine iletir (RNW'de
+   * `data-testid`). Modal/portal bileşenleri `container` dışına çizdiği için
+   * belge genelinde aranır. İstisnalar gerekçeli: `TESTID_EXEMPT`.
+   */
+  const testIdCases = cases.filter(([name]) => !(name in TESTID_EXEMPT));
+  it.each(testIdCases)("%s testID'yi köke iletir", (name, Comp) => {
+    const props: P = { ...(PROPS[name] ?? {}), testID: "ds-smoke" };
+    renderWithTheme(
+      <DsLocaleProvider locale="tr">
+        {React.createElement(Comp, props, "children" in props ? props.children : child)}
+      </DsLocaleProvider>,
+    );
+    expect(screen.queryAllByTestId("ds-smoke").length).toBeGreaterThan(0);
+  });
+
+  it("TESTID_EXEMPT listesindeki adlar hâlâ dışa aktarılıyor", () => {
+    const names = new Set(entries.map(([n]) => n));
+    expect(Object.keys(TESTID_EXEMPT).filter((n) => !names.has(n))).toEqual([]);
   });
 });

@@ -38,6 +38,12 @@
       ],
       "react/*": [
         "./node_modules/@types/react/*"
+      ],
+      "@wowsyler/ds-ui/locales/*": [
+        "../../packages/ui/src/locales/*"
+      ],
+      "@wowsyler/ds-ui-native/locales/*": [
+        "../../packages/ui-native/src/locales/*"
       ]
     },
     "noEmit": true,

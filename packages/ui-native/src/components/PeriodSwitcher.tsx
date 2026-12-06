@@ -28,6 +28,8 @@ export interface PeriodSwitcherProps {
   granularity?: string;
   onGranularityChange?: (value: string) => void;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function PeriodSwitcher({
@@ -41,11 +43,12 @@ export function PeriodSwitcher({
   granularity,
   onGranularityChange,
   style,
+  testID,
 }: PeriodSwitcherProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
   return (
-    <View style={[{ rowGap: theme.space.md }, style]}>
+    <View testID={testID} style={[{ rowGap: theme.space.md }, style]}>
       {granularities !== undefined && granularity !== undefined && onGranularityChange !== undefined ? (
         <SegmentedControl items={granularities} value={granularity} onValueChange={onGranularityChange} size="sm" accessibilityLabel={m.periodSwitcher.granularity} />
       ) : null}

@@ -18,7 +18,9 @@ const InputOTP = React.forwardRef<
     // Görünür etiket verilmediğinde varsayılan erişilebilir ad
     aria-label={props["aria-labelledby"] || props.id ? undefined : m.inputOtp.label}
     containerClassName={cn(
-      "flex items-center gap-2 has-[:disabled]:opacity-50",
+      // group/otp: aria-invalid gizli <input>'tadır; yuvalar kardeş olduğundan
+      // geçersiz durumu kapsayıcı üzerinden (group-has) okur.
+      "group/otp flex items-center gap-2 has-[:disabled]:opacity-50",
       containerClassName
     )}
     className={cn("disabled:cursor-not-allowed", className)}
@@ -50,7 +52,7 @@ const InputOTPSlot = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "relative flex h-9 w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-11 border-y border-e border-input text-sm shadow-sm transition-all first:rounded-s-md first:border-s last:rounded-e-md",
+        "relative flex h-9 w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-11 border-y border-e border-input text-sm shadow-sm transition-all first:rounded-s-md first:border-s last:rounded-e-md group-has-[[aria-invalid=true]]/otp:border-destructive group-has-[[aria-invalid=true]]/otp:ring-destructive",
         isActive && "z-10 ring-2 ring-ring shadow-sm",
         className
       )}

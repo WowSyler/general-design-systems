@@ -7,6 +7,7 @@
 import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -37,7 +38,7 @@ function useStableId(prefix: string): string {
 
 export interface FormFieldProps {
   label?: string;
-  /** Etiketin yanında "*" gösterir ve ekran okuyucuya "zorunlu" der. */
+  /** Etiketin yanında "*" gösterir ve ekran okuyucuya zorunlu olduğunu söyler (sözlük: `formField.required`). */
   required?: boolean;
   /** Hata varken altta gösterilir (helperText'i ezer). */
   error?: string;
@@ -46,6 +47,8 @@ export interface FormFieldProps {
   labelAccessory?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function FormField({
@@ -56,8 +59,10 @@ export function FormField({
   labelAccessory,
   style,
   children,
+  testID,
 }: FormFieldProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const labelId = useStableId("ds-field-label");
   const hasError = error !== undefined && error.length > 0;
   const ctx = React.useMemo<FormFieldContextValue>(
@@ -67,12 +72,12 @@ export function FormField({
 
   return (
     <FormFieldContext.Provider value={ctx}>
-      <View style={[{ rowGap: theme.space.xs }, style]}>
+      <View testID={testID} style={[{ rowGap: theme.space.xs }, style]}>
         {label !== undefined ? (
           <View style={{ flexDirection: "row", alignItems: "center", columnGap: theme.space.sm }}>
             <DsText
               id={labelId}
-              aria-label={required ? `${label}, zorunlu` : label}
+              aria-label={required ? m.formField.required(label) : label}
               style={{ flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, fontWeight: "500" }}
             >
               {label}

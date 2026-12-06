@@ -16,3 +16,12 @@ const meta = {
 } satisfies Meta<typeof EmptyState>;
 export default meta;
 export const Varsayilan: StoryObj<typeof meta> = {};
+
+/** 0.4.2 — ton dairesi (`${tone}Subtle` + render fonksiyonuna SubtleForeground) ve tam genişlik aksiyon. */
+export const TonluVeYayilmis: StoryObj<typeof meta> = {
+  args: {
+    iconTone: "success",
+    icon: (color: string) => <Text style={{ fontSize: 24, color }}>✓</Text>,
+    actionLayout: "stretch",
+  },
+};

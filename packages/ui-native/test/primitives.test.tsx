@@ -68,7 +68,8 @@ describe("Temel görünüm bileşenleri", () => {
       </>,
     );
     expect(screen.getByLabelText("Yeni")).toBeInTheDocument();
-    expect(screen.getByLabelText("Skor: 8.4 / 10")).toBeInTheDocument();
+    // 0.4.2: tr ondalık virgül (Intl.NumberFormat).
+    expect(screen.getByLabelText("Skor: 8,4 / 10")).toBeInTheDocument();
   });
 
   it("StatCard metrik ve değişimi özetler", () => {

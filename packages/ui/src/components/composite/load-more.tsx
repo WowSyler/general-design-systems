@@ -102,7 +102,7 @@ const LoadMore = React.forwardRef<HTMLDivElement, LoadMoreProps>(
             <div
               className={cn(
                 "h-full rounded-full bg-primary bg-sheen transition-[width] duration-500",
-                loading && "animate-shimmer"
+                loading && "motion-safe:animate-shimmer"
               )}
               style={{ width: `${percent}%` }}
             />

@@ -31,6 +31,8 @@ export interface ProductCardProps {
   /** Satıldı/pasif görünümü (soluk + rozet). */
   soldOut?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 function ProductCardImpl({
@@ -47,6 +49,7 @@ function ProductCardImpl({
   onPress,
   soldOut = false,
   style,
+  testID,
 }: ProductCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -54,7 +57,7 @@ function ProductCardImpl({
   const showImage = imageUri !== undefined && imageUri.length > 0 && !failed;
 
   return (
-    <View style={[{ opacity: soldOut ? 0.6 : 1 }, style]}>
+    <View testID={testID} style={[{ opacity: soldOut ? 0.6 : 1 }, style]}>
       <Pressable
         role="button"
         aria-label={[brand, title, meta, soldOut ? m.productCard.soldOutA11y : undefined].filter(Boolean).join(", ")}

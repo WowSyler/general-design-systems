@@ -38,6 +38,8 @@ export interface BarChartProps extends ChartSelectionProps<BarDatum> {
   minBarWidth?: number;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const LABEL_AREA = 24;
@@ -54,6 +56,7 @@ export function BarChart({
   style,
   showTooltip = true,
   accessibilityHint,
+  testID,
   ...selection
 }: BarChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -158,7 +161,7 @@ export function BarChart({
     : { accessible: true, role: "img" as const, "aria-label": summary };
 
   return (
-    <View
+    <View testID={testID}
       {...a11y}
       ref={drag.ref}
       {...drag.handlers}

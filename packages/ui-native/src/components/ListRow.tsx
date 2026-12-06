@@ -58,6 +58,8 @@ export interface ListRowProps {
   /** Erişilebilirlik etiketi; verilmezse başlık + altbaşlıktan türetilir. */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 function ListRowImpl({
@@ -76,6 +78,7 @@ function ListRowImpl({
   bordered = false,
   accessibilityLabel,
   style,
+  testID,
 }: ListRowProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const isSwitch = switchValue !== undefined;
@@ -198,7 +201,7 @@ function ListRowImpl({
 
   if (isSwitch) {
     return (
-      <SwitchRow
+      <SwitchRow testID={testID}
         value={switchValue}
         onValueChange={(next) => onSwitchChange?.(next)}
         disabled={disabled}
@@ -213,7 +216,7 @@ function ListRowImpl({
 
   if (interactive) {
     return (
-      <Pressable
+      <Pressable testID={testID}
         role="button"
         aria-label={derivedLabel}
         {...ariaState({ disabled })}
@@ -231,7 +234,7 @@ function ListRowImpl({
   }
 
   return (
-    <View
+    <View testID={testID}
       aria-label={
         accessibilityLabel !== undefined ? accessibilityLabel : undefined
       }

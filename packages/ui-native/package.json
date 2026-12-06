@@ -24,6 +24,51 @@
       "types": "./dist/charts/index.d.ts",
       "default": "./dist/charts/index.js"
     },
+    "./locales/de": {
+      "react-native": "./src/locales/de.ts",
+      "types": "./dist/locales/de.d.ts",
+      "default": "./dist/locales/de.js"
+    },
+    "./locales/fr": {
+      "react-native": "./src/locales/fr.ts",
+      "types": "./dist/locales/fr.d.ts",
+      "default": "./dist/locales/fr.js"
+    },
+    "./locales/es": {
+      "react-native": "./src/locales/es.ts",
+      "types": "./dist/locales/es.d.ts",
+      "default": "./dist/locales/es.js"
+    },
+    "./locales/it": {
+      "react-native": "./src/locales/it.ts",
+      "types": "./dist/locales/it.d.ts",
+      "default": "./dist/locales/it.js"
+    },
+    "./locales/pt": {
+      "react-native": "./src/locales/pt.ts",
+      "types": "./dist/locales/pt.d.ts",
+      "default": "./dist/locales/pt.js"
+    },
+    "./locales/nl": {
+      "react-native": "./src/locales/nl.ts",
+      "types": "./dist/locales/nl.d.ts",
+      "default": "./dist/locales/nl.js"
+    },
+    "./locales/pt-BR": {
+      "react-native": "./src/locales/pt-BR.ts",
+      "types": "./dist/locales/pt-BR.d.ts",
+      "default": "./dist/locales/pt-BR.js"
+    },
+    "./locales/pl": {
+      "react-native": "./src/locales/pl.ts",
+      "types": "./dist/locales/pl.d.ts",
+      "default": "./dist/locales/pl.js"
+    },
+    "./locales/ar": {
+      "react-native": "./src/locales/ar.ts",
+      "types": "./dist/locales/ar.d.ts",
+      "default": "./dist/locales/ar.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -35,7 +80,6 @@
   "sideEffects": false,
   "publishConfig": {
     "access": "public",
-    "provenance": true,
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {

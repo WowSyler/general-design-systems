@@ -13,7 +13,9 @@ import * as React from "react";
 import { Pressable, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle, G } from "react-native-svg";
 
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
+import { formatPercent } from "../internal/format";
 import { pressedState } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
 import { touchOverhang, touchSize } from "../internal/touch";
@@ -56,6 +58,8 @@ export interface DonutChartProps extends Omit<ChartSelectionProps<DonutDatum>, "
   /** Erişilebilirlik başlığı (ör. "Harcama dağılımı"). */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function DonutChart({
@@ -66,14 +70,17 @@ export function DonutChart({
   centerLabel,
   showLegend = true,
   legendPosition = "bottom",
-  formatValue = (_v, p) => `%${Math.round(p)}`,
+  formatValue: formatValueProp,
   accessibilityLabel,
   style,
   accessibilityHint,
+  testID,
   ...selection
 }: DonutChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const locale = useDsLocale();
+  const formatValue = formatValueProp ?? ((_v: number, p: number) => formatPercent(Math.round(p), intlLocale(locale)));
   const { active: interactive, index: selected, toggle } = useChartSelection(data, selection);
   const stroke = thickness ?? Math.round(size * 0.14);
   const r = (size - stroke) / 2;
@@ -102,7 +109,7 @@ export function DonutChart({
   };
 
   return (
-    <View
+    <View testID={testID}
       {...(interactive
         ? { role: "group" as const, "aria-label": summary, accessibilityHint: accessibilityHint ?? m.chart.selectHint }
         : { accessible: true, role: "img" as const, "aria-label": summary })}

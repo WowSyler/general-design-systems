@@ -38,6 +38,8 @@ export interface CheckboxProps {
   /** Erişilebilirlik etiketi; verilmezse label kullanılır. */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const SIZE_BOX: Record<CheckboxSize, number> = {
@@ -72,6 +74,7 @@ export function Checkbox({
   disabled = false,
   accessibilityLabel,
   style,
+  testID,
 }: CheckboxProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const box = SIZE_BOX[size];
@@ -81,7 +84,7 @@ export function Checkbox({
   }, [onValueChange, value]);
 
   return (
-    <Pressable
+    <Pressable testID={testID}
       role="checkbox"
       aria-label={accessibilityLabel ?? label}
       {...ariaState({ checked: value, disabled })}

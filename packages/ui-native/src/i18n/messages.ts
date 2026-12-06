@@ -319,7 +319,11 @@ export const tr = {
     value: (max: number, value: string): string => `${max} üzerinden ${value}`,
     count: (n: number): string => `${n} değerlendirme`,
   },
-  scoreBadge: { label: (value: string, max: number): string => `Skor: ${value} / ${max}` },
+  scoreBadge: {
+    label: (value: string, max: number): string => `Skor: ${value} / ${max}`,
+    empty: "Skor yok",
+  },
+  formField: { required: (label: string): string => `${label}, zorunlu` },
   select: { placeholder: "Seçin" },
   skinMetricCard: {
     levels: { good: "İyi", fair: "Orta", attention: "Dikkat" },
@@ -358,7 +362,7 @@ export const tr = {
 };
 
 export type DsMessages = typeof tr;
-export type DsLocale = "tr" | "en";
+export type DsLocale = "tr" | "en" | "de" | "fr" | "es" | "it" | "pt" | "pt-BR" | "nl" | "pl" | "ar";
 
 export const en: DsMessages = {
   banner: { close: "Close" },
@@ -676,7 +680,11 @@ export const en: DsMessages = {
     value: (max: number, value: string): string => `${value} out of ${max}`,
     count: (n: number): string => `${n} ${n === 1 ? "review" : "reviews"}`,
   },
-  scoreBadge: { label: (value: string, max: number): string => `Score: ${value} / ${max}` },
+  scoreBadge: {
+    label: (value: string, max: number): string => `Score: ${value} / ${max}`,
+    empty: "No score",
+  },
+  formField: { required: (label: string): string => `${label}, required` },
   select: { placeholder: "Select" },
   skinMetricCard: {
     levels: { good: "Good", fair: "Fair", attention: "Needs attention" },
@@ -714,7 +722,10 @@ export const en: DsMessages = {
   },
 };
 
-export const dsMessages: Record<DsLocale, DsMessages> = { tr, en };
+/** Pakete gömülü sözlükler. Diğer diller ayrı giriş noktasıdır (`…/locales/de`) ve `messages` ile verilir. */
+export type DsBuiltinLocale = "tr" | "en";
+
+export const dsMessages: Record<DsBuiltinLocale, DsMessages> = { tr, en };
 
 type DeepPartial<T> = {
   [K in keyof T]?: T[K] extends (...args: never[]) => unknown

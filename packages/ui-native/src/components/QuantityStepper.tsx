@@ -50,6 +50,8 @@ export interface QuantityStepperProps {
   /** Tekrar aralığı (ms); varsayılan 100. */
   repeatInterval?: number;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function QuantityStepper({
@@ -66,6 +68,7 @@ export function QuantityStepper({
   repeatDelay = 400,
   repeatInterval = 100,
   style,
+  testID,
 }: QuantityStepperProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -145,7 +148,7 @@ export function QuantityStepper({
   );
 
   return (
-    <View
+    <View testID={testID}
       style={[
         styles.row,
         {

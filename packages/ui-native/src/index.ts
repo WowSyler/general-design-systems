@@ -46,6 +46,7 @@ export {
   type CardElevation,
 } from "./components/Card";
 export { Input, type InputProps } from "./components/Input";
+export type { FieldTone } from "./internal/field";
 export { Badge, type BadgeProps, type BadgeVariant } from "./components/Badge";
 export { Chip, type ChipProps } from "./components/Chip";
 export {
@@ -158,7 +159,10 @@ export {
   type DsMessages,
   type DsMessagesOverride,
   type DsLocale,
+  type DsBuiltinLocale,
 } from "./i18n/messages";
+// 0.4.2 — çok dilli: de/fr/es/it/pt/pt-BR/nl/pl/ar sözlükleri ayrı giriş noktasıdır (…/locales/de), kökte YOKTUR.
+export { DS_LOCALES, DS_RTL_LOCALES, isRtlLocale, resolveDsLocale, plural, type PluralForms } from "./i18n/locale";
 // === Faz 5a — toast kuyruğu, sheet desenleri, haptik ===
 export * from "./components/Haptics";
 export * from "./components/ToastProvider";

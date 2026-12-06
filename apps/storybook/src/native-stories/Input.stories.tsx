@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Input, VStack } from "@wowsyler/ds-ui-native";
+import { Card, Input, SearchBar, TextArea, VStack } from "@wowsyler/ds-ui-native";
 
 import { nativeMeta } from "./_support/meta";
 
@@ -21,4 +21,17 @@ export const Durumlar: Story = {
       </VStack>
     );
   },
+};
+
+/** 0.4.2 — kart yüzeyindeki form: alan zemini `fieldTone="surface"` (colors.card). */
+export const KartUstunde: Story = {
+  render: () => (
+    <Card>
+      <VStack gap="md">
+        <Input label="Tutar" placeholder="0,00" fieldTone="surface" />
+        <TextArea label="Not" fieldTone="surface" />
+        <SearchBar value="" onChangeText={() => undefined} fieldTone="surface" />
+      </VStack>
+    </Card>
+  ),
 };

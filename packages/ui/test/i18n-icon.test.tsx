@@ -2,6 +2,15 @@ import { render, screen } from "@testing-library/react";
 import { Search } from "lucide-react";
 import * as React from "react";
 import { describe, expect, it } from "vitest";
+import { ar } from "../src/locales/ar";
+import { de } from "../src/locales/de";
+import { pl } from "../src/locales/pl";
+import { ptBR } from "../src/locales/pt-BR";
+import { es } from "../src/locales/es";
+import { fr } from "../src/locales/fr";
+import { it as itMessages } from "../src/locales/it";
+import { nl } from "../src/locales/nl";
+import { pt } from "../src/locales/pt";
 import {
   CursorPagination,
   DataTable,
@@ -125,15 +134,19 @@ describe("DsLocaleProvider", () => {
     expect(screen.getByText("Satır")).toBeInTheDocument();
   });
 
-  it("tr ve en sözlükleri aynı anahtar şekline sahip", () => {
-    const shape = (o: object): unknown =>
-      Object.fromEntries(
-        Object.entries(o)
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([k, v]) => [k, v && typeof v === "object" ? shape(v) : typeof v]),
-      );
-    expect(shape(dsMessagesEn)).toEqual(shape(dsMessagesTr));
-  });
+  // 0.4.2: 11 dilin tamamı (tr/en gömülü + ayrı giriş noktalı de/fr/es/it/pt/pt-BR/nl/pl/ar) aynı şekilde.
+  const shape = (o: object): unknown =>
+    Object.fromEntries(
+      Object.entries(o)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => [k, v && typeof v === "object" ? shape(v) : typeof v]),
+    );
+  it.each(Object.entries({ en: dsMessagesEn, de, fr, es, it: itMessages, pt, "pt-BR": ptBR, nl, pl, ar }))(
+    "%s sözlüğü tr ile aynı anahtar şekline sahip",
+    (_code, dict) => {
+      expect(shape(dict)).toEqual(shape(dsMessagesTr));
+    },
+  );
 
   it("mergeMessages fonksiyonları yaprak sayar", () => {
     const merged = mergeMessages(dsMessagesTr, { carousel: { goTo: (n: number) => `#${n}` } });

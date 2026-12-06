@@ -9,7 +9,8 @@ import { Pressable, View, type AccessibilityActionEvent, type StyleProp, type Vi
 
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaValue } from "../internal/a11y";
@@ -25,6 +26,8 @@ export interface RatingProps {
   showValue?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function Rating({
@@ -36,9 +39,11 @@ export function Rating({
   showValue = false,
   accessibilityLabel: accessibilityLabelProp,
   style,
+  testID,
 }: RatingProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const locale = useDsLocale();
   const accessibilityLabel = accessibilityLabelProp ?? m.rating.label;
   const interactive = onChange !== undefined;
   const clamped = Math.max(0, Math.min(max, value));
@@ -65,10 +70,10 @@ export function Rating({
     );
   };
 
-  const formatted = clamped.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+  const formatted = clamped.toLocaleString(intlLocale(locale), { maximumFractionDigits: 1 });
 
   return (
-    <View
+    <View testID={testID}
       accessible
       role={interactive ? "slider" : undefined}
       aria-label={`${accessibilityLabel}: ${m.rating.value(max, formatted)}${count !== undefined ? `, ${m.rating.count(count)}` : ""}`}

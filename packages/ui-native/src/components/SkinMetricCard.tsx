@@ -24,6 +24,8 @@ export interface SkinMetricCardProps {
   /** Kısa öneri/açıklama. */
   hint?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 function level(score: number): { key: "good" | "fair" | "attention"; tone: "success" | "warning" | "destructive" } {
@@ -32,7 +34,7 @@ function level(score: number): { key: "good" | "fair" | "attention"; tone: "succ
   return { key: "attention", tone: "destructive" };
 }
 
-function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style }: SkinMetricCardProps): React.JSX.Element {
+function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style, testID }: SkinMetricCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
@@ -44,6 +46,7 @@ function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style
 
   return (
     <Card
+      testID={testID}
       accessible
       role="summary"
       aria-label={`${label}: ${m.skinMetricCard.score(clamped)}, ${levelLabel ?? lvLabel}${delta !== undefined ? `, ${m.skinMetricCard.delta(delta)}` : ""}`}

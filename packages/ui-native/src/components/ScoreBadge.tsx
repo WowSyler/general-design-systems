@@ -2,7 +2,8 @@
  * ScoreBadge — 0-max arası puanı hap (pill) rozet içinde gösterir (ör. 8.4/10).
  * Zemin colors.secondary; değer colors.primary, 700 ağırlık ve tabular rakamlarla
  * hizalı; "/max" bölümü daha küçük ve soluk. Ekran okuyucu için
- * "Skor: X / max" etiketi verilir.
+ * "Skor: X / max" etiketi verilir. Değer etkin dile göre biçimlenir (tr "8,4",
+ * en "8.4"); `value` null/undefined ise "skor yok" durumu (— ve sözlük etiketi).
  */
 import * as React from "react";
 import {
@@ -11,32 +12,42 @@ import {
   type ViewProps,
 } from "react-native";
 
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
+import { formatNumber } from "../internal/format";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
 export interface ScoreBadgeProps extends ViewProps {
-  /** Gösterilecek puan (bir ondalıkla yuvarlanır). */
-  value: number;
+  /** Gösterilecek puan (varsayılan: bir ondalık, etkin dile göre). null/undefined → "skor yok". */
+  value: number | null | undefined;
   /** Üst sınır; varsayılan 10. */
   max?: number;
+  /** Özel sayı biçimlendirici (görünen metin ve erişilebilirlik etiketi için). */
+  format?: (value: number) => string;
+  /** "Skor yok" durumunun erişilebilir etiketi; varsayılan sözlükten. */
+  emptyLabel?: string;
 }
 
 function ScoreBadgeImpl({
   value,
   max = 10,
+  format,
+  emptyLabel,
   style,
   ...rest
 }: ScoreBadgeProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const display = value.toFixed(1);
+  const locale = useDsLocale();
+  const empty = value === null || value === undefined || !Number.isFinite(value);
+  const display = empty ? "—" : format ? format(value) : formatNumber(value, 1, intlLocale(locale));
 
   return (
     <View
       accessible
       
-      aria-label={m.scoreBadge.label(display, max)}
+      aria-label={empty ? (emptyLabel ?? m.scoreBadge.empty) : m.scoreBadge.label(display, max)}
       {...rest}
       style={[
         styles.base,
@@ -51,7 +62,7 @@ function ScoreBadgeImpl({
     >
       <RNText
         style={{
-          color: theme.colors.primary,
+          color: empty ? theme.colors.mutedForeground : theme.colors.primary,
           fontSize: theme.fontSize["lg"] ?? 18,
           fontWeight: "700",
           fontVariant: ["tabular-nums"],
@@ -59,16 +70,18 @@ function ScoreBadgeImpl({
       >
         {display}
       </RNText>
-      <RNText
-        style={{
-          color: theme.colors.mutedForeground,
-          fontSize: theme.fontSize["xs"] ?? 12,
-          fontWeight: "500",
-          fontVariant: ["tabular-nums"],
-        }}
-      >
-        {`/${max}`}
-      </RNText>
+      {empty ? null : (
+        <RNText
+          style={{
+            color: theme.colors.mutedForeground,
+            fontSize: theme.fontSize["xs"] ?? 12,
+            fontWeight: "500",
+            fontVariant: ["tabular-nums"],
+          }}
+        >
+          {`/${max}`}
+        </RNText>
+      )}
     </View>
   );
 }

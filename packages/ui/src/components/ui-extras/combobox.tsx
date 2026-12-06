@@ -47,6 +47,8 @@ export interface ComboboxProps {
   "aria-labelledby"?: string;
   /** Bir <label htmlFor> ile eşlemek için tetikleyici id'si. */
   id?: string;
+  /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
 }
 
 const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
@@ -63,6 +65,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       className,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
+      "aria-invalid": ariaInvalid,
       id,
     },
     ref
@@ -94,9 +97,11 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             aria-expanded={open}
             aria-label={ariaLabelledby || id ? ariaLabel : (ariaLabel ?? placeholder)}
             aria-labelledby={ariaLabelledby}
+            aria-invalid={ariaInvalid}
             disabled={disabled}
             className={cn(
               "h-11 w-full justify-between font-normal",
+              "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
               !selected && "text-muted-foreground",
               className
             )}

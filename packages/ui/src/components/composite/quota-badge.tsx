@@ -10,6 +10,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { intlLocale } from "@/lib/locale";
 import {
   USAGE_THRESHOLDS,
   meterLevel,
@@ -29,12 +30,12 @@ export interface QuotaBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   label?: React.ReactNode;
   icon?: React.ReactNode;
   size?: "sm" | "md";
-  /** Sayı biçimlendirici; varsayılan etkin dile göre (tr-TR / en-US). */
+  /** Sayı biçimlendirici; varsayılan etkin dile göre (intlLocale: tr-TR, en-US, de-DE…). */
   format?: (value: number) => string;
 }
 
 function localeFormat(locale: string): (value: number) => string {
-  const tag = locale === "tr" ? "tr-TR" : "en-US";
+  const tag = intlLocale(locale);
   return (value) => value.toLocaleString(tag, { maximumFractionDigits: 0 });
 }
 

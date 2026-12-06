@@ -59,6 +59,8 @@ export interface BottomNavProps {
   /** Güvenli alan alt boşluğu (pt); alt paddinge eklenir. Varsayılan 0. */
   bottomInset?: number;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const ICON_SIZE = 24;
@@ -84,13 +86,14 @@ export function BottomNav({
   onValueChange,
   bottomInset = 0,
   style,
+  testID,
 }: BottomNavProps): React.JSX.Element {
   const { theme } = useNativeTheme();
 
   const labelSize = theme.fontSize["xs"] ?? 12;
 
   return (
-    <View
+    <View testID={testID}
       role="tablist"
       style={[
         styles.bar,

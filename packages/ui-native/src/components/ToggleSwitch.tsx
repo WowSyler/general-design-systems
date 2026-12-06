@@ -35,6 +35,8 @@ export interface ToggleSwitchProps {
   /** Ekran okuyucu etiketi; verilmezse `label` kullanılır. */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function ToggleSwitch({
@@ -45,13 +47,14 @@ export function ToggleSwitch({
   disabled = false,
   accessibilityLabel,
   style,
+  testID,
 }: ToggleSwitchProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const labelAtStart = labelPosition === "start" || labelPosition === "left";
   const hasLabel = label !== undefined && label !== null && label.length > 0;
 
   return (
-    <SwitchRow
+    <SwitchRow testID={testID}
       value={value}
       onValueChange={(next) => {
         if (!disabled) onValueChange(next);

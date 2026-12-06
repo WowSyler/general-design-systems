@@ -21,6 +21,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
+import { fieldBackground, type FieldTone } from "../internal/field";
 
 /** RN sürümünden bağımsız odak olayı tipleri (0.86'da FocusEvent/BlurEvent oldu). */
 type FocusEvt = Parameters<NonNullable<TextInputProps["onFocus"]>>[0];
@@ -39,6 +40,10 @@ export interface InputProps extends TextInputProps {
   right?: React.ReactNode;
   /** Dış kapsayıcının stili. */
   containerStyle?: StyleProp<ViewStyle>;
+  /** Alan zemini token'ı (0.4.2); varsayılan "background". Kart/sheet üstünde "surface". */
+  fieldTone?: FieldTone;
+  /** Alan kapsayıcısına (kenarlıklı kutu) en son uygulanan stil — ör. özel zemin. */
+  fieldStyle?: StyleProp<ViewStyle>;
 }
 
 export const Input = React.forwardRef<TextInput, InputProps>(function Input(
@@ -49,6 +54,8 @@ export const Input = React.forwardRef<TextInput, InputProps>(function Input(
     left,
     right,
     containerStyle,
+    fieldTone = "background",
+    fieldStyle,
     style,
     onFocus,
     onBlur,
@@ -101,13 +108,14 @@ export const Input = React.forwardRef<TextInput, InputProps>(function Input(
         style={[
           styles.field,
           {
-            backgroundColor: theme.colors.background,
+            backgroundColor: fieldBackground(theme, fieldTone),
             borderColor,
             borderRadius: theme.radius.md,
             minHeight: MIN_TOUCH_TARGET,
             paddingHorizontal: theme.space.md,
             columnGap: theme.space.sm,
           },
+          fieldStyle,
         ]}
       >
         {left !== undefined && left !== null ? <View style={styles.adornment}>{left}</View> : null}

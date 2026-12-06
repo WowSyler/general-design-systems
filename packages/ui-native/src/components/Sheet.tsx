@@ -53,6 +53,8 @@ export interface SheetProps {
   headerRight?: React.ReactNode;
   /** Panel iç boşluğunu kaldırır (liste içeren paneller). */
   flush?: boolean;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function Sheet({
@@ -72,9 +74,10 @@ export function Sheet({
   avoidKeyboard,
   headerRight,
   flush,
+  testID,
 }: SheetProps): React.JSX.Element {
   return (
-    <AdaptiveModal
+    <AdaptiveModal testID={testID}
       visible={visible}
       onClose={onClose}
       title={title}

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
 
 import { cn } from "@/lib/utils"
 
@@ -29,16 +30,42 @@ const CardHeader = React.forwardRef<
 ))
 CardHeader.displayName = "CardHeader"
 
-const CardTitle = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("font-semibold leading-none tracking-tight", className)}
-    {...props}
-  />
-))
+/** CardTitle'ın render edebileceği öğeler. */
+export type CardTitleElement = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "div"
+
+export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+  /**
+   * Render edilecek öğe. Varsayılan `div` (geriye uyumluluk; başlık semantiği yok).
+   * Kart başlığı sayfanın başlık hiyerarşisinin parçasıysa uygun düzeyi verin
+   * (ör. `as="h3"`) — WCAG 1.3.1 (Bilgi ve İlişkiler): görsel başlık, ekran
+   * okuyucuda da başlık olarak duyurulmalıdır.
+   */
+  as?: CardTitleElement
+  /**
+   * Tek çocuğu (ör. `<h2>` ya da `<Link>`) Radix `Slot` ile kök yapar; sınıflar ve
+   * ref çocuğa aktarılır. `asChild` verildiğinde `as` yok sayılır.
+   */
+  asChild?: boolean
+}
+
+/**
+ * Kart başlığı. Varsayılan olarak `div` render eder; erişilebilir başlık
+ * hiyerarşisi için `as="h2"`…`"h6"` (çoğunlukla `as="h3"`) ya da `asChild` kullanın.
+ *
+ * @example <CardTitle as="h3">Aylık özet</CardTitle>
+ */
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, as = "div", asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : as
+    return (
+      <Comp
+        ref={ref}
+        className={cn("font-semibold leading-none tracking-tight", className)}
+        {...props}
+      />
+    )
+  }
+)
 CardTitle.displayName = "CardTitle"
 
 const CardDescription = React.forwardRef<

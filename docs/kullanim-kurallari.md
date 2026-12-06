@@ -275,13 +275,18 @@ Ekranda tek bir `default` (dolu) birincil eylem olsun, diğerleri `secondary` / 
 ```tsx
 import { DsLocaleProvider } from "@wowsyler/ds-ui";          // RN: "@wowsyler/ds-ui-native"
 <DsLocaleProvider locale="en" messages={{ tag: { remove: "Delete" } }}>{app}</DsLocaleProvider>
+
+// de, fr, es, it, pt, pt-BR, nl, pl, ar: ayrı giriş noktası (yalnız import edilen dil pakete girer)
+import { de } from "@wowsyler/ds-ui/locales/de";            // RN: "@wowsyler/ds-ui-native/locales/de"
+<DsLocaleProvider locale="de" messages={de}>{app}</DsLocaleProvider>
 ```
 
-- Varsayılan `tr`'dir, tam diakritiklidir. `en` hazırdır. Diğer diller için `messages` ile tam sözlük verin.
+- Varsayılan `tr`'dir, tam diakritiklidir. `en` gömülüdür. de/fr/es/it/pt/pt-BR/nl/pl/ar sözlükleri `…/locales/<dil>` girişinden
+  import edilip `messages` ile verilir; verilmezse (ya da bilinmeyen dilde) `en`e düşülür, `locale` yine Intl biçimini belirler.
 - Öncelik sırası: **açık prop** (`aria-label`, `labels`, `placeholder`, `closeLabel`…) → `DsLocaleProvider messages` → yerleşik sözlük.
 - Uygulamanın kendi metinleri DS sözlüğüne girmez. DS yalnızca kendi bileşenlerinin metinlerini taşır.
 - Tarih/sayı biçimi `Intl` ile etkin dilden gelir (`Calendar`, `MonthCalendar`, `QuotaBadge`). Kendi biçimleyicinizi yalnızca `format` prop'u ile verin.
-- Yeni DS metni eklerken `tr` **ve** `en` sözlüğüne aynı anahtarla ekleyin (anahtar şekli testle doğrulanır).
+- Yeni DS metni eklerken 11 sözlüğün hepsine (`tr`, `en`, `src/locales/*`) aynı anahtarla ekleyin (anahtar şekli testle doğrulanır).
 
 **İkonlar**
 

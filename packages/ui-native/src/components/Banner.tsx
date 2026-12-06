@@ -34,6 +34,8 @@ export interface BannerProps {
   /** Tam genişlik, köşesiz şerit (ekran üstü uyarılar için). */
   variant?: "card" | "strip";
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const GLYPH: Record<BannerTone, string> = {
@@ -69,6 +71,7 @@ export function Banner({
   onDismiss,
   variant = "card",
   style,
+  testID,
 }: BannerProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -76,7 +79,7 @@ export function Banner({
   const urgent = tone === "destructive" || tone === "warning";
 
   return (
-    <View
+    <View testID={testID}
       role={urgent ? "alert" : "summary"}
       aria-live={urgent ? "assertive" : "polite"}
       style={[

@@ -9,7 +9,9 @@ import Svg, { Circle } from "react-native-svg";
 
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
+import { formatPercent } from "../internal/format";
 import { ariaValue } from "../internal/a11y";
 
 export interface ProgressRingProps {
@@ -18,13 +20,15 @@ export interface ProgressRingProps {
   strokeWidth?: number;
   tone?: "primary" | "success" | "warning" | "destructive";
   color?: string;
-  /** Ortadaki değer metni; varsayılan "%NN". */
+  /** Ortadaki değer metni; varsayılan etkin dile göre yüzde (tr "%NN", en "NN%"). */
   valueText?: string;
   label?: string;
   accessibilityLabel?: string;
   /** Ek ekran okuyucu ipucu (native; ör. "Ayrıntılar için dokunun"). */
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function ProgressRing({
@@ -38,9 +42,11 @@ export function ProgressRing({
   accessibilityLabel,
   accessibilityHint,
   style,
+  testID,
 }: ProgressRingProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const locale = useDsLocale();
   const clamped = Math.max(0, Math.min(100, value));
   const stroke = strokeWidth ?? Math.max(6, Math.round(size * 0.09));
   const r = (size - stroke) / 2;
@@ -48,7 +54,7 @@ export function ProgressRing({
   const fill = color ?? theme.colors[tone];
 
   return (
-    <View
+    <View testID={testID}
       accessible
       role="progressbar"
       aria-label={accessibilityLabel ?? label ?? m.progress.label}
@@ -72,7 +78,7 @@ export function ProgressRing({
       </Svg>
       <View style={{ position: "absolute", top: 0, bottom: 0, start: 0, end: 0, alignItems: "center", justifyContent: "center" }}>
         <DsText fontRole="heading" style={{ color: theme.colors.foreground, fontSize: Math.round(size * 0.22), fontWeight: "700", fontVariant: ["tabular-nums"] }}>
-          {valueText ?? `%${Math.round(clamped)}`}
+          {valueText ?? formatPercent(Math.round(clamped), intlLocale(locale))}
         </DsText>
         {label !== undefined ? (
           <DsText numberOfLines={1} style={{ color: theme.colors.mutedForeground, fontSize: Math.max(10, Math.round(size * 0.1)) }}>{label}</DsText>

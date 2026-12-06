@@ -37,6 +37,8 @@ export interface FilterSheetProps {
   /** Gövde (ScrollView içerik kabı) stili. */
   contentContainerStyle?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function FilterSheet({
@@ -56,6 +58,7 @@ export function FilterSheet({
   onSnapPointChange,
   contentContainerStyle,
   children,
+  testID,
 }: FilterSheetProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -63,7 +66,7 @@ export function FilterSheet({
   const count = Math.max(0, Math.round(activeCount));
 
   return (
-    <AdaptiveModal
+    <AdaptiveModal testID={testID}
       visible={visible}
       onClose={onClose}
       title={title ?? m.filterSheet.title}

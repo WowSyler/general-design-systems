@@ -25,6 +25,7 @@ export const Varyantlar: Story = {
         <Button title="Çerçeveli" variant="outline" />
         <Button title="Hayalet" variant="ghost" />
         <Button title="Sil" variant="destructive" />
+        <Button title="Analizi başlat" variant="cta" />
       </HStack>
       <HStack gap="sm" wrap>
         <Button title="Küçük" size="sm" />

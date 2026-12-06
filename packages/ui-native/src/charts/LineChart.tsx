@@ -59,6 +59,8 @@ export interface LineChartProps extends ChartSelectionProps<LinePoint> {
   accessibilityLabel?: string;
   formatValue?: (value: number) => string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 let gradientSeq = 0;
@@ -75,6 +77,7 @@ export function LineChart({
   style,
   showTooltip = true,
   accessibilityHint,
+  testID,
   ...selection
 }: LineChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -96,7 +99,7 @@ export function LineChart({
   const summary = `${label}: ${m.chart.points(points.length)}${firstV !== undefined && lastV !== undefined ? `, ${m.chart.range(formatValue(firstV), formatValue(lastV))}` : ""}`;
 
   return (
-    <View
+    <View testID={testID}
       {...(interactive
         ? { role: "group" as const, "aria-label": summary, accessibilityHint: accessibilityHint ?? m.chart.selectHint }
         : { accessible: true, role: "img" as const, "aria-label": summary })}
@@ -181,6 +184,8 @@ export interface SparklineProps {
   trendColor?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function Sparkline({
@@ -191,6 +196,7 @@ export function Sparkline({
   trendColor = false,
   accessibilityLabel,
   style,
+  testID,
 }: SparklineProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -202,7 +208,7 @@ export function Sparkline({
     color ?? (trendColor ? (last > first ? theme.colors.success : last < first ? theme.colors.destructive : theme.colors.mutedForeground) : theme.colors.primary);
   const trend = last > first ? m.chart.trendUp : last < first ? m.chart.trendDown : m.chart.trendFlat;
   return (
-    <View accessible role="img" aria-label={`${accessibilityLabel ?? m.chart.sparkline}: ${trend}`} style={[{ width, height }, style]}>
+    <View testID={testID} accessible role="img" aria-label={`${accessibilityLabel ?? m.chart.sparkline}: ${trend}`} style={[{ width, height }, style]}>
       <Svg width={width} height={height}>
         <Path d={line} stroke={stroke} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
       </Svg>

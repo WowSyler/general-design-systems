@@ -30,6 +30,8 @@ export interface NavigationRailProps {
   /** Etiketleri göster; varsayılan true. */
   showLabels?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function NavigationRail({
@@ -40,11 +42,12 @@ export function NavigationRail({
   footer,
   showLabels = true,
   style,
+  testID,
 }: NavigationRailProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const insets = useSafeInsets();
   return (
-    <View
+    <View testID={testID}
       style={[
         styles.rail,
         {
@@ -110,6 +113,8 @@ export interface AdaptiveNavigationProps {
   railFooter?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function AdaptiveNavigation({
@@ -121,6 +126,7 @@ export function AdaptiveNavigation({
   railFooter,
   style,
   children,
+  testID,
 }: AdaptiveNavigationProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const { isTablet } = useBreakpoint();
@@ -129,7 +135,7 @@ export function AdaptiveNavigation({
 
   if (useRail) {
     return (
-      <View style={[styles.flex, styles.row, { backgroundColor: theme.colors.background }, style]}>
+      <View testID={testID} style={[styles.flex, styles.row, { backgroundColor: theme.colors.background }, style]}>
         <NavigationRail items={items} value={value} onValueChange={onValueChange} header={railHeader} footer={railFooter} />
         <View style={styles.flex}>{children}</View>
       </View>
@@ -137,7 +143,7 @@ export function AdaptiveNavigation({
   }
 
   return (
-    <View style={[styles.flex, { backgroundColor: theme.colors.background }, style]}>
+    <View testID={testID} style={[styles.flex, { backgroundColor: theme.colors.background }, style]}>
       <View style={styles.flex}>{children}</View>
       <BottomNav items={items} value={value} onValueChange={onValueChange} bottomInset={insets.bottom} />
     </View>

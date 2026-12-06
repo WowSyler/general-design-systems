@@ -12,12 +12,14 @@ import {
   type StyleProp,
   type TextInputContentSizeChangeEventData,
   type TextInputProps,
+  type TextStyle,
   type ViewStyle,
 } from "react-native";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { fieldBackground, type FieldTone } from "../internal/field";
 import { ariaState } from "../internal/a11y";
 
 export interface TextAreaProps extends Omit<TextInputProps, "multiline"> {
@@ -33,6 +35,10 @@ export interface TextAreaProps extends Omit<TextInputProps, "multiline"> {
   /** Sayaç gösterilsin mi (maxLength varsa); varsayılan true. */
   showCount?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
+  /** Alan zemini token'ı (0.4.2); varsayılan "background". Kart/sheet üstünde "surface". */
+  fieldTone?: FieldTone;
+  /** Alan kapsayıcısına (kenarlıklı kutu) en son uygulanan stil — ör. özel zemin. */
+  fieldStyle?: StyleProp<TextStyle>;
 }
 
 const LINE_HEIGHT = 22;
@@ -52,6 +58,8 @@ export const TextArea = React.forwardRef<TextInput, TextAreaProps>(function Text
     onChangeText,
     onContentSizeChange,
     containerStyle,
+    fieldTone = "background",
+    fieldStyle,
     style,
     onFocus,
     onBlur,
@@ -119,12 +127,13 @@ export const TextArea = React.forwardRef<TextInput, TextAreaProps>(function Text
             fontSize: theme.fontSize["base"] ?? 16,
             lineHeight: LINE_HEIGHT,
             color: theme.colors.foreground,
-            backgroundColor: theme.colors.background,
+            backgroundColor: fieldBackground(theme, fieldTone),
             borderRadius: theme.radius.md,
             borderWidth: StyleSheet.hairlineWidth,
             borderColor: hasError ? theme.colors.destructive : focused ? theme.colors.ring : theme.colors.input,
             opacity: editable === false ? 0.6 : 1,
           },
+          fieldStyle,
           style,
         ]}
       />

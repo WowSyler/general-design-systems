@@ -17,6 +17,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { CloseGlyph, SearchGlyph } from "../internal/Glyphs";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { fieldBackground, type FieldTone } from "../internal/field";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { TextButton } from "./TextButton";
@@ -33,6 +34,10 @@ export interface SearchBarProps
   /** Sonda ek düğüm (ör. filtre IconButton'u). */
   trailing?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Alan zemini token'ı (0.4.2); varsayılan "muted". Kart/sheet üstünde "surface". */
+  fieldTone?: FieldTone;
+  /** Alan kapsayıcısına (kenarlıklı kutu) en son uygulanan stil — ör. özel zemin. */
+  fieldStyle?: StyleProp<ViewStyle>;
 }
 
 export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function SearchBar(
@@ -43,6 +48,8 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function Se
     onCancel,
     cancelLabel: cancelLabelProp,
     trailing,
+    fieldTone = "muted",
+    fieldStyle,
     placeholder: placeholderProp,
     style,
     onFocus,
@@ -66,12 +73,13 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function Se
         style={[
           styles.field,
           {
-            backgroundColor: theme.colors.muted,
+            backgroundColor: fieldBackground(theme, fieldTone),
             borderRadius: theme.radius.pill,
             paddingHorizontal: theme.space.md,
             columnGap: theme.space.sm,
             borderColor: focused ? theme.colors.ring : "transparent",
           },
+          fieldStyle,
         ]}
       >
         <SearchGlyph color={theme.colors.mutedForeground} size={16} />

@@ -31,6 +31,8 @@ export interface RadioGroupProps<T extends string = string> {
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function RadioGroup<T extends string = string>({
@@ -42,12 +44,13 @@ export function RadioGroup<T extends string = string>({
   disabled = false,
   accessibilityLabel,
   style,
+  testID,
 }: RadioGroupProps<T>): React.JSX.Element {
   const { theme } = useNativeTheme();
   const isCard = variant === "card";
 
   return (
-    <View
+    <View testID={testID}
       role="radiogroup"
       aria-label={accessibilityLabel}
       style={[

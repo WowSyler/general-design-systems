@@ -38,6 +38,8 @@ export interface SliderProps {
   formatValue?: (value: number) => string;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const THUMB = 24;
@@ -62,6 +64,7 @@ export function Slider({
   formatValue = (v) => String(v),
   accessibilityLabel,
   style,
+  testID,
 }: SliderProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -119,7 +122,7 @@ export function Slider({
   const thumbOffset = fraction * usable;
 
   return (
-    <View style={[{ rowGap: theme.space.xs, opacity: disabled ? 0.5 : 1 }, style]}>
+    <View testID={testID} style={[{ rowGap: theme.space.xs, opacity: disabled ? 0.5 : 1 }, style]}>
       {label !== undefined || showValue ? (
         <View style={styles.header}>
           <DsText style={{ color: theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, fontWeight: "500" }}>

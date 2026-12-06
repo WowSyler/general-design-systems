@@ -27,6 +27,7 @@ import {
 
 import {
   getTheme,
+  themes,
   resolveNativeTheme,
   type ColorMode,
   type NativeTheme,
@@ -196,15 +197,56 @@ export function NativeThemeProvider({
   );
 }
 
-/** Tema bağlamını okur; NativeThemeProvider dışında çağrılırsa hata fırlatır. */
+let fallbackValue: NativeThemeContextValue | null = null;
+let fallbackWarned = false;
+
+/** RN'de `__DEV__`, web/test ortamında NODE_ENV !== "production". */
+function isDev(): boolean {
+  const g = globalThis as { __DEV__?: boolean; process?: { env?: { NODE_ENV?: string } } };
+  if (typeof g.__DEV__ === "boolean") return g.__DEV__;
+  return g.process?.env?.NODE_ENV !== "production";
+}
+
+/** Sağlayıcısız kullanımda dönen varsayılan bağlam: ilk tema (deploylens), açık mod. */
+function defaultThemeContext(): NativeThemeContextValue {
+  if (fallbackValue === null) {
+    const definition = themes[0] as ThemeDefinition;
+    fallbackValue = {
+      theme: resolveNativeTheme(definition, "light"),
+      definition,
+      mode: "light",
+      setMode: () => {},
+      toggle: () => {},
+      fonts: Platform.OS === "web" ? webFontsFor(definition) : {},
+      direction: systemDirection(),
+    };
+  }
+  return fallbackValue;
+}
+
+/**
+ * Tema bağlamını okur. NativeThemeProvider dışında çağrılırsa (ör. sağlayıcısız
+ * birim testi, kök dışı portal) hata FIRLATMAZ: varsayılan temaya (ilk kayıtlı tema,
+ * açık mod) düşer ve geliştirmede bir kez `console.warn` basar. `setMode`/`toggle`
+ * bu durumda etkisizdir.
+ */
 export function useNativeTheme(): NativeThemeContextValue {
   const ctx = React.useContext(NativeThemeContext);
   if (ctx === null) {
-    throw new Error(
-      "useNativeTheme yalnızca <NativeThemeProvider> içinde kullanılabilir.",
-    );
+    if (!fallbackWarned && isDev()) {
+      fallbackWarned = true;
+      console.warn(
+        "[ds-ui-native] useNativeTheme <NativeThemeProvider> dışında çağrıldı; varsayılan tema (açık mod) kullanılıyor.",
+      );
+    }
+    return defaultThemeContext();
   }
   return ctx;
+}
+
+/** Yalnız testler için: tek seferlik uyarı bayrağını sıfırlar. @internal */
+export function __resetThemeFallbackWarning(): void {
+  fallbackWarned = false;
 }
 
 /**

@@ -5,7 +5,7 @@
  * aksiyonu. `fill` ile bulunduğu alanı kaplar.
  */
 import * as React from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from "react-native";
 
 import { withAlpha } from "../internal/color";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
@@ -15,7 +15,7 @@ import { Button } from "./Button";
 import { SkeletonText } from "./SkeletonBlock";
 import { Spinner } from "./Spinner";
 
-export interface LoadingStateProps {
+export interface LoadingStateProps extends Omit<ViewProps, "children" | "style"> {
   message?: string;
   /** Spinner yerine iskelet satırları göster. */
   skeleton?: boolean;
@@ -32,19 +32,21 @@ export function LoadingState({
   lines = 4,
   fill = false,
   style,
+  ...rest
 }: LoadingStateProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
   const message = messageProp ?? m.loadingState.message;
   if (skeleton) {
     return (
-      <View style={[{ padding: theme.space.lg }, fill ? styles.fill : null, style]}>
+      <View {...rest} style={[{ padding: theme.space.lg }, fill ? styles.fill : null, style]}>
         <SkeletonText lines={lines} accessibilityLabel={message} />
       </View>
     );
   }
   return (
     <View
+      {...rest}
       style={[
         styles.center,
         { padding: theme.space.xl, rowGap: theme.space.md },
@@ -64,7 +66,7 @@ export function LoadingState({
   );
 }
 
-export interface ErrorStateProps {
+export interface ErrorStateProps extends Omit<ViewProps, "children" | "style"> {
   title?: string;
   description?: string;
   /** Verilirse "Tekrar dene" butonu gösterilir. */
@@ -75,6 +77,8 @@ export interface ErrorStateProps {
   /** Glif yerine özel ikon. */
   icon?: React.ReactNode;
   fill?: boolean;
+  /** Yeniden dene butonunun yerleşimi (0.4.2): "center" (varsayılan) | "stretch". */
+  actionLayout?: "center" | "stretch";
   style?: StyleProp<ViewStyle>;
 }
 
@@ -86,7 +90,9 @@ export function ErrorState({
   retrying = false,
   icon,
   fill = false,
+  actionLayout = "center",
   style,
+  ...rest
 }: ErrorStateProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -96,6 +102,7 @@ export function ErrorState({
   return (
     <View
       role="alert"
+      {...rest}
       style={[
         styles.center,
         { padding: theme.space.xl, rowGap: theme.space.md },
@@ -124,7 +131,13 @@ export function ErrorState({
         {description}
       </DsText>
       {onRetry !== undefined ? (
-        <Button title={retryLabel} variant="outline" loading={retrying} onPress={onRetry} />
+        <Button
+          title={retryLabel}
+          variant="outline"
+          loading={retrying}
+          onPress={onRetry}
+          fullWidth={actionLayout === "stretch"}
+        />
       ) : null}
     </View>
   );

@@ -75,6 +75,8 @@ export interface PhoneInputProps {
   numberAriaLabel?: string;
   /** Statik onizleme icin ulke listesini acik baslatir. */
   defaultOpen?: boolean;
+  /** Gecersiz durum: ic alan(lar)a aria-invalid iletilir, cerceve ve odak halkasi destructive olur (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   className?: string;
   contentClassName?: string;
 }
@@ -139,6 +141,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
       required,
       numberAriaLabel: numberAriaLabelProp,
       defaultOpen = false,
+      "aria-invalid": ariaInvalid,
       className,
       contentClassName,
     },
@@ -200,7 +203,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
         role="group"
         aria-label={numberAriaLabel}
         className={cn(
-          "flex h-9 w-full items-center rounded-md border pointer-coarse:h-[2.875rem] border-input bg-transparent shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-ring/40 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15",
+          "flex h-9 w-full items-center rounded-md border pointer-coarse:h-[2.875rem] border-input bg-transparent shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-ring/40 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:focus-within:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/15",
           disabled && "cursor-not-allowed opacity-50",
           className
         )}
@@ -285,6 +288,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           required={required}
           disabled={disabled}
           aria-label={numberAriaLabel}
+          aria-invalid={ariaInvalid}
           placeholder={placeholder ?? selected.example ?? m.phoneInput.number}
           value={display}
           onChange={handleNumberChange}

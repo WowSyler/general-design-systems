@@ -1781,7 +1781,7 @@ export const tr = {
 export type DsMessages = typeof tr;
 
 /** Desteklenen yerleşik diller. */
-export type DsLocale = "tr" | "en";
+export type DsLocale = "tr" | "en" | "de" | "fr" | "es" | "it" | "pt" | "pt-BR" | "nl" | "pl" | "ar";
 
 export const en: DsMessages = {
   spinner: { label: "Loading" },
@@ -3506,7 +3506,10 @@ export const en: DsMessages = {
   },
 };
 
-export const dsMessages: Record<DsLocale, DsMessages> = { tr, en };
+/** Pakete gömülü sözlükler. Diğer diller ayrı giriş noktasıdır (`…/locales/de`) ve `messages` ile verilir. */
+export type DsBuiltinLocale = "tr" | "en";
+
+export const dsMessages: Record<DsBuiltinLocale, DsMessages> = { tr, en };
 
 /** Fonksiyonlar yaprak sayılır; nesneler derinlemesine kısmi. */
 export type DsMessagesOverride = DeepPartial<DsMessages>;

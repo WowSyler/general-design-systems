@@ -6,9 +6,11 @@
 import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
+
 import { DsText } from "../internal/DsText";
-import { formatMoney } from "../internal/format";
+import { formatMoney, formatPercent } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaValue } from "../internal/a11y";
 
@@ -23,6 +25,8 @@ export interface BudgetBarProps {
   /** Uyarı eşiği (0-1); varsayılan 0.8. */
   warnAt?: number;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 function BudgetBarImpl({
@@ -34,24 +38,27 @@ function BudgetBarImpl({
   color,
   warnAt = 0.8,
   style,
+  testID,
 }: BudgetBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const dsLocale = useDsLocale();
   const ratio = limit > 0 ? spent / limit : 0;
   const over = ratio > 1;
   const warn = !over && ratio >= warnAt;
   const fill = over ? theme.colors.destructive : warn ? theme.colors.warning : (color ?? theme.colors.primary);
   const pct = Math.round(ratio * 100);
+  const pctText = formatPercent(pct, locale ?? intlLocale(dsLocale));
   const remaining = limit - spent;
   const status = over
     ? m.budgetBar.over(formatMoney(-remaining, currency, locale))
     : m.budgetBar.remaining(formatMoney(remaining, currency, locale));
 
   return (
-    <View
+    <View testID={testID}
       accessible
       role="progressbar"
-      aria-label={`${label}: ${formatMoney(spent, currency, locale)} / ${formatMoney(limit, currency, locale)}, %${pct}, ${status}`}
+      aria-label={`${label}: ${formatMoney(spent, currency, locale)} / ${formatMoney(limit, currency, locale)}, ${pctText}, ${status}`}
       {...ariaValue({ min: 0, max: 100, now: Math.min(100, pct) })}
       style={[{ rowGap: theme.space.xs }, style]}
     >
@@ -67,7 +74,7 @@ function BudgetBarImpl({
         <View style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%`, height: "100%", borderRadius: theme.radius.pill, backgroundColor: fill }} />
       </View>
       <DsText style={{ color: over ? theme.colors.destructive : warn ? theme.colors.warning : theme.colors.mutedForeground, fontSize: theme.fontSize["xs"] ?? 12, fontWeight: over || warn ? "600" : "400" }}>
-        {`%${pct} · ${status}`}
+        {`${pctText} · ${status}`}
       </DsText>
     </View>
   );

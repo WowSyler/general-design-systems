@@ -1,6 +1,6 @@
 /**
  * StatusBadge — Durum rozeti (nokta + etiket, pill formu).
- * Yumusak dolgulu (bg-<token>/15 text-<token>) hap seklinde rozet; solda
+ * Yumusak dolgulu (bg-<token>-subtle text-<token>-subtle-foreground, AA) hap seklinde rozet; solda
  * durumu ozetleyen renkli bir nokta, opsiyonel olarak ikon gosterir.
  * "running" durumunda nokta nabiz gibi atar (canli/surmekte olan is).
  * Kullanim: DeployLens build durumu, Dolap siparis durumu, Randevu
@@ -16,12 +16,13 @@ const statusBadgeVariants = cva(
   {
     variants: {
       variant: {
-        success: "bg-success/15 text-success",
-        warning: "bg-warning/15 text-warning",
-        destructive: "bg-destructive/15 text-destructive",
-        info: "bg-info/15 text-info",
+        // 0.4.2 AA düzeltmesi: `{ton}-subtle` zemin + `{ton}-subtle-foreground` metin (≥ 4.5 testli).
+        success: "bg-success-subtle text-success-subtle-foreground",
+        warning: "bg-warning-subtle text-warning-subtle-foreground",
+        destructive: "bg-destructive-subtle text-destructive-subtle-foreground",
+        info: "bg-info-subtle text-info-subtle-foreground",
         neutral: "bg-muted text-muted-foreground",
-        running: "bg-primary/15 text-primary",
+        running: "bg-primary-subtle text-primary-subtle-foreground",
       },
     },
     defaultVariants: {

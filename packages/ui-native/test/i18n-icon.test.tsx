@@ -8,6 +8,16 @@ import { QuantityStepper } from "../src/components/QuantityStepper";
 import { Spinner } from "../src/components/Spinner";
 import { DsLocaleProvider, useDsMessages } from "../src/i18n/DsLocaleProvider";
 import { en, tr } from "../src/i18n/messages";
+import { ar } from "../src/locales/ar";
+import { de } from "../src/locales/de";
+import { pl } from "../src/locales/pl";
+import { ptBR } from "../src/locales/pt-BR";
+import { es } from "../src/locales/es";
+import { fr } from "../src/locales/fr";
+import { it as itMessages } from "../src/locales/it";
+import { nl } from "../src/locales/nl";
+import { pt } from "../src/locales/pt";
+
 import { renderWithTheme } from "./utils";
 
 const render = (name: string, o: { size: number; color: string }) =>
@@ -74,9 +84,12 @@ describe("DsLocaleProvider (RN)", () => {
     expect(screen.getByRole("progressbar", { name: "Kaydediliyor" })).toBeInTheDocument();
   });
 
-  it("tr ve en aynı anahtarlara sahip", () => {
-    const keys = (o: object): string[] =>
-      Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v).map((x) => `${k}.${x}`) : [k])).sort();
-    expect(keys(en)).toEqual(keys(tr));
+  // 0.4.2: 11 dilin tamamı aynı anahtarlara (ve yaprak türlerine: metin / fonksiyon) sahip.
+  const keys = (o: object): string[] =>
+    Object.entries(o)
+      .flatMap(([k, v]) => (v && typeof v === "object" ? keys(v).map((x) => `${k}.${x}`) : [`${k}:${typeof v}`]))
+      .sort();
+  it.each(Object.entries({ en, de, fr, es, it: itMessages, pt, "pt-BR": ptBR, nl, pl, ar }))("%s sözlüğü tr ile aynı anahtarlara sahip", (_code, dict) => {
+    expect(keys(dict)).toEqual(keys(tr));
   });
 });

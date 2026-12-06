@@ -92,6 +92,12 @@ for (const key of ["tokens", "ui", ...(wantNative ? ["native"] : [])]) {
     const missing = [...new Set(targets)].map((t) => t.replace(/^\.\//, "")).filter((t) => !files.has(t));
     if (missing.length) throw new Error(`ui exports hedefleri tarball'da yok:\n  ${missing.join("\n  ")}`);
     if (!packed.exports["./charts"] || !packed.exports["./form"]) throw new Error("ui alt girişleri (./charts, ./form) exports'ta yok");
+    // 0.4.2: dil sözlükleri ayrı giriş noktası; kök barrel onları içermemeli (paket boyutu)
+    for (const code of ["de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar"]) {
+      if (!packed.exports[`./locales/${code}`]) throw new Error(`ui ./locales/${code} exports'ta yok`);
+    }
+    const indexJs = execSync(`tar -xzOf "${tgz[key]}" package/dist/index.js`).toString();
+    if (/(?:from|import)\s*\(?\s*["'][^"']*locales\//.test(indexJs)) throw new Error("ui kök barrel dil sözlüklerini import ediyor");
     const layered = execSync(`tar -xzOf "${tgz[key]}" package/dist/styles.layered.css`).toString();
     if (!/^\/\*[^]*?\*\/\s*@layer theme, base, ds, components, utilities;\s*@layer ds \{/.test(layered)) {
       throw new Error("styles.layered.css @layer ds sarmalı ile başlamıyor");
@@ -208,8 +214,9 @@ import { themes } from "${T}";
 import {
   Button, Card, CardContent, CardHeader, CardTitle, DsThemeProvider, Dialog, DialogContent,
   DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger, Stat, cn,
-  useBreakpoint, useDsTheme, type ButtonProps,
+  useBreakpoint, useDsTheme, DsLocaleProvider, type ButtonProps,
 } from "${U}";
+import { de } from "${U}/locales/de";
 import { LineChart } from "${U}/charts";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, useForm, zodResolver } from "${U}/form";
 import { z } from "zod";
@@ -231,6 +238,12 @@ function SignupForm() {
 }
 
 const primary: ButtonProps["variant"] = "default";
+// 0.4.2: ayrı giriş noktalı dil sözlüğü + cta varyantı
+export const Localized = () => (
+  <DsLocaleProvider locale="de" messages={de}>
+    <Button variant="cta">Analyse starten</Button>
+  </DsLocaleProvider>
+);
 
 function Demo() {
   const { theme, setTheme, dir, setDir } = useDsTheme();
@@ -376,6 +389,11 @@ import * as Iconic from "${U}/iconic";
 import * as Marketing from "${U}/marketing";
 import * as Wellness from "${U}/wellness";
 import "${U}/styles.layered.css";
+// 0.4.2: dil sözlükleri saf veri — server component'te değerlendirilebilmeli
+import { fr } from "${U}/locales/fr";
+import { nl } from "${U}/locales/nl";
+void fr;
+void nl;
 
 const domains = { Charts, Commerce, Devtools, Finance, Iconic, Marketing, Wellness };
 
@@ -456,8 +474,15 @@ if (wantNative) {
   write(join(app, "tsconfig.expo.json"), { compilerOptions: { ...base, customConditions: ["react-native"] }, include: ["App.tsx"] });
   write(
     join(app, "App.tsx"),
-    `import { NativeThemeProvider, Button, Card, Text, useNativeTheme } from "${N}";
+    `import { NativeThemeProvider, Button, Card, Text, DsLocaleProvider, useNativeTheme } from "${N}";
+import { de } from "${N}/locales/de";
 ${hasCharts ? `import * as Charts from "${N}/charts";\nvoid Charts;` : ""}
+
+export const Localized = () => (
+  <DsLocaleProvider locale="de" messages={de}>
+    <Button title="Weiter" variant="cta" onPress={() => {}} />
+  </DsLocaleProvider>
+);
 
 function Inner() {
   const theme = useNativeTheme();

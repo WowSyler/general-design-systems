@@ -46,6 +46,8 @@ export interface DatePickerProps {
   defaultOpen?: boolean;
   /** Erisilebilirlik icin buton etiketi. */
   "aria-label"?: string;
+  /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   className?: string;
 }
 
@@ -63,6 +65,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       disabled,
       defaultOpen = false,
       "aria-label": ariaLabel,
+      "aria-invalid": ariaInvalid,
       className,
     },
     ref
@@ -101,6 +104,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
             type="button"
             variant="outline"
             disabled={disabled}
+            aria-invalid={ariaInvalid}
             aria-label={
               ariaLabel ??
               (selectedDate
@@ -109,6 +113,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
             }
             className={cn(
               "h-11 w-full justify-start gap-2 font-normal",
+              "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
               !selectedDate && "text-muted-foreground",
               className
             )}

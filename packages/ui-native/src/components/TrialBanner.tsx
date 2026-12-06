@@ -28,6 +28,8 @@ export interface TrialBannerProps {
   onDismiss?: () => void;
   variant?: "card" | "strip";
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function TrialBanner({
@@ -42,6 +44,7 @@ export function TrialBanner({
   onDismiss,
   variant = "card",
   style,
+  testID,
 }: TrialBannerProps): React.JSX.Element {
   const m = useDsMessages();
   const tone = toneProp ?? trialTone(daysLeft, thresholds);
@@ -58,5 +61,5 @@ export function TrialBanner({
         onPress={onCtaPress}
       />
     ) : undefined);
-  return <Banner tone={tone} title={title} message={text} action={cta} onDismiss={onDismiss} variant={variant} style={style} />;
+  return <Banner tone={tone} title={title} message={text} action={cta} onDismiss={onDismiss} variant={variant} style={style} testID={testID} />;
 }

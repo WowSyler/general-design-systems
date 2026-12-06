@@ -62,6 +62,51 @@
       "import": "./dist/entries/form.js",
       "default": "./dist/entries/form.js"
     },
+    "./locales/de": {
+      "types": "./dist/locales/de.d.ts",
+      "import": "./dist/locales/de.js",
+      "default": "./dist/locales/de.js"
+    },
+    "./locales/fr": {
+      "types": "./dist/locales/fr.d.ts",
+      "import": "./dist/locales/fr.js",
+      "default": "./dist/locales/fr.js"
+    },
+    "./locales/es": {
+      "types": "./dist/locales/es.d.ts",
+      "import": "./dist/locales/es.js",
+      "default": "./dist/locales/es.js"
+    },
+    "./locales/it": {
+      "types": "./dist/locales/it.d.ts",
+      "import": "./dist/locales/it.js",
+      "default": "./dist/locales/it.js"
+    },
+    "./locales/pt": {
+      "types": "./dist/locales/pt.d.ts",
+      "import": "./dist/locales/pt.js",
+      "default": "./dist/locales/pt.js"
+    },
+    "./locales/nl": {
+      "types": "./dist/locales/nl.d.ts",
+      "import": "./dist/locales/nl.js",
+      "default": "./dist/locales/nl.js"
+    },
+    "./locales/pt-BR": {
+      "types": "./dist/locales/pt-BR.d.ts",
+      "import": "./dist/locales/pt-BR.js",
+      "default": "./dist/locales/pt-BR.js"
+    },
+    "./locales/pl": {
+      "types": "./dist/locales/pl.d.ts",
+      "import": "./dist/locales/pl.js",
+      "default": "./dist/locales/pl.js"
+    },
+    "./locales/ar": {
+      "types": "./dist/locales/ar.d.ts",
+      "import": "./dist/locales/ar.js",
+      "default": "./dist/locales/ar.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles.layered.css": "./dist/styles.layered.css",
     "./tailwind-preset": {
@@ -97,6 +142,33 @@
       "form": [
         "./dist/entries/form.d.ts"
       ],
+      "locales/de": [
+        "./dist/locales/de.d.ts"
+      ],
+      "locales/fr": [
+        "./dist/locales/fr.d.ts"
+      ],
+      "locales/es": [
+        "./dist/locales/es.d.ts"
+      ],
+      "locales/it": [
+        "./dist/locales/it.d.ts"
+      ],
+      "locales/pt": [
+        "./dist/locales/pt.d.ts"
+      ],
+      "locales/nl": [
+        "./dist/locales/nl.d.ts"
+      ],
+      "locales/pt-BR": [
+        "./dist/locales/pt-BR.d.ts"
+      ],
+      "locales/pl": [
+        "./dist/locales/pl.d.ts"
+      ],
+      "locales/ar": [
+        "./dist/locales/ar.d.ts"
+      ],
       "tailwind-preset": [
         "./tailwind-preset.d.ts"
       ]
@@ -110,7 +182,6 @@
   ],
   "publishConfig": {
     "access": "public",
-    "provenance": true,
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {

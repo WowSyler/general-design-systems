@@ -7,8 +7,10 @@ import {
   makeStyles,
   useIsRTL,
   useNativeTheme,
+  __resetThemeFallbackWarning,
   type NativeThemeContextValue,
 } from "../src/theme/ThemeProvider";
+import { themes } from "@wowsyler/ds-tokens/native";
 import { Text } from "../src/components/Text";
 import { renderWithTheme } from "./utils";
 
@@ -60,10 +62,21 @@ describe("NativeThemeProvider", () => {
     expect(String(ctx.fonts.heading)).toContain("Fraunces");
   });
 
-  it("provider dışında useNativeTheme hata fırlatır", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    expect(() => render(<Probe onValue={() => undefined} />)).toThrow(/NativeThemeProvider/);
-    spy.mockRestore();
+  it("provider dışında useNativeTheme varsayılan temaya düşer ve bir kez uyarır (0.4.2)", () => {
+    __resetThemeFallbackWarning();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    let ctx!: NativeThemeContextValue;
+    render(<Probe onValue={(v) => (ctx = v)} />);
+    render(<Probe onValue={() => undefined} />);
+    expect(ctx.theme.name).toBe(themes[0]?.name);
+    expect(ctx.theme.mode).toBe("light");
+    expect(() => ctx.toggle()).not.toThrow();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/NativeThemeProvider/);
+    // Bileşen de sağlayıcısız çizilir
+    render(<Text>sağlayıcısız</Text>);
+    expect(screen.getByText("sağlayıcısız")).toBeTruthy();
+    warn.mockRestore();
   });
 
   it("useIsRTL provider yönünü okur", () => {

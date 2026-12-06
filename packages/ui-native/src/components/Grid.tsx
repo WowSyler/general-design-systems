@@ -29,6 +29,8 @@ export interface GridProps {
   gap?: SpaceToken | number;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const DEFAULT_COLUMNS: ResponsiveValue<number> = { base: 1, md: 2, lg: 3 };
@@ -39,6 +41,7 @@ export function Grid({
   gap = "md",
   style,
   children,
+  testID,
 }: GridProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const { breakpoint } = useBreakpoint();
@@ -64,7 +67,7 @@ export function Grid({
   const basis = `${100 / count}%` as const;
 
   return (
-    <View
+    <View testID={testID}
       onLayout={onLayout}
       style={[
         { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -g / 2, rowGap: g },

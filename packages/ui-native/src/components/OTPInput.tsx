@@ -11,6 +11,7 @@ import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { fieldBackground, type FieldTone } from "../internal/field";
 
 export interface OTPInputProps {
   value: string;
@@ -26,6 +27,10 @@ export interface OTPInputProps {
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Alan zemini token'ı (0.4.2); varsayılan "background". Kart/sheet üstünde "surface". */
+  fieldTone?: FieldTone;
+  /** Her hane kutusuna en son uygulanan stil — ör. özel zemin. */
+  fieldStyle?: StyleProp<ViewStyle>;
 }
 
 export function OTPInput({
@@ -39,6 +44,8 @@ export function OTPInput({
   disabled = false,
   accessibilityLabel,
   style,
+  fieldTone = "background",
+  fieldStyle,
 }: OTPInputProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -74,7 +81,7 @@ export function OTPInput({
                 styles.box,
                 {
                   borderRadius: theme.radius.md,
-                  backgroundColor: theme.colors.background,
+                  backgroundColor: fieldBackground(theme, fieldTone),
                   borderColor: hasError
                     ? theme.colors.destructive
                     : isActive
@@ -83,6 +90,7 @@ export function OTPInput({
                   borderWidth: isActive || hasError ? 2 : StyleSheet.hairlineWidth * 2,
                   opacity: disabled ? 0.5 : 1,
                 },
+                fieldStyle,
               ]}
             >
               <DsText

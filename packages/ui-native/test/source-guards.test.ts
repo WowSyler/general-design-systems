@@ -51,6 +51,133 @@ function countHardcodedText(): Record<string, number> {
   return counts;
 }
 
+/**
+ * 0.4.2 — JSX metin düğümü ve birleştirilmiş erişilebilirlik metni taraması.
+ * (1) `<DsText>Kaydet</DsText>` gibi kapanış etiketinden önceki çıplak metin,
+ * (2) `aria-label={required ? `${label}, zorunlu` : label}` gibi a11y ifadelerindeki
+ *     dize/şablon parçalarında `${…}` dışında kalan dilsel kelimeler,
+ * (3) satır içi yapı bozumunda (`{ otherLabel = "Diğer" }`) metin varsayılanı.
+ * Geliştiriciye dönük `throw new Error("…")` iletileri JSX/a11y dışında olduğundan sayılmaz.
+ */
+const A11Y_EXPR_START = /(?:aria-label|accessibilityLabel|accessibilityHint|aria-valuetext)(?:=\{|"\s*:\s*|\s*:\s*)/g;
+const JSX_TEXT = /[\w"'}\]]>([^<>{}\n]*?[A-Za-zÇĞİÖŞÜçğıöşü]{2,}[^<>{}\n]*?)<\//g;
+/** Prettier'ın böldüğü çok satırlı metin: `>` ile biten satır, yalnız metin satırı, `</` ile başlayan satır. */
+const JSX_TEXT_MULTILINE = /(?<!=)>[ \t]*\n[ \t]*([^<>{}\n]*[A-Za-zÇĞİÖŞÜçğıöşü]{2,}[^<>{}\n]*?)[ \t]*\n[ \t]*<\//g;
+/** Dize sabiti çocuk: `<DsText>{"Kaydet"}</DsText>`. */
+const JSX_STRING_CHILD = />\s*\{\s*(["'`])((?:(?!\1)[^\\$]|\\.)*?[A-Za-zÇĞİÖŞÜçğıöşü]{2,}(?:(?!\1)[^\\$]|\\.)*?)\1\s*\}\s*</g;
+const INLINE_TEXT_DEFAULT =
+  /[{,]\s*[a-z]\w*(?:Label|Placeholder|Message|Text|Title|Heading|Hint)\s*=\s*"([^"]*[A-Za-zÇĞİÖŞÜçğıöşü]{2,}[^"]*)"/g;
+
+/** `start`tan itibaren dengeli ifadeyi döndürür (üst düzey `,` `}` `)` ya da satır sonunda biter). */
+function readExpression(code: string, start: number): string {
+  let depth = 0;
+  let i = start;
+  for (; i < code.length; i += 1) {
+    const ch = code[i]!;
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const q = ch;
+      i += 1;
+      while (i < code.length && code[i] !== q) {
+        if (code[i] === "\\") i += 1;
+        else if (q === "`" && code[i] === "$" && code[i + 1] === "{") {
+          let d = 0;
+          for (; i < code.length; i += 1) {
+            if (code[i] === "{") d += 1;
+            else if (code[i] === "}" && --d === 0) break;
+          }
+        }
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "{" || ch === "(" || ch === "[") depth += 1;
+    else if (ch === "}" || ch === ")" || ch === "]") {
+      if (depth === 0) break;
+      depth -= 1;
+    } else if ((ch === "," || ch === "\n") && depth === 0) break;
+  }
+  return code.slice(start, i);
+}
+
+/** İfadedeki dize/şablon parçalarının `${…}` dışındaki sabit metinleri (iç içe şablonlar dahil). */
+function literalParts(expr: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  const readInterpolation = (): string => {
+    // `${` sonrasından dengeli `}`'e kadar; iç dizeler atlanır.
+    const start = i;
+    let depth = 1;
+    while (i < expr.length && depth > 0) {
+      const ch = expr[i]!;
+      if (ch === '"' || ch === "'" || ch === "`") {
+        skipString();
+        continue;
+      }
+      if (ch === "{") depth += 1;
+      else if (ch === "}") depth -= 1;
+      i += 1;
+    }
+    return expr.slice(start, i - 1);
+  };
+  const skipString = (): void => {
+    const q = expr[i]!;
+    i += 1;
+    while (i < expr.length && expr[i] !== q) {
+      if (expr[i] === "\\") i += 1;
+      else if (q === "`" && expr[i] === "$" && expr[i + 1] === "{") {
+        i += 2;
+        readInterpolation();
+        continue;
+      }
+      i += 1;
+    }
+    i += 1;
+  };
+  while (i < expr.length) {
+    const ch = expr[i]!;
+    if (ch === '"' || ch === "'") {
+      const start = i + 1;
+      skipString();
+      out.push(expr.slice(start, i - 1));
+    } else if (ch === "`") {
+      i += 1;
+      let lit = "";
+      while (i < expr.length && expr[i] !== "`") {
+        if (expr[i] === "\\") {
+          lit += expr[i + 1] ?? "";
+          i += 2;
+        } else if (expr[i] === "$" && expr[i + 1] === "{") {
+          i += 2;
+          out.push(...literalParts(readInterpolation()));
+          lit += " ";
+        } else {
+          lit += expr[i];
+          i += 1;
+        }
+      }
+      i += 1;
+      out.push(lit);
+    } else i += 1;
+  }
+  return out;
+}
+
+function findLiteralUiText(code: string): string[] {
+  const hits: string[] = [];
+  for (const m of code.matchAll(A11Y_EXPR_START)) {
+    const expr = readExpression(code, m.index! + m[0].length);
+    for (const part of literalParts(expr)) if (LINGUISTIC.test(part)) hits.push(`a11y: ${part.trim()}`);
+  }
+  for (const m of code.matchAll(JSX_TEXT)) hits.push(`jsx: ${m[1]!.trim()}`);
+  for (const m of code.matchAll(JSX_TEXT_MULTILINE)) hits.push(`jsx: ${m[1]!.trim()}`);
+  for (const m of code.matchAll(JSX_STRING_CHILD)) hits.push(`jsx: ${m[2]!.trim()}`);
+  for (const m of code.matchAll(INLINE_TEXT_DEFAULT)) hits.push(`varsayılan: ${m[1]}`);
+  return hits;
+}
+
+const stripComments = (text: string) =>
+  text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+
 describe("native kaynak koruyucuları", () => {
   it("taranacak kaynak bulunur", () => {
     expect(sources.length).toBeGreaterThan(80);
@@ -82,6 +209,30 @@ describe("RN sürüm uyumu", () => {
       }
     };
     walk(root);
+    expect(hits).toEqual([]);
+  });
+});
+
+describe("native kaynak koruyucuları — JSX metni ve birleştirilmiş a11y metni (0.4.2)", () => {
+  it("dedektör örnekleri yakalar, dinamik ifadeleri yok sayar", () => {
+    expect(findLiteralUiText("aria-label={required ? `${label}, zorunlu` : label}")).toEqual(["a11y: , zorunlu"]);
+    expect(findLiteralUiText('<DsText style={s}>Kaydet</DsText>')).toEqual(["jsx: Kaydet"]);
+    expect(findLiteralUiText('<DsText\n  style={s}\n>\n  Bir şeyler ters gitti\n</DsText>')).toEqual(["jsx: Bir şeyler ters gitti"]);
+    expect(findLiteralUiText('<DsText>{"Kaydet"}</DsText>')).toEqual(["jsx: Kaydet"]);
+    expect(findLiteralUiText("<DsText>{'Tamam'}</DsText>")).toEqual(["jsx: Tamam"]);
+    expect(findLiteralUiText('<DsText>\n  {label}\n</DsText>')).toEqual([]);
+    expect(findLiteralUiText('<DsText>{`${n}`}</DsText>')).toEqual([]);
+    expect(findLiteralUiText("const f = () =>\n  value\n</X>")).toEqual([]);
+    expect(findLiteralUiText('{ sort = "none", otherLabel = "Diğer" }')).toEqual(["varsayılan: Diğer"]);
+    expect(findLiteralUiText('"aria-label": `${i + 1}. ${step.label}${step.optional ? ` (${optional})` : ""}, ${s}`,')).toEqual([]);
+    expect(findLiteralUiText("aria-label={`${a}${b ? ` hazır` : \"\"}`}")).toEqual(["a11y: hazır"]);
+    expect(findLiteralUiText("aria-label={m.formField.required(label)}")).toEqual([]);
+    expect(findLiteralUiText("<DsText>{label}</DsText>")).toEqual([]);
+    expect(findLiteralUiText('aria-label={`${label}: ${a} / ${b}, ${pct}`}')).toEqual([]);
+  });
+
+  it("bileşen kaynaklarında sabit kullanıcı metni yok — sözlüğü kullanın", () => {
+    const hits = sources.flatMap(({ file, text }) => findLiteralUiText(stripComments(text)).map((h) => `${file} → ${h}`));
     expect(hits).toEqual([]);
   });
 });

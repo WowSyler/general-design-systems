@@ -48,6 +48,8 @@ export interface SavedFilterMenuProps {
   onDefaultChange?: (id: string | null) => void;
   title?: string;
   presentation?: ModalPresentation;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 type Mode =
@@ -71,6 +73,7 @@ export function SavedFilterMenu({
   onDefaultChange,
   title,
   presentation = "auto",
+  testID,
 }: SavedFilterMenuProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -136,6 +139,7 @@ export function SavedFilterMenu({
   return (
     <>
       <AdaptiveModal
+        testID={testID}
         visible={visible && mode.kind === "list"}
         onClose={onClose}
         title={title ?? m.savedFilterMenu.title}

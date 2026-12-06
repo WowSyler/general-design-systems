@@ -18,6 +18,9 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
+        // Vurgu CTA'sı: temanın accent çifti (accent-foreground/accent kontrast testli ≥ 4.5);
+        // default ile aynı yüzey dili (sheen + gölge). Native Button'da aynı ad.
+        cta: "bg-accent bg-sheen text-accent-foreground shadow hover:shadow-md hover:brightness-[1.06]",
         // Metin bağlantısı görünümü: dokunmatikte boyut büyümez, görünmez 44px alan açılır
         link: "text-primary underline-offset-4 hover:underline pointer-coarse:min-h-0 pointer-coarse:min-w-0 touch-hitbox",
       },

@@ -39,7 +39,7 @@ const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
         ref={ref}
         role="group"
         aria-label={m.avatarGroup.label(items.length)}
-        className={cn("flex items-center -space-x-2", className)}
+        className={cn("flex items-center -space-x-2 rtl:space-x-reverse", className)}
         {...props}
       >
         {visible.map((item, index) => (

@@ -10,7 +10,8 @@ import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { withAlpha } from "../internal/color";
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { intlLocale } from "../i18n/locale";
 import { DsText } from "../internal/DsText";
 import { formatMoney } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -32,6 +33,8 @@ export interface TransactionRowProps {
   pendingLabel?: string;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 function TransactionRowImpl({
@@ -46,9 +49,11 @@ function TransactionRowImpl({
   pendingLabel: pendingLabelProp,
   onPress,
   style,
+  testID,
 }: TransactionRowProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const dsLocale = useDsLocale();
   const pendingLabel = pendingLabelProp ?? m.transactionRow.pending;
   const tone = categoryColor ?? theme.colors.primary;
   const a11y = `${title}, ${amount < 0 ? m.transactionRow.expense : m.transactionRow.income} ${formatMoney(Math.abs(amount), currency, locale)}${subtitle ? `, ${subtitle}` : ""}${pending ? `, ${pendingLabel}` : ""}`;
@@ -58,7 +63,7 @@ function TransactionRowImpl({
       <View style={{ width: 40, height: 40, borderRadius: theme.radius.md, backgroundColor: withAlpha(tone, 0.14), alignItems: "center", justifyContent: "center" }}>
         {categoryIcon ?? (
           <DsText allowFontScaling={false} style={{ color: tone, fontWeight: "700", fontSize: 15 }}>
-            {title.slice(0, 1).toLocaleUpperCase("tr-TR")}
+            {title.slice(0, 1).toLocaleUpperCase(intlLocale(dsLocale))}
           </DsText>
         )}
       </View>
@@ -91,7 +96,7 @@ function TransactionRowImpl({
 
   if (onPress) {
     return (
-      <Pressable
+      <Pressable testID={testID}
         role="button"
         aria-label={a11y}
         onPress={onPress}
@@ -102,7 +107,7 @@ function TransactionRowImpl({
     );
   }
   return (
-    <View accessible aria-label={a11y} style={[rowStyle, style]}>
+    <View testID={testID} accessible aria-label={a11y} style={[rowStyle, style]}>
       {body}
     </View>
   );

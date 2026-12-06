@@ -8,7 +8,7 @@ Yeni bileşen eklerken ve PR incelerken referans alın.
 | Eksen | Prop | Değerler | Not |
 |---|---|---|---|
 | Anlam / renk | `tone` | `neutral` · `primary` · `success` · `warning` · `destructive` · `info` | Token adlarıyla birebir (`destructive`, `error`/`danger` değil) |
-| Görünüm | `variant` | bileşene özgü (ör. Button: `default` · `secondary` · `outline` · `ghost` · `link` · `destructive`) | shadcn uyumu nedeniyle Button/Badge varyantlarında renk de bulunur |
+| Görünüm | `variant` | bileşene özgü (ör. Button: `default` · `secondary` · `outline` · `ghost` · `link` · `destructive` · `cta`; native: `primary` · `secondary` · `outline` · `ghost` · `destructive` · `cta`) | shadcn uyumu nedeniyle Button/Badge varyantlarında renk de bulunur |
 | Boyut | `size` | `sm` · `md` · `lg` (+ bileşene özgü `icon`, `touch`) | `default` boyut adı kullanılmaz |
 | Yoğunluk | `density` | `compact` · `comfortable` | token: `scales.density` |
 
@@ -49,7 +49,14 @@ gibi alan değerleri olduğu gibi kalır.
 
 - Bileşen içinde kullanıcıya dönük **sabit metin yazılmaz**: aria-label, placeholder, boş durum, düğme
   metni `useDsMessages()` sözlüğünden gelir (`packages/ui/src/lib/messages.ts`, RN: `packages/ui-native/src/i18n/messages.ts`).
-  Yeni metin eklerken `tr` **ve** `en` sözlüğüne aynı anahtarla ekleyin (anahtar şekli testle doğrulanır).
+  Yeni metin eklerken **11 sözlüğün hepsine** aynı anahtarla ekleyin: gömülü `tr`, `en` ve ayrı giriş
+  noktası olan `src/locales/{de,fr,es,it,pt,pt-BR,nl,pl,ar}.ts` (anahtar şekli testle doğrulanır).
+- Dil dosyaları paket köküne gömülmez (paket boyutu): tüketici yalnızca kullandığını import eder —
+  `import { de } from "@wowsyler/ds-ui/locales/de"` → `<DsLocaleProvider locale="de" messages={de}>`
+  (RN: `@wowsyler/ds-ui-native/locales/de`). `messages` verilmeyen dil (ve bilinmeyen kod) `en`e düşer;
+  `locale` yine de Intl biçimlendirmesini (sayı, yüzde, tarih) belirler.
+- Sayıya bağlı çoğullar `plural(locale, n, { one, other })` (Intl.PluralRules) ile; sayı/yüzde metni
+  sözlükte değil `Intl.NumberFormat` ile (`intlLocale(locale)`) üretilir — `%${n}` gibi sabit biçim yazılmaz.
 - Anahtarlar bileşen bazında gruplanır (`m.dialog.close`, `m.dataTable.selectRow`); parametreli metinler
   fonksiyondur (`m.carousel.goTo(n)`).
 - Öncelik: **açık prop** (`aria-label`, `labels`, `placeholder`, `closeLabel`…) → `DsLocaleProvider messages` →

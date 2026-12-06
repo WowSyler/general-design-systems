@@ -42,6 +42,8 @@ export interface SwitchRowProps {
   trailing?: React.ReactNode;
   /** Satır stili (iç boşluk, kenarlık, opaklık). */
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function SwitchRow({
@@ -53,6 +55,7 @@ export function SwitchRow({
   children,
   trailing,
   style,
+  testID,
 }: SwitchRowProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const switchRef = React.useRef<React.ElementRef<typeof Switch>>(null);
@@ -93,7 +96,7 @@ export function SwitchRow({
   );
 
   return (
-    <Pressable
+    <Pressable testID={testID}
       // Satır yalnızca işaretçi hedefidir: erişilebilirlik ağacında ve sekme
       // sırasında yer almaz (odak ve rol anahtardadır).
       accessible={false}

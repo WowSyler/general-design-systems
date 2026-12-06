@@ -242,6 +242,82 @@ dokunma alanı). Yalnızca tokenları isteyen projeler
 Kendi kodunuzda da **yalnızca semantik sınıfları** kullanın (`bg-primary`,
 `border-border`); ham renk (`bg-violet-600`) tema değişince uyum sağlamaz.
 
+## 5a. Mevcut Tailwind uygulamasına geçişte bilinen görsel farklar
+
+Preset'i halihazırda Tailwind (ve çoğunlukla yerel shadcn bileşenleri) kullanan bir uygulamaya
+eklediğinizde, uygulamanın **kendi** sınıfları da iki noktada farklı görünebilir. İkisi de bilinçli
+tasarım kararıdır; aşağıdaki gibi yönetin.
+
+### Gölgeler (`boxShadow`)
+
+Preset `theme.extend.boxShadow` altında `sm`, `DEFAULT`, `md`, `lg`, `xl`, `2xl` ve `inner`
+anahtarlarını **yeniden tanımlar**: değerler temadan gelen `--shadow-color` ile tonlanmış katmanlı
+yükselti ölçeğidir (`scales.elevation`; `shadow-sm`=1, `shadow`=2, `shadow-md`=3, `shadow-lg`=4,
+`shadow-xl`=5). Bu yüzden uygulamadaki mevcut `shadow`, `shadow-md`, `shadow-lg` … sınıfları
+Tailwind'in varsayılan gri gölgelerinden farklı (daha yumuşak, tema renginde) görünür. `shadow-glow`
+ve `shadow-none` ek anahtarlardır, çakışmaz.
+
+Tailwind'in varsayılan gölgelerini korumak için tüketici config'inde aynı anahtarları ezin
+(kullanıcı config'inin `extend`'i preset'inkinden sonra uygulanır):
+
+```ts
+// tailwind.config.ts
+import type { Config } from "tailwindcss";
+import defaultTheme from "tailwindcss/defaultTheme";
+import dsUiPreset, { dsUiContent } from "@wowsyler/ds-ui/tailwind-preset";
+
+export default {
+  presets: [dsUiPreset],
+  content: ["./index.html", "./src/**/*.{ts,tsx}", dsUiContent],
+  theme: {
+    extend: {
+      // Tailwind varsayılan gölgeleri (sm, DEFAULT, md, lg, xl, 2xl, inner, none) geri gelir;
+      // preset'in ek anahtarı shadow-glow korunur.
+      boxShadow: defaultTheme.boxShadow,
+    },
+  },
+} satisfies Config;
+```
+
+- Bu ezme **DS bileşenlerini de** etkiler: v3 preset kullanımında bileşen sınıfları sizin
+  derlemenizde üretildiği için `Card` (`shadow`), `Input`/`SelectTrigger` (`shadow-sm`) vb. de
+  Tailwind gölgesine döner. Yalnızca birkaç anahtarı geri almak isterseniz sadece onları yazın
+  (ör. `boxShadow: { md: defaultTheme.boxShadow.md, lg: defaultTheme.boxShadow.lg }`).
+- Önceden derlenmiş `styles.css` / `styles.layered.css` kullanan (Tailwind v4 ya da Tailwind'siz)
+  uygulamalarda DS bileşenlerinin gölgesi değişmez. v4'te `v4-bridge.css` `--shadow-sm` … `--shadow-xl`
+  değişkenlerini DS değerlerine bağlar; Tailwind varsayılanlarını korumak için bu değişkenleri
+  köprüden **sonra** kendi `@theme` bloğunuzda yeniden tanımlayın.
+
+### Katmanlar (`zIndex`)
+
+Preset z-index ölçeğini **genişletir** (Tailwind'in `z-10` … `z-50` sınıfları çalışmaya devam eder):
+
+| Sınıf | Değer | DS'te kullanan |
+|---|---|---|
+| `z-dropdown` | 50 | `NavigationMenu` |
+| `z-sticky` | 100 | `AppShell` yapışkan başlığı |
+| `z-overlay` | 200 | uygulama örtüleri için ayrılmış |
+| `z-modal` | 300 | `Dialog`, `Sheet`, `Drawer`, `AlertDialog` (örtü dahil) |
+| `z-popover` | 400 | `Popover`, `Select`, `DropdownMenu`, `HoverCard`, `Menubar` |
+| `z-toast` | 500 | `Toaster` |
+| `z-tooltip` | 600 | `Tooltip` |
+
+shadcn'in yerel kopyaları ve birçok uygulama overlay'leri için tek değer kullanır: `z-50`. İki dünya
+karıştığında katman sırası bozulur:
+
+- DS `Dialog`'u (`z-modal` = 300) içinde açılan **yerel** `Select`/`DropdownMenu` içeriği (`z-50`)
+  diyaloğun **arkasında** kalır.
+- DS `Dialog` içinde açılan **yerel** `Tooltip`/`Popover` (`z-50`) de diyaloğun arkasında kalır.
+- Yerel `DropdownMenu`/`Select` içeriği (`z-50`) DS `AppShell`'in yapışkan başlığının (`z-sticky` = 100)
+  **altında** açılır.
+
+Bu yüzden **dialog, select, dropdown ve tooltip birlikte taşınır**: ya dördünü de aynı anda DS
+bileşenlerine geçirin ya da yerel kopyalarda `z-50`'yi semantik sınıflarla değiştirin
+(`DialogOverlay`/`DialogContent` → `z-modal`, `SelectContent`/`DropdownMenuContent`/`PopoverContent`
+→ `z-popover`, `TooltipContent` → `z-tooltip`, toast → `z-toast`). Yalnızca birini taşımak
+(ör. sadece DS `Dialog`) en sık görülen "menü diyaloğun arkasında açılıyor" hatasının kaynağıdır.
+Ham `z-[…]` değeri yazmayın; ölçek tek kaynaktır (`packages/tokens/src/scales.ts`).
+
 ## 6. Tailwind v4 projeleri
 
 Bileşen stilleri Tailwind v3 ile önceden derlenmiştir. v4 projelerinde **katmanlı** dosyayı kullanın:

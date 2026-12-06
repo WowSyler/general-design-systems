@@ -64,6 +64,8 @@ export interface WeekCalendarProps {
   hideArrows?: boolean;
   today?: Date;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function WeekCalendar({
@@ -82,6 +84,7 @@ export function WeekCalendar({
   hideArrows = false,
   today = new Date(),
   style,
+  testID,
 }: WeekCalendarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -154,7 +157,7 @@ export function WeekCalendar({
   const rangeTitle = `${weekStart.getDate()} ${monthNames[weekStart.getMonth()] ?? ""} – ${weekEnd.getDate()} ${monthNames[weekEnd.getMonth()] ?? ""} ${weekEnd.getFullYear()}`;
 
   return (
-    <View style={[{ rowGap: theme.space.xs }, style]}>
+    <View testID={testID} style={[{ rowGap: theme.space.xs }, style]}>
       <View style={styles.header}>
         {!hideArrows ? (
           <IconButton

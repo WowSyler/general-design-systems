@@ -22,13 +22,15 @@ export interface SettingsGroupProps {
   footer?: string;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
-export function SettingsGroup({ title, footer, style, children }: SettingsGroupProps): React.JSX.Element {
+export function SettingsGroup({ title, footer, style, testID, children }: SettingsGroupProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const rows = React.Children.toArray(children);
   return (
-    <View style={[{ rowGap: theme.space.sm }, style]}>
+    <View testID={testID} style={[{ rowGap: theme.space.sm }, style]}>
       {title !== undefined ? (
         <DsText
           role="heading"
@@ -94,6 +96,8 @@ export interface SettingsRowProps {
   disabled?: boolean;
   /** Sonda özel düğüm. */
   trailing?: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function SettingsRow({
@@ -109,6 +113,7 @@ export function SettingsRow({
   destructive = false,
   disabled = false,
   trailing,
+  testID,
 }: SettingsRowProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const isSwitch = switchValue !== undefined;
@@ -145,7 +150,7 @@ export function SettingsRow({
     // Satırın tamamı anahtarı çevirir; tek erişilebilir denetim anahtarın
     // kendisidir (platform switch rolü) — iç içe interaktif denetim oluşmaz.
     return (
-      <SwitchRow
+      <SwitchRow testID={testID}
         value={switchValue}
         onValueChange={(next) => onSwitchChange?.(next)}
         disabled={disabled}
@@ -173,7 +178,7 @@ export function SettingsRow({
 
   if (onPress !== undefined) {
     return (
-      <Pressable
+      <Pressable testID={testID}
         role="button"
         aria-label={[title, description, value].filter(Boolean).join(", ")}
         {...ariaState({ disabled })}
@@ -186,7 +191,7 @@ export function SettingsRow({
     );
   }
 
-  return <View style={rowStyle}>{body}</View>;
+  return <View testID={testID} style={rowStyle}>{body}</View>;
 }
 
 const styles = StyleSheet.create({

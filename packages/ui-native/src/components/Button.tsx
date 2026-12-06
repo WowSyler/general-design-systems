@@ -1,6 +1,8 @@
 /**
  * Button — Pressable tabanlı buton bileşeni.
- * Varyantlar: primary/secondary/outline/ghost/destructive; boyutlar sm(36)/md(44)/lg(52).
+ * Varyantlar: primary/secondary/outline/ghost/destructive/cta; boyutlar sm(36)/md(44)/lg(52).
+ * `cta`: temanın accent çifti (accent / accentForeground, kontrast testli ≥ 4.5) —
+ * ör. GlowScan'de şeftali vurgu; web Button `variant="cta"` ile aynı ad.
  * Yükleme durumunda metin rengiyle eşleşen ActivityIndicator gösterir. Dış
  * Pressable dokunma kutusudur ve en az MIN_TOUCH_TARGET (44pt) yüksekliktedir;
  * görsel yüzey (zemin, kenarlık) içte boyut yüksekliğinde çizilir — sm (36)
@@ -28,7 +30,8 @@ export type ButtonVariant =
   | "secondary"
   | "outline"
   | "ghost"
-  | "destructive";
+  | "destructive"
+  | "cta";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -86,6 +89,8 @@ function variantColors(
         background: colors.destructive,
         text: colors.destructiveForeground,
       };
+    case "cta":
+      return { background: colors.accent, text: colors.accentForeground };
     case "primary":
     default:
       return { background: colors.primary, text: colors.primaryForeground };

@@ -99,3 +99,20 @@ export function parseAmount(input: string): number | null {
   const n = Number(normalized);
   return Number.isFinite(n) ? n : null;
 }
+
+/**
+ * Yüzdeyi yerel ayara göre biçimler: `percent` 0–100 ölçeğindedir (72 → tr "%72",
+ * en "72%", de "72 %"). Intl yoksa tr için önek, diğer diller için sonek "%".
+ */
+export function formatPercent(percent: number, locale = DEFAULT_LOCALE, fractionDigits = 0): string {
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "percent",
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    }).format(percent / 100);
+  } catch {
+    const n = formatNumber(percent, fractionDigits, locale);
+    return locale.toLowerCase().startsWith("tr") ? `%${n}` : `${n}%`;
+  }
+}

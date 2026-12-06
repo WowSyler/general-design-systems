@@ -27,6 +27,8 @@ export interface ConfirmSheetProps {
   /** Varsayılan "sheet". */
   presentation?: ModalPresentation;
   children?: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function ConfirmSheet({
@@ -35,12 +37,13 @@ export function ConfirmSheet({
   presentation = "sheet",
   destructive = false,
   onConfirm,
+  testID,
   ...rest
 }: ConfirmSheetProps): React.JSX.Element {
   const m = useDsMessages();
   const haptic = useHaptics();
   return (
-    <ConfirmDialog
+    <ConfirmDialog testID={testID}
       {...rest}
       destructive={destructive}
       presentation={presentation}

@@ -39,6 +39,8 @@ export interface MonthYearPickerProps {
   /** Statik onizleme icin popover'i acik baslatir. */
   defaultOpen?: boolean;
   disabled?: boolean;
+  /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   className?: string;
 }
 
@@ -73,6 +75,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
       placeholder: placeholderProp,
       defaultOpen = false,
       disabled,
+      "aria-invalid": ariaInvalid,
       className,
     },
     ref
@@ -120,9 +123,11 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
             variant="outline"
             aria-haspopup="dialog"
             aria-expanded={open}
+            aria-invalid={ariaInvalid}
             disabled={disabled}
             className={cn(
               "h-11 w-full justify-between font-normal tabular-nums",
+              "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
               !selected && "text-muted-foreground",
               className
             )}

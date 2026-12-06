@@ -58,6 +58,8 @@ export interface MultiSelectProps {
   "aria-labelledby"?: string;
   /** Bir <label htmlFor> ile eşlemek için tetikleyici id'si. */
   id?: string;
+  /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
 }
 
 const normalize = (value: string) => value.trim().toLocaleLowerCase("tr-TR");
@@ -81,6 +83,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       contentClassName,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
+      "aria-invalid": ariaInvalid,
       id,
     },
     ref
@@ -161,6 +164,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             aria-haspopup="listbox"
             aria-label={ariaLabelledby || id ? ariaLabel : (ariaLabel ?? placeholder)}
             aria-labelledby={ariaLabelledby}
+            aria-invalid={ariaInvalid}
             aria-disabled={disabled || undefined}
             tabIndex={disabled ? -1 : 0}
             onKeyDown={(event) => {
@@ -175,7 +179,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
               }
             }}
             className={cn(
-              "group flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background transition-all duration-200 hover:border-ring/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=open]:ring-2 data-[state=open]:ring-ring data-[state=open]:ring-offset-2 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+              "group flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background transition-all duration-200 hover:border-ring/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=open]:ring-2 data-[state=open]:ring-ring data-[state=open]:ring-offset-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
               className
             )}
           >

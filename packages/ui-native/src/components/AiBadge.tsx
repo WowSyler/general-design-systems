@@ -24,6 +24,8 @@ export interface AiBadgeProps {
   accessibilityLabel?: string;
   hideIcon?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function AiBadge({
@@ -33,6 +35,7 @@ export function AiBadge({
   accessibilityLabel,
   hideIcon = false,
   style,
+  testID,
 }: AiBadgeProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -44,7 +47,7 @@ export function AiBadge({
     <DsText allowFontScaling={false} style={{ color: fg, fontSize, lineHeight: fontSize + 2 }}>✦</DsText>
   ));
   return (
-    <View
+    <View testID={testID}
       accessible
       role="img"
       aria-label={accessibilityLabel ?? m.aiBadge.description}

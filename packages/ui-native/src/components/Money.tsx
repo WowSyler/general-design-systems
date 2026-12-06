@@ -30,6 +30,8 @@ export interface MoneyTextProps {
   /** Metin tonu (colorize yoksa); varsayılan foreground. */
   tone?: "default" | "muted";
   style?: StyleProp<TextStyle>;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 const SIZE: Record<MoneySize, { fontSize: number; lineHeight: number; weight: TextStyle["fontWeight"] }> = {
@@ -49,6 +51,7 @@ export function MoneyText({
   size = "md",
   tone = "default",
   style,
+  testID,
 }: MoneyTextProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -65,7 +68,7 @@ export function MoneyText({
       : theme.colors.foreground;
   const s = SIZE[size];
   return (
-    <DsText
+    <DsText testID={testID}
       aria-label={`${amount < 0 ? m.money.minus : signed && amount > 0 ? m.money.plus : ""}${abs}`}
       style={[
         { color, fontSize: s.fontSize, lineHeight: s.lineHeight, fontWeight: s.weight, fontVariant: ["tabular-nums"] },

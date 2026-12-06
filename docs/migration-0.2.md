@@ -1311,3 +1311,67 @@ Kırıcı değişiklik yok. Faz 5 planında (#7) yer alıp yapılmamış native 
 Yeni sözlük grupları (`tr` + `en`): `fab`, `bulkActionBar` (web anahtarları + `more`), `compareSlider` (web anahtarları + `value`).
 
 `Tag` (aç/kapa + kaldır birlikte): görünüm değişmedi. ✕'nin dokunma alanı artık etiketin üstüne binmiyor, yalnızca bitiş tarafına ve dikeye taşıyor. Aç/kapa en az 44pt ulaşılabilir; kısa etiketlerde başlangıç tarafına doğru genişler.
+
+## 0.4.2 — NovaDermIQ, InspectRelease ve Fisly geri bildirimi
+
+Çalışma zamanında kırıcı değişiklik yok. Bilinçli görsel değişiklikler iki tane, ikisi de onaylı: durum hapı/rozet renkleri (AA düzeltmesi) ve InspectRelease'in form denetimi hata stili (aşağıda). Yükseltirken dikkat edilecekler:
+
+- **Tip daralması:** `dsMessages` artık `Record<DsBuiltinLocale, DsMessages>` (`"tr" | "en"`). Onu `DsLocale` ile indeksleyen kod derlenmez.
+- **Geri dönüş dili:** bilinmeyen `locale` artık `tr` yerine `en`e düşer.
+- **ScoreBadge:** tr'de görünen ve okunan değer "8.4" yerine "8,4" olur.
+- **Skeleton (web):** etiketsiz `Skeleton` artık `aria-hidden`.
+- **useNativeTheme (RN):** sağlayıcı dışında artık hata fırlatmaz; varsayılan temaya düşer (aşağıda). "Fırlatır" bekleyen testler güncellenmeli.
+- **`pt_BR` / `pt-BR`:** artık `pt` (Avrupa) yerine yeni `pt-BR` diline çözülür.
+
+### Çok dilli sözlükler: de, fr, es, it, pt, pt-BR, nl, pl, ar (ayrı giriş noktası)
+
+Paket boyutu nedeniyle yeni diller **kök barrel'a gömülmez**. Gömülü sözlükler yine `tr` (varsayılan) ve `en`.
+Diğer dilleri tüketici kendisi import edip `messages` ile verir:
+
+```tsx
+// web
+import { de } from "@wowsyler/ds-ui/locales/de";
+// RN
+import { de } from "@wowsyler/ds-ui-native/locales/de";
+
+<DsLocaleProvider locale="de" messages={de}>…</DsLocaleProvider>
+```
+
+- `locale` artık `"tr" | "en" | "de" | "fr" | "es" | "it" | "pt" | "pt-BR" | "nl" | "pl" | "ar"` ya da serbest bir kod alır. Bölgeli kodlar ana dile çözülür (`"de-AT"` → `de`, `"ar-SA"` → `ar`); tek istisna `pt-BR`/`pt_BR` → `pt-BR` (dışa aktarım adı `ptBR`). `pt` ve `pt-PT` → `pt`.
+- **Arapça (RTL):** `import { ar } from ".../locales/ar"`. Yön sözlükten gelmez; uygulama ayarlar — RN'de `I18nManager.forceRTL(true)` (yeniden başlatma gerekir) ya da `NativeThemeProvider direction="rtl"` (yön ikonları/animasyonlar için), web'de `<html dir="rtl">`. DS yerleşimi mantıksal (start/end; web'de `ms-/me-/ps-/pe-` ve yön ikonlarında `rtl:rotate-180`) olduğundan büyük ölçüde kendiliğinden aynalanır. 0.4.2 denetiminde düzeltilenler: web Dialog/AlertDialog/Sheet alt bilgisi ve AvatarGroup `space-x` (`rtl:space-x-reverse`), native ImageViewer kontrolleri (`right` → `end`). Bilinçli fiziksel kalanlar: `Sheet side="left|right"`, güvenli alan boşlukları, kırpma/yakalama çerçevesinin görüntü koordinatları. SwipeableRow ve SegmentedControl `useIsRTL` ile yön çevirir. `isRtlLocale(locale)` ve `DS_RTL_LOCALES` yardımcıları eklendi. `intlLocale("ar")` `"ar"` döner; motor varsayılanı Arap-Hint rakamları olabilir — Latin rakam isteyen uygulama Intl biçimini kendisi verir (`format` prop'ları).
+- **Çoğul:** `PluralForms` artık `zero`/`two`/`few`/`many` kategorilerini de alır (pl: few/many, ar: altı kategori); verilmeyen kategori `other`a düşer.
+- Yerleşik sözlüğü olmayan ya da `messages` verilmeyen dil `en` sözlüğüne düşer. Eskiden `tr`ye düşüyordu. Sağlayıcı yoksa varsayılan yine `tr`.
+- `locale`, sözlük verilmese bile Intl biçimini belirler (sayı, yüzde, tarih, `intlLocale`: `de` → `de-DE`, `pt` → `pt-PT`).
+- `dsMessages` yalnızca gömülü dilleri içerir. Tipi `Record<DsBuiltinLocale, DsMessages>` (`DsBuiltinLocale = "tr" | "en"`). `dsMessages[locale]` ifadesini `DsLocale` ile indeksleyen kod artık `DsBuiltinLocale` kullanmalı.
+- Yeni dışa aktarımlar: `DS_LOCALES`, `resolveDsLocale`, `plural(locale, n, { one, other })` (Intl.PluralRules; yoksa basit kural), `PluralForms`.
+- Ölçüm (esbuild, minify, React harici, yalnız `DsLocaleProvider`): 0.4.1'de 92,3 KB / 30,5 KB gzip, 0.4.2'de 92,5 KB / 30,7 KB gzip (pl/ar çoğul kuralları ve RTL yardımcıları dahil). Bir dil (`de`) import edilirse yaklaşık +49 KB / +16 KB gzip eklenir; `ar` tek başına 136 KB / 22 KB gzip. Altı dil gömülseydi toplam 386 KB / 126 KB gzip olurdu.
+- `en` gömülü kaldı, böylece `locale="en"` kırılmadı. Bunun maliyeti yaklaşık 42 KB / 14 KB gzip. `en`in ayrı girişe taşınması kırıcı bir değişiklik olur; 0.5'e bırakıldı.
+- Pakete yeni metin eklerken anahtar 11 sözlüğe birden eklenir. Şekil testi tüm dilleri karşılaştırır (`test/i18n-icon.test.tsx`, web ve native).
+
+### Native düzeltmeler
+
+- **FormField**: `required` iken ekran okuyucu metni sözlükten gelir (`formField.required(label)`). Eskiden Türkçe "zorunlu" sabit yazılıydı.
+- **ScoreBadge**: değer `Intl.NumberFormat` ile etkin dile göre biçimlenir (tr "8,4", en "8.4"). `value={null | undefined}` "skor yok" durumunu gösterir: görünürde "—", etiket olarak `scoreBadge.empty` ya da `emptyLabel`. Yeni prop'lar: `format(value)`, `emptyLabel`. **Davranış notu:** tr'de görünen metin "8.4"ten "8,4"e değişti.
+- **Yüzde metinleri**: `MetricBar`, `ProgressBar`, `ProgressRing`, `DonutChart` (varsayılan `formatValue`), `HorizontalBarChart`, `BudgetBar` ve `PriceTag` yüzdeyi `Intl.NumberFormat({ style: "percent" })` ile biçimler. tr çıktısı değişmedi ("%72"); en "72%", de/fr/es "72 %". `MetricBar` yeni prop'ları: `valueLabel` (metni doğrudan verir ve `aria-valuetext` olur), `format`. `HorizontalBarChart`ın "Diğer" varsayılanı sözlükten (`chart.other`) gelir.
+- **Rating, TransactionRow, CategoryPicker**: ondalık ve baş harf büyütme etkin dile göre yapılır. Eskiden `tr-TR` sabitti.
+- **StatusChip (onaylı görsel AA düzeltmesi)**: zemin artık `${tone}Subtle`, metin `${tone}SubtleForeground` (token testinde ≥ 4.5:1). `pending` primary çiftini kullanır. `neutral` görünümü değişmedi (muted + foreground). Nokta ham ton renginde kaldı. Eski `ton %12 + ham ton metni` çifti açık temalarda 3.7–4.4:1, bazı koyu temalarda 2.9:1'e kadar düşüyordu. Yeni yardımcı: `statusChipColors(theme, tone)`. `statusColor` değişmedi.
+- **testID**: tüm bileşenler `testID`'yi kök öğeye iletir. Modal/sheet bileşenlerinde bu, modal içeriğinin kök kabıdır. `StatusChip`, `LoadingState` ve `ErrorState` ayrıca diğer `ViewProps`'u da iletir. Render smoke testi bunu her dışa aktarılan bileşen için doğrular. Muaf olanlar (kök öğesi yok): `Show`, `Hide`, sağlayıcılar, ve `IconProvider` render'ı olmadan çizmeyen `Icon`.
+- **KeyboardAwareScreen `scroll={false}`**: kendi `ScrollView`/`FlatList`'i olan ekranlar için çıplak `KeyboardAvoidingView` (flex: 1, tema zemini) çizer. İç içe kaydırma olmaz; `Screen`'e özgü prop'lar bu kipte yok sayılır. Varsayılan (`scroll`) davranış değişmedi. `Screen`'e `testID` eklendi.
+- **Alan zemini (`fieldTone` / `fieldStyle`)**: `Input`, `TextArea`, `Select` tetiği, `OTPInput` haneleri ve `SearchBar` alan zemini artık sabit değil. `fieldTone`: `"background"` (Input/TextArea/Select/OTPInput varsayılanı), `"surface"` (`colors.card` — kart/sheet üstündeki formlar), `"muted"` (SearchBar varsayılanı). `fieldStyle` kenarlıklı alan kapsayıcısına en son uygulanır (TextArea'da TextInput'un kendisi). Varsayılan görünüm değişmedi. Örn. Fisly açık temada zemin `#F8FAFC`, kart `#FFFFFF`: kart içindeki alana `fieldTone="surface"`.
+- **EmptyState `iconTone` / `iconBackground` / `actionLayout`**: `iconTone` (DsTone) daireyi `${tone}Subtle` zemine alır; `icon` fonksiyon olarak verilirse `${tone}SubtleForeground` rengini alır (`icon={(c) => <Icon name="receipt" color={c} />}`). `iconBackground` token dışı zemin içindir. `actionLayout="stretch"` aksiyon sarmalayıcısını tam genişliğe yayar (eskiden sarmalayıcı içerik genişliğindeydi, `fullWidth` buton bile daralıyordu). `ErrorState`'e de `actionLayout` eklendi (yeniden dene butonu). `LoadingState`'te daire/aksiyon yok, değişiklik gerekmedi. Varsayılanlar (muted daire, ortalı aksiyon) değişmedi.
+- **Sağlayıcısız hook'lar**: `useNativeTheme` `NativeThemeProvider` dışında artık hata fırlatmaz; ilk kayıtlı temaya (açık mod) düşer ve geliştirmede bir kez `console.warn` basar (`setMode`/`toggle` etkisiz). `useDsMessages` zaten `tr`ye, `useHaptics` zaten no-op'a düşüyordu (fırlatmıyordu); testle sabitlendi. `useToast` bilinçli olarak hâlâ fırlatır (sağlayıcısız toast sessizce kaybolurdu).
+- **Erişilebilir ad `aria-label` ile verilir**: `Badge`, `Input`, `Select`, `SearchBar` vb. RN ≥ 0.71 `aria-label` prop'unu kullanır, `accessibilityLabel` prop'unu değil (dışarıdan verilen `accessibilityLabel` yine öncelikli ve `aria-label`a aktarılır). Testlerde `props.accessibilityLabel` beklemek yerine rol/etiket sorgusu kullanın: RNTL'de `getByLabelText("E-posta")` / `getByRole("button", { name: … })` hem `aria-label` hem `accessibilityLabel` ile eşleşir; react-native-web + Testing Library'de de `getByLabelText` çalışır.
+- **Button `variant="cta"`**: temanın `accent` / `accentForeground` çiftiyle çizilir. Bu çift kontrast testinde ≥ 4.5:1. GlowScan'de şeftali vurgu verir. dolap ve inspectrelease temalarında accent nötre yakın olduğundan cta orada düşük vurgulu görünür.
+
+### Web düzeltmeler
+
+- **Button `variant="cta"`**: native ile aynı ad. Görünüm `bg-accent text-accent-foreground`, default ile aynı yüzey dili (sheen + gölge).
+- **Badge `*-soft` ve StatusBadge (AA)**: `bg-{ton}/15 text-{ton}` açık temaların çoğunda 3.5–4.3:1'di, bir koyu temada 2.9:1'e kadar düşüyordu. Artık `bg-{ton}-subtle text-{ton}-subtle-foreground` (≥ 4.5 testli). StatusBadge `running` primary-subtle kullanır, `neutral` değişmedi. Aynı desen kalan yerlerde hâlâ var ve ayrı iş olarak izleniyor: `kanban` öncelik rozetleri ve `appointment-card` durum rozetleri. `state-view` simge daireleri metin olmadığı için kapsam dışı.
+- **InsightCard / QuotaBadge**: Intl yerel ayarı `intlLocale` ile seçilir. Eskiden tr dışındaki her dil `en-US` biçimine düşüyordu.
+
+### Web — InspectRelease geri bildirimi
+
+- **CardTitle başlık semantiği:** `CardTitle` artık `as` (`"h1"`…`"h6"` | `"div"`) ve `asChild` alır. Varsayılan hâlâ `div` olduğundan mevcut kod değişmez. Kart başlığı sayfa hiyerarşisinin parçasıysa `as="h3"` vb. verin (WCAG 1.3.1). `AlertTitle` sabit `h5` olarak kaldı; seviyesinin ayarlanabilir olması ayrı bir iş.
+- **Skeleton erişilebilirliği ve hareket:** `Skeleton` artık `forwardRef` kullanır. Parıltı animasyonu `motion-safe:animate-shimmer` oldu; azaltılmış harekette düz zemin görünür. **Davranış değişikliği:** etiketsiz `Skeleton` varsayılan olarak `aria-hidden="true"` alır. `aria-label` verilirse `role="status"` ve `aria-busy="true"` ile duyurulur. Testlerinizde `.animate-shimmer` seçicisini kullanıyorsanız `[class*="animate-shimmer"]` ile değiştirin. `LoadMore` ve `TimeSlotGrid` yükleme animasyonları da `motion-safe:` altına alındı.
+- **Geçersiz alan görünümü (onaylı görsel düzeltme):** `aria-invalid="true"` olan şu bileşenler artık destructive çerçeve ve destructive odak halkası gösterir: `Input`, `Textarea`, `SelectTrigger`, `InputOTP`, `NumberField`, `PhoneInput`, `TimePicker`, `Combobox`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimezoneSelect`, `CurrencySelector`, `MonthYearPicker`. Bunlardan açık prop listesi olanlara yeni bir `aria-invalid` prop'u eklendi. `FormControl`'ün verdiği hata durumu önceden bu bileşenlerde sessizce düşüyordu, artık gerçek denetime ulaşır. Sınıflar önceden derlenmiş `styles.css` ve `styles.layered.css` içinde de bulunur.
+- **Belgeler:** `docs/kurulum.md` § 5a, preset mevcut bir Tailwind uygulamasına eklenirken görülen gölge (`boxShadow`) ve katman (`zIndex`) farklarını anlatır; Tailwind varsayılan gölgelerini korumanın yolunu da gösterir. `docs/entegrasyon-plani.md` §2.2'de Card, Input, Switch, Tabs, Tooltip, Table ve overlay grubu "uyarlama gerekir" olarak işaretlendi. Karar şu: InspectRelease görseli farklı olan yerlerde kendi shadcn primitive'lerini korur. DS'den yalnızca Label'ı ve yeni/alan bileşenlerini alır. Overlay'leri daha sonra tek grup olarak taşır.

@@ -237,8 +237,15 @@ Yerel bileşen envanteri (`apps/web/src`):
 | Yerel dosya | DS bileşeni (giriş) | Güven | Not |
 |---|---|---|---|
 | `src/components/ui/button.tsx` (79) | `Button` (kök) | uyarlama gerekir | Varyant adları aynı (shadcn). Yerel `defaultVariants.size: 'default'` → DS `md`. Kullanımda yalnızca `sm` 71, `lg` 2 var. DS Button'da `bg-sheen` ve brightness hover var: görsel fark |
-| `src/components/ui/card.tsx` (24), `label.tsx`, `input.tsx`, `textarea.tsx`, `skeleton.tsx`, `switch.tsx`, `tabs.tsx`, `tooltip.tsx`, `scroll-area.tsx`, `toggle-group.tsx`, `dropdown-menu.tsx`, `table.tsx`, `select.tsx` | aynı adlı DS primitive'leri (kök) | doğrudan | Hepsi shadcn kökenli. `select` Radix (yerel de Radix) |
-| `src/components/ui/dialog.tsx` (14) | `Dialog` (kök) | doğrudan | DS "Kapat" metnini sözlükten alır. next-intl ile `DsLocaleProvider locale="en"` bağlanmalı |
+| `src/components/ui/label.tsx` (24) | `Label` (kök) | doğrudan | Görsel fark yok. Benimsenen tek primitive (aşağıdaki karar) |
+| `src/components/ui/card.tsx` (24) | `Card` (kök) | uyarlama gerekir | DS `rounded-xl border bg-card shadow` (yükselti 2, tema-tonlu); IR `rounded-lg` + `shadow-sm`. 0.4.2'den itibaren `CardTitle as="h3"` ile başlık semantiği verilebilir |
+| `src/components/ui/input.tsx` (28) | `Input` (kök) | uyarlama gerekir | DS `h-9` (dokunmatikte `pointer-coarse:h-11`); IR `h-10`. Formlarda satır yüksekliği değişir |
+| `src/components/ui/switch.tsx` (5) | `Switch` (kök) | uyarlama gerekir | DS `h-5 w-9`; IR `h-6 w-11` |
+| `src/components/ui/tabs.tsx` (4) | `Tabs` (kök) | uyarlama gerekir | DS `TabsList` `h-9 rounded-lg bg-muted/70 p-1`, tetikleyici `rounded-md`; IR'nin sekme ölçüsü ve köşe dili farklı |
+| `src/components/ui/tooltip.tsx` (3) | `Tooltip` (kök) | uyarlama gerekir | DS `bg-primary text-primary-foreground` (IR temasında neredeyse siyah zemin) + `z-tooltip`; IR `bg-popover` + `border`. Overlay grubuyla birlikte taşınır |
+| `src/components/ui/table.tsx` (12) | `Table` (kök) | uyarlama gerekir | DS satır `border-b` + `hover:bg-muted/50`, alt bilgi `bg-muted/50`, başlık hücresi `h-10 px-2 text-muted-foreground`; IR tabloları `--surface-1/2` yüzeyleri ve kendi kenarlık diliyle çiziliyor |
+| `src/components/ui/dialog.tsx` (14), `select.tsx` (17), `dropdown-menu.tsx` (0) | `Dialog`, `Select`, `DropdownMenu` (kök) | uyarlama gerekir | Overlay grubu: DS `z-modal` (300) / `z-popover` (400) / `z-tooltip` (600); IR overlay'leri `z-50`. Tek tek taşınırsa yerel menü DS diyaloğunun arkasında açılır (`docs/kurulum.md` § 5a). DS "Kapat" metnini sözlükten alır; next-intl ile `DsLocaleProvider locale="en"` bağlanmalı. `select` Radix (yerel de Radix) |
+| `src/components/ui/textarea.tsx`, `skeleton.tsx`, `scroll-area.tsx`, `toggle-group.tsx` | aynı adlı DS primitive'leri (kök) | doğrudan (teknik olarak) | shadcn kökenli, API uyumlu. Karar gereği yerel kopyalar şimdilik kalır; görsel karşılaştırma yapılmadan taşınmaz |
 | `src/components/ui/badge.tsx` (27) | `Badge` (kök) | uyarlama gerekir | Yerel varyantlar `muted`, `riskLow/Medium/High/Critical`; `info/success/warning/destructive` soft görünümde ve `signal-*` renklerine bağlı. DS'te `*-soft` var ama `signal`/`risk` yok → alan rozetleri yerel `cva` olarak kalır ya da `StatusBadge` + `className` kullanılır |
 | `src/components/ui/alert.tsx` (30) | `Alert` (kök) | uyarlama gerekir | `variant` → `tone` (`destructive`). `role="alert"` varsayılanı aynı |
 | `src/components/app-shell/PageHeader.tsx` | `PageHeader` (kök, layout) | uyarlama gerekir | |
@@ -264,6 +271,13 @@ Yerel bileşen envanteri (`apps/web/src`):
 | `src/features/usage/*` | `Meter variant="card"` + `USAGE_THRESHOLDS`, `QuotaBadge` (kök) | uyarlama gerekir | |
 | `src/features/marketing/components/*` (27) | `/marketing` alt girişi (SplitHero, FeatureCard, PricingTable, FooterColumns, LogoCloud …), `CodeBlock` (kök) | uyarlama gerekir | Pazarlama katmanı kendi `brand` diline sahip. Son dalgaya bırakılmalı |
 | `sonner` `Toaster` (`src/components/providers.tsx`) | `Toaster` (kök, sonner 2) | uyarlama gerekir | Sonner `^1.5` → DS'in getirdiği `^2.0.7`. İki kopya olmaması için uygulamadaki sonner kaldırılır ya da yükseltilir |
+
+- **Karar (2026-12-06, InspectRelease geri bildirimi → 0.4.2): yerel primitive'ler kalır.**
+  - InspectRelease, görsel farkı olan yerlerde **yerel shadcn primitive'lerini korur** (`card`, `input`, `switch`, `tabs`, `table`, `button`, `badge`, `alert` …). DS'in görsel dili bu uygulama için değiştirilmez; alias da eklenmez.
+  - DS'ten benimsenenler yalnızca **`Label`** ve IR'de karşılığı olmayan **yeni/alan bileşenleri**: `InsightCard` (+ `ConfidenceHint`, `AiBadge`), `ImageAnnotator`, grafikler (`./charts`), `Meter`/`QuotaBadge`, `CompareSlider`.
+  - DS `Table`/`Card`/`Button` üzerine kurulu bileşir bileşenler (`DataTable`, `SkeletonCard`/`SkeletonChart`/`SkeletonDetail`, `StateView`) aynı görsel farkları taşıdığı için bu dalgada benimsenmez; tablodaki "uyarlama gerekir" satırları sonraki dalganın kapsamıdır.
+  - **Overlay'ler** (`Dialog`, `Select`, `DropdownMenu`, `Tooltip`, gerekirse `Popover`/`Toaster`) daha sonra **tek grup halinde** taşınır: z-index ölçeği (`overlay 200 < modal 300 < popover 400 < toast 500 < tooltip 600`) IR'nin `z-50` varsayımıyla karışamaz.
+  - Preset'e geçişte uygulamanın kendi `shadow-*` sınıfları da tema-tonlu yükselti ölçeğine döner; Tailwind gölgelerini korumak için `docs/kurulum.md` § 5a'daki `boxShadow` ezmesi kullanılır.
 
 ### 2.3 Tema
 

@@ -95,6 +95,8 @@ export interface DateRangePickerProps {
   disabled?: boolean;
   /** Statik onizleme icin popover'i acik baslatir. */
   defaultOpen?: boolean;
+  /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   className?: string;
 }
 
@@ -121,6 +123,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
       align = "start",
       disabled,
       defaultOpen = false,
+      "aria-invalid": ariaInvalid,
       className,
     },
     ref
@@ -162,9 +165,11 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
             ref={ref}
             variant="outline"
             disabled={disabled}
+            aria-invalid={ariaInvalid}
             aria-label={hasValue ? m.dateRangePicker.selected(label) : placeholder}
             className={cn(
               "h-11 w-full sm:w-auto sm:min-w-60 justify-start gap-2 font-normal tabular-nums",
+              "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
               !hasValue && "text-muted-foreground",
               className
             )}

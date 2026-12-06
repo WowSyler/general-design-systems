@@ -31,6 +31,8 @@ export interface ConfirmDialogProps {
   presentation?: ModalPresentation;
   /** Açıklamanın altında ek içerik (onay kutusu vb.). */
   children?: React.ReactNode;
+  /** Kök öğenin test kimliği. */
+  testID?: string;
 }
 
 export function ConfirmDialog({
@@ -45,6 +47,7 @@ export function ConfirmDialog({
   loading = false,
   presentation = "auto",
   children,
+  testID,
 }: ConfirmDialogProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -54,7 +57,7 @@ export function ConfirmDialog({
   const stacked = mode === "sheet";
 
   return (
-    <AdaptiveModal
+    <AdaptiveModal testID={testID}
       visible={visible}
       onClose={onCancel}
       dismissable={!loading}

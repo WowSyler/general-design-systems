@@ -58,6 +58,8 @@ export interface TimezoneSelectProps {
   referenceDate?: Date;
   /** Listeyi UTC ofsetine gore artan sirala. Varsayilan true. */
   sortByOffset?: boolean;
+  /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
+  "aria-invalid"?: boolean | "true" | "false";
   className?: string;
 }
 
@@ -177,6 +179,7 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
       liveClock = true,
       referenceDate,
       sortByOffset = true,
+      "aria-invalid": ariaInvalid,
       className,
     },
     ref
@@ -235,9 +238,11 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
             role="combobox"
             aria-expanded={open}
             aria-label={m.timezoneSelect.label}
+            aria-invalid={ariaInvalid}
             disabled={disabled}
             className={cn(
               "h-11 w-full justify-between font-normal",
+              "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
               !selected && "text-muted-foreground",
               className
             )}

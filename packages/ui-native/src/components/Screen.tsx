@@ -47,6 +47,8 @@ export interface ScreenProps {
   style?: StyleProp<ViewStyle>;
   /** İçerik kabı stili (ScrollView contentContainer ya da iç View). */
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** Kök kabın test kimliği. */
+  testID?: string;
   children?: React.ReactNode;
 }
 
@@ -58,6 +60,7 @@ export function Screen({
   scrollViewProps,
   style,
   contentContainerStyle,
+  testID,
   children,
 }: ScreenProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -103,7 +106,7 @@ export function Screen({
   // Provider yoksa native'de yerel SafeAreaView kendi boşluklarını ölçer.
   if (!hasProvider && Platform.OS !== "web") {
     return (
-      <SafeAreaView edges={edges as Edge[]} style={surface}>
+      <SafeAreaView testID={testID} edges={edges as Edge[]} style={surface}>
         {body}
       </SafeAreaView>
     );
@@ -112,6 +115,7 @@ export function Screen({
   const edgeSet = new Set(edges);
   return (
     <View
+      testID={testID}
       style={[
         surface,
         {
