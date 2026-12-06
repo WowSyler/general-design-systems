@@ -22,8 +22,8 @@ işlevsel, modüler**.
 - [x] Faz 4 — Modüler paket yapısı, ikon, i18n, TW v4 (kalan sabit metinler: ~32 alan bileşeni aria-label; Faz 6)
 - [x] Faz 5 — Yeni bileşenler + RN parity (dilimler: [x] 5a chart+sheet+toast, [x] 5b capture+görsel, [x] 5c AI+monetizasyon+sync, [x] 5d planlama+etiket+kanban, [x] 5e temel eksikler, [x] 5f RN parity —
       5c AI+monetization+sync, 5d scheduler+tag+sortable/kanban+localized+weekly-hours, 5e temel eksikler, 5f RN parity)
-- [ ] Faz 6 — Kalite, dokümantasyon, changeset
-- [ ] Faz 7 — Proje entegrasyon planı (docs/entegrasyon-plani.md)
+- [x] Faz 6 — Kalite, dokümantasyon, changeset (yayın: origin/main ayrışması çözülünce — 0.4.0)
+- [x] Faz 7 — Proje entegrasyon planı (docs/entegrasyon-plani.md)
 
 ## 0. Sağlık durumu
 
@@ -290,7 +290,7 @@ Kapsam dışı: zengin metin editörü (bir kütüphane sarmalayıcısıyla, iht
   - "Kullanım kuralları" sayfaları: ne zaman hangi bileşen, ve yapılmaması gerekenler.
   - Migration rehberi.
   - 6. temayı ekleme rehberi.
-- **Yayın:** changeset ile `0.2.0` (alias'lı), ardından Claude Design re-sync.
+- **Yayın:** changeset ile `0.2.0` (alias'sız), ardından Claude Design re-sync.
 
 ### Faz 7 — Proje entegrasyon planı (yalnızca doküman)
 `docs/entegrasyon-plani.md`: her proje için hangi yerel bileşenin hangi DS bileşeniyle

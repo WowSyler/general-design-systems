@@ -8,6 +8,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const statusDotVariants = cva("inline-block shrink-0 rounded-full", {
@@ -40,19 +41,6 @@ type StatusDotVariant = NonNullable<
   VariantProps<typeof statusDotVariants>["variant"]
 >;
 
-/** Her durum icin varsayilan Turkce ekran okuyucu etiketi. */
-const statusDotLabels: Record<StatusDotVariant, string> = {
-  online: "Çevrimiçi",
-  offline: "Çevrimdışı",
-  away: "Uzakta",
-  busy: "Meşgul",
-  success: "Başarılı",
-  warning: "Uyarı",
-  error: "Hata",
-  info: "Bilgi",
-  running: "Çalışıyor",
-};
-
 export interface StatusDotProps
   extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children">,
     VariantProps<typeof statusDotVariants> {
@@ -67,10 +55,11 @@ const StatusDot = React.forwardRef<HTMLSpanElement, StatusDotProps>(
     { variant, size, label, srLabel, className, ...props },
     ref
   ) => {
+    const m = useDsMessages();
     const resolvedVariant: StatusDotVariant = variant ?? "online";
     const accessibleLabel =
       srLabel ??
-      (typeof label === "string" ? label : statusDotLabels[resolvedVariant]);
+      (typeof label === "string" ? label : m.statusDot.status[resolvedVariant]);
 
     return (
       <span

@@ -14,6 +14,7 @@ import { GitBranch, GitCommitHorizontal, ScrollText, Timer, Undo2 } from "lucide
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type DeploymentRowStatus =
@@ -30,7 +31,6 @@ export type DeploymentRowEnvironment =
   | "development";
 
 type StatusMeta = {
-  label: string;
   /** Nokta dolgu rengi (semantik token). */
   dot: string;
   /** Nabiz atan animate-ping halkasi gosterilsin mi? */
@@ -38,11 +38,11 @@ type StatusMeta = {
 };
 
 const statusMeta: Record<DeploymentRowStatus, StatusMeta> = {
-  success: { label: "Başarılı", dot: "bg-success", pulse: false },
-  failed: { label: "Başarısız", dot: "bg-destructive", pulse: false },
-  running: { label: "Çalışıyor", dot: "bg-info", pulse: true },
-  queued: { label: "Sırada", dot: "bg-muted-foreground", pulse: false },
-  canceled: { label: "İptal edildi", dot: "bg-muted-foreground/70", pulse: false },
+  success: { dot: "bg-success", pulse: false },
+  failed: { dot: "bg-destructive", pulse: false },
+  running: { dot: "bg-info", pulse: true },
+  queued: { dot: "bg-muted-foreground", pulse: false },
+  canceled: { dot: "bg-muted-foreground/70", pulse: false },
 };
 
 type EnvMeta = {
@@ -80,6 +80,7 @@ function toInitials(name: string): string {
 
 /** Durum noktasi — "calisiyor" durumunda animate-ping ile nabiz atar. */
 function DeploymentRowStatusDot({ status }: { status: DeploymentRowStatus }) {
+  const m = useDsMessages();
   const meta = statusMeta[status];
   return (
     <span className="relative flex size-2.5 shrink-0 items-center justify-center">
@@ -96,7 +97,7 @@ function DeploymentRowStatusDot({ status }: { status: DeploymentRowStatus }) {
         className={cn("relative inline-flex size-2.5 rounded-full", meta.dot)}
         aria-hidden="true"
       />
-      <span className="sr-only">{meta.label}</span>
+      <span className="sr-only">{m.deploymentRow.status[status]}</span>
     </span>
   );
 }
@@ -146,10 +147,11 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const env = envMeta[environment];
-    const statusLabel = statusMeta[status].label;
-    const messageText = typeof message === "string" ? message : "Dağıtım";
-    const ariaLabel = `${env.label} ${statusLabel.toLocaleLowerCase("tr-TR")} dağıtım: ${messageText}`;
+    const statusLabel = m.deploymentRow.status[status];
+    const messageText = typeof message === "string" ? message : m.deploymentRow.fallback;
+    const ariaLabel = m.deploymentRow.label(env.label, statusLabel, messageText);
     const hasGitRef = Boolean(branch) || Boolean(commit);
     const hasActions = Boolean(onViewLogs) || Boolean(onRollback);
 
@@ -240,7 +242,7 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
                 <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
                   <Timer className="size-3.5" aria-hidden="true" />
                   {duration}
-                  <span className="sr-only"> süre</span>
+                  <span className="sr-only"> {m.deploymentRow.duration}</span>
                 </span>
               </>
             ) : null}
@@ -258,8 +260,8 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
                 className="text-muted-foreground hover:text-foreground"
               >
                 <ScrollText aria-hidden="true" />
-                <span className="hidden sm:inline">Loglar</span>
-                <span className="sr-only">Logları görüntüle</span>
+                <span className="hidden sm:inline">{m.deploymentRow.logs}</span>
+                <span className="sr-only">{m.deploymentRow.viewLogs}</span>
               </Button>
             ) : null}
             {onRollback ? (
@@ -271,8 +273,8 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
                 className="text-muted-foreground hover:text-destructive"
               >
                 <Undo2 className="rtl:-scale-x-100" aria-hidden="true" />
-                <span className="hidden sm:inline">Geri al</span>
-                <span className="sr-only">Bu dağıtımı geri al</span>
+                <span className="hidden sm:inline">{m.deploymentRow.rollback}</span>
+                <span className="sr-only">{m.deploymentRow.rollbackLabel}</span>
               </Button>
             ) : null}
           </div>

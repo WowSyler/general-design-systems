@@ -9,6 +9,7 @@
 import * as React from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -71,7 +72,7 @@ const SortDropdown = React.forwardRef<HTMLButtonElement, SortDropdownProps>(
       value,
       defaultValue,
       onValueChange,
-      label = "Sırala",
+      label: labelProp,
       placeholder,
       align = "end",
       defaultOpen = false,
@@ -81,6 +82,8 @@ const SortDropdown = React.forwardRef<HTMLButtonElement, SortDropdownProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp ?? m.sortDropdown.label;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(defaultValue ?? "");
     const currentValue = value ?? internalValue;

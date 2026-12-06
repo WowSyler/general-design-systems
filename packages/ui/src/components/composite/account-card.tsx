@@ -12,6 +12,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { CreditCard, Landmark, Wallet } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type AccountCardType = "bank" | "cash" | "credit";
@@ -36,12 +37,6 @@ const typeIcons: Record<AccountCardType, React.ComponentType<{ className?: strin
   bank: Landmark,
   cash: Wallet,
   credit: CreditCard,
-};
-
-const typeText: Record<AccountCardType, string> = {
-  bank: "Banka hesabı",
-  cash: "Nakit",
-  credit: "Kredi kartı",
 };
 
 function formatMoney(value: number, currency: string): string {
@@ -96,7 +91,7 @@ const AccountCard = React.forwardRef<HTMLDivElement, AccountCardProps>(
       label,
       accountNumber,
       last4,
-      balanceLabel = "Bakiye",
+      balanceLabel: balanceLabelProp,
       typeLabel,
       loading = false,
       className,
@@ -104,6 +99,8 @@ const AccountCard = React.forwardRef<HTMLDivElement, AccountCardProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const balanceLabel = balanceLabelProp === undefined ? m.accountCard.balance : balanceLabelProp;
     if (loading) {
       return (
         <div
@@ -202,7 +199,7 @@ const AccountCard = React.forwardRef<HTMLDivElement, AccountCardProps>(
               <span />
             )}
             <span className={cn("text-xs font-medium", mutedClass)}>
-              {typeLabel ?? typeText[type]}
+              {typeLabel ?? m.accountCard.types[type]}
             </span>
           </div>
         </div>

@@ -18,6 +18,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface OtpVerificationProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "title"> {
@@ -55,7 +56,7 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
   (
     {
       destination,
-      title = "Doğrulama kodunu girin",
+      title: titleProp,
       length = 6,
       resendSeconds = 45,
       value: valueProp,
@@ -64,12 +65,15 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
       onResend,
       loading = false,
       error,
-      verifyLabel = "Doğrula",
+      verifyLabel: verifyLabelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.otpVerification.title : titleProp;
+    const verifyLabel = verifyLabelProp === undefined ? m.otpVerification.verify : verifyLabelProp;
     const [internalValue, setInternalValue] = React.useState("");
     const value = valueProp === undefined ? internalValue : valueProp;
 
@@ -127,9 +131,9 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-foreground">{title}</h2>
             <p id={helpId} className="text-sm text-muted-foreground">
-              Kod{" "}
+              {m.otpVerification.sentPrefix}{" "}
               <span className="font-medium text-foreground">{destination}</span>{" "}
-              adresine gönderildi.
+              {m.otpVerification.sentSuffix}
             </p>
           </div>
         </div>
@@ -141,7 +145,7 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
             onChange={handleChange}
             disabled={loading}
             containerClassName="justify-center"
-            aria-label={`${length} haneli doğrulama kodu`}
+            aria-label={m.otpVerification.inputLabel(length)}
             aria-invalid={hasError || undefined}
             aria-describedby={hasError ? errorId : helpId}
           >
@@ -183,11 +187,11 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
             ) : (
               <ShieldCheck className="size-4" aria-hidden="true" />
             )}
-            {loading ? "Doğrulanıyor..." : verifyLabel}
+            {loading ? m.otpVerification.verifying : verifyLabel}
           </Button>
 
           <p className="text-sm text-muted-foreground">
-            Kod gelmedi mi?{" "}
+            {m.otpVerification.notReceived}{" "}
             <button
               type="button"
               onClick={handleResend}
@@ -195,8 +199,8 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
               className="rounded-sm font-medium tabular-nums text-primary touch-hitbox underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:font-normal disabled:text-muted-foreground"
             >
               {canResend
-                ? "Kodu tekrar gönder"
-                : `Tekrar gönder (${formatCountdown(remaining)})`}
+                ? m.otpVerification.resend
+                : m.otpVerification.resendIn(formatCountdown(remaining))}
             </button>
           </p>
         </div>

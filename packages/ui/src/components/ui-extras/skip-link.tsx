@@ -10,6 +10,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const skipLinkVariants = cva(
@@ -36,15 +37,18 @@ export interface SkipLinkProps
 }
 
 const SkipLink = React.forwardRef<HTMLAnchorElement, SkipLinkProps>(
-  ({ className, variant, children = "İçeriğe atla", ...props }, ref) => (
-    <a
-      ref={ref}
-      className={cn(skipLinkVariants({ variant }), className)}
-      {...props}
-    >
-      {children}
-    </a>
-  )
+  ({ className, variant, children, ...props }, ref) => {
+    const m = useDsMessages();
+    return (
+      <a
+        ref={ref}
+        className={cn(skipLinkVariants({ variant }), className)}
+        {...props}
+      >
+        {children === undefined ? m.skipLink.label : children}
+      </a>
+    );
+  }
 );
 SkipLink.displayName = "SkipLink";
 
@@ -55,16 +59,19 @@ export interface SkipLinkGroupProps
 }
 
 const SkipLinkGroup = React.forwardRef<HTMLElement, SkipLinkGroupProps>(
-  ({ className, label = "Atlama bağlantıları", children, ...props }, ref) => (
-    <nav
-      ref={ref}
-      aria-label={label}
-      className={cn("contents", className)}
-      {...props}
-    >
-      {children}
-    </nav>
-  )
+  ({ className, label, children, ...props }, ref) => {
+    const m = useDsMessages();
+    return (
+      <nav
+        ref={ref}
+        aria-label={label ?? m.skipLinkGroup.label}
+        className={cn("contents", className)}
+        {...props}
+      >
+        {children}
+      </nav>
+    );
+  }
 );
 SkipLinkGroup.displayName = "SkipLinkGroup";
 

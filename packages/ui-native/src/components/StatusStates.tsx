@@ -8,6 +8,7 @@ import * as React from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { withAlpha } from "../internal/color";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Button } from "./Button";
@@ -26,13 +27,15 @@ export interface LoadingStateProps {
 }
 
 export function LoadingState({
-  message = "Yükleniyor…",
+  message: messageProp,
   skeleton = false,
   lines = 4,
   fill = false,
   style,
 }: LoadingStateProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const message = messageProp ?? m.loadingState.message;
   if (skeleton) {
     return (
       <View style={[{ padding: theme.space.lg }, fill ? styles.fill : null, style]}>
@@ -76,16 +79,20 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = "Bir şeyler ters gitti",
-  description = "Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+  title: titleProp,
+  description: descriptionProp,
   onRetry,
-  retryLabel = "Tekrar dene",
+  retryLabel: retryLabelProp,
   retrying = false,
   icon,
   fill = false,
   style,
 }: ErrorStateProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const title = titleProp ?? m.errorState.title;
+  const description = descriptionProp ?? m.errorState.description;
+  const retryLabel = retryLabelProp ?? m.errorState.retry;
   return (
     <View
       role="alert"

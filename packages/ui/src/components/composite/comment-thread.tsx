@@ -13,6 +13,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { BadgeCheck, CornerDownRight, Heart, MessageSquareReply, Pin } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -85,6 +86,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
   ({ comment, depth = 0, density, onReply, onLike, className, ...props }, ref) => {
     const { author, timestamp, content, likeCount, liked = false, pinned = false } = comment;
     const nested = depth > 0;
+    const m = useDsMessages();
 
     return (
       <article
@@ -110,7 +112,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
           {pinned ? (
             <div className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
               <Pin className="size-3 fill-current" aria-hidden="true" />
-              Sabitlenmiş
+              {m.commentThread.pinned}
             </div>
           ) : null}
 
@@ -121,7 +123,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
                 {author.verified ? (
                   <BadgeCheck
                     className="size-3.5 shrink-0 fill-info text-info-foreground"
-                    aria-label="Doğrulanmış yazar"
+                    aria-label={m.commentThread.verified}
                   />
                 ) : null}
               </span>
@@ -152,13 +154,13 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
                     className={cn("size-3.5", liked && "fill-current")}
                     aria-hidden="true"
                   />
-                  <span>Beğen</span>
+                  <span>{m.commentThread.like}</span>
                   {likeCount != null && likeCount > 0 ? (
                     <span aria-hidden="true">· {numberFormatter.format(likeCount)}</span>
                   ) : null}
                   {likeCount != null && likeCount > 0 ? (
                     <span className="sr-only">
-                      ({numberFormatter.format(likeCount)} begeni)
+                      {m.commentThread.likes(numberFormatter.format(likeCount))}
                     </span>
                   ) : null}
                 </button>
@@ -173,7 +175,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
                   className="inline-flex min-h-8 items-center gap-1 rounded-md pointer-coarse:min-h-11 px-2 py-1 font-medium transition-all duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
                 >
                   <MessageSquareReply className="size-3.5" aria-hidden="true" />
-                  Yanıtla
+                  {m.commentThread.reply}
                 </button>
               </>
             ) : null}
@@ -204,7 +206,9 @@ const CommentThread = React.forwardRef<HTMLElement, CommentThreadProps>(
   (
     { comments, onReply, onLike, onShowReplies, density, depth = 0, className, ...props },
     ref
-  ) => (
+  ) => {
+    const m = useDsMessages();
+    return (
     <ol
       ref={ref as React.Ref<HTMLOListElement>}
       className={cn(
@@ -246,7 +250,7 @@ const CommentThread = React.forwardRef<HTMLElement, CommentThreadProps>(
                   className="inline-flex items-center gap-1.5 rounded-md py-0.5 text-xs touch-hitbox font-semibold text-primary transition-all duration-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <CornerDownRight className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
-                  {numberFormatter.format(hidden)} yaniti daha goster
+                  {m.commentThread.moreReplies(numberFormatter.format(hidden))}
                 </button>
               </div>
             ) : null}
@@ -254,7 +258,8 @@ const CommentThread = React.forwardRef<HTMLElement, CommentThreadProps>(
         );
       })}
     </ol>
-  )
+    );
+  }
 );
 CommentThread.displayName = "CommentThread";
 

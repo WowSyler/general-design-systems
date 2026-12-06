@@ -7,6 +7,7 @@ import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
 import { withAlpha } from "../internal/color";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { formatMoney } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -37,6 +38,7 @@ function PriceTagImpl({
   style,
 }: PriceTagProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const discounted = originalPrice !== undefined && originalPrice > price;
   const pct = discounted ? Math.round((1 - price / originalPrice!) * 100) : 0;
   const now = formatMoney(price, currency, locale, fractionDigits);
@@ -46,7 +48,7 @@ function PriceTagImpl({
     <View
       accessible
       
-      aria-label={`Fiyat ${now}${was ? `, önceki ${was}, yüzde ${pct} indirim` : ""}`}
+      aria-label={was ? m.priceTag.discounted(now, was, pct) : m.priceTag.price(now)}
       style={[{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: theme.space.sm, rowGap: 2 }, style]}
     >
       <DsText style={{ color: discounted ? theme.colors.destructive : theme.colors.foreground, fontSize: FONT[size], fontWeight: "700", fontVariant: ["tabular-nums"] }}>

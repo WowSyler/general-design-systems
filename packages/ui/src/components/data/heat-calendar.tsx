@@ -49,9 +49,12 @@ const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
     }
 
     const activeDays = cells.filter((level) => level > 0).length;
-    const summary = `${label ?? "Yoğunluk takvimi"}: ${columns.length} hafta, ${
-      cells.length
-    } gun, ${activeDays} aktif gun`;
+    const summary = m.heatCalendar.summary(
+      label ?? m.heatCalendar.label,
+      columns.length,
+      cells.length,
+      activeDays
+    );
 
     return (
       <div ref={ref} className={cn("inline-flex flex-col gap-2", className)} {...props}>
@@ -76,13 +79,13 @@ const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
           className="flex items-center gap-1 text-[10px] text-muted-foreground"
           aria-hidden="true"
         >
-          <span>Az</span>
+          <span>{m.heatCalendar.less}</span>
           <div className="size-3 rounded-[3px] bg-muted" />
           <div className="size-3 rounded-[3px] bg-primary/25" />
           <div className="size-3 rounded-[3px] bg-primary/50" />
           <div className="size-3 rounded-[3px] bg-primary/75" />
           <div className="size-3 rounded-[3px] bg-primary" />
-          <span>Çok</span>
+          <span>{m.heatCalendar.more}</span>
         </div>
         <ChartDataTable
           caption={label}

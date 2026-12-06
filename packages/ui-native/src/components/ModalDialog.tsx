@@ -21,6 +21,7 @@ import {
 import { modalAnimation } from "../internal/AdaptiveModal";
 import { SCRIM } from "../internal/color";
 import { useReducedMotion } from "../internal/useReducedMotion";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Button, type ButtonVariant } from "./Button";
@@ -72,6 +73,7 @@ export function ModalDialog({
   dismissable = true,
 }: ModalDialogProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const reducedMotion = useReducedMotion();
 
   const handleDismiss = React.useCallback(() => {
@@ -93,7 +95,7 @@ export function ModalDialog({
       <View style={[styles.container, { padding: theme.space.xl }]}>
         <Pressable
           role="button"
-          aria-label="Kapat"
+          aria-label={m.modalDialog.close}
           disabled={!dismissable}
           style={styles.backdrop}
           onPress={handleDismiss}

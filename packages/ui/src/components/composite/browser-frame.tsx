@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface BrowserFrameTab {
   /** Sekme basligi. */
@@ -88,8 +89,9 @@ const BrowserFrame = React.forwardRef<HTMLDivElement, BrowserFrameProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const hasTabs = Array.isArray(tabs) && tabs.length > 0;
-    const label = url ? `Tarayıcı önizleme: ${toPlain(url)}` : "Tarayıcı önizleme";
+    const label = url ? m.browserFrame.labelWithUrl(toPlain(url)) : m.browserFrame.label;
 
     return (
       <div
@@ -171,7 +173,7 @@ const BrowserFrame = React.forwardRef<HTMLDivElement, BrowserFrameProps>(
               <Globe className="size-3 shrink-0" aria-hidden="true" />
             )}
             <span className="truncate">
-              {url ?? <span className="italic opacity-70">yeni sekme</span>}
+              {url ?? <span className="italic opacity-70">{m.browserFrame.newTab}</span>}
             </span>
           </div>
         </div>

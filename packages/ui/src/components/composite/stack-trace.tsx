@@ -16,6 +16,7 @@ import * as React from "react";
 import { Bug, Check, ChevronRight, Copy, Eye, EyeOff, Package } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 /** Kare acildiginda gosterilen tek bir kod baglami satiri. */
@@ -141,6 +142,7 @@ const StackTraceFrame = React.forwardRef<HTMLLIElement, StackTraceFrameProps>(
     { frame, index, expanded, defaultExpanded = false, onToggle, className, ...props },
     ref
   ) => {
+    const m = useDsMessages();
     const [selfOpen, setSelfOpen] = React.useState(defaultExpanded);
     const isControlled = expanded !== undefined;
     const open = isControlled ? expanded : selfOpen;
@@ -216,7 +218,7 @@ const StackTraceFrame = React.forwardRef<HTMLLIElement, StackTraceFrameProps>(
             {library ? (
               <Package className="size-3" aria-hidden="true" />
             ) : null}
-            {library ? "Kütüphane" : "Uygulama"}
+            {library ? m.stackTrace.library : m.stackTrace.app}
           </span>
 
           {hasContext ? (
@@ -318,6 +320,7 @@ const StackTrace = React.forwardRef<HTMLDivElement, StackTraceProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const [expanded, setExpanded] = React.useState<Set<string>>(
       () => new Set(defaultExpandedIds ?? [])
     );
@@ -348,7 +351,7 @@ const StackTrace = React.forwardRef<HTMLDivElement, StackTraceProps>(
       <div
         ref={ref}
         role="group"
-        aria-label={`Hata yığın izi: ${errorType}`}
+        aria-label={m.stackTrace.label(errorType)}
         className={cn(
           "overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm",
           className
@@ -378,7 +381,7 @@ const StackTrace = React.forwardRef<HTMLDivElement, StackTraceProps>(
               size="sm"
               onClick={handleCopy}
               className="shrink-0 bg-background/60"
-              aria-label="Yığın izini panoya kopyala"
+              aria-label={m.stackTrace.copy}
             >
               {copied ? (
                 <Check className="size-3.5 text-success" aria-hidden="true" />
@@ -386,10 +389,10 @@ const StackTrace = React.forwardRef<HTMLDivElement, StackTraceProps>(
                 <Copy className="size-3.5" aria-hidden="true" />
               )}
               <span className="hidden sm:inline">
-                {copied ? "Kopyalandı" : "Kopyala"}
+                {copied ? m.stackTrace.copied : m.stackTrace.copyShort}
               </span>
               <span className="sr-only" role="status" aria-live="polite">
-                {copied ? "Kopyalandı" : ""}
+                {copied ? m.stackTrace.copied : ""}
               </span>
             </Button>
           ) : null}
@@ -399,7 +402,7 @@ const StackTrace = React.forwardRef<HTMLDivElement, StackTraceProps>(
         {libraryCount > 0 ? (
           <div className="flex items-center justify-between gap-2 border-b bg-muted/30 px-4 py-1.5">
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
-              {frames.length} kare · {libraryCount} kütüphane
+              {m.stackTrace.frameCount(frames.length, libraryCount)}
             </span>
             <button
               type="button"
@@ -413,8 +416,8 @@ const StackTrace = React.forwardRef<HTMLDivElement, StackTraceProps>(
                 <Eye className="size-3.5" aria-hidden="true" />
               )}
               {showLibrary
-                ? "Kütüphane karelerini gizle"
-                : "Kütüphane karelerini göster"}
+                ? m.stackTrace.hideLibrary
+                : m.stackTrace.showLibrary}
             </button>
           </div>
         ) : null}

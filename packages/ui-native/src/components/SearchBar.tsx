@@ -41,9 +41,9 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function Se
     onChangeText,
     onSubmit,
     onCancel,
-    cancelLabel = "Vazgeç",
+    cancelLabel: cancelLabelProp,
     trailing,
-    placeholder = "Ara",
+    placeholder: placeholderProp,
     style,
     onFocus,
     onBlur,
@@ -54,6 +54,8 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function Se
 ): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const cancelLabel = cancelLabelProp ?? m.searchBar.cancel;
+  const placeholder = placeholderProp ?? m.searchBar.placeholder;
   const [focused, setFocused] = React.useState(false);
   const inner = React.useRef<TextInput | null>(null);
   React.useImperativeHandle(ref, () => inner.current as TextInput);

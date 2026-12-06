@@ -9,6 +9,7 @@ import { StyleSheet, View } from "react-native";
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
 import { Card, type CardProps } from "./Card";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -59,6 +60,7 @@ function StatCardImpl({
   ...rest
 }: StatCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
 
   return (
     <Card
@@ -67,7 +69,7 @@ function StatCardImpl({
       aria-label={[
         label,
         value,
-        delta !== undefined ? `değişim ${delta.value}` : null,
+        delta !== undefined ? m.statCard.change(delta.value) : null,
       ]
         .filter(Boolean)
         .join(", ")}
@@ -104,7 +106,7 @@ function StatCardImpl({
 
       {delta !== undefined ? (
         <RNText
-          aria-label={`Değişim: ${delta.value}`}
+          aria-label={m.statCard.changeValue(delta.value)}
           style={{
             fontSize: theme.fontSize["sm"] ?? 14,
             fontWeight: "600",

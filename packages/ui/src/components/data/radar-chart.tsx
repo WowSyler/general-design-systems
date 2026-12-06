@@ -113,9 +113,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
 
     const summary =
       axisCount > 0 && series.length > 0
-        ? `Radar grafik. Eksenler: ${axes
-            .map((a) => a.label)
-            .join(", ")}. ${series
+        ? `${m.radarChart.summary(axes.map((a) => a.label).join(", "))}${series
             .map(
               (s) =>
                 `${s.label}: ${axes
@@ -123,7 +121,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
                   .join(", ")}`
             )
             .join("; ")}`
-        : "Radar grafik: veri yok";
+        : m.radarChart.empty;
 
     return (
       <div

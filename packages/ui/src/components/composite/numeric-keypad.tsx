@@ -16,6 +16,8 @@ import * as React from "react";
 import { Delete } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 
 export type NumericKeypadKey =
   | "0"
@@ -106,26 +108,26 @@ function formatAmount(raw: string): string {
 interface KeyDef {
   key: NumericKeypadKey;
   label: React.ReactNode;
-  ariaLabel: string;
+  ariaLabel: (m: DsMessages["numericKeypad"]) => string;
   tone: "digit" | "action";
 }
 
 const KEY_LAYOUT: KeyDef[] = [
-  { key: "1", label: "1", ariaLabel: "1", tone: "digit" },
-  { key: "2", label: "2", ariaLabel: "2", tone: "digit" },
-  { key: "3", label: "3", ariaLabel: "3", tone: "digit" },
-  { key: "4", label: "4", ariaLabel: "4", tone: "digit" },
-  { key: "5", label: "5", ariaLabel: "5", tone: "digit" },
-  { key: "6", label: "6", ariaLabel: "6", tone: "digit" },
-  { key: "7", label: "7", ariaLabel: "7", tone: "digit" },
-  { key: "8", label: "8", ariaLabel: "8", tone: "digit" },
-  { key: "9", label: "9", ariaLabel: "9", tone: "digit" },
-  { key: ",", label: ",", ariaLabel: "Ondalik virgul", tone: "action" },
-  { key: "0", label: "0", ariaLabel: "0", tone: "digit" },
+  { key: "1", label: "1", ariaLabel: () => "1", tone: "digit" },
+  { key: "2", label: "2", ariaLabel: () => "2", tone: "digit" },
+  { key: "3", label: "3", ariaLabel: () => "3", tone: "digit" },
+  { key: "4", label: "4", ariaLabel: () => "4", tone: "digit" },
+  { key: "5", label: "5", ariaLabel: () => "5", tone: "digit" },
+  { key: "6", label: "6", ariaLabel: () => "6", tone: "digit" },
+  { key: "7", label: "7", ariaLabel: () => "7", tone: "digit" },
+  { key: "8", label: "8", ariaLabel: () => "8", tone: "digit" },
+  { key: "9", label: "9", ariaLabel: () => "9", tone: "digit" },
+  { key: ",", label: ",", ariaLabel: (m) => m.decimal, tone: "action" },
+  { key: "0", label: "0", ariaLabel: () => "0", tone: "digit" },
   {
     key: "backspace",
     label: <Delete className="size-5" aria-hidden="true" />,
-    ariaLabel: "Geri sil",
+    ariaLabel: (m) => m.backspace,
     tone: "action",
   },
 ];
@@ -143,12 +145,14 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
       maxIntegerDigits = 9,
       placeholder = "0",
       disabled = false,
-      label = "Tutar",
+      label: labelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp ?? m.numericKeypad.label;
     const [internalValue, setInternalValue] = React.useState(defaultValue);
     const value = valueProp === undefined ? internalValue : valueProp;
 
@@ -204,7 +208,7 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
       <div
         ref={ref}
         role="group"
-        aria-label="Sayisal tus takimi"
+        aria-label={m.numericKeypad.group}
         onKeyDown={handleKeyDown}
         className={cn(
           "flex w-full max-w-xs flex-col gap-4",
@@ -246,7 +250,7 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
                 key={item.key}
                 type="button"
                 disabled={disabled || decimalDisabled}
-                aria-label={item.ariaLabel}
+                aria-label={item.ariaLabel(m.numericKeypad)}
                 aria-describedby={displayId}
                 onClick={() => handleKey(item.key)}
                 className={cn(

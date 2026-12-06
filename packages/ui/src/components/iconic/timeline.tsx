@@ -10,6 +10,7 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type TimelineStatus = "done" | "current" | "upcoming";
@@ -39,14 +40,9 @@ const dotClass: Record<TimelineStatus, string> = {
   upcoming: "bg-muted border text-muted-foreground",
 };
 
-const statusLabel: Record<TimelineStatus, string> = {
-  done: "Tamamlandı",
-  current: "Devam ediyor",
-  upcoming: "Bekliyor",
-};
-
 const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
   ({ items, className, ...props }, ref) => {
+    const m = useDsMessages();
     return (
       <ol ref={ref} className={cn("relative", className)} {...props}>
         {items.map((item, index) => {
@@ -88,7 +84,7 @@ const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
                       )}
                     />
                   ))}
-                <span className="sr-only">{statusLabel[status]}</span>
+                <span className="sr-only">{m.timeline.status[status]}</span>
               </span>
 
               {/* İçerik kartı */}

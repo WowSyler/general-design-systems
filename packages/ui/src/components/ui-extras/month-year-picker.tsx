@@ -42,6 +42,7 @@ export interface MonthYearPickerProps {
   className?: string;
 }
 
+/** Türkçe ay adları — public API (`monthYearPickerMonths`); bileşen sözlükteki `monthYearPicker.months`'u kullanır. */
 const MONTH_LABELS = [
   "Ocak",
   "Şubat",
@@ -57,23 +58,8 @@ const MONTH_LABELS = [
   "Aralık",
 ] as const;
 
-const MONTH_SHORT = [
-  "Oca",
-  "Şub",
-  "Mar",
-  "Nis",
-  "May",
-  "Haz",
-  "Tem",
-  "Ağu",
-  "Eyl",
-  "Eki",
-  "Kas",
-  "Ara",
-] as const;
-
-function formatValue(value: MonthYearPickerValue): string {
-  return `${MONTH_LABELS[value.month] ?? ""} ${value.year}`;
+function formatValue(value: MonthYearPickerValue, months: readonly string[]): string {
+  return `${months[value.month] ?? ""} ${value.year}`;
 }
 
 const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps>(
@@ -142,7 +128,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
             )}
           >
             <span className="truncate">
-              {selected ? formatValue(selected) : placeholder}
+              {selected ? formatValue(selected, m.monthYearPicker.months) : placeholder}
             </span>
             <CalendarRange
               className="ms-2 size-4 shrink-0 opacity-60"
@@ -187,10 +173,10 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
           </div>
           <div
             role="group"
-            aria-label={`${displayYear} yılı ayları`}
+            aria-label={m.monthYearPicker.yearMonths(displayYear)}
             className="grid grid-cols-3 gap-1.5"
           >
-            {MONTH_SHORT.map((label, index) => {
+            {m.monthYearPicker.monthsShort.map((label, index) => {
               const isSelected =
                 selected?.year === displayYear && selected?.month === index;
               return (
@@ -198,7 +184,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
                   key={label}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`${MONTH_LABELS[index]} ${displayYear}`}
+                  aria-label={`${m.monthYearPicker.months[index] ?? ""} ${displayYear}`}
                   onClick={() => handleSelectMonth(index)}
                   className={cn(
                     "flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all duration-200",

@@ -12,16 +12,17 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Desteklenen para birimi kodlari. */
 export type MoneyAmountCurrency = "TRY" | "USD" | "EUR";
 
-/** Her para birimi icin simge ve ekran okuyucu adi. */
-const currencyMeta: Record<MoneyAmountCurrency, { symbol: string; name: string }> = {
-  TRY: { symbol: "₺", name: "Türk lirası" },
-  USD: { symbol: "$", name: "ABD doları" },
-  EUR: { symbol: "€", name: "euro" },
+/** Her para birimi icin simge (ekran okuyucu adi sozlukte: `moneyAmount.currency`). */
+const currencySymbols: Record<MoneyAmountCurrency, string> = {
+  TRY: "₺",
+  USD: "$",
+  EUR: "€",
 };
 
 const moneyAmountVariants = cva(
@@ -89,8 +90,9 @@ const MoneyAmount = React.forwardRef<HTMLSpanElement, MoneyAmountProps>(
     },
     ref
   ) => {
-    const meta = currencyMeta[currency];
-    const currencySymbol = symbol ?? meta.symbol;
+    const m = useDsMessages();
+    const currencyName = m.moneyAmount.currency[currency];
+    const currencySymbol = symbol ?? currencySymbols[currency];
 
     const isNegative = amount < 0;
     const isPositive = amount > 0;
@@ -122,11 +124,11 @@ const MoneyAmount = React.forwardRef<HTMLSpanElement, MoneyAmountProps>(
       : "default";
 
     const signWord = isNegative
-      ? "eksi "
+      ? m.moneyAmount.minus
       : showSign && isPositive
-        ? "artı "
+        ? m.moneyAmount.plus
         : "";
-    const ariaLabel = `${signWord}${formatter.format(absolute)} ${meta.name}`;
+    const ariaLabel = `${signWord}${formatter.format(absolute)} ${currencyName}`;
 
     const currencyNode = (
       <span aria-hidden="true" className="font-medium opacity-80">

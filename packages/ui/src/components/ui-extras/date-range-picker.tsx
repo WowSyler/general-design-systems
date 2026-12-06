@@ -162,7 +162,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
             ref={ref}
             variant="outline"
             disabled={disabled}
-            aria-label={hasValue ? `Seçili aralık: ${label}` : placeholder}
+            aria-label={hasValue ? m.dateRangePicker.selected(label) : placeholder}
             className={cn(
               "h-11 w-full sm:w-auto sm:min-w-60 justify-start gap-2 font-normal tabular-nums",
               !hasValue && "text-muted-foreground",
@@ -181,7 +181,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
             {presets.length > 0 ? (
               <div className="flex flex-col gap-1 border-b border-border/60 p-2 sm:w-40 sm:border-b-0 sm:border-e">
                 <p className="px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">
-                  Hızlı seçim
+                  {m.dateRangePicker.presets}
                 </p>
                 {presets.map((preset) => {
                   const presetRange = preset.getRange();

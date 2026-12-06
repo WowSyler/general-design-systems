@@ -93,7 +93,7 @@ export function LineChart({
   const labelIdx = points.length > 2 ? [0, Math.floor((points.length - 1) / 2), points.length - 1] : points.map((_, i) => i);
   const firstV = points[0]?.value;
   const lastV = points[points.length - 1]?.value;
-  const summary = `${label}: ${points.length} nokta${firstV !== undefined && lastV !== undefined ? `, ${formatValue(firstV)} değerinden ${formatValue(lastV)} değerine` : ""}`;
+  const summary = `${label}: ${m.chart.points(points.length)}${firstV !== undefined && lastV !== undefined ? `, ${m.chart.range(formatValue(firstV), formatValue(lastV))}` : ""}`;
 
   return (
     <View
@@ -196,7 +196,7 @@ export function Sparkline({
   const last = data[data.length - 1] ?? 0;
   const stroke =
     color ?? (trendColor ? (last > first ? theme.colors.success : last < first ? theme.colors.destructive : theme.colors.mutedForeground) : theme.colors.primary);
-  const trend = last > first ? "artış" : last < first ? "düşüş" : "yatay";
+  const trend = last > first ? m.chart.trendUp : last < first ? m.chart.trendDown : m.chart.trendFlat;
   return (
     <View accessible role="img" aria-label={`${accessibilityLabel ?? m.chart.sparkline}: ${trend}`} style={[{ width, height }, style]}>
       <Svg width={width} height={height}>

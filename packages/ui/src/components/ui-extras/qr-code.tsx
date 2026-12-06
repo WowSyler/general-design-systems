@@ -150,8 +150,8 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
       modules = 29,
       moduleStyle = "square",
       showActions = true,
-      downloadLabel = "İndir",
-      shareLabel = "Paylaş",
+      downloadLabel: downloadLabelProp,
+      shareLabel: shareLabelProp,
       onDownload,
       onShare,
       tone,
@@ -162,6 +162,8 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
     ref
   ) => {
     const m = useDsMessages();
+    const downloadLabel = downloadLabelProp ?? m.qrCode.download;
+    const shareLabel = shareLabelProp ?? m.qrCode.share;
     const resolvedTone: QrCodeTone = tone ?? "card";
     const quiet = 3;
 

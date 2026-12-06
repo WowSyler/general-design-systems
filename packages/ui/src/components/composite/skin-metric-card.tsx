@@ -18,13 +18,13 @@ import {
   type TrendDeltaBadgeProps,
 } from "@/components/ui-extras/trend-delta-badge";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 type SkinMetricCardStatus = "good" | "fair" | "attention";
 type SkinMetricCardVisual = "ring" | "bar";
 type SkinMetricCardTone = "success" | "warning" | "destructive";
 
 interface SkinMetricCardStatusMeta {
-  label: string;
   badgeVariant: BadgeProps["variant"];
   tone: SkinMetricCardTone;
   fillClass: string;
@@ -32,19 +32,16 @@ interface SkinMetricCardStatusMeta {
 
 const statusMeta: Record<SkinMetricCardStatus, SkinMetricCardStatusMeta> = {
   good: {
-    label: "İyi",
     badgeVariant: "success-soft",
     tone: "success",
     fillClass: "bg-success",
   },
   fair: {
-    label: "Orta",
     badgeVariant: "warning-soft",
     tone: "warning",
     fillClass: "bg-warning",
   },
   attention: {
-    label: "Dikkat",
     badgeVariant: "destructive-soft",
     tone: "destructive",
     fillClass: "bg-destructive",
@@ -92,13 +89,15 @@ const SkinMetricCard = React.forwardRef<HTMLDivElement, SkinMetricCardProps>(
       icon,
       visual = "ring",
       delta,
-      deltaCaption = "önceki analize göre",
+      deltaCaption: deltaCaptionProp,
       loading = false,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const deltaCaption = deltaCaptionProp === undefined ? m.skinMetricCard.deltaCaption : deltaCaptionProp;
     if (loading) {
       return (
         <Card ref={ref} className={cn(className)} {...props}>
@@ -149,7 +148,7 @@ const SkinMetricCard = React.forwardRef<HTMLDivElement, SkinMetricCardProps>(
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge variant={meta.badgeVariant}>
-                  {statusLabel ?? meta.label}
+                  {statusLabel ?? m.skinMetricCard.status[status]}
                 </Badge>
                 {delta ? (
                   <TrendDeltaBadge
@@ -175,7 +174,7 @@ const SkinMetricCard = React.forwardRef<HTMLDivElement, SkinMetricCardProps>(
                 diameter={72}
                 strokeWidth={7}
                 tone={meta.tone}
-                valueLabel={<span className="sr-only">gösterge</span>}
+                valueLabel={<span className="sr-only">{m.skinMetricCard.gauge}</span>}
                 className="shrink-0"
               />
             ) : null}
@@ -184,7 +183,7 @@ const SkinMetricCard = React.forwardRef<HTMLDivElement, SkinMetricCardProps>(
           {visual === "bar" ? (
             <div
               role="progressbar"
-              aria-label={typeof label === "string" ? label : "Metrik skoru"}
+              aria-label={typeof label === "string" ? label : m.skinMetricCard.score}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(pct)}

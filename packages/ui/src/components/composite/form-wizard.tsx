@@ -16,6 +16,7 @@ import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Steps } from "@/components/composite/stepper";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface FormWizardStep {
@@ -66,9 +67,9 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
       defaultStep = 0,
       onStepChange,
       onComplete,
-      backLabel = "Geri",
-      nextLabel = "İleri",
-      completeLabel = "Tamamla",
+      backLabel: backLabelProp,
+      nextLabel: nextLabelProp,
+      completeLabel: completeLabelProp,
       showProgress = true,
       loading = false,
       className,
@@ -76,6 +77,10 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const backLabel = backLabelProp === undefined ? m.formWizard.back : backLabelProp;
+    const nextLabel = nextLabelProp === undefined ? m.formWizard.next : nextLabelProp;
+    const completeLabel = completeLabelProp === undefined ? m.formWizard.complete : completeLabelProp;
     const total = steps.length;
     const isControlled = step !== undefined;
     const [internalStep, setInternalStep] = React.useState(() =>
@@ -122,7 +127,7 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
       <div
         ref={ref}
         role="group"
-        aria-label="Form sihirbazı"
+        aria-label={m.formWizard.label}
         className={cn(
           "rounded-xl border border-border bg-card text-card-foreground shadow-sm",
           className,
@@ -148,7 +153,7 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={pct}
-                aria-label={`Adım ${current + 1} / ${total}`}
+                aria-label={m.formWizard.stepLabel(current + 1, total)}
                 className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
               >
                 <div
@@ -157,7 +162,7 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
                 />
               </div>
               <span className="text-xs font-medium tabular-nums text-muted-foreground">
-                Adım {current + 1}/{total}
+                {m.formWizard.stepShort(current + 1, total)}
               </span>
             </div>
           ) : null}
@@ -208,7 +213,7 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
             {loading ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Gönderiliyor
+                {m.formWizard.submitting}
               </>
             ) : isLast ? (
               <>

@@ -14,6 +14,7 @@ import * as React from "react";
 import { ArrowRight, ShoppingBag, ShoppingCart, Truck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -98,13 +99,13 @@ const CartDrawer = React.forwardRef<
       onOpenChange,
       trigger,
       side = "right",
-      title = "Sepetim",
+      title: titleProp,
       shipping = 0,
       freeShippingThreshold,
       onQuantityChange,
       onRemove,
       onCheckout,
-      checkoutLabel = "Ödemeye geç",
+      checkoutLabel: checkoutLabelProp,
       onContinueShopping,
       formatPrice,
       currencySymbol = "₺",
@@ -112,6 +113,10 @@ const CartDrawer = React.forwardRef<
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const t = m.cartDrawer;
+    const title = titleProp ?? t.title;
+    const checkoutLabel = checkoutLabelProp ?? t.checkout;
     const isControlled = open !== undefined;
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(
       defaultOpen ?? false,
@@ -182,8 +187,8 @@ const CartDrawer = React.forwardRef<
               </SheetTitle>
               <SheetDescription className="text-xs text-muted-foreground">
                 {isEmpty
-                  ? "Sepetiniz boş"
-                  : `${totalCount} ürün · ${format(subtotal)}`}
+                  ? t.emptyShort
+                  : `${t.itemCount(totalCount)} · ${format(subtotal)}`}
               </SheetDescription>
             </div>
           </SheetHeader>
@@ -198,11 +203,10 @@ const CartDrawer = React.forwardRef<
               </span>
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-foreground">
-                  Sepetiniz henüz boş
+                  {t.emptyTitle}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Beğendiğiniz ürünleri sepete ekleyerek buradan takip
-                  edebilirsiniz.
+                  {t.emptyDescription}
                 </p>
               </div>
               {onContinueShopping ? (
@@ -214,7 +218,7 @@ const CartDrawer = React.forwardRef<
                     setOpen(false);
                   }}
                 >
-                  Alışverişe başla
+                  {t.startShopping}
                 </Button>
               ) : null}
             </div>
@@ -258,11 +262,11 @@ const CartDrawer = React.forwardRef<
                         className="size-3.5 text-primary"
                       />
                       <span>
-                        Ücretsiz kargoya{" "}
+                        {t.freeShippingBefore}{" "}
                         <span className="tabular-nums text-primary">
                           {format(remaining)}
                         </span>{" "}
-                        kaldı
+                        {t.freeShippingAfter}
                       </span>
                     </div>
                     <div
@@ -271,7 +275,7 @@ const CartDrawer = React.forwardRef<
                       aria-valuenow={freeShippingProgress}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      aria-label="Ücretsiz kargo ilerlemesi"
+                      aria-label={t.freeShippingProgress}
                     >
                       <div
                         className="h-full rounded-full bg-primary transition-all duration-500"
@@ -283,16 +287,16 @@ const CartDrawer = React.forwardRef<
 
                 <dl className="space-y-1.5 text-sm">
                   <div className="flex items-center justify-between">
-                    <dt className="text-muted-foreground">Ara toplam</dt>
+                    <dt className="text-muted-foreground">{t.subtotal}</dt>
                     <dd className="font-medium tabular-nums text-foreground">
                       {format(subtotal)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between">
-                    <dt className="text-muted-foreground">Kargo</dt>
+                    <dt className="text-muted-foreground">{t.shipping}</dt>
                     <dd className="font-medium tabular-nums text-foreground">
                       {shipping === 0 ? (
-                        <span className="text-success">Ücretsiz</span>
+                        <span className="text-success">{t.free}</span>
                       ) : (
                         format(shipping)
                       )}
@@ -300,7 +304,7 @@ const CartDrawer = React.forwardRef<
                   </div>
                   {/* dl içinde yalnız dt/dd grupları olabilir: ayırıcı, satırın üst çizgisi */}
                   <div className="mt-1 flex items-center justify-between border-t border-border pt-2.5 text-base">
-                    <dt className="font-semibold text-foreground">Toplam</dt>
+                    <dt className="font-semibold text-foreground">{t.total}</dt>
                     <dd className="font-bold tabular-nums text-foreground">
                       {format(total)}
                     </dd>

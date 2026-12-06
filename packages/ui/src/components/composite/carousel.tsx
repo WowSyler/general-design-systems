@@ -7,7 +7,7 @@
  * ok butonlari uclarda pasiflesir (loop acikken sarar), altta tiklanabilir
  * nokta gostergeleri bulunur. Opsiyonel autoplay hover/odak sirasinda
  * duraklar ve prefers-reduced-motion'a saygi gosterir. Klavye (Sol/Sag/
- * Home/End) ile gezilir, bolge aria-roledescription="karusel" ile
+ * Home/End) ile gezilir, bolge aria-roledescription (sözlük: m.carousel.roleDescription) ile
  * etiketlenir. Dolap urun vitrini/galerisi ve GlowScan urun onerileri
  * gibi akislar icin uygundur. Cocuk olarak CarouselItem alir.
  */
@@ -43,13 +43,14 @@ export interface CarouselItemProps
 
 const CarouselItem = React.forwardRef<HTMLDivElement, CarouselItemProps>(
   ({ className, style, index, total, ...props }, ref) => {
+    const m = useDsMessages();
     const { perView, gap } = React.useContext(CarouselContext);
     const width = `calc((100% - ${(perView - 1) * gap}px) / ${perView})`;
     return (
       <div
         ref={ref}
         role="group"
-        aria-roledescription="slayt"
+        aria-roledescription={m.carousel.slideRoleDescription}
         aria-label={
           index != null && total != null ? `${index + 1} / ${total}` : undefined
         }
@@ -309,7 +310,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       <div
         ref={ref}
         role="region"
-        aria-roledescription="karusel"
+        aria-roledescription={m.carousel.roleDescription}
         aria-label={ariaLabel}
         className={cn("relative flex flex-col gap-4", className)}
         onMouseEnter={pause}

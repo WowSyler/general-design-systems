@@ -20,12 +20,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Randevu durumu — rozet rengi ve ikonunu belirler. */
 export type AppointmentCardStatus = "confirmed" | "pending" | "cancelled";
 
 interface AppointmentStatusConfig {
-  label: string;
   icon: React.ReactNode;
   badge: string;
   dot: string;
@@ -33,19 +33,16 @@ interface AppointmentStatusConfig {
 
 const statusConfig: Record<AppointmentCardStatus, AppointmentStatusConfig> = {
   confirmed: {
-    label: "Onaylandı",
     icon: <CheckCircle2 aria-hidden="true" />,
     badge: "bg-success/15 text-success",
     dot: "bg-success",
   },
   pending: {
-    label: "Bekliyor",
     icon: <Clock aria-hidden="true" />,
     badge: "bg-warning/15 text-warning",
     dot: "bg-warning",
   },
   cancelled: {
-    label: "İptal",
     icon: <XCircle aria-hidden="true" />,
     badge: "bg-destructive/15 text-destructive",
     dot: "bg-destructive",
@@ -123,14 +120,17 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
       status,
       onReschedule,
       onCancel,
-      rescheduleLabel = "Yeniden planla",
-      cancelLabel = "İptal",
+      rescheduleLabel: rescheduleLabelProp,
+      cancelLabel: cancelLabelProp,
       loading = false,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const rescheduleLabel = rescheduleLabelProp ?? m.appointmentCard.reschedule;
+    const cancelLabel = cancelLabelProp ?? m.appointmentCard.cancel;
     if (loading) {
       return (
         <div
@@ -156,6 +156,7 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
     }
 
     const config = statusConfig[status];
+    const statusLabel = m.appointmentCard.status[status];
     const isCancelled = status === "cancelled";
 
     const weekday = date.toLocaleDateString("tr-TR", { weekday: "short" });
@@ -169,7 +170,7 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
     const ariaLabel = `${service}, ${staffName}, ${date.toLocaleDateString(
       "tr-TR",
       { day: "numeric", month: "long", weekday: "long" }
-    )} ${time}, ${config.label}`;
+    )} ${time}, ${statusLabel}`;
 
     return (
       <div
@@ -252,7 +253,7 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
             )}
           >
             {config.icon}
-            {config.label}
+            {statusLabel}
           </span>
 
           {!isCancelled && (onReschedule || onCancel) ? (

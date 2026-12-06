@@ -6,6 +6,7 @@
  */
 import * as React from "react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type SparklineTone = "primary" | "success" | "warning" | "destructive";
@@ -29,6 +30,7 @@ const VIEW_WIDTH = 100;
 
 const Sparkline = React.forwardRef<HTMLDivElement, SparklineProps>(
   ({ data, height = 40, tone = "primary", className, ...props }, ref) => {
+    const m = useDsMessages();
     const gradientId = React.useId();
     const color = toneStrokes[tone];
 
@@ -49,8 +51,8 @@ const Sparkline = React.forwardRef<HTMLDivElement, SparklineProps>(
     const areaPoints = [`0,${height}`, ...points, `${VIEW_WIDTH},${height}`].join(" ");
     const summary =
       data.length > 0
-        ? `Eğilim grafiği: ${data.length} veri noktası, en düşük ${min}, en yüksek ${max}, son değer ${data[data.length - 1]}`
-        : "Eğilim grafiği: veri yok";
+        ? m.sparkline.summary(data.length, min, max, data[data.length - 1]!)
+        : m.sparkline.empty;
 
     return (
       <div ref={ref} className={cn("w-full", className)} {...props}>

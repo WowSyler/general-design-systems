@@ -178,7 +178,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
                   variant="outline"
                   className="shrink-0"
                   aria-label={
-                    activeSort ? `Sırala: ${activeSort.label}` : sortLabel
+                    activeSort ? m.filterToolbar.sortBy(activeSort.label) : sortLabel
                   }
                 >
                   <ArrowUpDown aria-hidden="true" />

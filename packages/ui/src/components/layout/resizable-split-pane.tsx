@@ -12,6 +12,7 @@
 import * as React from "react";
 import { GripHorizontal, GripVertical } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
 
 type ResizableSplitPaneDirection = "horizontal" | "vertical";
@@ -66,7 +67,7 @@ const ResizableSplitPane = React.forwardRef<
       step = 4,
       onRatioChange,
       disabled = false,
-      handleLabel = "Panelleri yeniden boyutlandır",
+      handleLabel: handleLabelProp,
       firstClassName,
       secondClassName,
       className,
@@ -74,6 +75,8 @@ const ResizableSplitPane = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const handleLabel = handleLabelProp ?? m.resizableSplitPane.handle;
     const containerRef = React.useRef<HTMLDivElement>(null);
     const isControlled = ratio !== undefined;
     const [internalRatio, setInternalRatio] = React.useState(() =>

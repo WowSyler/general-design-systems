@@ -21,6 +21,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
 type IngredientTone =
@@ -67,21 +69,13 @@ export interface IngredientListItem {
 
 const roleConfig: Record<
   IngredientRole,
-  { label: string; tone: IngredientTone; icon: LucideIcon }
+  { tone: IngredientTone; icon: LucideIcon }
 > = {
-  nemlendirici: { label: "Nemlendirici", tone: "info", icon: Droplets },
-  aktif: { label: "Aktif", tone: "primary", icon: Sparkles },
-  koruyucu: { label: "Koruyucu", tone: "muted", icon: Shield },
-  yatistirici: { label: "Yatıştırıcı", tone: "success", icon: Leaf },
-  antioksidan: { label: "Antioksidan", tone: "warning", icon: Sun },
-};
-
-const skinTypeLabels: Record<IngredientSkinType, string> = {
-  kuru: "Kuru",
-  yagli: "Yağlı",
-  karma: "Karma",
-  hassas: "Hassas",
-  normal: "Normal",
+  nemlendirici: { tone: "info", icon: Droplets },
+  aktif: { tone: "primary", icon: Sparkles },
+  koruyucu: { tone: "muted", icon: Shield },
+  yatistirici: { tone: "success", icon: Leaf },
+  antioksidan: { tone: "warning", icon: Sun },
 };
 
 const toneBadge: Record<IngredientTone, string> = {
@@ -107,20 +101,23 @@ function resolveFlag(flag?: IngredientFlag): IngredientFlag {
 }
 
 /** Satirin durumuna gore lider ikon, ton ve erisim metnini cozer. */
-function resolveStatus(item: IngredientListItem): {
+function resolveStatus(
+  item: IngredientListItem,
+  messages: DsMessages["ingredientList"],
+): {
   icon: LucideIcon;
   tone: IngredientTone;
   srText: string;
 } {
   const flag = resolveFlag(item.flag);
   if (flag === "allergen") {
-    return { icon: ShieldAlert, tone: "destructive", srText: "Alerjen uyarısı" };
+    return { icon: ShieldAlert, tone: "destructive", srText: messages.allergenWarning };
   }
   if (flag === "caution") {
-    return { icon: AlertTriangle, tone: "warning", srText: "Dikkat" };
+    return { icon: AlertTriangle, tone: "warning", srText: messages.caution };
   }
   const role = roleConfig[item.role];
-  return { icon: role.icon, tone: role.tone, srText: "Faydalı içerik" };
+  return { icon: role.icon, tone: role.tone, srText: messages.benefit };
 }
 
 export interface IngredientRoleBadgeProps
@@ -140,6 +137,7 @@ export const IngredientRoleBadge = React.forwardRef<
   HTMLSpanElement,
   IngredientRoleBadgeProps
 >(({ role, hideIcon = false, className, ...props }, ref) => {
+  const m = useDsMessages();
   const config = roleConfig[role];
   const Icon = config.icon;
   return (
@@ -153,7 +151,7 @@ export const IngredientRoleBadge = React.forwardRef<
       {...props}
     >
       {hideIcon ? null : <Icon className="size-3" aria-hidden="true" />}
-      {config.label}
+      {m.ingredientList.roles[role]}
     </span>
   );
 });
@@ -177,7 +175,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
   (
     {
       items,
-      title = "İçindekiler",
+      title: titleProp,
       subtitle,
       skinType,
       hideCount = false,
@@ -187,9 +185,11 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.ingredientList.title : titleProp;
     const reactId = React.useId();
     const headingId = `${id ?? reactId}-heading`;
-    const skinTypeLabel = skinType ? skinTypeLabels[skinType] : undefined;
+    const skinTypeLabel = skinType ? m.ingredientList.skinTypes[skinType] : undefined;
 
     return (
       <div
@@ -218,12 +218,12 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
             {skinTypeLabel ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
                 <Sparkles className="size-3" aria-hidden="true" />
-                {skinTypeLabel} cilt
+                {m.ingredientList.skinType(skinTypeLabel)}
               </span>
             ) : null}
             {hideCount ? null : (
               <span className="rounded-full bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
-                {items.length} içerik
+                {m.ingredientList.count(items.length)}
               </span>
             )}
           </div>
@@ -231,14 +231,14 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
 
         {items.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-            İçerik bilgisi bulunamadı.
+            {m.ingredientList.empty}
           </p>
         ) : (
           <ul role="list" aria-labelledby={headingId} className="divide-y divide-border">
             {items.map((item, index) => {
               const role = roleConfig[item.role];
               const RoleIcon = role.icon;
-              const status = resolveStatus(item);
+              const status = resolveStatus(item, m.ingredientList);
               const StatusIcon = status.icon;
               const flag = resolveFlag(item.flag);
               const highlighted =
@@ -276,7 +276,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                         )}
                       >
                         <RoleIcon className="size-3" aria-hidden="true" />
-                        {role.label}
+                        {m.ingredientList.roles[item.role]}
                       </span>
                       {item.concentration ? (
                         <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-2xs tabular-nums text-muted-foreground">
@@ -291,7 +291,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                           )}
                         >
                           <ShieldAlert className="size-3" aria-hidden="true" />
-                          Alerjen
+                          {m.ingredientList.allergen}
                         </span>
                       ) : null}
                       {flag === "caution" ? (
@@ -302,7 +302,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                           )}
                         >
                           <AlertTriangle className="size-3" aria-hidden="true" />
-                          Dikkat
+                          {m.ingredientList.caution}
                         </span>
                       ) : null}
                     </div>
@@ -316,7 +316,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
                     {highlighted && skinTypeLabel ? (
                       <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
                         <Sparkles className="size-3" aria-hidden="true" />
-                        {skinTypeLabel} cilde iyi gelir
+                        {m.ingredientList.goodFor(skinTypeLabel)}
                       </span>
                     ) : null}
                   </div>

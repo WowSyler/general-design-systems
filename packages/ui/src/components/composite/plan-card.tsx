@@ -7,6 +7,7 @@ import * as React from "react";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface PlanCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Plan adi. */
@@ -38,7 +39,7 @@ export const PlanCard = React.forwardRef<HTMLDivElement, PlanCardProps>(
       description,
       features,
       highlighted = false,
-      highlightLabel = "En Popüler",
+      highlightLabel: highlightLabelProp,
       current = false,
       action,
       className,
@@ -46,6 +47,8 @@ export const PlanCard = React.forwardRef<HTMLDivElement, PlanCardProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const highlightLabel = highlightLabelProp === undefined ? m.planCard.highlight : highlightLabelProp;
     return (
       <div
         ref={ref}
@@ -66,7 +69,7 @@ export const PlanCard = React.forwardRef<HTMLDivElement, PlanCardProps>(
             <div className="text-base font-semibold">{name}</div>
             {current ? (
               <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                Mevcut plan
+                {m.planCard.current}
               </span>
             ) : null}
           </div>

@@ -12,13 +12,13 @@
 import * as React from "react";
 import { Smartphone, Tablet, Monitor } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type DevicePreviewDevice = "phone" | "tablet" | "desktop";
 
 interface DeviceConfig {
   value: DevicePreviewDevice;
-  label: string;
   icon: React.ReactNode;
   /** Çerçevenin maksimum genişliği (px); null ise tam genişlik. */
   width: number | null;
@@ -27,19 +27,16 @@ interface DeviceConfig {
 const DEVICES: DeviceConfig[] = [
   {
     value: "phone",
-    label: "Telefon",
     icon: <Smartphone aria-hidden="true" />,
     width: 390,
   },
   {
     value: "tablet",
-    label: "Tablet",
     icon: <Tablet aria-hidden="true" />,
     width: 820,
   },
   {
     value: "desktop",
-    label: "Masaüstü",
     icon: <Monitor aria-hidden="true" />,
     width: null,
   },
@@ -79,6 +76,7 @@ const DevicePreview = React.forwardRef<HTMLDivElement, DevicePreviewProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const isControlled = device !== undefined;
     const [internalDevice, setInternalDevice] =
       React.useState<DevicePreviewDevice>(defaultDevice);
@@ -95,9 +93,10 @@ const DevicePreview = React.forwardRef<HTMLDivElement, DevicePreviewProps>(
     const active =
       DEVICES.find((d) => d.value === current) ?? DEVICES[DEVICES.length - 1]!;
 
+    const activeLabel = m.devicePreview.devices[active.value];
     const widthLabel = active.width
-      ? `${active.label} · ${active.width}px`
-      : `${active.label} · Tam genişlik`;
+      ? `${activeLabel} · ${active.width}px`
+      : `${activeLabel} · ${m.devicePreview.fullWidth}`;
 
     return (
       <div ref={ref} className={cn("w-full min-w-0", className)} {...props}>
@@ -105,7 +104,7 @@ const DevicePreview = React.forwardRef<HTMLDivElement, DevicePreviewProps>(
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div
               role="group"
-              aria-label="Cihaz seçimi"
+              aria-label={m.devicePreview.group}
               className="flex w-full rounded-lg bg-muted p-1 sm:inline-flex sm:w-auto"
             >
               {DEVICES.map((d) => {
@@ -124,7 +123,7 @@ const DevicePreview = React.forwardRef<HTMLDivElement, DevicePreviewProps>(
                     )}
                   >
                     {d.icon}
-                    <span>{d.label}</span>
+                    <span>{m.devicePreview.devices[d.value]}</span>
                   </button>
                 );
               })}

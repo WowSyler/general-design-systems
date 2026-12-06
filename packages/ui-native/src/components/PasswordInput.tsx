@@ -23,14 +23,14 @@ export interface PasswordInputProps extends Omit<InputProps, "secureTextEntry" |
   hideLabel?: string;
 }
 
-const STRENGTH_LABEL = ["Çok zayıf", "Zayıf", "Orta", "İyi", "Güçlü"] as const;
-
 export const PasswordInput = React.forwardRef<TextInput, PasswordInputProps>(function PasswordInput(
-  { isNew = false, strength, showLabel = "Göster", hideLabel = "Gizle", ...rest },
+  { isNew = false, strength, showLabel: showLabelProp, hideLabel: hideLabelProp, ...rest },
   ref,
 ): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const showLabel = showLabelProp ?? m.passwordInput.showText;
+  const hideLabel = hideLabelProp ?? m.passwordInput.hideText;
   const [visible, setVisible] = React.useState(false);
   const strengthColor =
     strength === undefined
@@ -65,7 +65,7 @@ export const PasswordInput = React.forwardRef<TextInput, PasswordInputProps>(fun
         <View
           accessible
           
-          aria-label={`Parola gücü: ${STRENGTH_LABEL[strength]}`}
+          aria-label={m.passwordInput.strength(m.passwordInput.strengthLevels[strength])}
           style={{ rowGap: theme.space.xs }}
         >
           <View style={{ flexDirection: "row", columnGap: theme.space.xs }}>
@@ -82,7 +82,7 @@ export const PasswordInput = React.forwardRef<TextInput, PasswordInputProps>(fun
             ))}
           </View>
           <DsText style={{ color: theme.colors.mutedForeground, fontSize: theme.fontSize["xs"] ?? 12 }}>
-            {STRENGTH_LABEL[strength]}
+            {m.passwordInput.strengthLevels[strength]}
           </DsText>
         </View>
       ) : null}

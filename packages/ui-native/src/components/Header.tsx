@@ -7,6 +7,7 @@
 import * as React from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { Chevron } from "../internal/Glyphs";
 import { useSafeInsets } from "../internal/useSafeInsets";
@@ -40,7 +41,7 @@ export function Header({
   title,
   subtitle,
   onBack,
-  backLabel = "Geri",
+  backLabel: backLabelProp,
   leading,
   actions,
   centerTitle = false,
@@ -50,6 +51,8 @@ export function Header({
   style,
 }: HeaderProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const backLabel = backLabelProp ?? m.header.back;
   const insets = useSafeInsets();
   const fg =
     variant === "primary" ? theme.colors.primaryForeground : theme.colors.foreground;

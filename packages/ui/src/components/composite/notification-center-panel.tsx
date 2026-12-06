@@ -12,6 +12,7 @@ import * as React from "react";
 import { BellOff, CheckCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -61,12 +62,6 @@ export interface NotificationCenterPanelProps
 
 const GROUP_ORDER: NotificationCenterGroup[] = ["today", "week", "older"];
 
-const groupLabels: Record<NotificationCenterGroup, string> = {
-  today: "Bugün",
-  week: "Bu hafta",
-  older: "Daha eski",
-};
-
 /** Ogeleri zaman kovalarina gore siralar ve gruplar. */
 function groupItems(
   items: NotificationCenterPanelItem[]
@@ -88,6 +83,7 @@ function NotificationSections({
   emptyMessage,
   onItemClick,
 }: NotificationSectionsProps) {
+  const m = useDsMessages();
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
@@ -106,7 +102,7 @@ function NotificationSections({
       {sections.map((section) => (
         <section key={section.group} className="space-y-1">
           <h3 className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {groupLabels[section.group]}
+            {m.notificationCenterPanel.groups[section.group]}
           </h3>
           {section.items.map((item) => (
             <NotificationItem
@@ -135,10 +131,10 @@ const NotificationCenterPanel = React.forwardRef<
   (
     {
       items,
-      title = "Bildirimler",
+      title: titleProp,
       defaultTab = "all",
-      markAllLabel = "Tümünü okundu işaretle",
-      emptyMessage = "Görüntülenecek bildirim yok.",
+      markAllLabel: markAllLabelProp,
+      emptyMessage: emptyMessageProp,
       onMarkAllRead,
       onItemClick,
       className,
@@ -146,6 +142,10 @@ const NotificationCenterPanel = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.notificationCenterPanel.title : titleProp;
+    const markAllLabel = markAllLabelProp ?? m.notificationCenterPanel.markAll;
+    const emptyMessage = emptyMessageProp === undefined ? m.notificationCenterPanel.empty : emptyMessageProp;
     const [tab, setTab] = React.useState<"all" | "unread">(defaultTab);
 
     const unreadItems = React.useMemo(
@@ -194,9 +194,9 @@ const NotificationCenterPanel = React.forwardRef<
         >
           <div className="px-4">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="all">Tümü</TabsTrigger>
+              <TabsTrigger value="all">{m.notificationCenterPanel.all}</TabsTrigger>
               <TabsTrigger value="unread" className="gap-1.5">
-                Okunmamış
+                {m.notificationCenterPanel.unread}
                 {unreadCount > 0 ? (
                   <span className="rounded-full bg-primary/15 px-1.5 text-2xs font-semibold tabular-nums text-primary">
                     {unreadCount}
@@ -228,7 +228,7 @@ const NotificationCenterPanel = React.forwardRef<
             <ScrollArea className="h-[360px]">
               <NotificationSections
                 items={unreadItems}
-                emptyMessage="Okunmamış bildiriminiz yok."
+                emptyMessage={m.notificationCenterPanel.unreadEmpty}
                 onItemClick={onItemClick}
               />
             </ScrollArea>

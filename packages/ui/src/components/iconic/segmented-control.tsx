@@ -23,6 +23,7 @@
 
 import * as React from "react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useRadioGroupNavigation } from "@/hooks/use-radio-group-navigation";
@@ -58,12 +59,14 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
       value: valueProp,
       defaultValue,
       onValueChange,
-      "aria-label": ariaLabel = "Segmentli seçim",
+      "aria-label": ariaLabelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const ariaLabel = ariaLabelProp ?? m.segmentedControl.label;
     const [value, setValue] = useControllableState({
       value: valueProp,
       defaultValue: defaultValue ?? options[0]?.value ?? "",

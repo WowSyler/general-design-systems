@@ -12,6 +12,8 @@
 
 import * as React from "react";
 
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 import { cn, logicalArrowKey } from "@/lib/utils";
 
 export interface VariantSizeSelectorSizeOption {
@@ -244,9 +246,12 @@ function LowStockDot() {
   );
 }
 
-function optionStateSuffix(option: RadioOptionBase): string {
-  if (option.soldOut) return ", tükendi";
-  if (option.lowStock) return ", az stok";
+function optionStateSuffix(
+  option: RadioOptionBase,
+  messages: DsMessages["variantSizeSelector"],
+): string {
+  if (option.soldOut) return messages.soldOut;
+  if (option.lowStock) return messages.lowStock;
   return "";
 }
 
@@ -261,14 +266,18 @@ export const VariantSizeSelector = React.forwardRef<
       value,
       defaultValue,
       onValueChange,
-      sizeLabel = "Beden",
-      colorLabel = "Renk",
+      sizeLabel: sizeLabelProp,
+      colorLabel: colorLabelProp,
       disabled = false,
       className,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const t = m.variantSizeSelector;
+    const sizeLabel = sizeLabelProp === undefined ? t.size : sizeLabelProp;
+    const colorLabel = colorLabelProp === undefined ? t.color : colorLabelProp;
     const isControlled = value !== undefined;
     const [internal, setInternal] = React.useState<VariantSizeSelectorValue>(
       defaultValue ?? {},
@@ -292,19 +301,19 @@ export const VariantSizeSelector = React.forwardRef<
         {sizes && sizes.length > 0 ? (
           <VariantRadioGroup
             label={sizeLabel}
-            ariaLabel={typeof sizeLabel === "string" ? sizeLabel : "Beden"}
+            ariaLabel={typeof sizeLabel === "string" ? sizeLabel : t.size}
             options={sizes}
             selected={current.size}
             disabled={disabled}
             selectedLabel={
               selectedSize
                 ? (selectedSize.label ?? selectedSize.value)
-                : "Seçiniz"
+                : t.choose
             }
             optionAriaLabel={(option) =>
-              `${
-                typeof option.label === "string" ? option.label : option.value
-              } beden${optionStateSuffix(option)}`
+              `${t.sizeOption(
+                typeof option.label === "string" ? option.label : option.value,
+              )}${optionStateSuffix(option, t)}`
             }
             optionClassName={(option, state) =>
               cn(
@@ -330,13 +339,13 @@ export const VariantSizeSelector = React.forwardRef<
         {colors && colors.length > 0 ? (
           <VariantRadioGroup
             label={colorLabel}
-            ariaLabel={typeof colorLabel === "string" ? colorLabel : "Renk"}
+            ariaLabel={typeof colorLabel === "string" ? colorLabel : t.color}
             options={colors}
             selected={current.color}
             disabled={disabled}
-            selectedLabel={selectedColor ? selectedColor.label : "Seçiniz"}
+            selectedLabel={selectedColor ? selectedColor.label : t.choose}
             optionAriaLabel={(option) =>
-              `${option.label} rengi${optionStateSuffix(option)}`
+              `${t.colorOption(option.label)}${optionStateSuffix(option, t)}`
             }
             optionClassName={(option, state) =>
               cn(

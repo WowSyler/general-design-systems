@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export type RoutineChecklistPeriod = "AM" | "PM";
 
@@ -100,7 +101,7 @@ function RoutineChecklistProgress({
 const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>(
   (
     {
-      title = "Cilt Bakım Rutini",
+      title: titleProp,
       description,
       steps,
       value,
@@ -112,6 +113,8 @@ const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.routineChecklist.title : titleProp;
     const isControlled = value !== undefined;
     const [internal, setInternal] = React.useState<string[]>(
       defaultValue ?? [],
@@ -157,8 +160,8 @@ const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>
     const totalCount = steps.length;
 
     const periodLabel = (p: RoutineChecklistPeriod): React.ReactNode => {
-      if (p === "AM") return labels?.am ?? "Sabah";
-      return labels?.pm ?? "Akşam";
+      if (p === "AM") return labels?.am ?? m.routineChecklist.am;
+      return labels?.pm ?? m.routineChecklist.pm;
     };
 
     const defaultPeriod = grouped[0]?.period ?? "AM";
@@ -181,7 +184,7 @@ const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span>Günlük ilerleme</span>
+              <span>{m.routineChecklist.progress}</span>
               <span className="tabular-nums">
                 {totalCount > 0
                   ? Math.round((totalDone / totalCount) * 100)
@@ -192,7 +195,7 @@ const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>
             <RoutineChecklistProgress
               completed={totalDone}
               total={totalCount}
-              label="Günlük rutin ilerlemesi"
+              label={m.routineChecklist.progressLabel}
             />
           </div>
         </CardHeader>
@@ -242,7 +245,7 @@ const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>
                           aria-label={
                             typeof step.name === "string"
                               ? step.name
-                              : `${index + 1}. adım`
+                              : m.routineChecklist.step(index + 1)
                           }
                         />
                         {step.icon ? (
@@ -281,7 +284,7 @@ const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>
                             )}
                           >
                             <span className="tabular-nums font-medium">
-                              {index + 1}. adım
+                              {m.routineChecklist.step(index + 1)}
                             </span>
                             {step.note ? (
                               <>

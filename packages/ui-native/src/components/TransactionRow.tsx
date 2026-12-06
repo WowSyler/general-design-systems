@@ -10,6 +10,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { withAlpha } from "../internal/color";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { formatMoney } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -42,13 +43,15 @@ function TransactionRowImpl({
   categoryIcon,
   categoryColor,
   pending = false,
-  pendingLabel = "Bekliyor",
+  pendingLabel: pendingLabelProp,
   onPress,
   style,
 }: TransactionRowProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const pendingLabel = pendingLabelProp ?? m.transactionRow.pending;
   const tone = categoryColor ?? theme.colors.primary;
-  const a11y = `${title}, ${amount < 0 ? "gider" : "gelir"} ${formatMoney(Math.abs(amount), currency, locale)}${subtitle ? `, ${subtitle}` : ""}${pending ? `, ${pendingLabel}` : ""}`;
+  const a11y = `${title}, ${amount < 0 ? m.transactionRow.expense : m.transactionRow.income} ${formatMoney(Math.abs(amount), currency, locale)}${subtitle ? `, ${subtitle}` : ""}${pending ? `, ${pendingLabel}` : ""}`;
 
   const body = (
     <>

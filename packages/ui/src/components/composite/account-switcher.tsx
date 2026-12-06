@@ -13,6 +13,7 @@ import * as React from "react";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Command,
@@ -102,10 +103,10 @@ const AccountSwitcher = React.forwardRef<HTMLButtonElement, AccountSwitcherProps
       defaultValue,
       onValueChange,
       onAddAccount,
-      addAccountLabel = "Yeni hesap ekle",
+      addAccountLabel: addAccountLabelProp,
       heading,
-      searchPlaceholder = "Hesap ara…",
-      emptyMessage = "Hesap bulunamadı.",
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
       defaultOpen = false,
       disabled,
       align = "start",
@@ -113,6 +114,10 @@ const AccountSwitcher = React.forwardRef<HTMLButtonElement, AccountSwitcherProps
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const addAccountLabel = addAccountLabelProp ?? m.accountSwitcher.addAccount;
+    const searchPlaceholder = searchPlaceholderProp ?? m.accountSwitcher.searchPlaceholder;
+    const emptyMessage = emptyMessageProp ?? m.accountSwitcher.empty;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(
       defaultValue ?? accounts[0]?.id ?? ""
@@ -137,8 +142,8 @@ const AccountSwitcher = React.forwardRef<HTMLButtonElement, AccountSwitcherProps
             aria-expanded={open}
             aria-label={
               active
-                ? `Aktif hesap: ${active.name}. Hesap değiştir`
-                : "Hesap seç"
+                ? m.accountSwitcher.triggerActive(active.name)
+                : m.accountSwitcher.triggerEmpty
             }
             disabled={disabled}
             className={cn(
@@ -165,7 +170,7 @@ const AccountSwitcher = React.forwardRef<HTMLButtonElement, AccountSwitcherProps
               </>
             ) : (
               <span className="min-w-0 flex-1 text-sm text-muted-foreground">
-                Hesap seçin…
+                {m.accountSwitcher.placeholder}
               </span>
             )}
             <ChevronsUpDown
@@ -212,7 +217,7 @@ const AccountSwitcher = React.forwardRef<HTMLButtonElement, AccountSwitcherProps
                         aria-hidden="true"
                       />
                       {selected ? (
-                        <span className="sr-only">(aktif hesap)</span>
+                        <span className="sr-only">{m.accountSwitcher.activeMarker}</span>
                       ) : null}
                     </CommandItem>
                   );

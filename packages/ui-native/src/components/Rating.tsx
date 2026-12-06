@@ -9,6 +9,7 @@ import { Pressable, View, type AccessibilityActionEvent, type StyleProp, type Vi
 
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaValue } from "../internal/a11y";
@@ -33,10 +34,12 @@ export function Rating({
   size = 18,
   count,
   showValue = false,
-  accessibilityLabel = "Puan",
+  accessibilityLabel: accessibilityLabelProp,
   style,
 }: RatingProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const accessibilityLabel = accessibilityLabelProp ?? m.rating.label;
   const interactive = onChange !== undefined;
   const clamped = Math.max(0, Math.min(max, value));
   const filledColor = theme.colors.warning;
@@ -68,7 +71,7 @@ export function Rating({
     <View
       accessible
       role={interactive ? "slider" : undefined}
-      aria-label={`${accessibilityLabel}: ${max} üzerinden ${formatted}${count !== undefined ? `, ${count} değerlendirme` : ""}`}
+      aria-label={`${accessibilityLabel}: ${m.rating.value(max, formatted)}${count !== undefined ? `, ${m.rating.count(count)}` : ""}`}
       {...ariaValue(interactive ? { min: 0, max, now: Math.round(clamped) } : undefined)}
       accessibilityActions={interactive ? [{ name: "increment" }, { name: "decrement" }] : undefined}
       onAccessibilityAction={interactive ? onAction : undefined}

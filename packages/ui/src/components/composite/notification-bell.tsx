@@ -16,6 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface NotificationBellItem {
@@ -71,8 +72,8 @@ const NotificationBell = React.forwardRef<
       unreadCount = 0,
       items = [],
       badgeVariant = "count",
-      heading = "Bildirimler",
-      emptyLabel = "Yeni bildirim yok",
+      heading: headingProp,
+      emptyLabel: emptyLabelProp,
       actionLabel,
       onAction,
       onItemSelect,
@@ -83,6 +84,9 @@ const NotificationBell = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const heading = headingProp === undefined ? m.notificationBell.heading : headingProp;
+    const emptyLabel = emptyLabelProp === undefined ? m.notificationBell.empty : emptyLabelProp;
     const hasUnread = unreadCount > 0;
     const visibleItems =
       typeof maxItems === "number" ? items.slice(0, maxItems) : items;
@@ -95,7 +99,7 @@ const NotificationBell = React.forwardRef<
             ref={ref}
             variant="ghost"
             size="icon"
-            aria-label={`Bildirimler (${unreadCount} okunmamış)`}
+            aria-label={m.notificationBell.label(unreadCount)}
             className={cn("relative", className)}
             {...props}
           >
@@ -119,7 +123,7 @@ const NotificationBell = React.forwardRef<
         <PopoverContent
           align={align}
           className="w-80 p-0"
-          aria-label="Bildirim özeti"
+          aria-label={m.notificationBell.summary}
         >
           <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
             <div className="text-sm font-semibold text-foreground">

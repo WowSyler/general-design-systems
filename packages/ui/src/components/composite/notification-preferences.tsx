@@ -12,6 +12,7 @@ import * as React from "react";
 
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** rowId -> channelId -> acik/kapali. */
 export type NotificationPreferenceValue = Record<
@@ -109,13 +110,16 @@ const NotificationPreferences = React.forwardRef<
       sections,
       value,
       onValueChange,
-      rowHeaderLabel = "Bildirim türü",
-      caption = "Bildirim tercih matrisi",
+      rowHeaderLabel: rowHeaderLabelProp,
+      caption: captionProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const rowHeaderLabel = rowHeaderLabelProp === undefined ? m.notificationPreferences.rowHeader : rowHeaderLabelProp;
+    const caption = captionProp === undefined ? m.notificationPreferences.caption : captionProp;
     const handleToggle = React.useCallback(
       (rowId: string, channelId: string, enabled: boolean) => {
         onValueChange?.(setNotificationPreference(value, rowId, channelId, enabled), {
@@ -220,7 +224,7 @@ const NotificationPreferences = React.forwardRef<
                                   —
                                 </span>
                                 <span className="sr-only">
-                                  {switchLabel} — kullanılamıyor
+                                  {m.notificationPreferences.unavailable(switchLabel)}
                                 </span>
                               </>
                             ) : (

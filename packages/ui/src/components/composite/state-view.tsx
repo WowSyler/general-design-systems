@@ -173,10 +173,10 @@ export const stateViewPresets: Record<StateViewPreset, PresetConfig> = {
   },
 };
 
-const actionMeta: Record<StateViewAction, { icon: React.ElementType; label: string }> = {
-  home: { icon: Home, label: "Ana Sayfaya Dön" },
-  retry: { icon: RotateCw, label: "Tekrar Dene" },
-  back: { icon: ArrowLeft, label: "Geri Dön" },
+const actionMeta: Record<StateViewAction, { icon: React.ElementType }> = {
+  home: { icon: Home },
+  retry: { icon: RotateCw },
+  back: { icon: ArrowLeft },
 };
 
 export interface StateViewProps

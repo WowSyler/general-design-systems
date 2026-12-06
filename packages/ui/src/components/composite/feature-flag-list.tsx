@@ -14,6 +14,7 @@
 import * as React from "react";
 import { Flag, Search, SlidersHorizontal } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
@@ -95,15 +96,15 @@ export interface FeatureFlagListProps
   emptyLabel?: React.ReactNode;
 }
 
-type StatusMeta = { label: string; variant: BadgeProps["variant"] };
+type StatusMeta = { variant: BadgeProps["variant"] };
 
 /** Durum -> etiket/rozet varyanti eslesmesi. */
 const statusMeta: Record<FeatureFlagListStatus, StatusMeta> = {
-  stable: { label: "Kararlı", variant: "success-soft" },
-  beta: { label: "Beta", variant: "info-soft" },
-  experimental: { label: "Deneysel", variant: "warning-soft" },
-  scheduled: { label: "Planlı", variant: "secondary" },
-  deprecated: { label: "Kullanımdan kalkıyor", variant: "destructive-soft" },
+  stable: { variant: "success-soft" },
+  beta: { variant: "info-soft" },
+  experimental: { variant: "warning-soft" },
+  scheduled: { variant: "secondary" },
+  deprecated: { variant: "destructive-soft" },
 };
 
 /** Ortam tonu -> rozet sinifi eslesmesi (semantik tokenlar). */
@@ -115,11 +116,7 @@ const environmentToneClasses: Record<FeatureFlagListEnvironmentTone, string> = {
   neutral: "border-transparent bg-muted text-muted-foreground",
 };
 
-const filterOptions: { value: EnabledFilter; label: string }[] = [
-  { value: "all", label: "Tümü" },
-  { value: "enabled", label: "Etkin" },
-  { value: "disabled", label: "Kapalı" },
-];
+const filterOptions: EnabledFilter[] = ["all", "enabled", "disabled"];
 
 /** Turkce-duyarli kucuk harfe cevirip arama metnini normalize eder. */
 function normalize(value: React.ReactNode): string {
@@ -132,19 +129,24 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
   (
     {
       flags,
-      title = "Özellik bayrakları",
+      title: titleProp,
       description,
       searchable = true,
-      searchPlaceholder = "Bayrak ara...",
+      searchPlaceholder: searchPlaceholderProp,
       onFlagToggle,
       loading = false,
       skeletonRows = 3,
-      emptyLabel = "Eşleşen bayrak bulunamadı.",
+      emptyLabel: emptyLabelProp,
       className,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const t = m.featureFlagList;
+    const title = titleProp === undefined ? t.title : titleProp;
+    const searchPlaceholder = searchPlaceholderProp ?? t.searchPlaceholder;
+    const emptyLabel = emptyLabelProp === undefined ? t.empty : emptyLabelProp;
     const [query, setQuery] = React.useState("");
     const [filter, setFilter] = React.useState<EnabledFilter>("all");
     // Kontrolsuz Switch durumlarini kimlige gore tutan gecersiz-kilma haritasi.
@@ -244,11 +246,11 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
                 {title}
               </h3>
               <p className="truncate text-sm text-muted-foreground">
-                {description ?? `${flags.length} bayrak yönetiliyor`}
+                {description ?? t.managed(flags.length)}
               </p>
             </div>
             <span className="shrink-0 rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-success">
-              {enabledCount}/{flags.length} etkin
+              {t.enabledCount(enabledCount, flags.length)}
             </span>
           </div>
 
@@ -264,14 +266,14 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={searchPlaceholder}
-                  aria-label="Bayrak ara"
+                  aria-label={t.search}
                   className="ps-9"
                 />
               </div>
             ) : null}
             <div
               role="group"
-              aria-label="Duruma göre filtrele"
+              aria-label={t.filter}
               className="inline-flex shrink-0 items-center gap-1 rounded-md border border-input bg-muted/40 p-1"
             >
               <SlidersHorizontal
@@ -280,18 +282,18 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
               />
               {filterOptions.map((option) => (
                 <button
-                  key={option.value}
+                  key={option}
                   type="button"
-                  onClick={() => setFilter(option.value)}
-                  aria-pressed={filter === option.value}
+                  onClick={() => setFilter(option)}
+                  aria-pressed={filter === option}
                   className={cn(
                     "rounded-sm min-h-8 px-2.5 py-1.5 text-xs pointer-coarse:min-h-11 font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ring-offset-background",
-                    filter === option.value
+                    filter === option
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {option.label}
+                  {t.filters[option]}
                 </button>
               ))}
             </div>
@@ -311,7 +313,9 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
             <ul className="divide-y divide-border">
               {visibleFlags.map(({ flag, id }) => {
                 const enabled = isEnabled(flag, id);
-                const meta = flag.status ? statusMeta[flag.status] : null;
+                const meta = flag.status
+                  ? { ...statusMeta[flag.status], label: t.status[flag.status] }
+                  : null;
                 const hasRollout = typeof flag.rollout === "number";
                 const rollout = hasRollout
                   ? Math.max(0, Math.min(100, flag.rollout as number))
@@ -363,7 +367,7 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
                         <div className="space-y-1 pt-0.5">
                           <div className="flex items-center justify-between text-2xs font-medium">
                             <span className="text-muted-foreground">
-                              Kademeli dağıtım
+                              {t.rollout}
                             </span>
                             <span className="tabular-nums text-foreground">
                               %{rollout}
@@ -375,7 +379,7 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
                             aria-valuenow={rollout}
                             aria-valuemin={0}
                             aria-valuemax={100}
-                            aria-label={`Kademeli dağıtım %${rollout}`}
+                            aria-label={t.rolloutLabel(rollout)}
                           >
                             <div
                               className={cn(
@@ -396,9 +400,10 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
                         onCheckedChange={(value) =>
                           handleToggle(flag, id, value)
                         }
-                        aria-label={`${
-                          typeof flag.name === "string" ? flag.name : "Bayrak"
-                        } — ${enabled ? "etkin" : "kapalı"}`}
+                        aria-label={t.toggleLabel(
+                          typeof flag.name === "string" ? flag.name : t.fallbackName,
+                          enabled
+                        )}
                       />
                       <span
                         className={cn(
@@ -406,7 +411,7 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
                           enabled ? "text-success" : "text-muted-foreground",
                         )}
                       >
-                        {enabled ? "Açık" : "Kapalı"}
+                        {enabled ? t.on : t.off}
                       </span>
                     </div>
                   </li>

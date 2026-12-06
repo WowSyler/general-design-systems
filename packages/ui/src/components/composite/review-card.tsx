@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Rating } from "@/components/commerce/rating";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Yorum galerisindeki tek bir foto kucukresmi. */
 export interface ReviewCardPhoto {
@@ -88,7 +89,7 @@ const ReviewCard = React.forwardRef<HTMLDivElement, ReviewCardProps>(
       maxRating = 5,
       date,
       verifiedBuyer = false,
-      verifiedLabel = "Doğrulanmış Alıcı",
+      verifiedLabel: verifiedLabelProp,
       subject,
       title,
       children,
@@ -96,13 +97,16 @@ const ReviewCard = React.forwardRef<HTMLDivElement, ReviewCardProps>(
       helpfulCount,
       markedHelpful = false,
       onHelpful,
-      helpfulLabel = "Faydalı",
+      helpfulLabel: helpfulLabelProp,
       loading = false,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const verifiedLabel = verifiedLabelProp ?? m.reviewCard.verified;
+    const helpfulLabel = helpfulLabelProp ?? m.reviewCard.helpful;
     if (loading) {
       return (
         <Card ref={ref} className={cn("p-5", className)} {...props}>
@@ -209,14 +213,14 @@ const ReviewCard = React.forwardRef<HTMLDivElement, ReviewCardProps>(
         {/* Foto kucukresimleri */}
         {photos && photos.length > 0 ? (
           <ul
-            aria-label="Yorum fotoğrafları"
+            aria-label={m.reviewCard.photos}
             className="mt-3 flex flex-wrap gap-2"
           >
             {photos.map((photo, index) => (
               <li key={photo.src + index}>
                 <img
                   src={photo.src}
-                  alt={photo.alt ?? `${authorName} yorum fotoğrafı ${index + 1}`}
+                  alt={photo.alt ?? m.reviewCard.photoAlt(authorName, index + 1)}
                   loading="lazy"
                   className="size-16 rounded-lg object-cover ring-1 ring-border transition-transform duration-200 hover:scale-[1.03]"
                 />
@@ -233,7 +237,7 @@ const ReviewCard = React.forwardRef<HTMLDivElement, ReviewCardProps>(
                 <span className="font-semibold tabular-nums text-foreground">
                   {numberFormatter.format(helpfulCount)}
                 </span>{" "}
-                kişi faydalı buldu
+                {m.reviewCard.helpfulCount}
               </span>
             ) : (
               <span aria-hidden="true" />

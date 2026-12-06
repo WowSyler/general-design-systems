@@ -75,7 +75,7 @@ const ListingPhotoUploader = React.forwardRef<
       maxFiles = 8,
       disabled = false,
       label: labelProp,
-      hint = "İlk fotoğraf kapak olarak kullanılır",
+      hint: hintProp,
       coverLabel: coverLabelProp,
       onFilesChange,
       className,
@@ -86,6 +86,7 @@ const ListingPhotoUploader = React.forwardRef<
     const m = useDsMessages();
     const label = labelProp === undefined ? m.listingPhotoUploader.label : labelProp;
     const coverLabel = coverLabelProp === undefined ? m.listingPhotoUploader.cover : coverLabelProp;
+    const hint = hintProp === undefined ? m.listingPhotoUploader.hint : hintProp;
     const [photos, setPhotos] = React.useState<InternalPhoto[]>([]);
     const [dragIndex, setDragIndex] = React.useState<number | null>(null);
     const [overIndex, setOverIndex] = React.useState<number | null>(null);
@@ -255,7 +256,7 @@ const ListingPhotoUploader = React.forwardRef<
                 >
                   <img
                     src={photo.previewUrl}
-                    alt={`İlan fotoğrafı ${index + 1}`}
+                    alt={m.listingPhotoUploader.photoAlt(index + 1)}
                     className="h-full w-full object-cover"
                     draggable={false}
                   />
@@ -336,7 +337,7 @@ const ListingPhotoUploader = React.forwardRef<
                 aria-label={m.listingPhotoUploader.add}
               >
                 <ImagePlus className="size-6 transition-transform duration-200 group-hover:-translate-y-0.5" />
-                <span className="text-xs font-medium">Ekle</span>
+                <span className="text-xs font-medium">{m.listingPhotoUploader.addShort}</span>
               </button>
             ) : null}
           </div>
@@ -348,12 +349,12 @@ const ListingPhotoUploader = React.forwardRef<
               className="text-xs tabular-nums text-muted-foreground"
               aria-live="polite"
             >
-              {photos.length}/{maxFiles} fotoğraf
+              {m.listingPhotoUploader.count(photos.length, maxFiles)}
             </p>
             {full ? (
               <p className="inline-flex items-center gap-1 text-xs font-medium text-warning">
                 <ImageOff className="size-3.5" aria-hidden="true" />
-                Sınıra ulaşıldı
+                {m.listingPhotoUploader.limit}
               </p>
             ) : null}
           </div>

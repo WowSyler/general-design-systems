@@ -11,6 +11,7 @@
 import * as React from "react";
 import { Star } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
 
 type RatingInputSize = "sm" | "md" | "lg";
@@ -69,12 +70,13 @@ export const RatingInput = React.forwardRef<HTMLDivElement, RatingInputProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const [hoverValue, setHoverValue] = React.useState<number | null>(null);
     const interactive = !readOnly && !disabled;
     const step = allowHalf ? 0.5 : 1;
 
     const displayValue = clamp(hoverValue ?? value, 0, max);
-    const ariaLabel = props["aria-label"] ?? "Puanlama";
+    const ariaLabel = props["aria-label"] ?? m.ratingInput.label;
 
     const commit = (next: number) => {
       if (!interactive) return;
@@ -134,7 +136,7 @@ export const RatingInput = React.forwardRef<HTMLDivElement, RatingInputProps>(
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={value}
-        aria-valuetext={`${max} üzerinden ${formatValue(value)}`}
+        aria-valuetext={m.ratingInput.valueText(formatValue(value), max)}
         aria-readonly={readOnly || undefined}
         aria-disabled={disabled || undefined}
         tabIndex={interactive ? 0 : -1}

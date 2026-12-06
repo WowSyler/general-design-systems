@@ -5,6 +5,7 @@
  */
 import * as React from "react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -27,29 +28,32 @@ const LabeledField = React.forwardRef<HTMLDivElement, LabeledFieldProps>(
   (
     { label, htmlFor, hint, error, required, children, className, ...props },
     ref
-  ) => (
-    <div ref={ref} className={cn("flex flex-col gap-1.5", className)} {...props}>
-      <Label htmlFor={htmlFor}>
-        {label}
-        {required ? (
-          <>
-            <span aria-hidden="true" className="ms-0.5 text-destructive">
-              *
-            </span>
-            <span className="sr-only">(zorunlu)</span>
-          </>
+  ) => {
+    const m = useDsMessages();
+    return (
+      <div ref={ref} className={cn("flex flex-col gap-1.5", className)} {...props}>
+        <Label htmlFor={htmlFor}>
+          {label}
+          {required ? (
+            <>
+              <span aria-hidden="true" className="ms-0.5 text-destructive">
+                *
+              </span>
+              <span className="sr-only">{m.labeledField.required}</span>
+            </>
+          ) : null}
+        </Label>
+        {children}
+        {error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {error}
+          </p>
+        ) : hint ? (
+          <p className="text-xs text-muted-foreground">{hint}</p>
         ) : null}
-      </Label>
-      {children}
-      {error ? (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      ) : null}
-    </div>
-  )
+      </div>
+    );
+  }
 );
 LabeledField.displayName = "LabeledField";
 

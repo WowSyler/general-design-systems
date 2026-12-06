@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 
 export interface OrderShipmentTrackerStep {
@@ -56,14 +57,6 @@ export interface OrderShipmentTrackerProps
   statusMessage?: React.ReactNode;
 }
 
-const DEFAULT_STEPS: OrderShipmentTrackerStep[] = [
-  { label: "Sipariş alındı" },
-  { label: "Hazırlanıyor" },
-  { label: "Kargoda" },
-  { label: "Dağıtımda" },
-  { label: "Teslim edildi" },
-];
-
 const circleClasses: Record<OrderShipmentTrackerState, string> = {
   done: "border-primary bg-primary text-primary-foreground shadow-sm",
   current:
@@ -87,16 +80,12 @@ const lineClasses: Record<"done" | "pending", string> = {
 
 const statusMeta: Record<
   Exclude<OrderShipmentTrackerStatus, "active">,
-  { label: string; message: string; icon: React.ReactNode }
+  { icon: React.ReactNode }
 > = {
   cancelled: {
-    label: "İptal edildi",
-    message: "Siparişiniz iptal edildi. Ödemeniz kartınıza iade edilecektir.",
     icon: <PackageX className="size-4" aria-hidden="true" />,
   },
   returned: {
-    label: "İade sürecinde",
-    message: "Ürün iade için kargoya verildi. İade onayı sonrası bilgilendirileceksiniz.",
     icon: <RotateCcw className="size-4" aria-hidden="true" />,
   },
 };
@@ -147,7 +136,7 @@ const OrderShipmentTracker = React.forwardRef<
 >(
   (
     {
-      steps = DEFAULT_STEPS,
+      steps: stepsProp,
       currentStep,
       orientation = "vertical",
       status = "active",
@@ -162,6 +151,8 @@ const OrderShipmentTracker = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const steps: OrderShipmentTrackerStepInput[] = stepsProp ?? m.orderShipmentTracker.steps;
     const normalized = steps.map(normalizeStep);
     const total = normalized.length;
     const current = Math.max(0, Math.min(currentStep, total));
@@ -170,22 +161,22 @@ const OrderShipmentTracker = React.forwardRef<
     const activeLabel = normalized[Math.min(current, total - 1)]?.label;
 
     const summary = isDisrupted
-      ? statusMeta[status].label
+      ? m.orderShipmentTracker.status[status].label
       : isDelivered
-        ? "Teslim edildi"
-        : `Kargo durumu: ${
-            typeof activeLabel === "string" ? activeLabel : "işlemde"
-          }`;
+        ? m.orderShipmentTracker.delivered
+        : m.orderShipmentTracker.summary(
+            typeof activeLabel === "string" ? activeLabel : m.orderShipmentTracker.inProgress
+          );
 
     const trackingHint = trackingNumber
-      ? "Takip numarası, kopyalamak için üzerine tıklayıp seçin"
+      ? m.orderShipmentTracker.trackingHint
       : undefined;
 
     return (
       <div
         ref={ref}
         role="group"
-        aria-label={typeof title === "string" ? title : "Kargo takibi"}
+        aria-label={typeof title === "string" ? title : m.orderShipmentTracker.label}
         className={cn(
           "rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm",
           className
@@ -206,7 +197,7 @@ const OrderShipmentTracker = React.forwardRef<
                 >
                   <Truck className="size-3.5" />
                 </span>
-                {carrier ?? "Kargo firması"}
+                {carrier ?? m.orderShipmentTracker.carrier}
               </span>
               {orderNumber ? (
                 <Badge variant="outline" className="font-mono text-2xs">
@@ -216,7 +207,7 @@ const OrderShipmentTracker = React.forwardRef<
             </div>
             {trackingNumber ? (
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-muted-foreground">Takip No:</span>
+                <span className="text-xs text-muted-foreground">{m.orderShipmentTracker.trackingNumber}</span>
                 <code
                   title={trackingHint}
                   className="select-all rounded-md border border-input bg-muted/50 px-2 py-0.5 font-mono text-xs font-medium text-foreground tabular-nums"
@@ -236,12 +227,12 @@ const OrderShipmentTracker = React.forwardRef<
             {isDisrupted ? (
               <Badge variant="destructive" className="gap-1">
                 {statusMeta[status].icon}
-                {statusMeta[status].label}
+                {m.orderShipmentTracker.status[status].label}
               </Badge>
             ) : isDelivered ? (
               <Badge variant="success" className="gap-1">
                 <Check className="size-3.5" aria-hidden="true" />
-                Teslim edildi
+                {m.orderShipmentTracker.delivered}
               </Badge>
             ) : (
               <Badge variant="info-soft">{summary}</Badge>
@@ -250,7 +241,7 @@ const OrderShipmentTracker = React.forwardRef<
               <div className="mt-1.5 flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
                 <CalendarClock className="size-3.5" aria-hidden="true" />
                 <span className="tabular-nums">
-                  Tahmini teslim: {estimatedDelivery}
+                  {m.orderShipmentTracker.estimated} {estimatedDelivery}
                 </span>
               </div>
             ) : null}
@@ -266,7 +257,7 @@ const OrderShipmentTracker = React.forwardRef<
             <span className="mt-0.5 shrink-0" aria-hidden="true">
               {statusMeta[status].icon}
             </span>
-            <p className="min-w-0">{statusMessage ?? statusMeta[status].message}</p>
+            <p className="min-w-0">{statusMessage ?? m.orderShipmentTracker.status[status].message}</p>
           </div>
         ) : null}
 

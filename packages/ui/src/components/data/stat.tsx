@@ -15,6 +15,7 @@ import { ArrowDownRight, ArrowUpRight, Minus, TrendingDown, TrendingUp } from "l
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type StatTrend = "up" | "down" | "neutral";
@@ -48,12 +49,6 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Trend yönlerinin ekran okuyucu metinleri. */
   trendLabels?: Partial<Record<StatTrend, string>>;
 }
-
-const DEFAULT_TREND_LABELS: Record<StatTrend, string> = {
-  up: "artış",
-  down: "düşüş",
-  neutral: "değişim yok",
-};
 
 const defaultTrendClasses: Record<StatTrend, string> = {
   up: "text-success",
@@ -97,7 +92,8 @@ const Stat = React.forwardRef<HTMLDivElement, StatProps>(
     },
     ref,
   ) => {
-    const srTrend = { ...DEFAULT_TREND_LABELS, ...trendLabels };
+    const m = useDsMessages();
+    const srTrend: Record<StatTrend, string> = { ...m.stat.trend, ...trendLabels };
 
     if (variant === "hero") {
       const TrendIcon = delta ? heroTrendIcons[delta.trend] : null;

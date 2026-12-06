@@ -12,6 +12,7 @@ import {
   useResolvedPresentation,
   type ModalPresentation,
 } from "../internal/AdaptiveModal";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Button } from "./Button";
@@ -36,8 +37,8 @@ export function ConfirmDialog({
   visible,
   title,
   description,
-  confirmLabel = "Onayla",
-  cancelLabel = "Vazgeç",
+  confirmLabel: confirmLabelProp,
+  cancelLabel: cancelLabelProp,
   onConfirm,
   onCancel,
   destructive = false,
@@ -46,6 +47,9 @@ export function ConfirmDialog({
   children,
 }: ConfirmDialogProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const confirmLabel = confirmLabelProp ?? m.confirmDialog.confirm;
+  const cancelLabel = cancelLabelProp ?? m.confirmDialog.cancel;
   const mode = useResolvedPresentation(presentation);
   const stacked = mode === "sheet";
 

@@ -9,6 +9,7 @@
 import * as React from "react";
 import { AlertTriangle, Check, Plus, ShieldCheck, Sparkles } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,16 +27,16 @@ export interface ProductMatchTag {
 type MatchTone = {
   /** Yuzde/halka rengi (currentColor uzerinden). */
   text: string;
-  /** Ton aciklamasi (ornn 'Yuksek uyum'). */
-  label: string;
+  /** Ton seviyesi; etiket sozlukten gelir (or. 'Yuksek uyum'). */
+  level: "excellent" | "high" | "medium" | "low";
 };
 
 /** Yuzdeyi cilt profili uyum tonuna (renk + etiket) eslestirir. */
 function resolveMatchTone(percent: number): MatchTone {
-  if (percent >= 85) return { text: "text-success", label: "Mükemmel uyum" };
-  if (percent >= 70) return { text: "text-info", label: "Yüksek uyum" };
-  if (percent >= 50) return { text: "text-warning", label: "Orta uyum" };
-  return { text: "text-destructive", label: "Düşük uyum" };
+  if (percent >= 85) return { text: "text-success", level: "excellent" };
+  if (percent >= 70) return { text: "text-info", level: "high" };
+  if (percent >= 50) return { text: "text-warning", level: "medium" };
+  return { text: "text-destructive", level: "low" };
 }
 
 const tagVariants: Record<
@@ -113,7 +114,7 @@ const ProductMatchCard = React.forwardRef<HTMLDivElement, ProductMatchCardProps>
       price,
       originalPrice,
       currency = "₺",
-      ctaLabel = "Rutine ekle",
+      ctaLabel: ctaLabelProp,
       onAddToRoutine,
       action,
       className,
@@ -122,8 +123,11 @@ const ProductMatchCard = React.forwardRef<HTMLDivElement, ProductMatchCardProps>
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const ctaLabel = ctaLabelProp === undefined ? m.productMatchCard.cta : ctaLabelProp;
     const percent = Math.max(0, Math.min(100, Math.round(matchPercent)));
-    const tone = resolveMatchTone(percent);
+    const matchTone = resolveMatchTone(percent);
+    const tone = { ...matchTone, label: m.productMatchCard.tones[matchTone.level] };
 
     const radius = (RING_SIZE - RING_STROKE) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -135,7 +139,7 @@ const ProductMatchCard = React.forwardRef<HTMLDivElement, ProductMatchCardProps>
     const ariaParts: string[] = [];
     if (typeof name === "string") ariaParts.push(name);
     if (typeof brand === "string") ariaParts.push(brand);
-    ariaParts.push(`eşleşme yüzde ${percent}, ${tone.label}`);
+    ariaParts.push(m.productMatchCard.match(percent, tone.label));
     ariaParts.push(formatPrice(price, currency));
     const ariaLabel = ariaParts.join(", ");
 
@@ -189,7 +193,7 @@ const ProductMatchCard = React.forwardRef<HTMLDivElement, ProductMatchCardProps>
           {/* Eslesme yuzdesi halkasi */}
           <div
             role="img"
-            aria-label={`Cilt profili uyumu yüzde ${percent}, ${tone.label}`}
+            aria-label={m.productMatchCard.ring(percent, tone.label)}
             className="relative shrink-0"
             style={{ width: RING_SIZE, height: RING_SIZE }}
           >

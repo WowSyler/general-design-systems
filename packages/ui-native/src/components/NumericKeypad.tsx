@@ -8,6 +8,7 @@
 import * as React from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -68,6 +69,7 @@ export function NumericKeypad({
   style,
 }: NumericKeypadProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
 
   const press = (key: KeypadKey) => {
     onKeyPress?.(key);
@@ -85,7 +87,7 @@ export function NumericKeypad({
               return <View key={key} style={styles.key} />;
             }
             const label = key === "decimal" ? decimalSeparator : key === "backspace" ? "⌫" : key;
-            const a11y = key === "decimal" ? "Ondalık ayırıcı" : key === "backspace" ? "Sil" : key;
+            const a11y = key === "decimal" ? m.numericKeypad.decimal : key === "backspace" ? m.numericKeypad.backspace : key;
             return (
               <Pressable
                 key={key}

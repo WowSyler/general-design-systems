@@ -7,6 +7,10 @@
  * - Tailwind ham palet renkleri (bg-red-500 vb.) yasak → semantik renk token'ları
  * - `text-[9px]` / `text-[10px]` yalnızca aşağıdaki sayılı izin listesi kadar; artarsa test düşer
  *   (azalırsa listeyi de düşürün).
+ * - Kullanıcıya dönük sabit metin (Faz 6a): `aria-label` / `placeholder` / `title` / `alt` /
+ *   `aria-roledescription` / `aria-valuetext` öz niteliklerine dilsel string literal
+ *   ve `fooLabel = "…"` biçiminde metin varsayılan parametresi yazılmaz →
+ *   `prop ?? m.grup.anahtar` (docs/api-sozlesmesi.md "Metinler ve i18n").
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
@@ -73,6 +77,39 @@ const ALLOWED_MICRO_TEXT: Record<string, number> = {
 };
 const ALLOWED_MICRO_TEXT_TOTAL = 31;
 
+/**
+ * Dilsel olmayan (çevrilmeyen) öz nitelik değerleri — ör. telefon/HEX biçim örnekleri.
+ * Yalnızca harf içermeyen ya da gerçekten dil dışı değerleri ekleyin.
+ */
+const NON_LINGUISTIC_VALUES = new Set<string>([]);
+
+/** Bilinçli istisnalar (dosya → adet). Yalnızca AZALABİLİR; yenisi eklenmez. */
+const ALLOWED_HARDCODED_TEXT: Record<string, number> = {};
+
+const TEXT_ATTR =
+  /(?:aria-label|placeholder|title|alt|aria-roledescription|aria-valuetext)=(?:"([^"]*)"|\{\s*"([^"]*)"\s*\}|\{\s*`([^`]*)`\s*\})/g;
+const TEXT_DEFAULT_PARAM =
+  /^\s+[a-z]\w*(?:Label|Placeholder|Message|Text|Title|Heading|Caption|Hint)\s*=\s*"([^"]*)",\s*$/gm;
+const LINGUISTIC = /[A-Za-zÇĞİÖŞÜçğıöşü]{2,}/;
+
+function countHardcodedText(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const { file, text } of sources) {
+    let n = 0;
+    // Yorumlar (JSDoc örnekleri) sayılmaz.
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    for (const re of [TEXT_ATTR, TEXT_DEFAULT_PARAM]) {
+      for (const match of code.matchAll(re)) {
+        // Şablonlarda yalnızca `${…}` dışındaki sabit parçalar sayılır.
+        const value = (match[1] ?? match[2] ?? match[3] ?? "").replace(/\$\{[^}]*\}/g, "");
+        if (LINGUISTIC.test(value) && !NON_LINGUISTIC_VALUES.has(value)) n += 1;
+      }
+    }
+    if (n > 0) counts[file] = n;
+  }
+  return counts;
+}
+
 function overBudget(actual: Record<string, number>, allowed: Record<string, number>) {
   return Object.entries(actual)
     .filter(([file, n]) => n > (allowed[file] ?? 0))
@@ -103,5 +140,9 @@ describe("bileşen kaynak koruyucuları", () => {
     expect(overBudget(actual, ALLOWED_MICRO_TEXT)).toEqual([]);
     const total = Object.values(actual).reduce((a, b) => a + b, 0);
     expect(total).toBeLessThanOrEqual(ALLOWED_MICRO_TEXT_TOTAL);
+  });
+
+  it("kullanıcıya dönük metin öz nitelikleri sabit yazılmaz — sözlüğü kullanın", () => {
+    expect(overBudget(countHardcodedText(), ALLOWED_HARDCODED_TEXT)).toEqual([]);
   });
 });

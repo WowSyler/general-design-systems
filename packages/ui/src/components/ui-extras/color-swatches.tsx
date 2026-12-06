@@ -8,6 +8,7 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
@@ -72,6 +73,7 @@ const ColorSwatches = React.forwardRef<HTMLDivElement, ColorSwatchesProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const [selected, setSelected] = useControllableState<string[]>({
       value: valueProp,
       defaultValue: defaultValue ?? [],
@@ -87,7 +89,7 @@ const ColorSwatches = React.forwardRef<HTMLDivElement, ColorSwatchesProps>(
       <div
         ref={ref}
         role="group"
-        aria-label="Renk seçimi"
+        aria-label={m.colorSwatches.label}
         className={cn("flex flex-wrap items-center gap-2", className)}
         {...props}
       >

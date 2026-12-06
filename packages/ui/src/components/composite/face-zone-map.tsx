@@ -11,6 +11,7 @@
 import * as React from "react";
 import { ScanFace } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type FaceZoneMapZoneId =
@@ -51,7 +52,6 @@ type ZoneShape =
   | { type: "path"; d: string };
 
 interface ZoneGeometry {
-  label: string;
   /** Skor rakaminin yerlesecegi merkez. */
   center: [number, number];
   shapes: ZoneShape[];
@@ -64,12 +64,10 @@ const FACE_OUTLINE =
 
 const ZONE_GEOMETRY: Record<FaceZoneMapZoneId, ZoneGeometry> = {
   alin: {
-    label: "Alın",
     center: [120, 68],
     shapes: [{ type: "ellipse", cx: 120, cy: 68, rx: 52, ry: 26 }],
   },
   "goz-cevresi": {
-    label: "Göz Çevresi",
     center: [120, 100],
     shapes: [
       { type: "ellipse", cx: 92, cy: 106, rx: 19, ry: 11 },
@@ -77,30 +75,24 @@ const ZONE_GEOMETRY: Record<FaceZoneMapZoneId, ZoneGeometry> = {
     ],
   },
   burun: {
-    label: "Burun",
     center: [120, 140],
     shapes: [{ type: "ellipse", cx: 120, cy: 140, rx: 15, ry: 30 }],
   },
   "sol-yanak": {
-    label: "Sol Yanak",
     center: [82, 158],
     shapes: [{ type: "ellipse", cx: 82, cy: 158, rx: 24, ry: 22 }],
   },
   "sag-yanak": {
-    label: "Sağ Yanak",
     center: [158, 158],
     shapes: [{ type: "ellipse", cx: 158, cy: 158, rx: 24, ry: 22 }],
   },
   cene: {
-    label: "Çene",
     center: [120, 210],
     shapes: [{ type: "ellipse", cx: 120, cy: 210, rx: 40, ry: 30 }],
   },
 };
 
 interface StatusMeta {
-  label: string;
-  aria: string;
   /** SVG bolgesinin currentColor tonu. */
   text: string;
   /** Rozet dolgu/halka. */
@@ -111,22 +103,16 @@ interface StatusMeta {
 
 const STATUS_META: Record<FaceZoneMapStatus, StatusMeta> = {
   iyi: {
-    label: "İyi",
-    aria: "durum iyi",
     text: "text-success",
     badge: "bg-success/10 text-success ring-success/25",
     solid: "bg-success",
   },
   orta: {
-    label: "Orta",
-    aria: "durum orta",
     text: "text-warning",
     badge: "bg-warning/10 text-warning ring-warning/25",
     solid: "bg-warning",
   },
   dikkat: {
-    label: "Dikkat",
-    aria: "durum dikkat",
     text: "text-destructive",
     badge: "bg-destructive/10 text-destructive ring-destructive/25",
     solid: "bg-destructive",
@@ -151,6 +137,8 @@ function resolveStatus(zone: FaceZoneMapZone): FaceZoneMapStatus {
 
 const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
   ({ zones, selectedZoneId, onZoneSelect, title, className, ...props }, ref) => {
+    const m = useDsMessages();
+    const t = m.faceZoneMap;
     const selectedZone = zones.find((zone) => zone.id === selectedZoneId);
 
     return (
@@ -178,7 +166,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
           <div className="flex flex-col items-center gap-3 sm:w-[46%]">
             <svg
               role="group"
-              aria-label="Yüz bölge haritası"
+              aria-label={t.label}
               viewBox="0 0 240 290"
               className="h-auto w-full max-w-[240px]"
             >
@@ -197,7 +185,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                 const status = resolveStatus(zone);
                 const meta = STATUS_META[status];
                 const selected = zone.id === selectedZoneId;
-                const label = zone.label ?? geometry.label;
+                const label = zone.label ?? t.zones[zone.id];
                 const [cx, cy] = geometry.center;
 
                 return (
@@ -208,9 +196,11 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                     // Küçük anatomik bölgeler için eşdeğer 44px'lik seçici aşağıda (WCAG 2.5.8 "equivalent")
                     data-touch-equivalent=""
                     aria-pressed={selected}
-                    aria-label={`${label}, skor ${Math.round(
-                      clampScore(zone.score)
-                    )} / 100, ${meta.aria}`}
+                    aria-label={t.zoneLabel(
+                      label,
+                      Math.round(clampScore(zone.score)),
+                      t.statusAria[status]
+                    )}
                     onClick={() => onZoneSelect?.(zone.id)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -267,7 +257,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
             {onZoneSelect ? (
               <div
                 role="group"
-                aria-label="Bölge seç"
+                aria-label={t.selectZone}
                 className="hidden flex-wrap justify-center gap-2 pointer-coarse:flex"
               >
                 {zones.map((zone) => {
@@ -287,7 +277,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                           : "border-border text-muted-foreground"
                       )}
                     >
-                      {zone.label ?? geometry.label}
+                      {zone.label ?? t.zones[zone.id]}
                       <span className="tabular-nums text-xs">
                         {Math.round(clampScore(zone.score))}
                       </span>
@@ -310,7 +300,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                     )}
                     aria-hidden="true"
                   />
-                  {STATUS_META[status].label}
+                  {t.status[status]}
                 </li>
               ))}
             </ul>
@@ -321,8 +311,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
               (() => {
                 const status = resolveStatus(selectedZone);
                 const meta = STATUS_META[status];
-                const label =
-                  selectedZone.label ?? ZONE_GEOMETRY[selectedZone.id].label;
+                const label = selectedZone.label ?? t.zones[selectedZone.id];
                 const score = clampScore(selectedZone.score);
 
                 return (
@@ -330,7 +319,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                          Seçili bölge
+                          {t.selected}
                         </p>
                         <h3 className="text-base font-semibold text-foreground">
                           {label}
@@ -346,7 +335,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                           className={cn("size-1.5 rounded-full", meta.solid)}
                           aria-hidden="true"
                         />
-                        {meta.label}
+                        {t.status[status]}
                       </span>
                     </div>
 
@@ -364,7 +353,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(score)}
-                      aria-label={`${label} skoru`}
+                      aria-label={t.score(label)}
                       className="h-2 w-full overflow-hidden rounded-full bg-muted"
                     >
                       <div
@@ -391,7 +380,7 @@ const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
                   aria-hidden="true"
                 />
                 <p className="text-sm text-muted-foreground">
-                  Bir bölge seçerek bölgesel analiz detaylarını görün.
+                  {t.empty}
                 </p>
               </div>
             )}

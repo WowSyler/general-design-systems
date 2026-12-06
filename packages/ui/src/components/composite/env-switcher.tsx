@@ -13,6 +13,7 @@
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -86,15 +87,6 @@ const toneHalo: Record<EnvSwitcherTone, string> = {
   neutral: "bg-muted-foreground/25",
 };
 
-const toneLabel: Record<EnvSwitcherTone, string> = {
-  success: "canli",
-  warning: "hazirlik",
-  info: "gelistirme",
-  primary: "onizleme",
-  destructive: "durduruldu",
-  neutral: "notr",
-};
-
 function EnvDot({
   tone = "neutral",
   pulse = false,
@@ -129,7 +121,7 @@ const EnvSwitcher = React.forwardRef<HTMLButtonElement, EnvSwitcherProps>(
       value,
       defaultValue,
       onValueChange,
-      label = "Ortam",
+      label: labelProp,
       heading,
       pulse = false,
       defaultOpen = false,
@@ -139,6 +131,8 @@ const EnvSwitcher = React.forwardRef<HTMLButtonElement, EnvSwitcherProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp === undefined ? m.envSwitcher.label : labelProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(
       defaultValue ?? environments[0]?.id ?? ""
@@ -160,9 +154,7 @@ const EnvSwitcher = React.forwardRef<HTMLButtonElement, EnvSwitcherProps>(
             ref={ref}
             type="button"
             aria-label={
-              active
-                ? `Aktif ortam: ${active.name}. Ortam değiştir`
-                : "Ortam seç"
+              active ? m.envSwitcher.change(active.name) : m.envSwitcher.select
             }
             disabled={disabled}
             className={cn(
@@ -188,7 +180,7 @@ const EnvSwitcher = React.forwardRef<HTMLButtonElement, EnvSwitcherProps>(
                 </span>
               </>
             ) : (
-              <span className="text-sm text-muted-foreground">Ortam seçin…</span>
+              <span className="text-sm text-muted-foreground">{m.envSwitcher.placeholder}</span>
             )}
             <ChevronsUpDown
               className="ms-1 size-4 shrink-0 text-muted-foreground opacity-70 transition-transform duration-200 group-data-[state=open]:rotate-180"
@@ -233,7 +225,7 @@ const EnvSwitcher = React.forwardRef<HTMLButtonElement, EnvSwitcherProps>(
                     </span>
                   ) : null}
                 </span>
-                <span className="sr-only">({toneLabel[tone]})</span>
+                <span className="sr-only">({m.envSwitcher.tones[tone]})</span>
                 <Check
                   className={cn(
                     "size-4 shrink-0 text-primary",
@@ -241,7 +233,7 @@ const EnvSwitcher = React.forwardRef<HTMLButtonElement, EnvSwitcherProps>(
                   )}
                   aria-hidden="true"
                 />
-                {selected ? <span className="sr-only">(aktif ortam)</span> : null}
+                {selected ? <span className="sr-only">{m.envSwitcher.active}</span> : null}
               </DropdownMenuItem>
             );
           })}

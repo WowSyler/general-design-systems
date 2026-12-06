@@ -61,7 +61,7 @@ export function QuantityStepper({
   step = 1,
   size = "md",
   disabled = false,
-  accessibilityLabel = "Adet",
+  accessibilityLabel: accessibilityLabelProp,
   repeatOnLongPress = true,
   repeatDelay = 400,
   repeatInterval = 100,
@@ -69,6 +69,7 @@ export function QuantityStepper({
 }: QuantityStepperProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const accessibilityLabel = accessibilityLabelProp ?? m.quantity.label;
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
   const [value, setValue] = useControllableState<number>({
     value: valueProp,

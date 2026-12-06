@@ -10,6 +10,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Handshake } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -102,6 +103,7 @@ const PriceTag = React.forwardRef<HTMLDivElement, PriceTagProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const sizeKey: PriceTagSize = size ?? "md";
     const s = sizeStyles[sizeKey];
 
@@ -116,17 +118,17 @@ const PriceTag = React.forwardRef<HTMLDivElement, PriceTagProps>(
           : undefined;
     const showDiscount = typeof discount === "number" && discount > 0;
 
-    const ariaParts = [`Güncel fiyat ${formatCurrency(price, currency)}`];
+    const ariaParts = [m.priceTag.current(formatCurrency(price, currency))];
     if (hasOriginal) {
       ariaParts.push(
-        `önceki fiyat ${formatCurrency(originalPrice as number, currency)}`,
+        m.priceTag.previous(formatCurrency(originalPrice as number, currency)),
       );
     }
     if (showDiscount) {
-      ariaParts.push(`yüzde ${discount} indirim`);
+      ariaParts.push(m.priceTag.discount(discount as number));
     }
     if (negotiable) {
-      ariaParts.push("pazarlığa açık");
+      ariaParts.push(m.priceTag.negotiableAria);
     }
     const ariaLabel = ariaParts.join(", ");
 
@@ -178,7 +180,7 @@ const PriceTag = React.forwardRef<HTMLDivElement, PriceTagProps>(
             )}
           >
             <Handshake className={s.icon} aria-hidden="true" />
-            Pazarlığa açık
+            {m.priceTag.negotiable}
           </span>
         ) : null}
       </div>

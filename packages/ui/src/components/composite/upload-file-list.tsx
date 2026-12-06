@@ -72,25 +72,21 @@ export interface UploadFileListProps
 
 const statusConfig: Record<
   UploadFileListStatus,
-  { label: string; icon: React.ReactNode; className: string }
+  { icon: React.ReactNode; className: string }
 > = {
   bekliyor: {
-    label: "Sırada",
     icon: <Clock className="size-3.5" aria-hidden="true" />,
     className: "text-muted-foreground",
   },
   yukleniyor: {
-    label: "Yükleniyor",
     icon: <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />,
     className: "text-info",
   },
   tamam: {
-    label: "Tamamlandı",
     icon: <CheckCircle2 className="size-3.5" aria-hidden="true" />,
     className: "text-success",
   },
   hata: {
-    label: "Hata",
     icon: <AlertCircle className="size-3.5" aria-hidden="true" />,
     className: "text-destructive",
   },
@@ -196,11 +192,11 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
           })
           .catch((err: unknown) => {
             const message =
-              err instanceof Error ? err.message : "Yükleme başarısız oldu";
+              err instanceof Error ? err.message : m.uploadFileList.failed;
             updateItem(id, { status: "hata", error: message, canRetry: true });
           });
       },
-      [uploader, updateItem]
+      [uploader, updateItem, m]
     );
 
     // "bekliyor" durumundaki dosyalar icin yuklemeyi otomatik baslat.
@@ -248,7 +244,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
             progress: 0,
             status: tooBig ? "hata" : "bekliyor",
             error: tooBig
-              ? `Dosya çok büyük — en fazla ${formatBytes(maxSize)}`
+              ? m.uploadFileList.tooLarge(formatBytes(maxSize))
               : undefined,
             canRetry: false,
           };
@@ -268,7 +264,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
           return created.slice(-1);
         });
       },
-      [maxSize, multiple]
+      [maxSize, multiple, m]
     );
 
     const handleRemove = React.useCallback((id: string) => {
@@ -396,7 +392,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
                           )}
                         >
                           {meta.icon}
-                          {meta.label}
+                          {m.uploadFileList.status[item.status]}
                         </span>
                         {item.status === "hata" && item.error ? (
                           <span className="truncate text-xs text-destructive">
@@ -436,7 +432,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
             </ul>
 
             <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
-              {doneCount}/{items.length} dosya yüklendi
+              {m.uploadFileList.uploaded(doneCount, items.length)}
             </p>
           </>
         ) : null}

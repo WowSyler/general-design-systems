@@ -9,6 +9,7 @@
 import * as React from "react";
 import { BadgeCheck, CalendarClock, MapPin } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +71,7 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
       location,
       nextSlot,
       verified = false,
-      ctaLabel = "Randevu al",
+      ctaLabel: ctaLabelProp,
       onBook,
       action,
       loading = false,
@@ -80,6 +81,9 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const ctaLabel = ctaLabelProp === undefined ? m.providerCard.cta : ctaLabelProp;
+
     if (loading) {
       return (
         <div
@@ -138,7 +142,7 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
                     className="size-4 shrink-0 text-info"
                     aria-hidden="true"
                   />
-                  <span className="sr-only">Doğrulanmış işletme</span>
+                  <span className="sr-only">{m.providerCard.verified}</span>
                 </>
               ) : null}
             </div>
@@ -173,7 +177,7 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
         {nextSlot ? (
           <div className="flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm font-medium text-success">
             <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
-            <span className="text-muted-foreground">En yakın müsait:</span>
+            <span className="text-muted-foreground">{m.providerCard.nextSlot}</span>
             <span className="tabular-nums text-success">{nextSlot}</span>
           </div>
         ) : null}

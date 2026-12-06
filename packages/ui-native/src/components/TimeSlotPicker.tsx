@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "rea
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { resolveResponsiveValue, useBreakpoint, type ResponsiveValue } from "../hooks/useBreakpoint";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
@@ -45,10 +46,12 @@ export function TimeSlotPicker({
   value,
   onValueChange,
   columns = { base: 3, md: 5 },
-  emptyText = "Bu gün için uygun saat yok.",
+  emptyText: emptyTextProp,
   style,
 }: TimeSlotPickerProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const emptyText = emptyTextProp ?? m.timeSlotPicker.empty;
   const { breakpoint } = useBreakpoint();
   const count = Math.max(1, typeof columns === "number" ? columns : (resolveResponsiveValue(columns, breakpoint) ?? 3));
   const groups: TimeSlotSection[] = sections ?? [{ title: "", slots: slots ?? [] }];
@@ -76,7 +79,7 @@ export function TimeSlotPicker({
           ) : null}
           <View
             role="radiogroup"
-            aria-label={group.title || "Saat"}
+            aria-label={group.title || m.timeSlotPicker.group}
             style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -gap / 2, rowGap: gap }}
           >
             {group.slots.map((slot) => {
@@ -86,7 +89,7 @@ export function TimeSlotPicker({
                 <View key={slot.value} style={{ width: `${100 / count}%`, paddingHorizontal: gap / 2 }}>
                   <Pressable
                     role="radio"
-                    aria-label={`${slot.label ?? slot.value}${disabled ? ", dolu" : ""}`}
+                    aria-label={`${slot.label ?? slot.value}${disabled ? `, ${m.timeSlotPicker.booked}` : ""}`}
                     {...ariaState({ checked: selected, disabled })}
                     disabled={disabled}
                     onPress={() => onValueChange(slot.value)}

@@ -10,6 +10,7 @@ import { CalendarRange, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type IncomeExpenseSummaryOrientation = "horizontal" | "vertical";
@@ -98,11 +99,11 @@ const IncomeExpenseSummary = React.forwardRef<HTMLDivElement, IncomeExpenseSumma
     {
       income,
       expense,
-      heading = "Gelir-Gider Özeti",
+      heading: headingProp,
       period,
-      incomeLabel = "Gelir",
-      expenseLabel = "Gider",
-      netLabel = "Net bakiye",
+      incomeLabel: incomeLabelProp,
+      expenseLabel: expenseLabelProp,
+      netLabel: netLabelProp,
       orientation = "horizontal",
       hideRatioBar = false,
       formatValue = formatTRY,
@@ -112,6 +113,12 @@ const IncomeExpenseSummary = React.forwardRef<HTMLDivElement, IncomeExpenseSumma
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.incomeExpenseSummary;
+    const heading = headingProp === undefined ? t.heading : headingProp;
+    const incomeLabel = incomeLabelProp === undefined ? t.income : incomeLabelProp;
+    const expenseLabel = expenseLabelProp === undefined ? t.expense : expenseLabelProp;
+    const netLabel = netLabelProp === undefined ? t.net : netLabelProp;
     if (loading) {
       return (
         <Card ref={ref} className={cn("flex flex-col gap-4 p-5", className)} {...props}>
@@ -139,9 +146,7 @@ const IncomeExpenseSummary = React.forwardRef<HTMLDivElement, IncomeExpenseSumma
 
     const netText = `${isPositive ? "+" : "-"}${formatValue(Math.abs(net))}`;
     const headingText = typeof heading === "string" ? heading : undefined;
-    const ratioAriaLabel = `Gelir yuzde ${Math.round(
-      incomePercent
-    )}, gider yuzde ${Math.round(expensePercent)}`;
+    const ratioAriaLabel = t.ratio(Math.round(incomePercent), Math.round(expensePercent));
 
     return (
       <Card

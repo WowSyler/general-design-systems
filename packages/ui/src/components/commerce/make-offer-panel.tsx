@@ -22,6 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,29 +31,24 @@ import { Button } from "@/components/ui/button";
 export type MakeOfferStatus = "pending" | "accepted" | "rejected" | "countered";
 
 type StatusMeta = {
-  label: string;
   variant: React.ComponentProps<typeof Badge>["variant"];
   icon: React.ReactNode;
 };
 
 const statusMeta: Record<MakeOfferStatus, StatusMeta> = {
   pending: {
-    label: "Bekliyor",
     variant: "warning-soft",
     icon: <Clock aria-hidden="true" className="size-3.5" />,
   },
   accepted: {
-    label: "Kabul edildi",
     variant: "success-soft",
     icon: <CheckCircle2 aria-hidden="true" className="size-3.5" />,
   },
   rejected: {
-    label: "Reddedildi",
     variant: "destructive-soft",
     icon: <XCircle aria-hidden="true" className="size-3.5" />,
   },
   countered: {
-    label: "Karşı teklif",
     variant: "info-soft",
     icon: <ArrowLeftRight aria-hidden="true" className="size-3.5" />,
   },
@@ -70,6 +66,7 @@ export function MakeOfferStatusBadge({
   className,
   ...props
 }: MakeOfferStatusBadgeProps) {
+  const m = useDsMessages();
   const meta = statusMeta[status];
   return (
     <Badge
@@ -78,7 +75,7 @@ export function MakeOfferStatusBadge({
       {...props}
     >
       {meta.icon}
-      {meta.label}
+      {m.makeOfferPanel.status[status]}
     </Badge>
   );
 }
@@ -149,8 +146,8 @@ export const MakeOfferPanel = React.forwardRef<
       quickDiscounts = [10, 20, 30],
       currency = "TRY",
       locale = "tr-TR",
-      submitLabel = "Teklif ver",
-      title = "Teklif ver",
+      submitLabel: submitLabelProp,
+      title: titleProp,
       status,
       submittedOffer,
       counterPrice,
@@ -162,6 +159,9 @@ export const MakeOfferPanel = React.forwardRef<
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const submitLabel = submitLabelProp ?? m.makeOfferPanel.submit;
+    const title = titleProp === undefined ? m.makeOfferPanel.title : titleProp;
     const reactId = React.useId();
     const inputId = `${reactId}-teklif`;
     const noteId = `${reactId}-not`;
@@ -200,7 +200,7 @@ export const MakeOfferPanel = React.forwardRef<
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-muted-foreground">
-              Teklifin
+              {m.makeOfferPanel.yourOffer}
             </span>
             <MakeOfferStatusBadge status={status} />
           </div>
@@ -218,7 +218,7 @@ export const MakeOfferPanel = React.forwardRef<
             <div className="flex items-center justify-between gap-3 rounded-lg bg-info/10 px-3 py-2.5 ring-1 ring-info/20">
               <span className="flex items-center gap-1.5 text-sm font-medium text-info">
                 <ArrowLeftRight aria-hidden="true" className="size-4" />
-                Satıcının karşı teklifi
+                {m.makeOfferPanel.counterOffer}
               </span>
               <span className="text-base font-semibold tabular-nums text-info">
                 {formatPrice(counterPrice)}
@@ -228,7 +228,7 @@ export const MakeOfferPanel = React.forwardRef<
 
           {status === "pending" ? (
             <p className="text-xs text-muted-foreground">
-              Satıcı teklifini inceliyor. Yanıt gelince bildirim alacaksın.
+              {m.makeOfferPanel.pendingNote}
             </p>
           ) : null}
 
@@ -253,17 +253,17 @@ export const MakeOfferPanel = React.forwardRef<
         diffNote = (
           <span className="flex items-center gap-1 text-success">
             <TrendingDown aria-hidden="true" className="size-3.5" />
-            Liste fiyatının %{diffPercent} altında
+            {m.makeOfferPanel.belowList(diffPercent)}
           </span>
         );
       } else if (diffPercent < 0) {
         diffNote = (
           <span className="text-warning">
-            Liste fiyatının %{Math.abs(diffPercent)} üstünde
+            {m.makeOfferPanel.aboveList(Math.abs(diffPercent))}
           </span>
         );
       } else {
-        diffNote = <span>Liste fiyatına eşit</span>;
+        diffNote = <span>{m.makeOfferPanel.equalList}</span>;
       }
     }
 
@@ -292,7 +292,7 @@ export const MakeOfferPanel = React.forwardRef<
 
         <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2.5">
           <span className="text-sm text-muted-foreground">
-            Satıcının fiyatı
+            {m.makeOfferPanel.sellerPrice}
           </span>
           <span className="text-sm font-semibold tabular-nums">
             {formatPrice(listPrice)}
@@ -304,7 +304,7 @@ export const MakeOfferPanel = React.forwardRef<
             htmlFor={inputId}
             className="text-sm font-medium text-foreground"
           >
-            Teklifin
+            {m.makeOfferPanel.yourOffer}
           </label>
           <div className="flex items-center gap-2">
             <Button
@@ -312,7 +312,7 @@ export const MakeOfferPanel = React.forwardRef<
               variant="outline"
               size="icon"
               className="shrink-0"
-              aria-label="Teklifi azalt"
+              aria-label={m.makeOfferPanel.decrease}
               disabled={!canDecrement}
               onClick={() => setOffer(clamp(offer - step, min, Number.MAX_SAFE_INTEGER))}
             >
@@ -349,7 +349,7 @@ export const MakeOfferPanel = React.forwardRef<
               variant="outline"
               size="icon"
               className="shrink-0"
-              aria-label="Teklifi artır"
+              aria-label={m.makeOfferPanel.increase}
               disabled={!canIncrement}
               onClick={() => setOffer(clamp(offer + step, min, Number.MAX_SAFE_INTEGER))}
             >
@@ -363,7 +363,7 @@ export const MakeOfferPanel = React.forwardRef<
           ) : null}
         </div>
 
-        <div role="group" aria-label="Hızlı teklif önerileri" className="grid grid-cols-3 gap-2">
+        <div role="group" aria-label={m.makeOfferPanel.quickOffers} className="grid grid-cols-3 gap-2">
           {quickDiscounts.map((pct) => {
             const amount = Math.max(Math.round(listPrice * (1 - pct / 100)), min);
             const active = offer === amount;
@@ -395,7 +395,7 @@ export const MakeOfferPanel = React.forwardRef<
           className="w-full"
           disabled={!isValid || disabled || loading}
         >
-          {loading ? "Gönderiliyor..." : submitLabel}
+          {loading ? m.makeOfferPanel.submitting : submitLabel}
         </Button>
       </form>
     );

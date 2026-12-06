@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 const welcomeModalIconVariants = cva(
   "grid shrink-0 place-content-center rounded-2xl [&_svg]:size-7",
@@ -134,13 +135,15 @@ const WelcomeModal = React.forwardRef<
       primaryAction,
       secondaryAction,
       showDontShowAgain = false,
-      dontShowAgainLabel = "Bunu bir daha gösterme",
+      dontShowAgainLabel: dontShowAgainLabelProp,
       dontShowAgainChecked,
       onDontShowAgainChange,
       className,
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const dontShowAgainLabel = dontShowAgainLabelProp === undefined ? m.welcomeModal.dontShowAgain : dontShowAgainLabelProp;
     const isControlled = open !== undefined;
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(
       defaultOpen ?? false,

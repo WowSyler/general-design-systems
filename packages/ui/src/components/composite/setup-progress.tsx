@@ -9,6 +9,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Steps } from "@/components/composite/stepper";
 
 export interface SetupProgressStep {
@@ -53,6 +54,7 @@ const SetupProgress = React.forwardRef<HTMLDivElement, SetupProgressProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const normalized = steps.map(normalizeStep);
     const total = normalized.length;
     const current = Math.max(0, Math.min(currentStep, total));
@@ -60,14 +62,14 @@ const SetupProgress = React.forwardRef<HTMLDivElement, SetupProgressProps>(
     const pct = Math.min(100, Math.max(0, percent ?? computed));
     const isComplete = current >= total && total > 0;
     const statusText = isComplete
-      ? "Kurulum tamamlandı"
-      : `${total} adımdan ${current} tanesi tamam`;
+      ? m.setupProgress.complete
+      : m.setupProgress.status(current, total);
 
     return (
       <div
         ref={ref}
         role="group"
-        aria-label={typeof title === "string" ? title : "Kurulum ilerlemesi"}
+        aria-label={typeof title === "string" ? title : m.setupProgress.label}
         className={cn("space-y-3", className)}
         {...props}
       >

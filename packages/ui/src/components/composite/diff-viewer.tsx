@@ -8,6 +8,7 @@
 import * as React from "react";
 import { FileDiff } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type DiffViewerLineType = "add" | "remove" | "context";
@@ -54,12 +55,6 @@ const markerGlyph: Record<DiffViewerLineType, string> = {
   add: "+",
   remove: "-",
   context: " ",
-};
-
-const lineTypeText: Record<DiffViewerLineType, string> = {
-  add: "eklendi",
-  remove: "silindi",
-  context: "degismedi",
 };
 
 interface SplitRow {
@@ -160,15 +155,16 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const totalAdd = additions ?? lines.filter((l) => l.type === "add").length;
     const totalDel = deletions ?? lines.filter((l) => l.type === "remove").length;
 
-    const maxOld = lines.reduce((m, l) => Math.max(m, l.oldLineNumber ?? 0), 0);
-    const maxNew = lines.reduce((m, l) => Math.max(m, l.newLineNumber ?? 0), 0);
+    const maxOld = lines.reduce((max, l) => Math.max(max, l.oldLineNumber ?? 0), 0);
+    const maxNew = lines.reduce((max, l) => Math.max(max, l.newLineNumber ?? 0), 0);
     const oldWidth = String(maxOld || 1).length;
     const newWidth = String(maxNew || 1).length;
 
-    const summary = `${fileName}: ${totalAdd} satır eklendi, ${totalDel} satır silindi`;
+    const summary = m.diffViewer.summary(fileName, totalAdd, totalDel);
 
     return (
       <div
@@ -197,7 +193,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
           <div className="ms-auto flex items-center gap-3">
             <DiffStat additions={totalAdd} deletions={totalDel} />
             <span className="rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              {view === "split" ? "yan yana" : "birlesik"}
+              {view === "split" ? m.diffViewer.split : m.diffViewer.unified}
             </span>
           </div>
         </div>
@@ -221,7 +217,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
                 >
                   {markerGlyph[line.type]}
                 </span>
-                <span className="sr-only">{lineTypeText[line.type]}: </span>
+                <span className="sr-only">{m.diffViewer.lineType[line.type]}: </span>
                 <span className="whitespace-pre pe-4">{line.content}</span>
               </div>
             ))}

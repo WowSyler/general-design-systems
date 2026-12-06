@@ -177,7 +177,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
   (
     {
       sections,
-      title = "Filtreler",
+      title: titleProp,
       value,
       defaultValue,
       onValueChange,
@@ -192,6 +192,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
     ref
   ) => {
     const m = useDsMessages();
+    const title = titleProp ?? m.filterPanel.title;
     const applyLabel = applyLabelProp === undefined ? m.filterPanel.apply : applyLabelProp;
     const clearLabel = clearLabelProp === undefined ? m.filterPanel.clear : clearLabelProp;
     const isControlled = value !== undefined;
@@ -362,7 +363,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
             onValueChange={(next) =>
               setSection(section.id, [next[0], next[1]] as FilterPanelRange)
             }
-            aria-label={`${section.title} aralığı`}
+            aria-label={m.filterPanel.range(section.title)}
           />
           <div className="flex items-center justify-between text-xs tabular-nums text-muted-foreground">
             <span>{format(minValue)}</span>
@@ -380,7 +381,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
                 updateRangeBound(section, 0, event.target.value)
               }
               className="h-8 tabular-nums"
-              aria-label={`${section.title} en düşük değer`}
+              aria-label={m.filterPanel.min(section.title)}
             />
             <span aria-hidden="true" className="text-muted-foreground">
               —
@@ -396,7 +397,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
                 updateRangeBound(section, 1, event.target.value)
               }
               className="h-8 tabular-nums"
-              aria-label={`${section.title} en yüksek değer`}
+              aria-label={m.filterPanel.max(section.title)}
             />
           </div>
         </div>
@@ -424,7 +425,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
           </div>
           {activeCount > 0 ? (
             <Badge variant="secondary" className="tabular-nums">
-              {activeCount} aktif
+              {m.filterPanel.active(activeCount)}
             </Badge>
           ) : null}
         </div>

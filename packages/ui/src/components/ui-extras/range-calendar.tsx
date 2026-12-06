@@ -124,7 +124,7 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
               </div>
               {dayCount > 0 ? (
                 <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium tabular-nums text-primary">
-                  {dayCount} gun
+                  {m.rangeCalendar.days(dayCount)}
                 </span>
               ) : null}
             </div>

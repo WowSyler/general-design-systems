@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 const profilePersonCardVariants = cva(
   "rounded-2xl border border-border bg-card bg-sheen text-card-foreground shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5",
@@ -47,14 +48,11 @@ const profilePersonCardVariants = cva(
 /** Musaitlik durumu — avatar uzerinde renkli nokta olarak gosterilir. */
 export type ProfilePersonCardStatus = "online" | "busy" | "away" | "offline";
 
-const statusConfig: Record<
-  ProfilePersonCardStatus,
-  { dot: string; label: string }
-> = {
-  online: { dot: "bg-success", label: "Çevrimiçi" },
-  busy: { dot: "bg-destructive", label: "Meşgul" },
-  away: { dot: "bg-warning", label: "Uzakta" },
-  offline: { dot: "bg-muted-foreground", label: "Çevrimdışı" },
+const statusConfig: Record<ProfilePersonCardStatus, { dot: string }> = {
+  online: { dot: "bg-success" },
+  busy: { dot: "bg-destructive" },
+  away: { dot: "bg-warning" },
+  offline: { dot: "bg-muted-foreground" },
 };
 
 /** Istatistik seridindeki tek bir olcum (or. takipci, proje, puan). */
@@ -169,7 +167,10 @@ function PersonAvatar({
   statusLabel,
   className,
 }: PersonAvatarProps) {
-  const statusMeta = status ? statusConfig[status] : null;
+  const m = useDsMessages();
+  const statusMeta = status
+    ? { dot: statusConfig[status].dot, label: m.profilePersonCard.status[status] }
+    : null;
   return (
     <div className="relative shrink-0">
       <Avatar className={cn("shadow-md ring-2 ring-primary/15", className)}>
@@ -205,7 +206,7 @@ const ProfilePersonCard = React.forwardRef<
       avatarAlt,
       fallback,
       verified = false,
-      verifiedLabel = "Doğrulanmış hesap",
+      verifiedLabel: verifiedLabelProp,
       status,
       statusLabel,
       bio,
@@ -216,14 +217,14 @@ const ProfilePersonCard = React.forwardRef<
       socials,
       following = false,
       onFollow,
-      followLabel = "Takip Et",
-      followingLabel = "Takip Ediliyor",
+      followLabel: followLabelProp,
+      followingLabel: followingLabelProp,
       onMessage,
-      messageLabel = "Mesaj",
+      messageLabel: messageLabelProp,
       connected = false,
       onConnect,
-      connectLabel = "Bağlan",
-      connectedLabel = "Bağlantı Kuruldu",
+      connectLabel: connectLabelProp,
+      connectedLabel: connectedLabelProp,
       actions,
       loading = false,
       className,
@@ -231,6 +232,13 @@ const ProfilePersonCard = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const verifiedLabel = verifiedLabelProp ?? m.profilePersonCard.verified;
+    const followLabel = followLabelProp ?? m.profilePersonCard.follow;
+    const followingLabel = followingLabelProp ?? m.profilePersonCard.following;
+    const messageLabel = messageLabelProp ?? m.profilePersonCard.message;
+    const connectLabel = connectLabelProp ?? m.profilePersonCard.connect;
+    const connectedLabel = connectedLabelProp ?? m.profilePersonCard.connected;
     const isCenter = align === "center";
 
     if (loading) {

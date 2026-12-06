@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 
 export type CiPipelineStageStatus =
@@ -67,39 +68,34 @@ type OverallStatus = "success" | "failed" | "running" | "pending";
 
 const statusMeta: Record<
   CiPipelineStageStatus,
-  { circle: string; label: string; icon: React.ReactNode; text: string }
+  { circle: string; label: string; icon: React.ReactNode }
 > = {
   pending: {
     circle: "border-border bg-background text-muted-foreground",
     label: "text-muted-foreground",
     icon: <Clock className="size-4" aria-hidden="true" />,
-    text: "bekliyor",
   },
   running: {
     circle:
       "border-info bg-info/10 text-info ring-4 ring-info/15 shadow-sm",
     label: "text-foreground font-semibold",
     icon: <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />,
-    text: "çalışıyor",
   },
   success: {
     circle: "border-success bg-success text-success-foreground shadow-sm",
     label: "text-foreground",
     icon: <Check className="size-4" aria-hidden="true" />,
-    text: "başarılı",
   },
   failed: {
     circle:
       "border-destructive bg-destructive text-destructive-foreground ring-4 ring-destructive/15 shadow-sm",
     label: "text-destructive font-semibold",
     icon: <X className="size-4" aria-hidden="true" />,
-    text: "hata",
   },
   skipped: {
     circle: "border-dashed border-border bg-muted text-muted-foreground",
     label: "text-muted-foreground line-through",
     icon: <Minus className="size-4" aria-hidden="true" />,
-    text: "atlandı",
   },
 };
 
@@ -120,19 +116,19 @@ function getOverallStatus(stages: CiPipelineStage[]): OverallStatus {
 
 const overallMeta: Record<
   OverallStatus,
-  { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
+  { variant: React.ComponentProps<typeof Badge>["variant"] }
 > = {
-  success: { label: "Başarılı", variant: "success" },
-  failed: { label: "Başarısız", variant: "destructive" },
-  running: { label: "Çalışıyor", variant: "info-soft" },
-  pending: { label: "Sırada", variant: "outline" },
+  success: { variant: "success" },
+  failed: { variant: "destructive" },
+  running: { variant: "info-soft" },
+  pending: { variant: "outline" },
 };
 
 const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
   (
     {
       stages,
-      title = "Dağıtım hattı",
+      title: titleProp,
       subtitle,
       branch,
       commit,
@@ -144,27 +140,34 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.ciPipeline;
+    const title = titleProp ?? t.title;
     const overall = getOverallStatus(stages);
     const overallInfo = overallMeta[overall];
+    const overallLabel = t.overall[overall];
     const activeStage =
       activeStageId != null
         ? stages.find((s) => s.id === activeStageId)
         : undefined;
 
-    const summary = `Dağıtım hattı durumu: ${overallInfo.label}. ${stages
-      .map(
-        (s) =>
-          `${typeof s.label === "string" ? s.label : "aşama"} ${
-            statusMeta[s.status].text
-          }`
-      )
-      .join(", ")}`;
+    const summary = t.summary(
+      overallLabel,
+      stages
+        .map((s) =>
+          t.stageSummary(
+            typeof s.label === "string" ? s.label : t.stageFallbackLower,
+            t.status[s.status]
+          )
+        )
+        .join(", ")
+    );
 
     return (
       <div
         ref={ref}
         role="group"
-        aria-label={typeof title === "string" ? title : "Dağıtım hattı"}
+        aria-label={typeof title === "string" ? title : t.title}
         className={cn(
           "rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm",
           className
@@ -218,7 +221,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
               ) : overall === "failed" ? (
                 <X className="size-3" aria-hidden="true" />
               ) : null}
-              {overallInfo.label}
+              {overallLabel}
             </Badge>
             {totalDuration ? (
               <div className="mt-1.5 flex items-center justify-end gap-1 text-xs text-muted-foreground">
@@ -266,7 +269,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
                   </span>
                 ) : (
                   <span className="mt-0.5 text-xs text-muted-foreground">
-                    <span className="sr-only">{meta.text}</span>
+                    <span className="sr-only">{t.status[stage.status]}</span>
                   </span>
                 )}
               </>
@@ -295,8 +298,8 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
                     onClick={() => onStageSelect?.(stage, index)}
                     aria-pressed={isActive}
                     aria-label={`${
-                      typeof stage.label === "string" ? stage.label : "Aşama"
-                    } — ${meta.text}`}
+                      typeof stage.label === "string" ? stage.label : t.stageFallback
+                    } — ${t.status[stage.status]}`}
                     className={cn(
                       "relative flex w-full flex-col items-center rounded-lg px-1 py-2 transition-all duration-200",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background",
@@ -326,7 +329,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
         {activeStage ? (
           <div
             role="region"
-            aria-label="Aşama detayı"
+            aria-label={t.detail}
             className="mt-4 rounded-lg border border-border bg-muted/40 p-4 animate-fade-up"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -353,7 +356,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
                           : "outline"
                   }
                 >
-                  {statusMeta[activeStage.status].text}
+                  {t.status[activeStage.status]}
                 </Badge>
               </div>
               {activeStage.duration ? (

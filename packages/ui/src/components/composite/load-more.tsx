@@ -41,13 +41,17 @@ export interface LoadMoreProps
   formatCount?: (loaded: number, total: number) => React.ReactNode;
 }
 
-const defaultFormatCount = (loaded: number, total: number): React.ReactNode => (
+const defaultFormatCount = (
+  loaded: number,
+  total: number,
+  showing: string
+): React.ReactNode => (
   <>
     <span className="font-semibold text-foreground">
       {loaded.toLocaleString("tr-TR")}
     </span>
     {" / "}
-    {total.toLocaleString("tr-TR")} gösteriliyor
+    {total.toLocaleString("tr-TR")} {showing}
   </>
 );
 
@@ -63,7 +67,7 @@ const LoadMore = React.forwardRef<HTMLDivElement, LoadMoreProps>(
       label: labelProp,
       loadingLabel: loadingLabelProp,
       allLoadedLabel: allLoadedLabelProp,
-      formatCount = defaultFormatCount,
+      formatCount: formatCountProp,
       className,
       ...props
     },
@@ -73,6 +77,9 @@ const LoadMore = React.forwardRef<HTMLDivElement, LoadMoreProps>(
     const label = labelProp === undefined ? m.loadMore.label : labelProp;
     const loadingLabel = loadingLabelProp === undefined ? m.loadMore.loading : loadingLabelProp;
     const allLoadedLabel = allLoadedLabelProp === undefined ? m.loadMore.allLoaded : allLoadedLabelProp;
+    const formatCount =
+      formatCountProp ??
+      ((l: number, t: number) => defaultFormatCount(l, t, m.loadMore.showing));
     const canLoadMore = hasMore ?? loaded < total;
     const percent =
       total > 0 ? Math.min(100, Math.max(0, (loaded / total) * 100)) : 0;

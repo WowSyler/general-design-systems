@@ -35,9 +35,10 @@ theme. The vocabulary:
 | Surfaces | `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-secondary`, `bg-accent` |
 | Text | `text-foreground`, `text-muted-foreground`, `text-card-foreground`, `text-primary`, on-color: `text-primary-foreground` etc. |
 | Brand/action | `bg-primary text-primary-foreground`, focus: `ring-ring` |
-| Status | `bg-destructive`, `bg-success`, `bg-warning`, `bg-info` (+ `text-*`, soft: `bg-success/15 text-success`) |
-| Borders | `border` (token-bound), `border-input`, `divide-*` |
-| Charts | `bg-chart-1` … `bg-chart-5` (theme-tuned categorical palette) |
+| Status | `bg-destructive`, `bg-success`, `bg-warning`, `bg-info` (+ `text-*`); soft surfaces: `bg-success-subtle text-success-subtle-foreground border-success-border` (same for primary/warning/destructive/info) |
+| Borders | `border` (token-bound), `border-input`, `border-border-strong` (form controls, ≥3:1), `divide-*` |
+| Layers / motion | `bg-surface-2`, `bg-surface-3`, `z-dropdown` < `z-modal` < `z-popover` < `z-toast` < `z-tooltip`, `duration-base`, `ease-standard`, `text-2xs` — never `z-[…]` or `text-[11px]` |
+| Charts | `bg-chart-1` … `bg-chart-8` (theme-tuned categorical palette) |
 | Admin shell | `bg-sidebar`, `text-sidebar-foreground`, `bg-sidebar-accent`, `border-sidebar-border` |
 | Brand gradient | `bg-brand-gradient` (theme's gradient; pair with `text-primary-foreground`) |
 | Radius | `rounded-sm/md/lg/xl/2xl` — bound to the theme's `--radius` |
@@ -46,7 +47,22 @@ theme. The vocabulary:
 Dark mode needs no `dark:` variants for colors — the same semantic classes
 re-resolve when mode changes. Responsive: standard `sm:`/`md:`/`lg:` prefixes.
 
-## 3. Compose with the shipped components
+## 3. Component API conventions
+
+- Color/meaning axis is always `tone`: `neutral | primary | success | warning | destructive | info`
+  (never `error`/`danger`). Size is `sm | md | lg` (default `md`; there is no `size="default"`).
+- Value components use `value` / `defaultValue` / `onValueChange` (not `onChange`); overlays use
+  `open` / `defaultOpen` / `onOpenChange`.
+- Removed in 0.2 — do NOT use: `MetricBar`, `ProgressRing`, `StatRing`, `QuotaMeter`, `BudgetBar`,
+  `BudgetRing` → `Meter`; `StatCard`, `KpiTile` → `Stat` / `Stat variant="hero"`; `DataTableAdvanced`,
+  `ResponsiveTable` → `DataTable variant="advanced"` / `mobileLayout="cards"`; `EmptyState`,
+  `ResultState`, `ErrorPageState` → `StateView`; `AlertCallout`, `AnnouncementBar`, `PromoBanner` →
+  `Alert appearance="callout" | "banner"`; `BottomSheetDraggable` → `Drawer snapPoints` +
+  `DrawerContent variant="sheet"`.
+- `Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormMessage`, `useForm` live in the
+  `@wowsyler/ds-ui/form` entry in real apps (they are on the same global here).
+
+## 4. Compose with the shipped components
 
 Layout system: `AppShell` (topbar app), `SidebarShell` (admin dashboard),
 `MarketingShell` (public site), `AuthShell` (centered auth), plus `Container`,
@@ -55,38 +71,46 @@ Layout system: `AppShell` (topbar app), `SidebarShell` (admin dashboard),
 Pick by page type — prefer these over hand-rolling; check each component's
 `.prompt.md` for its API:
 - **Landing/marketing**: `SplitHero`, `GradientHero`, `FeatureCard`,
-  `TestimonialCard`, `LogoCloud`, `StatsStrip`, `CtaBanner`, `Alert appearance="banner"` (eski PromoBanner),
-  `FooterColumns`, `MediaFrame`, `PlanCard`, `GlassCard`, `FeatureCta`
-- **Dashboard/data**: `Stat`, `DataTable`, `LineChart`, `BarChart`,
-  `DonutChart`, `Sparkline`, `HeatCalendar`, `Meter` (bar/ring),
-  `CategoryBreakdown`, `ActivityFeed`, `PeriodSwitcher`, `CompareSlider`
-- **Booking/scheduling**: `WeekCalendar`, `TimeSlotGrid`, `Steps`
+  `TestimonialCard`, `LogoCloud`, `StatsStrip`, `CtaBanner`, `Alert appearance="banner"` (promo strip),
+  `FooterColumns`, `MediaFrame`, `PlanCard`, `GlassCard`, `FeatureCta`, `NavigationMenu`
+- **Monetization**: `Paywall` + `PlanOptionGroup`, `PlanCard`, `TrialBanner`, `QuotaBadge`, `LockedOverlay`
+- **Dashboard/data**: `Stat`, `DataTable`, `VirtualList` (thousands of rows), `LineChart`, `BarChart`,
+  `DonutChart`, `Sparkline`, `HeatCalendar`, `Meter` (bar/ring), `QuotaBadge`,
+  `CategoryBreakdown`, `ActivityFeed`, `PeriodSwitcher`, `CompareSlider`, `InsightCard`, `AiBadge`
+- **Booking/scheduling**: `Scheduler` (editable day/week, resource columns), `ResourceTimeline`,
+  `MonthCalendar`, `WeekCalendar` (read-only), `TimeSlotGrid`, `WeeklyHoursEditor`,
+  `DateExceptionList`, `Steps`
 - **Commerce**: `ProductCard`, `Rating`, `QuantityStepper`, `CartLineItem`,
   `ImageGrid`+`PhotoCard`
 - **App/content**: `ListRow`+`ListGroup`, `NotificationList`+`NotificationItem`,
-  `ChatBubble`+`ChatList`, `ScoreBadge`, `StateView`,
-  `AvatarGroup`, `Prose`, `CodeBlock`, `Tag`, `Kbd`+`KbdGroup`, `Spinner`,
-  `SearchBar`, `PasswordInput`, `LabeledField`, `Combobox`, `ColorSwatches`,
-  `FileDropzone`
+  `ChatBubble`+`ChatList`, `ScoreBadge`, `StateView` (empty / result / 404·500·offline pages),
+  `AvatarGroup`, `Prose`, `CodeBlock`, `Tag`, `TagInput`, `Kbd`+`KbdGroup`, `Spinner`,
+  `SearchBar`, `PasswordInput`, `PasswordStrength`, `LabeledField`, `Fieldset`, `InlineEdit`,
+  `Combobox`, `MultiSelect`, `ColorSwatches`, `FileDropzone`, `Text`/`Heading`, `Link`, `Truncate`,
+  `Inline`, `Icon`, `Toolbar`, `Menubar`, `KeyboardShortcutsHelp`, `SortableList`, `Kanban`,
+  `LocalizedField`, `OfflineBanner`, `SyncBadge`, `QueueStatus`
+- **Overlays**: `Dialog`, `AlertDialog`, `Sheet` (side panel), `Drawer` (bottom, snap points),
+  `ActionSheet`, `ConfirmSheet`, `FilterSheet` (bottom sheet on mobile, dialog/panel on desktop)
+- **Camera / images**: `CaptureFrame`, `ImageViewer`, `CropRotateEditor`, `PhotoStrip`, `Image`
 - **Mobile app designs**: wrap the screen in `PhoneFrame`, navigate with
   `BottomNav` (supports a raised `centerAction`), float actions with `Fab`
 - **Iconic / signature (for standout, modern layouts)**: `BentoGrid`+`BentoCard`
   (asymmetric bento layout), `SpotlightCard` (cursor-glow card), `TiltCard`
   (3D hover), `ShineBorder` (animated gradient border), `Marquee` (infinite
   ticker), `AuroraBackground` (animated mesh backdrop), `GradientMesh`
-  (decorative blob layer), `Alert appearance="banner" tone="primary"` (eski AnnouncementBar), `Dock` (magnifying app dock),
+  (decorative blob layer), `Alert appearance="banner" tone="primary"` (announcement bar), `Dock` (magnifying app dock),
   `SegmentedControl` (sliding pill), `ShimmerButton`, `CommandPalette`,
   `AnimatedCounter`, `Stat variant="hero"` (hero metric), `Timeline`,
   `Meter shape="ring" appearance="glow"` (gradient progress ring). These carry motion/effects but degrade to a meaningful static
   state and respect `prefers-reduced-motion` — safe to use anywhere.
 
-## 4. Truth lives in
+## 5. Truth lives in
 
 `styles.css` → imports `tokens/*.css` (per-theme variable definitions — read
 `tokens/deploylens.css` etc. for exact values) and the compiled component CSS.
 Per-component API: `components/<group>/<Name>/<Name>.d.ts` + `.prompt.md`.
 
-## 5. Idiomatic example
+## 6. Idiomatic example
 
 ```jsx
 <DsThemeProvider applyTo="self" defaultTheme="fisly" defaultMode="light">

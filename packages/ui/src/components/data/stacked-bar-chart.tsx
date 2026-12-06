@@ -106,14 +106,14 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
 
     const summary =
       series.length > 0 && categories.length > 0
-        ? `Yiginlanmis cubuk grafik (${
-            isPercent ? "yüzde yığın" : "mutlak değer"
-          }). Seriler: ${series
-            .map((s) => s.label)
-            .join(", ")}. ${categories
-            .map((c, i) => `${c} toplam ${Math.round(totals[i] ?? 0)}`)
-            .join("; ")}.`
-        : "Yığınlanmış çubuk grafik: veri yok";
+        ? m.stackedBarChart.summary(
+            isPercent ? m.stackedBarChart.percentMode : m.stackedBarChart.absoluteMode,
+            series.map((s) => s.label).join(", "),
+            categories
+              .map((c, i) => m.stackedBarChart.categoryTotal(c, Math.round(totals[i] ?? 0)))
+              .join("; ")
+          )
+        : m.stackedBarChart.empty;
 
     const interaction = useChartInteraction({ count: categories.length, enabled: tooltip });
     const active = interaction.activeIndex;

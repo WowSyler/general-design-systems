@@ -8,6 +8,7 @@
  */
 import * as React from "react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type UptimeBarsStatus = "operational" | "partial" | "outage";
@@ -35,22 +36,16 @@ export interface UptimeBarsProps
   hideLegend?: boolean;
 }
 
-const statusConfig: Record<
-  UptimeBarsStatus,
-  { label: string; barClass: string; dotClass: string }
-> = {
+const statusConfig: Record<UptimeBarsStatus, { barClass: string; dotClass: string }> = {
   operational: {
-    label: "Operasyonel",
     barClass: "bg-success",
     dotClass: "bg-success",
   },
   partial: {
-    label: "Kısmi kesinti",
     barClass: "bg-warning",
     dotClass: "bg-warning",
   },
   outage: {
-    label: "Kesinti",
     barClass: "bg-destructive",
     dotClass: "bg-destructive",
   },
@@ -69,6 +64,7 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
     { days, label, uptime, height = 40, hideLegend = false, className, ...props },
     ref
   ) => {
+    const m = useDsMessages();
     const computedUptime =
       days.length > 0
         ? (days.reduce((sum, d) => sum + statusWeight[d.status], 0) /
@@ -89,7 +85,14 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
       { operational: 0, partial: 0, outage: 0 } as Record<UptimeBarsStatus, number>
     );
 
-    const summary = `${label ?? "Çalışma süresi"}: son ${days.length} gün, %${uptimeText} çalışma süresi. ${counts.operational} operasyonel, ${counts.partial} kısmi, ${counts.outage} kesinti günü.`;
+    const summary = m.uptimeBars.summary({
+      label: label ?? m.uptimeBars.label,
+      days: days.length,
+      uptime: uptimeText,
+      operational: counts.operational,
+      partial: counts.partial,
+      outage: counts.outage,
+    });
 
     return (
       <div
@@ -105,24 +108,25 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
               {label}
             </span>
           ) : (
-            <span className="sr-only">Çalışma süresi</span>
+            <span className="sr-only">{m.uptimeBars.label}</span>
           )}
           <span className="flex shrink-0 items-baseline gap-1.5">
             <span className="text-sm font-semibold tabular-nums text-success">
               %{uptimeText}
             </span>
-            <span className="text-xs text-muted-foreground">çalışma süresi</span>
+            <span className="text-xs text-muted-foreground">{m.uptimeBars.uptime}</span>
           </span>
         </div>
 
         <div className="relative flex items-stretch gap-0.5 overflow-x-auto" style={{ height }}>
           {days.map((day, index) => {
             const config = statusConfig[day.status];
+            const statusLabel = m.uptimeBars.status[day.status];
             return (
               <div
                 key={index}
                 className="group/bar relative min-w-[3px] flex-1"
-                title={`${day.date} — ${config.label}${
+                title={`${day.date} — ${statusLabel}${
                   day.detail ? ` (${day.detail})` : ""
                 }`}
                 aria-hidden="true"
@@ -138,7 +142,7 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
                     <span
                       className={cn("size-2 rounded-full", config.dotClass)}
                     />
-                    {config.label}
+                    {statusLabel}
                   </span>
                   <span className="mt-0.5 block text-2xs tabular-nums text-muted-foreground">
                     {day.date}
@@ -155,8 +159,8 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
           aria-hidden="true"
         >
           <span>{days.length > 0 ? days[0]?.date : ""}</span>
-          <span className="tabular-nums">Son {days.length} gün</span>
-          <span>Bugün</span>
+          <span className="tabular-nums">{m.uptimeBars.lastDays(days.length)}</span>
+          <span>{m.uptimeBars.today}</span>
         </div>
 
         {hideLegend ? null : (
@@ -172,7 +176,7 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
                     statusConfig[status].dotClass
                   )}
                 />
-                {statusConfig[status].label}
+                {m.uptimeBars.status[status]}
               </span>
             ))}
           </div>

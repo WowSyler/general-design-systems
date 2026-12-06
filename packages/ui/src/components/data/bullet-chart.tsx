@@ -91,15 +91,15 @@ const BulletChart = React.forwardRef<HTMLDivElement, BulletChartProps>(
     const m = useDsMessages();
     const summary =
       rows.length > 0
-        ? `Mermi grafigi. ${rows
-            .map((r) => {
-              const durum = r.value >= r.target ? "hedef karşılandı" : "hedefin altında";
-              return `${r.label}: gerceklesen ${Math.round(r.value)}, hedef ${Math.round(
-                r.target
-              )} (${durum})`;
-            })
-            .join("; ")}.`
-        : "Mermi grafiği: veri yok";
+        ? m.bulletChart.summary(
+            rows
+              .map((r) => {
+                const durum = r.value >= r.target ? m.bulletChart.met : m.bulletChart.below;
+                return m.bulletChart.row(r.label, Math.round(r.value), Math.round(r.target), durum);
+              })
+              .join("; ")
+          )
+        : m.bulletChart.empty;
 
     return (
       <div

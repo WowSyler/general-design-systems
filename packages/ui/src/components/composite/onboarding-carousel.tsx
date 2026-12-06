@@ -163,7 +163,7 @@ const OnboardingCarousel = React.forwardRef<
         <div
           ref={scrollerRef}
           role="group"
-          aria-roledescription="karusel"
+          aria-roledescription={m.onboardingCarousel.roleDescription}
           aria-label={ariaLabel}
           tabIndex={0}
           onScroll={handleScroll}
@@ -174,7 +174,7 @@ const OnboardingCarousel = React.forwardRef<
             <div
               key={index}
               role="group"
-              aria-roledescription="slayt"
+              aria-roledescription={m.onboardingCarousel.slideRoleDescription}
               aria-label={m.onboardingCarousel.position(index + 1, count)}
               className="flex min-h-[19rem] w-full shrink-0 snap-center flex-col items-center justify-center px-8 py-10 text-center"
             >

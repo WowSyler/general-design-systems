@@ -13,6 +13,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Heart } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const favoriteButtonVariants = cva(
@@ -79,8 +80,8 @@ const FavoriteButton = React.forwardRef<
       onValueChange,
       count,
       showCount,
-      label = "Favorilere ekle",
-      activeLabel = "Favorilerde",
+      label: labelProp,
+      activeLabel: activeLabelProp,
       variant = "icon",
       size = "md",
       className,
@@ -91,6 +92,10 @@ const FavoriteButton = React.forwardRef<
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const label = labelProp === undefined ? m.favoriteButton.add : labelProp;
+    const activeLabel =
+      activeLabelProp === undefined ? m.favoriteButton.active : activeLabelProp;
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState(defaultValue);
     const liked = isControlled ? value : internalValue;
@@ -118,8 +123,8 @@ const FavoriteButton = React.forwardRef<
       (isDetail
         ? undefined
         : liked
-          ? "Favorilerden çıkar"
-          : "Favorilere ekle");
+          ? m.favoriteButton.remove
+          : m.favoriteButton.add);
 
     return (
       <button

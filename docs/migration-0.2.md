@@ -1,6 +1,114 @@
-# 0.1 → 0.2 Geçiş Notları
+# 0.1 → 0.2 Geçiş Rehberi
 
-Alias tutulmadı (kullanıcı kararı, 2026-12-04). Greetside 0.1.0'a pinli; yükseltirken bu listeyi uygulayın.
+`@wowsyler/ds-tokens`, `@wowsyler/ds-ui` ve `@wowsyler/ds-ui-native` 0.1.0'dan bu dalın ilk yayınına
+geçiş. **Alias tutulmadı** (kullanıcı kararı, 2026-12-04): eski adlar doğrudan kaldırıldı. Greetside
+0.1.0'a pinli; yükseltirken aşağıdaki kontrol listesini uygulayın.
+
+> **Sürüm numarası notu (2026-12-06):** Bu rehber 0.1 → "0.2" olarak adlandırıldı. Ancak `origin/main`'de
+> bu dalla ayrışan bir hatta 0.2.0, 0.2.1 ve 0.3.0 zaten yayınlandı. Bu dal birleştirilip changeset'ler
+> işlendiğinde sürüm büyük olasılıkla **0.4.0** olur. Rehberin içeriği (0.1.0'dan farklar) geçerlidir. Upstream
+> 0.2.0–0.3.0 değişiklikleri (textmanipulator teması, MegaMenu, NoticeStack, OptionForm …) bu
+> rehberde yoktur; paketlerin `CHANGELOG.md` dosyalarına bakın.
+
+İlgili dokümanlar: [`api-sozlesmesi.md`](api-sozlesmesi.md) (prop sözleşmesi v2),
+[`kullanim-kurallari.md`](kullanim-kurallari.md) (hangi bileşen ne zaman), [`kurulum.md`](kurulum.md).
+
+## Özet
+
+| Alan | Ne değişti | Kırıcı mı? |
+|---|---|---|
+| Token'lar (Faz 1) | Türetilmiş semantik renkler, motion/z/elevation/opacity ölçekleri, DTCG çıktısı. `scales.shadows` kaldırıldı. | Yalnız `scales.shadows` |
+| API sözleşmesi (Faz 2) | `size="default"` → `md`, `onChange` → `onValueChange`, `error`/`danger` → `destructive`, controlled/uncontrolled, z-index katmanları | **Evet** |
+| Birleştirme (Faz 3) | 17 web bileşeni silindi → `Meter`, `Stat`, `DataTable`, `StateView`, `Alert`, `Drawer snapPoints`, `Steps` | **Evet** |
+| Paket yapısı (Faz 4) | Alan alt girişleri, `Form` yalnız `/form`'da, isteğe bağlı peer'lar, `next-themes` kaldırıldı, `styles.layered.css`, `Icon`, `DsLocaleProvider`, `tr` metin düzeltmeleri | **Evet** (`/form`, metinler) |
+| Yeni bileşenler (Faz 5a–5e) | Grafik primitive'leri, sheet desenleri, çekim/görsel, AI, monetizasyon, sync, planlama, etiket/kanban, temel bileşenler, navigasyon | Eklemeli. Grafik rolü `img` → `figure` ve sekme durağı test kırar. |
+| Native parity (Faz 5f) | Carousel, Steps, Tag, Tooltip, WeekCalendar, iskelet şablonları, tema köprüsü | `Calendar` `onChange` → `onValueChange` |
+
+## Kırıcı değişiklikler — kontrol listesi
+
+Ayrıntı ve örnek kod her maddenin bağlantılı faz bölümündedir.
+
+### Token'lar ([Faz 1](#faz-1--tokens))
+- [ ] `scales.shadows` → `scales.elevation[n].web` (Tailwind `shadow-*` sınıfları aynı).
+- [ ] Görsel: light temalarda bazı grafik renkleri 3:1 için koyulaştı (deploylens chart4; dolap chart2/4/5;
+      glowscan chart2–5; fisly chart1/3). Ekran görüntüsü testlerini güncelleyin.
+
+### API yeniden adlandırmaları ([Faz 2](#faz-2--api-sözleşmesi-docsapi-sozlesmesimd), [Faz 3](#faz-3--segment--drawer--alert--notification))
+- [ ] `size="default"` → `size="md"`: Button / `buttonVariants`, Toggle, ToggleGroup, ActionButton, ExportShareMenu
+      `triggerSize`, SidebarMenuButton, NumberField, ShareButtons, BackToTop, WelcomeModal.
+- [ ] `onChange` → `onValueChange`: OtpVerification, ReactionBar, LocationPicker, NumericKeypad, TimePicker, DatePicker (web).
+- [ ] ColorSwatches: `selected` → `value`, `onToggle(value)` → `onValueChange(values: string[])`.
+- [ ] Ton adları: `error` / `danger` → `destructive`. SettingsRow ikon tonu `danger` → `destructive`, `default` → `neutral`.
+- [ ] `Alert variant="…"` → `Alert tone="…"` (varsayılan `neutral`).
+- [ ] `NotificationCenterPanelItem.tone`: `"default"` → `"neutral"`.
+- [ ] Tip/yardımcı adları: `KpiTrend`/`KpiDelta` → `StatTrend`/`StatDelta`; `DataTableAdvancedColumn`/`Sort` ve
+      `ResponsiveTableColumn`/`Align` → `DataTableColumn`/`DataTableSort`/`DataTableAlign`; `ResultStateTone` →
+      `StateViewTone`; `ErrorPageStateVariant` → `StateViewPagePreset`; `errorPageStateIllustration` →
+      `stateViewIllustrationVariants`; `bottomSheetDraggableVariants` kaldırıldı (`DrawerContent surface`);
+      `alertCalloutVariants` artık `ui/alert`'ten.
+
+### Silinen / birleştirilen web bileşenleri ([Faz 3](#faz-3--meter--stat))
+
+| Silindi | Yerine |
+|---|---|
+| `MetricBar`, `ProgressRing`, `StatRing`, `QuotaMeter`, `BudgetBar`, `BudgetRing` | `Meter` (`shape`, `variant`, `appearance`, `thresholds={USAGE_THRESHOLDS}`) |
+| `StatCard`, `KpiTile` | `Stat`, `Stat variant="hero"` |
+| `DataTableAdvanced`, `ResponsiveTable` | `DataTable variant="advanced"`, `DataTable mobileLayout="cards"` |
+| `EmptyState`, `ResultState`, `ErrorPageState` | `StateView` (`size="inline" \| "page"`, `preset`) |
+| `AlertCallout`, `AnnouncementBar`, `PromoBanner` | `Alert appearance="callout" \| "banner"` |
+| `BottomSheetDraggable` | `Drawer snapPoints` + `DrawerContent variant="sheet"` |
+
+- [ ] Meter prop eşlemesi: `displayValue` → `valueLabel`; halkada `size` → `diameter`, merkez `label` → `valueLabel`
+      (`label` artık erişilebilir ad); StatRing `caption` → `label`; `formatValue` → `format`; `used`/`spent` + `limit` →
+      `value` + `max`; `actionOnWarningOnly` → `actionOnAlert`.
+- [ ] Kapatılabilir banner artık `dismissible` ister (`onDismiss` tek başına yetmez).
+- [ ] Drawer snap: `snapIndex`/`onSnapIndexChange` → `activeSnapPoint`/`setActiveSnapPoint` (indeks değil değer).
+- [ ] DataTable: `ref` ve `className` artık kök `<div>`'e gider (eskiden `<table>`).
+- RN'deki `MetricBar`, `StatCard`, `BudgetBar`, `EmptyState` vb. **silinmedi**; değişiklik yalnız web paketindedir.
+
+### Giriş noktaları ve bağımlılıklar ([Faz 4](#faz-4--paket-yapısı))
+- [ ] `Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormDescription`, `FormMessage`, `useFormField`,
+      `useForm`, `useFormContext`, `useWatch`, `useFieldArray`, `Controller`, `SubmitHandler`, `UseFormReturn`,
+      `zodResolver` → **yalnız** `@wowsyler/ds-ui/form`.
+- [ ] `/form` kullanıyorsanız peer'ları kurun: `pnpm add react-hook-form @hookform/resolvers zod`
+      (`^7.55` · `^5` · `^3.25 || ^4`).
+- [ ] `next-themes` artık bağımlılık değil. `Toaster` temayı `theme` prop'u → `DsThemeProvider` → `<html>` sınıfından okur.
+      Sınıf dışı next-themes ayarında `<Toaster theme={resolvedTheme} />` verin.
+- [ ] `tailwindcss` peer aralığı `^3.4.0 || ^4.0.0` (isteğe bağlı).
+- Önerilen (kırıcı değil): alan bileşenlerini `/charts`, `/commerce`, `/marketing`, `/iconic`, `/devtools`,
+  `/wellness`, `/finance` girişlerinden alın. Kök barrel 1.0'da daralacak. Tailwind v4'te `styles.layered.css`.
+
+### Erişilebilirlik ve test sorguları
+- [ ] Meter: `getByRole("progressbar")` → `getByRole("meter")`. `aria-valuemax` gerçek `max`.
+- [ ] SegmentedControl ve PeriodSwitcher: `group` + `aria-pressed` → `radiogroup` + `radio`/`aria-checked`.
+- [ ] Grafikler: kök `role="img"` → `role="figure"`. `tooltip` açık grafikler yeni bir sekme durağı kazanır
+      (`tooltip={false}` ile kapatılır). Tüm grafiklerde (sparkline/uptime hariç) sr-only veri tablosu var.
+- [ ] Badge `<span>` render eder ve ref alır.
+- [ ] Overlay z-index'leri: modal 300, popover 400, toast 500 (Sonner'ın 999999999 değeri yerine), tooltip 600.
+- [ ] PricingTable kaydırma kabı yeni bir Tab durağıdır.
+- [ ] **Görünür/erişilebilir metin değişiklikleri** (`tr` sözlüğü, [Faz 4](#faz-4--tr-sözlüğü-düzeltmeleri-görünürerişilebilir-metin-değişikliği)):
+      "Close" → "Kapat", "Previous/Next" → "Önceki/Sonraki", "breadcrumb" → "İçerik yolu", "Toggle Sidebar" →
+      "Kenar çubuğunu aç/kapat", "Tarih secin" → "Tarih seçin", "Kopyalandi" → "Kopyalandı" … Bu adlarla sorgulayan
+      testleri güncelleyin. Faz 4 "i18n" bölümündeki "Davranış değişikliği yok" maddesi i18n altyapısının ilk adımını anlatır; ardından
+      gelen düzeltme adımı metinleri **değiştirmiştir**. Eski metin gerekiyorsa `DsLocaleProvider messages` ile ezin.
+- [ ] DataTable varsayılan boş metni "Kayıt bulunamadı" (eski DataTableAdvanced "Kayit bulunamadi"). Bütçe halkası "asildi" → "aşıldı".
+
+### React Native ([Faz 5a](#faz-5a--native-toast--sheet--grafik), [Faz 5f](#faz-5f--native-parity))
+- [ ] `Calendar`: `onChange` → `onValueChange` (`defaultValue` eklendi). `DatePicker` API'si değişmedi.
+- [ ] `DsLocaleProvider locale="en"` altında `Calendar` ve `DatePicker` ay/gün adları İngilizce gösterilir (önceden hep Türkçe).
+- [ ] `chartColors()` 8 renk döndürür: 6+ serili grafiklerde renkler değişir (1–5 aynı).
+- Yeni bağımlılık yok (reanimated / gesture-handler / expo-haptics gerekmez).
+
+### Greetside için kısa yol
+Greetside yalnızca Button/Card/Label/Input/Textarea/Badge/`cn` ve marketing bileşenlerini kullanır. İlgili maddeler:
+`size="default"` → `md`, Badge `<span>`, marketing bileşenlerini `@wowsyler/ds-ui/marketing`'ten almak (öneri) ve
+elle CSS sarmalama yerine `styles.layered.css`. Faz 7 entegrasyon planına bakın.
+
+---
+
+# Faz bazında ayrıntılar
+
+Aşağıdaki bölümler faz sırasıyla korunmuştur (yalnızca 5a–5d sırası düzeltildi, içerik değişmedi).
 
 ## Faz 1 — tokens
 - `scales.shadows` kaldırıldı → `scales.elevation[n].web` (Tailwind `shadow-*` sınıfları aynı).
@@ -352,6 +460,77 @@ Breadcrumb "breadcrumb/More" → "İçerik yolu/Diğer", Sidebar "Toggle Sidebar
 "Yakinlastir/Uzaklastir" → "Yakınlaştır/Uzaklaştır", "Kopyalandi" → "Kopyalandı", "Kod blogu" → "Kod bloğu".
 Bu metinlerle rol/ad sorgulayan testleri güncelleyin; eski metin gerekiyorsa `DsLocaleProvider messages` ile ezin.
 
+## Faz 5a — Grafik ve sheet
+
+Web (`@wowsyler/ds-ui`). Mevcut grafiklerin görseli değişmedi (renk, boyut, gradyan,
+yarıçap aynı); değişiklikler yapısal/erişilebilirlik ve yeni opt-in API'lerdir.
+
+### Yeni API — grafik primitive'leri (`@wowsyler/ds-ui/charts` + kök)
+
+- **Ölçek** (`src/lib/chart-scale.ts`, `chart-primitives` üzerinden export): `linearScale(domain, range)`
+  (+ `invert`), `linearTicks(start, end, count)`, `niceCeil(v)`, `niceTicks(min, max, count)`,
+  `bandScale(count, { start, step | width, fraction })`, `extent(values)`.
+- **Renk:** `ChartColorIndex` artık `1–8` (`chart6–8` token'ları); `chartColor(i)` → `hsl(var(--chartN))`,
+  `chartBgClass(i)` → `bg-chart-N`, `resolveChartColorIndex` (varsayılan döngü yine 1–5),
+  `CHART_GRID_COLOR` (`--chart-grid`), `CHART_AXIS_COLOR` (`--chart-axis`).
+- **`ChartGrid`** (SVG yatay/dikey kılavuz), **`ChartAxis`** (SVG `left`/`bottom` tik etiketleri),
+  **`ChartLegend`** (`variant="inline" | "list"`, list'te değer sütunu).
+- **`ChartTooltip`** — `x`/`y` (kapsayıcıya göre %), `title`, `items[{ label, value, colorIndex }]`,
+  `placement="auto" | "top" | "bottom"`, `logical` (RTL'de aynalanan HTML grafikler). Token'lar:
+  `bg-popover`, `z-tooltip`, `text-xs`/`text-2xs`; kenara yakınken içeri döner (taşmaz),
+  `pointer-events-none`, `motion-safe` giriş animasyonu.
+- **`useChartInteraction({ count, enabled, mirrorInRtl, onActiveIndexChange })`** +
+  **`ChartInteractionArea`** — tek sekme durağı (`role="group"`), ← → ↑ ↓ / Home / End ile gezinme,
+  Esc kapatır, fare ile üzerine gelme, etkin nokta `aria-live="polite"` ile duyurulur.
+- **`ChartDataTable`** — `caption`, `rowHeader`, `columns`, `rows[{ label, values }]`; varsayılan `sr-only`,
+  `visible` ile görünür tablo.
+- Grafiklerdeki ölçek/tik, ızgara, eksen, lejand ve renk haritası tekrarları bu primitive'lere taşındı
+  (line, area, bar, grouped-bar, stacked-bar, scatter, donut, pie, candlestick, radar, waterfall,
+  bullet, funnel, gauge, heat-calendar). Izgara/eksen renkleri `--border`/`--muted-foreground` yerine
+  aynı değerli `--chart-grid`/`--chart-axis` token'larından gelir.
+
+### Yeni prop — `tooltip` (varsayılan `true`)
+
+`LineChart`, `AreaChart`, `BarChart`, `GroupedBarChart`, `StackedBarChart`, `ScatterPlot`,
+`DonutChart`, `PieChart`. `LineChart` ayrıca `labels?: string[]` alır (ipucu/tablo x etiketi).
+
+### Davranış değişiklikleri
+
+- **Rol:** grafik kökleri `role="img"` yerine **`role="figure"`** (aynı `aria-label` özeti). `role="img"`
+  çocukları sunumsal yaptığı için veri tablosu ve odaklanabilir alan onun içinde kullanılamaz.
+  `getByRole("img")` ile grafik arayan testleri `getByRole("figure")` olarak güncelleyin.
+  (`HeatCalendar` iç ızgarasındaki `role="img"` ve `Sparkline`/`UptimeBars` değişmedi.)
+- **Sekme durağı:** `tooltip` açık grafikler **bir sekme durağı** kazanır (çizim alanı, `role="group"`,
+  odakta ilk/son noktanın ipucu açılır). İstemiyorsanız `tooltip={false}`.
+- **Veri tablosu:** sparkline ve uptime-bars dışındaki tüm grafikler sr-only `<table>` içerir.
+- **GroupedBarChart:** `tooltip` açıkken çubuklardaki yerel SVG `<title>` ipuçları çizilmez
+  (çift ipucu olmasın); `tooltip={false}` ile eski davranış.
+- Etkileşim sırasında etkin olmayan çubuk/dilimler hafifçe soluklaşır, çizgi/alan grafiklerinde
+  dikey kılavuz + vurgulu nokta görünür (yalnız hover/odakta).
+
+### Yeni API — sheet desenleri (kök)
+
+Ortak `presentation?: "auto" | "sheet" | "dialog"` (varsayılan `auto` = `useIsMobile`; `sheet` = alttan
+`Drawer variant="sheet"`), `open` + `defaultOpen` + `onOpenChange`, `trigger` (asChild).
+
+- **`ActionSheet`** — `actions[{ key, label, description?, icon?, tone?: "neutral" | "destructive",
+  disabled?, onSelect? }]`, `onAction(key)`, `title`/`description`, `showCancel`, `cancelLabel`.
+  Seçim eylemi çalıştırır ve kapatır. **Masaüstü: `Dialog`** (capa gerektirmeyen, kontrollü açılan
+  kullanım için; capalı menü gerekiyorsa `ResponsiveMenu`).
+- **`FilterSheet`** — başlık + aktif filtre rozeti (`activeCount`), kaydırılabilir gövde (children;
+  `FilterPanel hideActions` doğrudan konabilir), "Temizle" (`onClear`, açık kalır) / "Uygula"
+  (`onApply`, `closeOnApply`). Masaüstü: sağdan `Sheet`.
+- **`ConfirmSheet`** — `title`, `description`, `confirmLabel`, `cancelLabel`,
+  `tone="primary" | "destructive"`, `onConfirm` (Promise ise bitene kadar düğmeler pasif ve açık),
+  `onCancel` (vazgeç / Esc / dışarı). Masaüstü: `AlertDialog`.
+- Yardımcı: `useSheetPresentation(presentation)`, tip `SheetPresentation`.
+
+### i18n
+
+Yeni anahtar grupları (web, `tr` + `en`): `chart` (tablo başlığı, sütun adları, nokta etiketi,
+etkileşim alanı adı), `actionSheet`, `filterSheet` (`active(n)`), `confirmSheet`. Mevcut grafik
+özet (`aria-label`) metinleri birebir korunmuştur.
+
 ## Faz 5a — Native toast / sheet / grafik
 
 `@wowsyler/ds-ui-native` — yeni bağımlılık **yok** (reanimated / gesture-handler / expo-haptics gerekmez):
@@ -484,76 +663,63 @@ Hiçbiri kameraya bağımlı değildir: `expo-camera` / `<video>` önizlemesini 
 - **i18n:** yeni anahtar grupları `captureFrame`, `imageViewer`, `cropRotateEditor`,
   `photoStrip`, `image` (web + RN, `tr` ve `en`).
 
-## Faz 5a — Grafik ve sheet
+## Faz 5c — AI, monetizasyon, sync
 
-Web (`@wowsyler/ds-ui`). Mevcut grafiklerin görseli değişmedi (renk, boyut, gradyan,
-yarıçap aynı); değişiklikler yapısal/erişilebilirlik ve yeni opt-in API'lerdir.
+Tümü genel bileşenlerdir: web'de **kök barrel** (`@wowsyler/ds-ui`), RN'de `@wowsyler/ds-ui-native`.
+Mevcut bileşenlerin görünümü değişmedi. Yeni metinler `tr` + `en` sözlüklerinde: `aiBadge`, `insightCard`,
+`confidenceHint`, `paywall`, `trialBanner`, `quotaBadge`, `lockedOverlay`, `offlineBanner`, `syncBadge`,
+`queueStatus` (parametreli: `confidenceHint.value(n)`, `trialBanner.daysLeft(n)`, `quotaBadge.usage(used, limit)`,
+`syncBadge.pending(n)`, `queueStatus.pending/syncing/failed(n)`).
 
-### Yeni API — grafik primitive'leri (`@wowsyler/ds-ui/charts` + kök)
+### AI sonuç kalıpları (InspectRelease, Fisly, Dolap, NovaDermIQ)
 
-- **Ölçek** (`src/lib/chart-scale.ts`, `chart-primitives` üzerinden export): `linearScale(domain, range)`
-  (+ `invert`), `linearTicks(start, end, count)`, `niceCeil(v)`, `niceTicks(min, max, count)`,
-  `bandScale(count, { start, step | width, fraction })`, `extent(values)`.
-- **Renk:** `ChartColorIndex` artık `1–8` (`chart6–8` token'ları); `chartColor(i)` → `hsl(var(--chartN))`,
-  `chartBgClass(i)` → `bg-chart-N`, `resolveChartColorIndex` (varsayılan döngü yine 1–5),
-  `CHART_GRID_COLOR` (`--chart-grid`), `CHART_AXIS_COLOR` (`--chart-axis`).
-- **`ChartGrid`** (SVG yatay/dikey kılavuz), **`ChartAxis`** (SVG `left`/`bottom` tik etiketleri),
-  **`ChartLegend`** (`variant="inline" | "list"`, list'te değer sütunu).
-- **`ChartTooltip`** — `x`/`y` (kapsayıcıya göre %), `title`, `items[{ label, value, colorIndex }]`,
-  `placement="auto" | "top" | "bottom"`, `logical` (RTL'de aynalanan HTML grafikler). Token'lar:
-  `bg-popover`, `z-tooltip`, `text-xs`/`text-2xs`; kenara yakınken içeri döner (taşmaz),
-  `pointer-events-none`, `motion-safe` giriş animasyonu.
-- **`useChartInteraction({ count, enabled, mirrorInRtl, onActiveIndexChange })`** +
-  **`ChartInteractionArea`** — tek sekme durağı (`role="group"`), ← → ↑ ↓ / Home / End ile gezinme,
-  Esc kapatır, fare ile üzerine gelme, etkin nokta `aria-live="polite"` ile duyurulur.
-- **`ChartDataTable`** — `caption`, `rowHeader`, `columns`, `rows[{ label, values }]`; varsayılan `sr-only`,
-  `visible` ile görünür tablo.
-- Grafiklerdeki ölçek/tik, ızgara, eksen, lejand ve renk haritası tekrarları bu primitive'lere taşındı
-  (line, area, bar, grouped-bar, stacked-bar, scatter, donut, pie, candlestick, radar, waterfall,
-  bullet, funnel, gauge, heat-calendar). Izgara/eksen renkleri `--border`/`--muted-foreground` yerine
-  aynı değerli `--chart-grid`/`--chart-axis` token'larından gelir.
+- **`AiBadge`** — `variant="subtle" | "solid"`, `size="sm" | "md"`, `label`, `description` (ekran okuyucu metni,
+  varsayılan "Yapay zekâ ile oluşturuldu"), `hideIcon`.
+- **`InsightCard`** — `title`, `summary`, `verdict={{ label, tone }}` (sınıflandırma çipi), `confidence` (0–1; `Meter`,
+  ton `confidenceLevel` ile), `riskScore` (0–100; ton `riskThresholds`, varsayılan `RISK_THRESHOLDS` =
+  `{ warning: 0.33, destructive: 0.67 }` — Meter `meterLevel` kuralı), `reasons[]`, `actions` ya da
+  `onAccept`/`onReject` (+ etiketler), `disclosure` (varsayılan "AI ile oluşturuldu…", `false` gizler),
+  `loading` (iskelet + `aria-busy`), `streaming` (imleç, aksiyonlar pasif). Kök `<article>`.
+- **`ConfidenceHint`** — alanı sarar: `confidence` (0–1) ya da `level="high" | "medium" | "low"`, `thresholds`
+  (varsayılan `CONFIDENCE_THRESHOLDS` = `{ high: 0.85, medium: 0.6 }`; `>=` karşılaştırma), `description`,
+  `showValue`, `showWhenHigh`, `verified`, `onVerify` ("Doğrula"). Web'de açıklama görünür metindir ve tek öğe
+  çocuğa `aria-describedby` ile bağlanır (tooltip kullanılmaz — dokunmatikte de erişilebilir).
+  Yardımcılar: `confidenceLevel(value, thresholds?)`, `confidenceTone(level)`.
 
-### Yeni prop — `tooltip` (varsayılan `true`)
+### Monetizasyon kiti (5 uygulama)
 
-`LineChart`, `AreaChart`, `BarChart`, `GroupedBarChart`, `StackedBarChart`, `ScatterPlot`,
-`DonutChart`, `PieChart`. `LineChart` ayrıca `labels?: string[]` alır (ipucu/tablo x etiketi).
+- **`Paywall`** — `title`, `description`, `hero`, `features[]` (onay ikonlu), `plans[]` (`PlanOptionGroup`),
+  `value`/`defaultValue`/`onValueChange` (varsayılan: ilk etkin plan), `ctaLabel`, `onSubscribe(plan)`, `loading`,
+  `trialNote`, `onRestore` ("Satın alımları geri yükle"), `legal` (koşullar/gizlilik slotu), `onClose`,
+  `children` (ör. `PlanCard` ızgarası). RN: gövde kayar, CTA alt bölümde sabit; `fill` ile tam ekran, `Sheet`
+  içinde de kullanılabilir.
+- **`PlanOptionGroup`** — kompakt seçilebilir plan listesi: `options[{ value, name, price, period?, description?,
+  badge?, disabled? }]`, `value`/`defaultValue`/`onValueChange`, `size`, `disabled`. Web: WAI-ARIA radio grubu
+  (roving tabindex, ok tuşları — RTL'de ters —, Home/End, devre dışı atlanır). RN: seçimde haptik `selection`.
+- **`TrialBanner`** — `daysLeft`, `thresholds` (varsayılan `TRIAL_THRESHOLDS` = `{ warning: 3, destructive: 1 }`),
+  `tone` (ezme), `onCtaClick` (RN `onCtaPress`) + `ctaLabel` ya da `action`. Ton: `> warning` info,
+  `<= warning` warning, `<= destructive` / bitti destructive (`trialTone`). Web: `Alert appearance="banner"`
+  (ya da `"callout"`) üzerine, rol varsayılan `status`; RN: `Banner` üzerine.
+- **`QuotaBadge`** — `used`, `limit`, `thresholds` (varsayılan `USAGE_THRESHOLDS`: oran > 0.8 warning, >= 1 destructive),
+  `tone`, `label`, `icon` (web), `size`, `format`. Ekran okuyucu: "5 hakkın 3 tanesi kullanıldı" (+ "Kota doldu").
+  Yardımcı: `quotaLevel(used, limit, thresholds?)`.
+- **`LockedOverlay`** — `locked` (varsayılan true), `title`, `description`, `onUnlock` + `ctaLabel` ya da `action`,
+  `icon`, `blur="sm" | "md" | "lg"` (web). Kilitliyken içerik `inert` + `aria-hidden` (RN: `aria-hidden` +
+  `importantForAccessibility="no-hide-descendants"` + `pointerEvents: "none"`, bulanıklık yerine soluklaştırma
+  ve yarı saydam örtü); CTA içerik alt ağacının dışında kalır.
 
-### Davranış değişiklikleri
+### Sync / çevrimdışı (Dolap, Fisly)
 
-- **Rol:** grafik kökleri `role="img"` yerine **`role="figure"`** (aynı `aria-label` özeti). `role="img"`
-  çocukları sunumsal yaptığı için veri tablosu ve odaklanabilir alan onun içinde kullanılamaz.
-  `getByRole("img")` ile grafik arayan testleri `getByRole("figure")` olarak güncelleyin.
-  (`HeatCalendar` iç ızgarasındaki `role="img"` ve `Sparkline`/`UptimeBars` değişmedi.)
-- **Sekme durağı:** `tooltip` açık grafikler **bir sekme durağı** kazanır (çizim alanı, `role="group"`,
-  odakta ilk/son noktanın ipucu açılır). İstemiyorsanız `tooltip={false}`.
-- **Veri tablosu:** sparkline ve uptime-bars dışındaki tüm grafikler sr-only `<table>` içerir.
-- **GroupedBarChart:** `tooltip` açıkken çubuklardaki yerel SVG `<title>` ipuçları çizilmez
-  (çift ipucu olmasın); `tooltip={false}` ile eski davranış.
-- Etkileşim sırasında etkin olmayan çubuk/dilimler hafifçe soluklaşır, çizgi/alan grafiklerinde
-  dikey kılavuz + vurgulu nokta görünür (yalnız hover/odakta).
-
-### Yeni API — sheet desenleri (kök)
-
-Ortak `presentation?: "auto" | "sheet" | "dialog"` (varsayılan `auto` = `useIsMobile`; `sheet` = alttan
-`Drawer variant="sheet"`), `open` + `defaultOpen` + `onOpenChange`, `trigger` (asChild).
-
-- **`ActionSheet`** — `actions[{ key, label, description?, icon?, tone?: "neutral" | "destructive",
-  disabled?, onSelect? }]`, `onAction(key)`, `title`/`description`, `showCancel`, `cancelLabel`.
-  Seçim eylemi çalıştırır ve kapatır. **Masaüstü: `Dialog`** (capa gerektirmeyen, kontrollü açılan
-  kullanım için; capalı menü gerekiyorsa `ResponsiveMenu`).
-- **`FilterSheet`** — başlık + aktif filtre rozeti (`activeCount`), kaydırılabilir gövde (children;
-  `FilterPanel hideActions` doğrudan konabilir), "Temizle" (`onClear`, açık kalır) / "Uygula"
-  (`onApply`, `closeOnApply`). Masaüstü: sağdan `Sheet`.
-- **`ConfirmSheet`** — `title`, `description`, `confirmLabel`, `cancelLabel`,
-  `tone="primary" | "destructive"`, `onConfirm` (Promise ise bitene kadar düğmeler pasif ve açık),
-  `onCancel` (vazgeç / Esc / dışarı). Masaüstü: `AlertDialog`.
-- Yardımcı: `useSheetPresentation(presentation)`, tip `SheetPresentation`.
-
-### i18n
-
-Yeni anahtar grupları (web, `tr` + `en`): `chart` (tablo başlığı, sütun adları, nokta etiketi,
-etkileşim alanı adı), `actionSheet`, `filterSheet` (`active(n)`), `confirmSheet`. Mevcut grafik
-özet (`aria-label`) metinleri birebir korunmuştur.
+- **`OfflineBanner`** — `status="offline" | "reconnecting" | "online"`, `autoHideDelay` (ms, varsayılan 3000),
+  `onHide`, `onRetry`. Yalnızca offline/reconnecting → online geçişinde "Tekrar çevrimiçisiniz" gösterilir ve
+  süre sonunda gizlenir. Kibar canlı bölge her zaman bağlıdır. Web'de yeni; **RN'de mevcut `OfflineBanner`
+  genişletildi**: `status` verilmezse eski `visible` davranışı birebir korunur (aynı uyarı şeridi; varsayılan
+  metinler artık `m.offlineBanner.offlineTitle/offlineMessage`, Türkçe metinler aynı).
+- **`SyncBadge`** — `status="synced" | "syncing" | "pending" | "error"` (durum enum'u, tone değil), `pendingCount`,
+  `onRetry` (+ `retryLabel`), `label`, `size`.
+- **`QueueStatus`** — `items[{ id, label, description?, status: "pending" | "syncing" | "error", error? }]`,
+  `onRetry(id)` (hatalı öğeler), `onDiscard(id)` (eşitlenmekte olmayan öğeler), `onRetryAll`, `title` (`null`
+  gizler), `emptyLabel`. Özet sayılar canlı bölgede. Yardımcı: `queueCounts(items)`.
 
 ## Faz 5d — Planlama bileşenleri
 
@@ -623,64 +789,6 @@ Yeni anahtar grupları (web, `tr` + `en`): `scheduler` (araç çubuğu, görün�
 `status.*`), `resourceTimeline` (`nights(n)`), `monthCalendar` (`more(n)`, `events(n)`, `dropped`),
 `weeklyHours` (gün bazlı alan adları, `errors.*`), `dateExceptions`. Gün/ay adları `Intl.DateTimeFormat`
 ile `DsLocaleProvider` dilinden (ya da bileşenin `locale` prop'undan) üretilir.
-
-## Faz 5c — AI, monetizasyon, sync
-
-Tümü genel bileşenlerdir: web'de **kök barrel** (`@wowsyler/ds-ui`), RN'de `@wowsyler/ds-ui-native`.
-Mevcut bileşenlerin görünümü değişmedi. Yeni metinler `tr` + `en` sözlüklerinde: `aiBadge`, `insightCard`,
-`confidenceHint`, `paywall`, `trialBanner`, `quotaBadge`, `lockedOverlay`, `offlineBanner`, `syncBadge`,
-`queueStatus` (parametreli: `confidenceHint.value(n)`, `trialBanner.daysLeft(n)`, `quotaBadge.usage(used, limit)`,
-`syncBadge.pending(n)`, `queueStatus.pending/syncing/failed(n)`).
-
-### AI sonuç kalıpları (InspectRelease, Fisly, Dolap, NovaDermIQ)
-
-- **`AiBadge`** — `variant="subtle" | "solid"`, `size="sm" | "md"`, `label`, `description` (ekran okuyucu metni,
-  varsayılan "Yapay zekâ ile oluşturuldu"), `hideIcon`.
-- **`InsightCard`** — `title`, `summary`, `verdict={{ label, tone }}` (sınıflandırma çipi), `confidence` (0–1; `Meter`,
-  ton `confidenceLevel` ile), `riskScore` (0–100; ton `riskThresholds`, varsayılan `RISK_THRESHOLDS` =
-  `{ warning: 0.33, destructive: 0.67 }` — Meter `meterLevel` kuralı), `reasons[]`, `actions` ya da
-  `onAccept`/`onReject` (+ etiketler), `disclosure` (varsayılan "AI ile oluşturuldu…", `false` gizler),
-  `loading` (iskelet + `aria-busy`), `streaming` (imleç, aksiyonlar pasif). Kök `<article>`.
-- **`ConfidenceHint`** — alanı sarar: `confidence` (0–1) ya da `level="high" | "medium" | "low"`, `thresholds`
-  (varsayılan `CONFIDENCE_THRESHOLDS` = `{ high: 0.85, medium: 0.6 }`; `>=` karşılaştırma), `description`,
-  `showValue`, `showWhenHigh`, `verified`, `onVerify` ("Doğrula"). Web'de açıklama görünür metindir ve tek öğe
-  çocuğa `aria-describedby` ile bağlanır (tooltip kullanılmaz — dokunmatikte de erişilebilir).
-  Yardımcılar: `confidenceLevel(value, thresholds?)`, `confidenceTone(level)`.
-
-### Monetizasyon kiti (5 uygulama)
-
-- **`Paywall`** — `title`, `description`, `hero`, `features[]` (onay ikonlu), `plans[]` (`PlanOptionGroup`),
-  `value`/`defaultValue`/`onValueChange` (varsayılan: ilk etkin plan), `ctaLabel`, `onSubscribe(plan)`, `loading`,
-  `trialNote`, `onRestore` ("Satın alımları geri yükle"), `legal` (koşullar/gizlilik slotu), `onClose`,
-  `children` (ör. `PlanCard` ızgarası). RN: gövde kayar, CTA alt bölümde sabit; `fill` ile tam ekran, `Sheet`
-  içinde de kullanılabilir.
-- **`PlanOptionGroup`** — kompakt seçilebilir plan listesi: `options[{ value, name, price, period?, description?,
-  badge?, disabled? }]`, `value`/`defaultValue`/`onValueChange`, `size`, `disabled`. Web: WAI-ARIA radio grubu
-  (roving tabindex, ok tuşları — RTL'de ters —, Home/End, devre dışı atlanır). RN: seçimde haptik `selection`.
-- **`TrialBanner`** — `daysLeft`, `thresholds` (varsayılan `TRIAL_THRESHOLDS` = `{ warning: 3, destructive: 1 }`),
-  `tone` (ezme), `onCtaClick` (RN `onCtaPress`) + `ctaLabel` ya da `action`. Ton: `> warning` info,
-  `<= warning` warning, `<= destructive` / bitti destructive (`trialTone`). Web: `Alert appearance="banner"`
-  (ya da `"callout"`) üzerine, rol varsayılan `status`; RN: `Banner` üzerine.
-- **`QuotaBadge`** — `used`, `limit`, `thresholds` (varsayılan `USAGE_THRESHOLDS`: oran > 0.8 warning, >= 1 destructive),
-  `tone`, `label`, `icon` (web), `size`, `format`. Ekran okuyucu: "5 hakkın 3 tanesi kullanıldı" (+ "Kota doldu").
-  Yardımcı: `quotaLevel(used, limit, thresholds?)`.
-- **`LockedOverlay`** — `locked` (varsayılan true), `title`, `description`, `onUnlock` + `ctaLabel` ya da `action`,
-  `icon`, `blur="sm" | "md" | "lg"` (web). Kilitliyken içerik `inert` + `aria-hidden` (RN: `aria-hidden` +
-  `importantForAccessibility="no-hide-descendants"` + `pointerEvents: "none"`, bulanıklık yerine soluklaştırma
-  ve yarı saydam örtü); CTA içerik alt ağacının dışında kalır.
-
-### Sync / çevrimdışı (Dolap, Fisly)
-
-- **`OfflineBanner`** — `status="offline" | "reconnecting" | "online"`, `autoHideDelay` (ms, varsayılan 3000),
-  `onHide`, `onRetry`. Yalnızca offline/reconnecting → online geçişinde "Tekrar çevrimiçisiniz" gösterilir ve
-  süre sonunda gizlenir. Kibar canlı bölge her zaman bağlıdır. Web'de yeni; **RN'de mevcut `OfflineBanner`
-  genişletildi**: `status` verilmezse eski `visible` davranışı birebir korunur (aynı uyarı şeridi; varsayılan
-  metinler artık `m.offlineBanner.offlineTitle/offlineMessage`, Türkçe metinler aynı).
-- **`SyncBadge`** — `status="synced" | "syncing" | "pending" | "error"` (durum enum'u, tone değil), `pendingCount`,
-  `onRetry` (+ `retryLabel`), `label`, `size`.
-- **`QueueStatus`** — `items[{ id, label, description?, status: "pending" | "syncing" | "error", error? }]`,
-  `onRetry(id)` (hatalı öğeler), `onDiscard(id)` (eşitlenmekte olmayan öğeler), `onRetryAll`, `title` (`null`
-  gizler), `emptyLabel`. Özet sayılar canlı bölgede. Yardımcı: `queueCounts(items)`.
 
 ## Faz 5d — Etiket, sıralama, kanban, çok dilli alan
 
@@ -1003,7 +1111,7 @@ Aynı adlar (API'ler platforma göre sadeleşmiş olabilir): `Accordion`, `Actio
 | `Switch` | `ToggleSwitch` | |
 | `Separator` | `Divider` | |
 | `Alert` | `Banner` | |
-| `MoneyAmount` | `Money` | |
+| `MoneyAmount` | `MoneyText` | (düzeltme: native export adı `MoneyText`) |
 | `StatusBadge` | `StatusChip` | |
 | `Progress` | `ProgressBar` | |
 | `Meter` | `MetricBar` | |
@@ -1021,7 +1129,7 @@ Aynı adlar (API'ler platforma göre sadeleşmiş olabilir): `Accordion`, `Actio
 | `Fab` | — | Native'de henüz yok |
 | `WeekCalendar` (saat ızgarası, etkinlikler) | `WeekCalendar` (gün seçen hafta şeridi) | ⚠️ Aynı ad, farklı işlev |
 | `RangeCalendar` / `Calendar mode="range"` | `Calendar mode="range"` | |
-| — | `Screen`, `KeyboardAwareScreen`, `SwipeableRow`, `NumericKeypad`, `HapticsProvider` | Native'e özgü |
+| — | `Screen`, `KeyboardAwareScreen`, `HapticsProvider` | Native'e özgü (düzeltme: `SwipeableRow` ve `NumericKeypad` web'de de aynı adla var) |
 
 ### i18n
 
@@ -1030,3 +1138,95 @@ Yeni anahtar grupları — native (`tr` + `en`): `carousel` (`label`, `previous`
 (`today`, `rangeStart`, `rangeEnd`, `inRange`), `weekCalendar` (`label`,
 `previousWeek`, `nextWeek`, `marked`), `steps` (`optional`, `done`, `current`, `upcoming`,
 `progress(n, count)`), `tag.remove(label)`, `tooltip.close`, `skeleton.loading`.
+
+## Faz 6 — Metin temizliği
+
+Bileşenlerde kalan kullanıcıya dönük sabit metinler (aria-label, placeholder, title, alt, varsayılan
+parametre metinleri, JSX metinleri, bileşen içi etiket haritaları) `useDsMessages()` sözlüğüne taşındı.
+**Public API değişmedi**: tüm metin prop'ları (`captureLabel`, `title`, `emptyMessage`…) eskisi gibi
+çalışır ve sözlüğü ezer. `ReactNode` tipli metin prop'larında açık `null` hâlâ metni gizler
+(`prop === undefined ? m.x : prop`). Export edilen veri sabitleri (`addressFormProvinces`,
+`conditionOptions`, `stateViewPresets`, `dateRangePickerPresets`, `*Presets`, `phoneInputCountries`,
+`monthYearPickerMonths`, native `TR_MONTHS`/`prepareBreakdown`) olduğu gibi bırakıldı.
+
+### Varsayılan metin değişiklikleri
+
+Türkçe varsayılan metinler birebir korunmuştur; **yalnızca eksik diakritikler düzeltildi**:
+
+| Bileşen | Önce | Sonra |
+|---|---|---|
+| `CategoryPicker` (web) | Kategori bulunamadi | Kategori bulunamadı |
+| `ActiveFilterChips` `resultNoun` | sonuc | sonuç |
+| `CommentThread` | begeni · yaniti daha goster | beğeni · yanıtı daha göster |
+| `DiffViewer` | birlesik · degismedi | birleşik · değişmedi |
+| `EnvSwitcher` (sr-only ton) | canli · hazirlik · gelistirme · onizleme · notr | canlı · hazırlık · geliştirme · önizleme · nötr |
+| `FacetedFilter` | {n} secili | {n} seçili |
+| `IncomeExpenseSummary` (aria) | yuzde | yüzde |
+| `LocationPicker` | Eslesen adres bulunamadi. · Haritada secilen konum · Adres onerileri · Konumu isaretlemek icin… · Henuz konum secilmedi. | Eşleşen adres bulunamadı. · seçilen · önerileri · işaretlemek için… · Henüz konum seçilmedi. |
+| `LogViewer` | satir · seviye rozeti BILGI | satır · BİLGİ |
+| `NumericKeypad` (aria) | Sayisal tus takimi · Ondalik virgul | Sayısal tuş takımı · Ondalık virgül |
+| `ReceiptCard` (aria) | … fisi … | … fişi … |
+| `ColorPicker` | Ozel renk (HEX) · Gecerli bir HEX kodu girin (orn. …) | Özel renk (HEX) · Geçerli … (örn. …) |
+| `CurrencySelector` (aria) | Guncel kur | Güncel kur |
+| `RangeCalendar` | {n} gun | {n} gün |
+| Grafik sr özetleri (`AreaChart`, `LineChart`, `BulletChart`, `CandlestickChart`, `GaugeChart`, `GroupedBarChart`, `StackedBarChart`, `WaterfallChart`, `FunnelChart`, `HeatCalendar`) | grafigi, Cizgi, gerceklesen, Acilis/kapanis, yukselis/dusus, Aralik…arasi, degerleri, Yiginlanmis cubuk, Selale, gun | grafiği, Çizgi, gerçekleşen, Açılış/kapanış, yükseliş/düşüş, Aralık…arası, değerleri, Yığınlanmış çubuk, Şelale, gün |
+
+`ui/sidebar` `SidebarMenuAction`: ölü kalmış `peer-data-[size=default]` seçicisi `peer-data-[size=md]`
+oldu (temel sınıf zaten `top-1.5`, görsel değişmez). **Açık bulgu (değiştirilmedi):** `SidebarMenuBadge`'deki
+aynı seçici Faz 2'deki `default` → `md` yeniden adlandırmasından beri ölü; `md` menü düğmesinde rozet
+`top` almıyor. Düzeltme (görseli değiştirir, onay bekliyor): `peer-data-[size=default]` → `peer-data-[size=md]`.
+
+### Yeni sözlük anahtarları (web, `tr` + `en`)
+
+Yeni gruplar: `accountCard`, `accountSwitcher`, `actionButton`, `activeFilterChips`, `adaptiveNavigation`,
+`addressCard`, `addressForm`, `appointmentCard`, `authForm`, `avatarGroup`, `avatarStatus`, `bookingSummary`,
+`bottomNav`, `browserFrame`, `browserMatrix`, `bulkActionBar`, `cameraControls`, `cartDrawer`,
+`categoryBreakdown`, `categoryNavTiles`, `categoryPicker`, `ciPipeline`, `columnToggle`, `commentThread`,
+`conversationList`, `deploymentRow`, `devicePreview`, `diffViewer`, `envSwitcher`, `exportShareMenu`,
+`faceScanOverlay`, `faceZoneMap`, `featureFlagList`, `formWizard`, `incomeExpenseSummary`, `infiniteScroll`,
+`integrationCard`, `locationPicker`, `mapCard`, `memberRoleRow`, `miniCartBadge`, `notificationBell`,
+`notificationCenterPanel`, `notificationPreferences`, `numericKeypad`, `orderShipmentTracker`,
+`otpVerification`, `planCard`, `productTourCoachmark`, `profilePersonCard`, `pullToRefresh`, `ratingSummary`,
+`reactionBar`, `recurringBillItem`, `responsiveDialog`, `responsiveMenu`, `reviewCard`, `routineChecklist`,
+`savingsGoalCard`, `sellerProfileHeader`, `setupProgress`, `skinMetricCard`, `stackTrace`, `statusCheckList`,
+`streakTracker`, `timeSlotGrid`, `transactionRow`, `userAccountMenu`, `welcomeModal`,
+`checkoutOrderSummary`, `conditionSelector`, `favoriteButton`, `ingredientList`, `makeOfferPanel`,
+`paymentMethodCard`, `priceTag`, `productMatchCard`, `providerCard`, `ratingInput`, `rating`, `receiptCard`,
+`serviceCard`, `variantSizeSelector`, `countdownTimer`, `dock`, `segmentedControl`, `timeline`,
+`resizableSplitPane`, `pricingTable`, `testimonialCard`, `areaChart`, `lineChart`, `bulletChart`,
+`candlestickChart`, `donutChart`, `pieChart`, `gaugeChart`, `groupedBarChart`, `radarChart`,
+`stackedBarChart`, `waterfallChart`, `funnelChart`, `heatCalendar`, `scatterPlot`, `sparkline`,
+`compareSlider`, `meter`, `stat`, `uptimeBars`, `backToTop`, `colorPicker`, `colorSwatches`,
+`currencySelector`, `labeledField`, `gitRef`, `languageSelector`, `moneyAmount`, `phoneInput`,
+`skeletonTemplates`, `skipLink`, `skipLinkGroup`, `sliderRange`, `sortDropdown`, `statusDot`,
+`timezoneSelect`, `trendDeltaBadge`.
+
+Mevcut gruplara eklenenler: `carousel.roleDescription/slideRoleDescription`, `sidebar.mobileTitle/
+mobileDescription` (tr'de de İngilizce korunur), `facetedFilter.selectedLabel()/filterLabel()/
+selectedCount()`, `filterPanel.title/range()/min()/max()/active()`, `loadMore.showing`,
+`filterToolbar.sortBy()`, `logViewer.searchPlaceholder/empty/live/lineCount()/autoScroll/wrap/levels.*`,
+`listingPhotoUploader.hint/photoAlt()/addShort/count()/limit`, `uploadFileList.status.*/failed/
+tooLarge()/uploaded()`, `onboardingChecklist.count()/start/done`, `onboardingCarousel.roleDescription/
+slideRoleDescription`, `shareButtons.heading/email/emailSubject/shareOn.*`, `dateRangePicker.selected/
+presets`, `monthYearPicker.yearMonths/months/monthsShort`, `qrCode.download/share`, `rangeCalendar.days`.
+
+### Yeni sözlük anahtarları (native, `tr` + `en`)
+
+Yeni gruplar: `avatar`, `avatarGroup`, `budgetBar`, `categoryPicker`, `confirmDialog`, `header`,
+`modalDialog`, `adaptiveModal`, `money`, `numericKeypad`, `otpInput`, `priceTag`, `rating`, `scoreBadge`,
+`select`, `skinMetricCard`, `statCard`, `statusChip`, `loadingState`, `errorState`, `textArea`,
+`timeSlotPicker`, `transactionRow`. Mevcut gruplara eklenenler: `datePicker.placeholder/label/notSelected/
+openHint`, `searchBar.cancel/placeholder`, `productCard.soldOut/soldOutA11y/openHint`,
+`passwordInput.showText/hideText/strength()/strengthLevels`, `quantity.label`, `chart.points()/range()/
+trendUp/trendDown/trendFlat`.
+
+### Koruyucular ve testler
+
+- `packages/ui/test/source-guards.test.ts` ve `packages/ui-native/test/source-guards.test.ts`: bileşen
+  kaynağında `aria-label`/`placeholder`/`title`/`alt` (native: `accessibilityLabel`/`accessibilityHint`)
+  öz niteliğine dilsel string literal ya da `fooLabel = "…"` varsayılanı yazılırsa test düşer.
+- `packages/ui/test/interaction-smoke.test.tsx`: değer (`value`/`defaultValue`/`onValueChange`) ve
+  açık/kapalı (`open`/`defaultOpen`/`onOpenChange`) sözleşmesi smoke testleri; yeni bileşen
+  sınıflandırılmadan meta test düşer.
+- `packages/ui-native/test/render-smoke.test.tsx`: kök ve `charts` girişindeki her bileşen sağlayıcılar
+  içinde asgari prop'larla render edilir (vitest + react-native-web; jest-expo gerekmedi).

@@ -12,6 +12,7 @@
 import * as React from "react";
 import { Check, ChevronDown, Globe } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -83,7 +84,7 @@ const LanguageSelector = React.forwardRef<
       defaultValue,
       onValueChange,
       variant = "compact",
-      label = "Dil seçin",
+      label: labelProp,
       align = "end",
       defaultOpen = false,
       disabled,
@@ -92,6 +93,8 @@ const LanguageSelector = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp ?? m.languageSelector.label;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(
       () => defaultValue ?? languages[0]?.value ?? ""
@@ -115,7 +118,7 @@ const LanguageSelector = React.forwardRef<
             disabled={disabled}
             aria-label={
               selected
-                ? `Dil: ${selected.name} (${selected.nativeName})`
+                ? m.languageSelector.selected(selected.name, selected.nativeName)
                 : label
             }
             className={cn(

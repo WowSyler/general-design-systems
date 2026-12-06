@@ -16,6 +16,7 @@ import {
 
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -45,13 +46,6 @@ const SIZE_PX: Record<AvatarSize, number> = {
   md: 40,
   lg: 48,
   xl: 64,
-};
-
-const PRESENCE_LABEL: Record<AvatarPresence, string> = {
-  online: "çevrimiçi",
-  offline: "çevrimdışı",
-  away: "uzakta",
-  busy: "meşgul",
 };
 
 function presenceColor(theme: NativeTheme, presence: AvatarPresence): string {
@@ -95,6 +89,7 @@ function AvatarImpl({
   ...rest
 }: AvatarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const [failed, setFailed] = React.useState(false);
 
   // Kaynak değiştiğinde hata bayrağını sıfırla.
@@ -117,8 +112,8 @@ function AvatarImpl({
   const a11yLabel =
     accessibilityLabel ??
     (presence !== undefined
-      ? `${name ?? "Avatar"}, ${PRESENCE_LABEL[presence]}`
-      : (name ?? "Avatar"));
+      ? `${name ?? m.avatar.fallback}, ${m.avatar.presence[presence]}`
+      : (name ?? m.avatar.fallback));
 
   return (
     <View

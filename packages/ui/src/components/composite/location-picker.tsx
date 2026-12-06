@@ -14,6 +14,7 @@
 import * as React from "react";
 import { Crosshair, MapPin, Navigation, Search } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,10 +77,13 @@ function clamp(value: number): number {
 }
 
 /** x/y yuzdesinden gercekci gorunumlu (Istanbul cevresi) sahte koordinat uretir. */
-function coordLabel(point: LocationPickerPoint): string {
+function coordLabel(
+  point: LocationPickerPoint,
+  format: (lat: string, lng: string) => string
+): string {
   const lat = 41.095 - (point.y / 100) * 0.15;
   const lng = 28.945 + (point.x / 100) * 0.22;
-  return `${lat.toFixed(5)}° K, ${lng.toFixed(5)}° D`;
+  return format(lat.toFixed(5), lng.toFixed(5));
 }
 
 const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
@@ -88,9 +92,9 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
       suggestions = [],
       defaultPoint,
       defaultAddress,
-      searchPlaceholder = "Adres, mahalle veya sokak ara…",
-      confirmLabel = "Bu konumu kullan",
-      emptyMessage = "Eslesen adres bulunamadi.",
+      searchPlaceholder: searchPlaceholderProp,
+      confirmLabel: confirmLabelProp,
+      emptyMessage: emptyMessageProp,
       onValueChange,
       onConfirm,
       className,
@@ -98,6 +102,11 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.locationPicker;
+    const searchPlaceholder = searchPlaceholderProp ?? t.searchPlaceholder;
+    const confirmLabel = confirmLabelProp ?? t.confirm;
+    const emptyMessage = emptyMessageProp ?? t.empty;
     const mapRef = React.useRef<HTMLDivElement>(null);
     const [query, setQuery] = React.useState("");
     const [open, setOpen] = React.useState(false);
@@ -107,8 +116,8 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
       defaultPoint
         ? {
             point: defaultPoint,
-            address: defaultAddress ?? "Haritada secilen konum",
-            description: defaultAddress ? undefined : coordLabel(defaultPoint),
+            address: defaultAddress ?? t.mapPoint,
+            description: defaultAddress ? undefined : coordLabel(defaultPoint, t.coords),
             source: defaultAddress ? "search" : "map",
           }
         : null
@@ -149,8 +158,8 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
     const setMapPoint = (point: LocationPickerPoint) => {
       emit({
         point,
-        address: "Haritada secilen konum",
-        description: coordLabel(point),
+        address: t.mapPoint,
+        description: coordLabel(point, t.coords),
         source: "map",
       });
     };
@@ -262,7 +271,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
           {open && query.trim().length > 0 ? (
             <div
               role="listbox"
-              aria-label="Adres onerileri"
+              aria-label={t.suggestions}
               className="absolute z-20 mt-1.5 max-h-60 w-full overflow-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
             >
               {filtered.length > 0 ? (
@@ -375,7 +384,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
                 <Crosshair className="size-5" />
               </span>
               <p className="rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-sm">
-                Konumu isaretlemek icin haritaya dokunun
+                {t.hint}
               </p>
             </div>
           ) : null}
@@ -384,7 +393,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
           {selection ? (
             <button
               type="button"
-              aria-label={`Seçili konum: ${selection.address}. Ok tuşlarıyla ince ayar yapın.`}
+              aria-label={t.pin(selection.address)}
               onKeyDown={handlePinKeyDown}
               onClick={(event) => event.stopPropagation()}
               style={{
@@ -423,7 +432,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
-              Seçili adres
+              {t.selected}
             </p>
             {selection ? (
               <>
@@ -438,7 +447,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
               </>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Henuz konum secilmedi.
+                {t.none}
               </p>
             )}
           </div>
@@ -450,7 +459,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
           onClick={handleConfirm}
           className="h-11 w-full"
         >
-          {confirmed ? "Konum kaydedildi" : confirmLabel}
+          {confirmed ? t.saved : confirmLabel}
         </Button>
       </div>
     );

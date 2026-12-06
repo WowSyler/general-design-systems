@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type FaceScanOverlayStatus =
@@ -69,13 +70,6 @@ const statusIcons: Record<FaceScanOverlayStatus, LucideIcon> = {
   error: AlertTriangle,
 };
 
-const defaultText: Record<FaceScanOverlayStatus, string> = {
-  aligning: "Yüzünüzü çerçeveye hizalayın",
-  scanning: "Analiz ediliyor...",
-  success: "Yüz doğrulandı",
-  error: "Yüz algılanamadı, tekrar deneyin",
-};
-
 const SWEEP_KEYFRAMES =
   "@keyframes ds-facescan-sweep{0%{top:2%}100%{top:86%}}";
 
@@ -92,9 +86,10 @@ const FaceScanOverlay = React.forwardRef<HTMLDivElement, FaceScanOverlayProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const Icon = statusIcons[status];
     const animated = status === "scanning";
-    const text = statusText ?? defaultText[status];
+    const text = statusText ?? m.faceScanOverlay.status[status];
     const hasProgress = typeof progress === "number";
     const clampedProgress = hasProgress
       ? Math.min(100, Math.max(0, Math.round(progress)))
@@ -105,7 +100,7 @@ const FaceScanOverlay = React.forwardRef<HTMLDivElement, FaceScanOverlayProps>(
         ref={ref}
         role="group"
         aria-label={
-          typeof text === "string" ? `Yüz tarama: ${text}` : "Yüz tarama"
+          typeof text === "string" ? m.faceScanOverlay.labelWith(text) : m.faceScanOverlay.label
         }
         className={cn(
           "relative isolate flex w-full flex-col overflow-hidden rounded-3xl bg-muted shadow-lg ring-1 ring-border",
@@ -186,7 +181,7 @@ const FaceScanOverlay = React.forwardRef<HTMLDivElement, FaceScanOverlayProps>(
           {hasProgress ? (
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-medium text-foreground/90">
-                <span>Tarama</span>
+                <span>{m.faceScanOverlay.scan}</span>
                 <span className="tabular-nums">%{clampedProgress}</span>
               </div>
               <div
@@ -194,7 +189,7 @@ const FaceScanOverlay = React.forwardRef<HTMLDivElement, FaceScanOverlayProps>(
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={clampedProgress}
-                aria-label="Yüz tarama ilerlemesi"
+                aria-label={m.faceScanOverlay.progress}
                 className="h-1.5 w-full overflow-hidden rounded-full bg-background/50"
               >
                 <div

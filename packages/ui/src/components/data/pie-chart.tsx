@@ -97,9 +97,11 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
     const percents = segments.map((s) =>
       total > 0 ? (Math.max(0, s.value) / total) * 100 : 0
     );
-    const summary = `Pasta grafik: ${segments
-      .map((s, i) => `${s.label} yüzde ${Math.round(percents[i] ?? 0)}`)
-      .join(", ")}`;
+    const summary = m.pieChart.summary(
+      segments
+        .map((s, i) => m.pieChart.segment(s.label, Math.round(percents[i] ?? 0)))
+        .join(", ")
+    );
 
     // Dilimlerin acilarini onceden hesapla (tepeden, saat yonunde).
     let cursor = -90;

@@ -9,6 +9,8 @@ import { Check, Flame, Trophy } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 
 type StreakTrackerShape = "dot" | "square";
 type StreakTrackerTone = "primary" | "warning" | "success";
@@ -60,12 +62,16 @@ const toneFill: Record<StreakTrackerTone, string> = {
   success: "border-success bg-success text-success-foreground",
 };
 
-function defaultMessage(streak: number, unit: string): string {
-  if (streak <= 0) return "Bugün başla, ilk gününü tamamla!";
-  if (streak < 3) return "Güzel başlangıç, seriyi büyütmeye devam et!";
-  if (streak < 7) return `${streak} ${unit} oldu, momentumu koru!`;
-  if (streak < 30) return "Alevi söndürme, harika gidiyorsun!";
-  return "Efsane seri! Rutinini ustalıkla sürdürüyorsun.";
+function defaultMessage(
+  streak: number,
+  unit: string,
+  t: DsMessages["streakTracker"]["messages"],
+): string {
+  if (streak <= 0) return t.start;
+  if (streak < 3) return t.early;
+  if (streak < 7) return t.building(streak, unit);
+  if (streak < 30) return t.strong;
+  return t.legendary;
 }
 
 const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
@@ -74,8 +80,8 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
       currentStreak,
       longestStreak,
       days = [],
-      title = "Günlük seri",
-      unit = "gün",
+      title: titleProp,
+      unit: unitProp,
       message,
       shape = "dot",
       tone = "primary",
@@ -84,6 +90,9 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.streakTracker.title : titleProp;
+    const unit = unitProp ?? m.streakTracker.unit;
     const safeCurrent = Math.max(0, Math.round(currentStreak));
     const safeLongest = Math.max(
       safeCurrent,
@@ -92,9 +101,9 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
     const completedCount = days.filter((d) => d.completed).length;
     const isSquare = shape === "square";
 
-    const titleText = typeof title === "string" ? title : "Günlük seri";
-    const cardAriaLabel = `${titleText}: mevcut seri ${safeCurrent} ${unit}, en uzun seri ${safeLongest} ${unit}`;
-    const resolvedMessage = message ?? defaultMessage(safeCurrent, unit);
+    const titleText = typeof title === "string" ? title : m.streakTracker.title;
+    const cardAriaLabel = m.streakTracker.summary(titleText, safeCurrent, safeLongest, unit);
+    const resolvedMessage = message ?? defaultMessage(safeCurrent, unit, m.streakTracker.messages);
 
     return (
       <Card
@@ -114,7 +123,7 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
             <Trophy className="size-3.5 text-warning" aria-hidden="true" />
             <span className="tabular-nums">
-              En uzun {safeLongest} {unit}
+              {m.streakTracker.longest(safeLongest, unit)}
             </span>
           </span>
         </div>
@@ -141,7 +150,7 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
                 {safeCurrent}
               </span>
               <span className="text-sm font-medium text-muted-foreground">
-                {unit} süren seri
+                {m.streakTracker.current(unit)}
               </span>
             </div>
           </div>
@@ -178,7 +187,7 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
               ))}
             </div>
             <span className="sr-only">
-              Son {days.length} günün {completedCount} tanesi tamamlandı.
+              {m.streakTracker.daysSummary(days.length, completedCount)}
             </span>
           </div>
         ) : null}

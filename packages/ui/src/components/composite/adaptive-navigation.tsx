@@ -17,6 +17,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { useBreakpoint } from "@/components/ui-extras/use-breakpoint";
 
 /** Masaustu (lg+) yerlesim secimi. */
@@ -126,13 +127,17 @@ const AdaptiveNavigation = React.forwardRef<
       brand,
       actions,
       mobileCenterAction,
-      mobileCenterActionLabel = "Ana eylem",
+      mobileCenterActionLabel: mobileCenterActionLabelProp,
       className,
-      "aria-label": ariaLabel = "Ana gezinme",
+      "aria-label": ariaLabelProp,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const mobileCenterActionLabel =
+      mobileCenterActionLabelProp ?? m.adaptiveNavigation.centerAction;
+    const ariaLabel = ariaLabelProp ?? m.adaptiveNavigation.label;
     const { isDesktop } = useBreakpoint();
 
     const isActive = React.useCallback(

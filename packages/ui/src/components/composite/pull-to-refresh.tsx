@@ -17,6 +17,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { RefreshCw } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 type PullToRefreshStatus = "idle" | "pulling" | "ready" | "refreshing";
 
@@ -79,14 +80,18 @@ const PullToRefresh = React.forwardRef<HTMLDivElement, PullToRefreshProps>(
       disabled = false,
       tone,
       size,
-      pullingLabel = "Yenilemek için çekin",
-      releaseLabel = "Yenilemek için bırakın",
-      refreshingLabel = "Yenileniyor",
+      pullingLabel: pullingLabelProp,
+      releaseLabel: releaseLabelProp,
+      refreshingLabel: refreshingLabelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const pullingLabel = pullingLabelProp ?? m.pullToRefresh.pulling;
+    const releaseLabel = releaseLabelProp ?? m.pullToRefresh.release;
+    const refreshingLabel = refreshingLabelProp ?? m.pullToRefresh.refreshing;
     const viewportRef = React.useRef<HTMLDivElement | null>(null);
     const startYRef = React.useRef(0);
     const trackingRef = React.useRef(false);

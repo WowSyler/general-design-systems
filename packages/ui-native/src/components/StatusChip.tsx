@@ -10,6 +10,7 @@ import { Animated, View, type StyleProp, type ViewStyle } from "react-native";
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
 import { withAlpha } from "../internal/color";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { USE_NATIVE_DRIVER, useReducedMotion } from "../internal/useReducedMotion";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -45,6 +46,7 @@ export function statusColor(theme: NativeTheme, tone: StatusTone): string {
 
 function StatusChipImpl({ label, tone = "neutral", pulse = false, size = "md", style }: StatusChipProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const reducedMotion = useReducedMotion();
   const color = statusColor(theme, tone);
   const opacity = React.useRef(new Animated.Value(1)).current;
@@ -69,7 +71,7 @@ function StatusChipImpl({ label, tone = "neutral", pulse = false, size = "md", s
     <View
       accessible
       
-      aria-label={`Durum: ${label}`}
+      aria-label={m.statusChip.label(label)}
       style={[
         {
           flexDirection: "row",

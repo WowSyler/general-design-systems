@@ -12,6 +12,7 @@ import * as React from "react";
 import { Check, Loader2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button, type ButtonProps } from "@/components/ui/button";
 
 type ActionButtonSize = "sm" | "md" | "lg" | "xl";
@@ -75,6 +76,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const [autoStatus, setAutoStatus] =
       React.useState<ActionButtonStatus>("idle");
     const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -122,7 +124,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
           {loadingText ?? children}
         </>
       );
-      announce = "Yükleniyor";
+      announce = m.actionButton.loading;
     } else if (showSuccess) {
       content = (
         <>
@@ -130,7 +132,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
           {successText ?? children}
         </>
       );
-      announce = "Tamamlandı";
+      announce = m.actionButton.success;
     } else if (showError) {
       content = (
         <>
@@ -138,7 +140,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
           {errorText ?? children}
         </>
       );
-      announce = "Hata oluştu";
+      announce = m.actionButton.error;
     } else {
       content = children;
     }

@@ -6,6 +6,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 
 type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
 
@@ -43,19 +45,24 @@ function resolveColorIndex(item: CategoryBreakdownItem, index: number): ChartCol
   return item.colorIndex ?? (((index % 5) + 1) as ChartColorIndex);
 }
 
-function describeItems(items: CategoryBreakdownItem[]): string {
+function describeItems(
+  items: CategoryBreakdownItem[],
+  t: DsMessages["categoryBreakdown"]
+): string {
   const parts = items.map((item, index) => {
-    const label = typeof item.label === "string" ? item.label : `Kategori ${index + 1}`;
-    return `${label} yüzde ${Math.round(item.percent)}`;
+    const label = typeof item.label === "string" ? item.label : t.fallbackLabel(index + 1);
+    return t.item(label, Math.round(item.percent));
   });
-  return `Kategori dağılımı: ${parts.join(", ")}`;
+  return t.label(parts.join(", "));
 }
 
 const CategoryBreakdown = React.forwardRef<HTMLDivElement, CategoryBreakdownProps>(
-  ({ items, title, className, ...props }, ref) => (
+  ({ items, title, className, ...props }, ref) => {
+    const m = useDsMessages();
+    return (
     <div ref={ref} className={cn("space-y-3", className)} {...props}>
       {title ? <div className="text-sm font-medium text-foreground">{title}</div> : null}
-      <div role="img" aria-label={describeItems(items)} className="space-y-3">
+      <div role="img" aria-label={describeItems(items, m.categoryBreakdown)} className="space-y-3">
         {items.map((item, index) => {
           const colorIndex = resolveColorIndex(item, index);
           const clamped = Math.min(100, Math.max(0, item.percent));
@@ -86,7 +93,8 @@ const CategoryBreakdown = React.forwardRef<HTMLDivElement, CategoryBreakdownProp
         })}
       </div>
     </div>
-  )
+    );
+  }
 );
 CategoryBreakdown.displayName = "CategoryBreakdown";
 

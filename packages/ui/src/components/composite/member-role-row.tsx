@@ -12,6 +12,8 @@
 import * as React from "react";
 import { MoreHorizontal, RefreshCw, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -45,19 +47,18 @@ export interface MemberRoleRowRole {
 export type MemberRoleRowStatus = "active" | "invited";
 
 /** Varsayilan RBAC rolleri (DeployLens ekip yonetimi). */
-const DEFAULT_ROLES: MemberRoleRowRole[] = [
-  { value: "owner", label: "Sahip", description: "Tam yetki ve faturalandırma" },
-  { value: "admin", label: "Yönetici", description: "Üyeleri ve dağıtımları yönetir" },
-  { value: "member", label: "Üye", description: "Dağıtım yapar ve ortamları düzenler" },
-  { value: "viewer", label: "İzleyici", description: "Yalnızca görüntüleme erişimi" },
-];
+const DEFAULT_ROLE_VALUES = ["owner", "admin", "member", "viewer"] as const;
+
+function defaultRoles(labels: DsMessages["memberRoleRow"]["roles"]): MemberRoleRowRole[] {
+  return DEFAULT_ROLE_VALUES.map((value) => ({ value, ...labels[value] }));
+}
 
 const STATUS_META: Record<
   MemberRoleRowStatus,
-  { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
+  { variant: React.ComponentProps<typeof Badge>["variant"] }
 > = {
-  active: { label: "Aktif", variant: "success-soft" },
-  invited: { label: "Davet bekliyor", variant: "warning-soft" },
+  active: { variant: "success-soft" },
+  invited: { variant: "warning-soft" },
 };
 
 function deriveInitials(name: string): string {
@@ -108,7 +109,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
       avatarFallback,
       role,
       defaultRole,
-      roles = DEFAULT_ROLES,
+      roles: rolesProp,
       onRoleChange,
       status = "active",
       disabled = false,
@@ -120,6 +121,9 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.memberRoleRow;
+    const roles = rolesProp ?? defaultRoles(t.roles);
     const isControlled = role !== undefined;
     const [internalRole, setInternalRole] = React.useState(
       defaultRole ?? role ?? roles[0]?.value ?? ""
@@ -157,7 +161,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
             </span>
             {isCurrentUser ? (
               <Badge variant="secondary" className="px-1.5 py-0 text-[10px] leading-4">
-                Siz
+                {t.you}
               </Badge>
             ) : null}
           </div>
@@ -165,13 +169,13 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
         </div>
 
         <Badge variant={statusMeta.variant} className="hidden shrink-0 sm:inline-flex">
-          {statusMeta.label}
+          {t.status[status]}
         </Badge>
 
         {disabled ? (
           <span
             className="inline-flex h-9 w-36 shrink-0 items-center gap-1.5 rounded-md border border-input/60 bg-muted/40 px-3 text-sm text-muted-foreground"
-            aria-label={`${name} rolü: ${activeRole?.label ?? currentRole} (kilitli)`}
+            aria-label={t.roleLocked(name, activeRole?.label ?? currentRole)}
           >
             <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{activeRole?.label ?? currentRole}</span>
@@ -180,7 +184,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
           <Select value={currentRole} onValueChange={handleRoleChange}>
             <SelectTrigger
               className="h-9 w-36 shrink-0"
-              aria-label={`${name} rolü`}
+              aria-label={t.role(name)}
             >
               <SelectValue />
             </SelectTrigger>
@@ -210,7 +214,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
                 className="size-9 shrink-0 text-muted-foreground"
               >
                 <MoreHorizontal className="size-4" aria-hidden="true" />
-                <span className="sr-only">{name} için işlemler</span>
+                <span className="sr-only">{t.actions(name)}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
@@ -219,7 +223,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
               {status === "invited" && onResendInvite ? (
                 <DropdownMenuItem onSelect={() => onResendInvite()}>
                   <RefreshCw className="size-4" aria-hidden="true" />
-                  Daveti yeniden gönder
+                  {t.resend}
                 </DropdownMenuItem>
               ) : null}
               {onRemove ? (
@@ -228,7 +232,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
                   className="text-destructive focus:bg-destructive/10 focus:text-destructive"
                 >
                   <UserMinus className="size-4" aria-hidden="true" />
-                  {status === "invited" ? "Daveti iptal et" : "Üyeyi kaldır"}
+                  {status === "invited" ? t.cancelInvite : t.remove}
                 </DropdownMenuItem>
               ) : null}
             </DropdownMenuContent>
@@ -260,16 +264,21 @@ const MemberRoleRowInvite = React.forwardRef<
 >(
   (
     {
-      roles = DEFAULT_ROLES,
+      roles: rolesProp,
       defaultRole,
-      placeholder = "ornek@deploylens.io",
-      buttonLabel = "Üye davet et",
+      placeholder: placeholderProp,
+      buttonLabel: buttonLabelProp,
       onInvite,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.memberRoleRow;
+    const roles = rolesProp ?? defaultRoles(t.roles);
+    const placeholder = placeholderProp ?? t.invitePlaceholder;
+    const buttonLabel = buttonLabelProp ?? t.invite;
     // Sahip rolu davetlerde secilemez.
     const invitableRoles = roles.filter((r) => r.value !== "owner");
     const [email, setEmail] = React.useState("");
@@ -299,12 +308,12 @@ const MemberRoleRowInvite = React.forwardRef<
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder={placeholder}
-          aria-label="Davet edilecek e-posta"
+          aria-label={t.inviteEmail}
           // Mobilde sütun düzeni: flex-1 (basis 0) yüksekliği ezmesin
           className="min-w-0 sm:flex-1"
         />
         <Select value={selectedRole} onValueChange={setSelectedRole}>
-          <SelectTrigger className="h-9 w-full shrink-0 sm:w-36" aria-label="Davet rolü">
+          <SelectTrigger className="h-9 w-full shrink-0 sm:w-36" aria-label={t.inviteRole}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="end">

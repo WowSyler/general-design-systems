@@ -9,6 +9,7 @@ import { Star } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface RatingSummaryProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
@@ -80,13 +81,15 @@ const RatingSummary = React.forwardRef<HTMLDivElement, RatingSummaryProps>(
       distribution,
       max = 5,
       total,
-      reviewLabel = "değerlendirme",
+      reviewLabel: reviewLabelProp,
       loading = false,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const reviewLabel = reviewLabelProp === undefined ? m.ratingSummary.reviews : reviewLabelProp;
     const sum = distribution.reduce((acc, n) => acc + Math.max(0, n), 0);
     const totalCount = total ?? sum;
     const averageText = average.toFixed(1).replace(".", ",");
@@ -112,9 +115,12 @@ const RatingSummary = React.forwardRef<HTMLDivElement, RatingSummaryProps>(
       );
     }
 
-    const summary = `Ortalama puan ${averageText} / ${max}, ${formatTr(
-      totalCount
-    )} ${typeof reviewLabel === "string" ? reviewLabel : "değerlendirme"}`;
+    const summary = m.ratingSummary.summary(
+      averageText,
+      max,
+      formatTr(totalCount),
+      typeof reviewLabel === "string" ? reviewLabel : m.ratingSummary.reviews
+    );
 
     return (
       <div

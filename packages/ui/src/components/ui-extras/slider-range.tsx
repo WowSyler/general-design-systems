@@ -14,6 +14,7 @@
 import * as React from "react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** [alt sinir, ust sinir] demeti. */
@@ -38,8 +39,6 @@ export interface SliderRangeProps
   showBounds?: boolean;
 }
 
-const thumbLabels: readonly [string, string] = ["Alt sınır", "Üst sınır"];
-
 const SliderRange = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   SliderRangeProps
@@ -62,6 +61,8 @@ const SliderRange = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const thumbLabels: readonly [string, string] = [m.sliderRange.min, m.sliderRange.max];
     const format = React.useCallback(
       (v: number) =>
         formatValue ? formatValue(v) : v.toLocaleString("tr-TR"),

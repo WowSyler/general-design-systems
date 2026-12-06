@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -113,7 +114,7 @@ const UserAccountMenu = React.forwardRef<
       onThemeSelect,
       onShortcutsSelect,
       onSignOut,
-      signOutLabel = "Çıkış yap",
+      signOutLabel: signOutLabelProp,
       align = "end",
       side = "bottom",
       defaultOpen = false,
@@ -123,33 +124,35 @@ const UserAccountMenu = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const signOutLabel = signOutLabelProp ?? m.userAccountMenu.signOut;
     const [open, setOpen] = React.useState(defaultOpen);
     const initials = user.initials ?? deriveInitials(user.name);
 
     const defaultActions: UserAccountMenuAction[] = [
       {
         key: "profile",
-        label: "Profil",
+        label: m.userAccountMenu.profile,
         icon: <User aria-hidden="true" />,
         shortcut: ["⇧", "⌘", "P"],
         onSelect: onProfileSelect,
       },
       {
         key: "settings",
-        label: "Ayarlar",
+        label: m.userAccountMenu.settings,
         icon: <Settings aria-hidden="true" />,
         shortcut: ["⌘", ","],
         onSelect: onSettingsSelect,
       },
       {
         key: "theme",
-        label: "Tema",
+        label: m.userAccountMenu.theme,
         icon: <Palette aria-hidden="true" />,
         onSelect: onThemeSelect,
       },
       {
         key: "shortcuts",
-        label: "Klavye kısayolları",
+        label: m.userAccountMenu.shortcuts,
         icon: <Keyboard aria-hidden="true" />,
         shortcut: ["⌘", "K"],
         onSelect: onShortcutsSelect,
@@ -177,7 +180,7 @@ const UserAccountMenu = React.forwardRef<
               ref={ref}
               type="button"
               disabled={disabled}
-              aria-label={`${user.name} hesap menüsü`}
+              aria-label={m.userAccountMenu.trigger(user.name)}
               className={cn(
                 "inline-flex rounded-full ring-offset-background touch-hitbox transition-all duration-200 hover:brightness-105 active:scale-[0.97]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -193,7 +196,7 @@ const UserAccountMenu = React.forwardRef<
               ref={ref}
               type="button"
               disabled={disabled}
-              aria-label={`${user.name} hesap menüsü`}
+              aria-label={m.userAccountMenu.trigger(user.name)}
               className={cn(
                 "group inline-flex w-full max-w-xs items-center gap-2.5 rounded-lg border border-border/60 bg-card p-1.5 pe-2.5 text-start shadow-sm ring-offset-background transition-all duration-200",
                 "hover:border-ring/50 hover:bg-accent/40 hover:shadow-md active:scale-[0.99]",

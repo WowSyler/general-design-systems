@@ -9,6 +9,7 @@
 import * as React from "react";
 import { ShieldCheck, Tag, Truck } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -108,7 +109,7 @@ const CheckoutOrderSummary = React.forwardRef<
     {
       items,
       currency = "₺",
-      title = "Sipariş Özeti",
+      title: titleProp,
       subtotal,
       shipping,
       discount,
@@ -117,15 +118,21 @@ const CheckoutOrderSummary = React.forwardRef<
       taxAmount,
       total,
       totalNote,
-      ctaLabel = "Ödemeye geç",
+      ctaLabel: ctaLabelProp,
       onCheckout,
       ctaDisabled = false,
-      footnote = "256-bit SSL ile güvenli ödeme",
+      footnote: footnoteProp,
       className,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.checkoutOrderSummary.title : titleProp;
+    const ctaLabel = ctaLabelProp === undefined ? m.checkoutOrderSummary.cta : ctaLabelProp;
+    const footnote =
+      footnoteProp === undefined ? m.checkoutOrderSummary.footnote : footnoteProp;
+
     const computedSubtotal =
       typeof subtotal === "number"
         ? subtotal
@@ -167,7 +174,7 @@ const CheckoutOrderSummary = React.forwardRef<
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="text-base">{title}</CardTitle>
           <span className="text-xs font-medium tabular-nums text-muted-foreground">
-            {itemCount} ürün
+            {m.checkoutOrderSummary.itemCount(itemCount)}
           </span>
         </CardHeader>
 
@@ -208,13 +215,13 @@ const CheckoutOrderSummary = React.forwardRef<
 
           <div className="space-y-2.5">
             <SummaryRow
-              label="Ara toplam"
+              label={m.checkoutOrderSummary.subtotal}
               value={formatCurrency(computedSubtotal, currency)}
             />
 
             {typeof shipping === "number" ? (
               <SummaryRow
-                label="Kargo"
+                label={m.checkoutOrderSummary.shipping}
                 icon={
                   <Truck className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 }
@@ -222,7 +229,9 @@ const CheckoutOrderSummary = React.forwardRef<
                   shipping > 0 ? (
                     formatCurrency(shipping, currency)
                   ) : (
-                    <span className="font-semibold text-success">Ücretsiz</span>
+                    <span className="font-semibold text-success">
+                      {m.checkoutOrderSummary.free}
+                    </span>
                   )
                 }
               />
@@ -233,7 +242,7 @@ const CheckoutOrderSummary = React.forwardRef<
                 label={
                   <span className="flex items-center gap-1.5">
                     <Tag className="size-3.5 text-success" aria-hidden="true" />
-                    İndirim
+                    {m.checkoutOrderSummary.discount}
                     {couponCode ? (
                       <span className="rounded-md bg-success/10 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-success">
                         {couponCode}
@@ -250,8 +259,8 @@ const CheckoutOrderSummary = React.forwardRef<
               <SummaryRow
                 label={
                   typeof taxRate === "number" && typeof taxAmount !== "number"
-                    ? `KDV (%${taxRate})`
-                    : "KDV"
+                    ? m.checkoutOrderSummary.taxWithRate(taxRate)
+                    : m.checkoutOrderSummary.tax
                 }
                 value={formatCurrency(computedTax, currency)}
               />
@@ -262,11 +271,13 @@ const CheckoutOrderSummary = React.forwardRef<
 
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-sm font-medium text-muted-foreground">
-              Toplam
+              {m.checkoutOrderSummary.total}
             </span>
             <span
               className="text-2xl font-bold tabular-nums text-foreground"
-              aria-label={`Toplam tutar ${formatCurrency(computedTotal, currency)}`}
+              aria-label={m.checkoutOrderSummary.totalAria(
+                formatCurrency(computedTotal, currency),
+              )}
             >
               {formatCurrency(computedTotal, currency)}
             </span>

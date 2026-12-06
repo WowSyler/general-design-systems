@@ -129,13 +129,15 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
 
     const summary =
       series.length > 0
-        ? `Alan grafigi: ${series
-            .map((s) => {
-              const last = s.data[s.data.length - 1];
-              return `${s.label} serisi ${s.data.length} nokta, son değer ${last ?? "yok"}`;
-            })
-            .join("; ")}`
-        : "Alan grafiği: veri yok";
+        ? m.areaChart.summary(
+            series
+              .map((s) => {
+                const last = s.data[s.data.length - 1];
+                return m.areaChart.series(s.label, s.data.length, last ?? m.areaChart.noValue);
+              })
+              .join("; ")
+          )
+        : m.areaChart.empty;
 
     const gridYs = linearTicks(pad, height - pad, GRID_ROWS);
 

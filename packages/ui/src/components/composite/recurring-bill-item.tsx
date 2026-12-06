@@ -14,6 +14,8 @@ import * as React from "react";
 import { AlertTriangle, CalendarClock, PauseCircle, Repeat } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 
 export type RecurringBillItemPeriod = "monthly" | "yearly";
 
@@ -34,16 +36,6 @@ const toneClasses: Record<RecurringBillItemTone, string> = {
   info: "bg-info/15 text-info",
   destructive: "bg-destructive/15 text-destructive",
   muted: "bg-muted text-muted-foreground",
-};
-
-const periodText: Record<RecurringBillItemPeriod, string> = {
-  monthly: "Aylık",
-  yearly: "Yıllık",
-};
-
-const periodSuffix: Record<RecurringBillItemPeriod, string> = {
-  monthly: "/ay",
-  yearly: "/yıl",
 };
 
 export interface RecurringBillItemProps
@@ -89,11 +81,12 @@ function formatAmount(value: number, currency: string): string {
 function resolveBadge(
   status: RecurringBillItemStatus,
   daysLeft: number | undefined,
-  threshold: number
+  threshold: number,
+  t: DsMessages["recurringBillItem"]
 ): BillBadge | null {
   if (status === "paused") {
     return {
-      label: "Duraklatıldı",
+      label: t.paused,
       className: "bg-muted text-muted-foreground",
       ring: "",
       icon: <PauseCircle className="size-3.5" aria-hidden="true" />,
@@ -104,7 +97,7 @@ function resolveBadge(
 
   if (daysLeft < 0) {
     return {
-      label: `${Math.abs(daysLeft)} gün gecikti`,
+      label: t.overdue(Math.abs(daysLeft)),
       className: "bg-destructive/15 text-destructive",
       ring: "ring-1 ring-destructive/40",
       icon: <AlertTriangle className="size-3.5" aria-hidden="true" />,
@@ -113,7 +106,7 @@ function resolveBadge(
 
   if (daysLeft === 0) {
     return {
-      label: "Bugün ödenecek",
+      label: t.dueToday,
       className: "bg-warning/15 text-warning",
       ring: "ring-1 ring-warning/40",
       icon: <CalendarClock className="size-3.5" aria-hidden="true" />,
@@ -122,7 +115,7 @@ function resolveBadge(
 
   if (daysLeft <= threshold) {
     return {
-      label: `${daysLeft} gün kaldı`,
+      label: t.daysLeft(daysLeft),
       className: "bg-warning/15 text-warning",
       ring: "ring-1 ring-warning/40",
       icon: <CalendarClock className="size-3.5" aria-hidden="true" />,
@@ -130,7 +123,7 @@ function resolveBadge(
   }
 
   return {
-    label: `${daysLeft} gün kaldı`,
+    label: t.daysLeft(daysLeft),
     className: "bg-info/15 text-info",
     ring: "",
     icon: <CalendarClock className="size-3.5" aria-hidden="true" />,
@@ -156,15 +149,16 @@ const RecurringBillItem = React.forwardRef<HTMLDivElement, RecurringBillItemProp
     },
     ref
   ) => {
+    const m = useDsMessages();
     const clickable = Boolean(onClick);
     const paused = status === "paused";
-    const badge = resolveBadge(status, daysLeft, warningThreshold);
+    const badge = resolveBadge(status, daysLeft, warningThreshold, m.recurringBillItem);
     const amountLabel = formatAmount(amount, currency);
 
-    const nameText = typeof name === "string" ? name : "Abonelik";
+    const nameText = typeof name === "string" ? name : m.recurringBillItem.fallbackName;
     const ariaLabel = [
       nameText,
-      `${periodText[period]} ${amountLabel}`,
+      `${m.recurringBillItem.period[period]} ${amountLabel}`,
       badge ? badge.label : null,
     ]
       .filter(Boolean)
@@ -211,14 +205,14 @@ const RecurringBillItem = React.forwardRef<HTMLDivElement, RecurringBillItemProp
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-foreground">{name}</span>
             <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">
-              {periodText[period]}
+              {m.recurringBillItem.period[period]}
             </span>
           </div>
           {nextPaymentDate ? (
             <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
-                Sonraki ödeme:{" "}
+                {m.recurringBillItem.nextPayment}{" "}
                 <span className="font-medium tabular-nums text-foreground">
                   {nextPaymentDate}
                 </span>
@@ -231,7 +225,7 @@ const RecurringBillItem = React.forwardRef<HTMLDivElement, RecurringBillItemProp
           <div className="text-sm font-semibold tabular-nums text-foreground">
             {amountLabel}
             <span className="ms-0.5 text-xs font-normal text-muted-foreground">
-              {periodSuffix[period]}
+              {m.recurringBillItem.periodSuffix[period]}
             </span>
           </div>
           {badge ? (

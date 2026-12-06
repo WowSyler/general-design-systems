@@ -6,6 +6,9 @@
   "globalName": "DsUI",
   "storybookStatic": ".design-sync/sb-reference",
   "buildCmd": "pnpm -F \"@wowsyler/ds-ui...\" build",
+  "extraEntries": [
+    "./dist/entries/form.js"
+  ],
   "readmeHeader": ".design-sync/conventions.md",
   "extraFonts": [
     "../tokens/fonts/fonts.css"
@@ -22,7 +25,8 @@
     "FormExample": null,
     "Showcase": null,
     "SkeletonTemplates": null,
-    "useBreakpoint": null
+    "useBreakpoint": null,
+    "Locale": "DsLocaleProvider"
   },
   "overrides": {
     "ThemeShowcase": {
@@ -291,6 +295,41 @@
     "TimezoneSelect": {
       "cardMode": "single",
       "primaryStory": "AcikListe"
+    },
+    "ActionSheet": {
+      "cardMode": "single",
+      "primaryStory": "AltSayfaAcik"
+    },
+    "FilterSheet": {
+      "cardMode": "single",
+      "primaryStory": "AltSayfaAcik"
+    },
+    "ConfirmSheet": {
+      "cardMode": "single",
+      "primaryStory": "AltSayfaAcik"
+    },
+    "KeyboardShortcutsHelp": {
+      "cardMode": "single",
+      "primaryStory": "AcikWindows"
+    },
+    "SavedFilterMenu": {
+      "cardMode": "single",
+      "primaryStory": "Acik"
+    },
+    "Scheduler": {
+      "cardMode": "column"
+    },
+    "ResourceTimeline": {
+      "cardMode": "column"
+    },
+    "MonthCalendar": {
+      "cardMode": "column"
+    },
+    "Kanban": {
+      "cardMode": "column"
+    },
+    "Paywall": {
+      "cardMode": "column"
     }
   }
 }

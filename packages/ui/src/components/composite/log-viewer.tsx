@@ -64,32 +64,24 @@ const LEVEL_ORDER: LogViewerLevel[] = ["debug", "info", "warn", "error"];
 
 const levelMeta: Record<
   LogViewerLevel,
-  { short: string; label: string; text: string; bg: string; dot: string }
+  { text: string; bg: string; dot: string }
 > = {
   error: {
-    short: "HATA",
-    label: "Hata",
     text: "text-destructive",
     bg: "bg-destructive/10",
     dot: "bg-destructive",
   },
   warn: {
-    short: "UYARI",
-    label: "Uyarı",
     text: "text-warning",
     bg: "bg-warning/10",
     dot: "bg-warning",
   },
   info: {
-    short: "BILGI",
-    label: "Bilgi",
     text: "text-info",
     bg: "bg-info/10",
     dot: "bg-info",
   },
   debug: {
-    short: "AYIKLA",
-    label: "Ayıkla",
     text: "text-muted-foreground",
     bg: "bg-muted-foreground/10",
     dot: "bg-muted-foreground",
@@ -167,8 +159,8 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
       defaultWrap = false,
       showLineNumbers = true,
       showTimestamp = true,
-      searchPlaceholder = "Günlükte ara...",
-      emptyMessage = "Gösterilecek kayıt yok.",
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
       viewportClassName,
       onCopy,
       className,
@@ -177,6 +169,8 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
     ref
   ) => {
     const m = useDsMessages();
+    const searchPlaceholder = searchPlaceholderProp ?? m.logViewer.searchPlaceholder;
+    const emptyMessage = emptyMessageProp ?? m.logViewer.empty;
     const [query, setQuery] = React.useState("");
     const [visibleLevels, setVisibleLevels] = React.useState<Set<LogViewerLevel>>(
       () => new Set(defaultLevels ?? LEVEL_ORDER)
@@ -251,7 +245,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
           const parts = [
             showLineNumbers ? String(lineNo).padStart(lineNoWidth) : null,
             showTimestamp && ts ? ts : null,
-            levelMeta[entry.level].short.padEnd(6),
+            m.logViewer.levels[entry.level].short.padEnd(6),
             entry.source ? `[${entry.source}]` : null,
             entry.message,
           ].filter(Boolean);
@@ -298,14 +292,14 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
           {live ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-success">
               <span className="size-1.5 rounded-full bg-success motion-safe:animate-glow-pulse" />
-              Canlı
+              {m.logViewer.live}
             </span>
           ) : null}
           <span
             className="ms-auto shrink-0 text-2xs tabular-nums text-muted-foreground"
             aria-live="polite"
           >
-            {filtered.length} / {entries.length} satir
+            {m.logViewer.lineCount(filtered.length, entries.length)}
           </span>
           <Button
             type="button"
@@ -360,7 +354,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
               className="flex flex-wrap items-center gap-1"
             >
               {presentLevels.map((level) => {
-                const meta = levelMeta[level];
+                const meta = { ...levelMeta[level], ...m.logViewer.levels[level] };
                 const active = visibleLevels.has(level);
                 return (
                   <button
@@ -397,13 +391,13 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
               pressed={autoScroll}
               onClick={() => setAutoScroll((value) => !value)}
               icon={<ArrowDownToLine aria-hidden="true" />}
-              label="Otomatik kaydır"
+              label={m.logViewer.autoScroll}
             />
             <ToolToggle
               pressed={wrap}
               onClick={() => setWrap((value) => !value)}
               icon={<WrapText aria-hidden="true" />}
-              label="Satır sarma"
+              label={m.logViewer.wrap}
             />
           </div>
         </div>
@@ -431,7 +425,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
               )}
             >
               {filtered.map(({ entry, lineNo }, index) => {
-                const meta = levelMeta[entry.level];
+                const meta = { ...levelMeta[entry.level], ...m.logViewer.levels[entry.level] };
                 const ts = formatTimestamp(entry.timestamp);
                 return (
                   <div

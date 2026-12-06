@@ -79,12 +79,17 @@ function FacebookLogo() {
   );
 }
 
-type ShareHrefInput = { url: string; text?: string; emailSubject?: string };
+type ShareHrefInput = {
+  url: string;
+  text?: string;
+  emailSubject?: string;
+  defaultSubject: string;
+};
 
 /** Anchor tabanli platformlarin ust-veri kaydi. */
 interface PlatformDef {
-  label: string;
-  ariaLabel: string;
+  /** Marka adi; verilmezse (e-posta) sozlukten gelir. */
+  label?: string;
   icon: React.ReactNode;
   buildHref: (input: ShareHrefInput) => string;
 }
@@ -92,14 +97,12 @@ interface PlatformDef {
 const platformDefs: Record<Exclude<ShareButtonsPlatform, "copy">, PlatformDef> = {
   whatsapp: {
     label: "WhatsApp",
-    ariaLabel: "WhatsApp'ta paylaş",
     icon: <WhatsAppLogo />,
     buildHref: ({ url, text }) =>
       `https://wa.me/?text=${encodeURIComponent(text ? `${text} ${url}` : url)}`,
   },
   x: {
     label: "X",
-    ariaLabel: "X'te paylaş",
     icon: <XLogo />,
     buildHref: ({ url, text }) =>
       `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}${
@@ -108,17 +111,14 @@ const platformDefs: Record<Exclude<ShareButtonsPlatform, "copy">, PlatformDef> =
   },
   facebook: {
     label: "Facebook",
-    ariaLabel: "Facebook'ta paylaş",
     icon: <FacebookLogo />,
     buildHref: ({ url }) =>
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
   },
   email: {
-    label: "E-posta",
-    ariaLabel: "E-posta ile paylaş",
     icon: <Mail aria-hidden="true" />,
-    buildHref: ({ url, text, emailSubject }) =>
-      `mailto:?subject=${encodeURIComponent(emailSubject ?? text ?? "Bir bağlantı paylaşıldı")}&body=${encodeURIComponent(
+    buildHref: ({ url, text, emailSubject, defaultSubject }) =>
+      `mailto:?subject=${encodeURIComponent(emailSubject ?? text ?? defaultSubject)}&body=${encodeURIComponent(
         text ? `${text}\n\n${url}` : url
       )}`,
   },
@@ -171,7 +171,7 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
       size = "md",
       shape = "rounded",
       showHeading = true,
-      heading = "Paylaş",
+      heading: headingProp,
       newTab = true,
       onCopyLink,
       onShare,
@@ -181,6 +181,7 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
     ref
   ) => {
     const m = useDsMessages();
+    const heading = headingProp ?? m.shareButtons.heading;
     const handleCopy = () => {
       if (
         typeof navigator !== "undefined" &&
@@ -217,34 +218,40 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
                   key="copy"
                   type="button"
                   onClick={handleCopy}
-                  title="Bağlantıyı kopyala"
+                  title={m.shareButtons.copyLink}
                   aria-label={showLabels ? undefined : m.shareButtons.copyLink}
                   className={cn(
                     shareButtonVariants({ size, shape, labeled: showLabels })
                   )}
                 >
                   <Copy aria-hidden="true" />
-                  {showLabels ? <span>Bağlantıyı kopyala</span> : null}
+                  {showLabels ? <span>{m.shareButtons.copyLink}</span> : null}
                 </button>
               );
             }
 
             const def = platformDefs[platform];
+            const label = def.label ?? m.shareButtons.email;
             return (
               <a
                 key={platform}
-                href={def.buildHref({ url, text, emailSubject })}
+                href={def.buildHref({
+                  url,
+                  text,
+                  emailSubject,
+                  defaultSubject: m.shareButtons.emailSubject,
+                })}
                 target={newTab ? "_blank" : undefined}
                 rel={newTab ? "noopener noreferrer" : undefined}
                 onClick={() => onShare?.(platform)}
-                title={def.label}
-                aria-label={showLabels ? undefined : def.ariaLabel}
+                title={label}
+                aria-label={showLabels ? undefined : m.shareButtons.shareOn[platform]}
                 className={cn(
                   shareButtonVariants({ size, shape, labeled: showLabels })
                 )}
               >
                 {def.icon}
-                {showLabels ? <span>{def.label}</span> : null}
+                {showLabels ? <span>{label}</span> : null}
               </a>
             );
           })}

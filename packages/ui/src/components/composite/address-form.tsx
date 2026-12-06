@@ -14,6 +14,7 @@ import * as React from "react";
 import { Briefcase, Home, Loader2, MapPin } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -77,11 +78,13 @@ export const addressFormProvinces: AddressFormProvince[] = [
   { name: "Antalya", districts: ["Muratpaşa", "Konyaaltı", "Kepez", "Döşemealtı", "Aksu"] },
 ];
 
-/** Varsayilan adres basligi secenekleri: Ev / Is. */
-const defaultLabelOptions: AddressFormLabelOption[] = [
-  { value: "ev", label: "Ev", icon: <Home className="size-4" aria-hidden="true" /> },
-  { value: "is", label: "İş", icon: <Briefcase className="size-4" aria-hidden="true" /> },
-];
+/** Varsayilan adres basligi secenekleri: Ev / Is (etiketler sozlukten). */
+function buildDefaultLabelOptions(labels: { home: string; work: string }): AddressFormLabelOption[] {
+  return [
+    { value: "ev", label: labels.home, icon: <Home className="size-4" aria-hidden="true" /> },
+    { value: "is", label: labels.work, icon: <Briefcase className="size-4" aria-hidden="true" /> },
+  ];
+}
 
 /** Ulusal numarayi 5XX XXX XX XX olarak gruplar. */
 function formatTrPhone(raw: string): string {
@@ -155,14 +158,14 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
   (
     {
       provinces = addressFormProvinces,
-      labelOptions = defaultLabelOptions,
+      labelOptions: labelOptionsProp,
       defaultValues,
       onSubmit,
       onCancel,
-      submitLabel = "Adresi Kaydet",
-      cancelLabel = "Vazgeç",
-      title = "Adres Bilgileri",
-      description = "Kargonun sorunsuz teslimi için adresini eksiksiz doldur.",
+      submitLabel: submitLabelProp,
+      cancelLabel: cancelLabelProp,
+      title: titleProp,
+      description: descriptionProp,
       loading = false,
       disabled = false,
       className,
@@ -170,6 +173,17 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.addressForm;
+    const submitLabel = submitLabelProp ?? t.submit;
+    const cancelLabel = cancelLabelProp ?? t.cancel;
+    const title = titleProp === undefined ? t.title : titleProp;
+    const description = descriptionProp === undefined ? t.description : descriptionProp;
+    const defaultLabelOptions = React.useMemo(
+      () => buildDefaultLabelOptions(t.labelOptions),
+      [t.labelOptions]
+    );
+    const labelOptions = labelOptionsProp ?? defaultLabelOptions;
     const baseId = React.useId();
     const [values, setValues] = React.useState<AddressFormValues>(() => ({
       fullName: "",
@@ -212,12 +226,12 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
 
     const validate = (): AddressFormErrors => {
       const next: AddressFormErrors = {};
-      if (!values.fullName.trim()) next.fullName = "Ad soyad gerekli.";
-      if (values.phone.length !== 10) next.phone = "Geçerli bir telefon numarası girin.";
-      if (!values.province) next.province = "İl seçin.";
-      if (!values.district) next.district = "İlçe seçin.";
-      if (!values.neighborhood.trim()) next.neighborhood = "Mahalle gerekli.";
-      if (!values.addressLine.trim()) next.addressLine = "Açık adres gerekli.";
+      if (!values.fullName.trim()) next.fullName = t.errors.fullName;
+      if (values.phone.length !== 10) next.phone = t.errors.phone;
+      if (!values.province) next.province = t.errors.province;
+      if (!values.district) next.district = t.errors.district;
+      if (!values.neighborhood.trim()) next.neighborhood = t.errors.neighborhood;
+      if (!values.addressLine.trim()) next.addressLine = t.errors.addressLine;
       return next;
     };
 
@@ -281,12 +295,12 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
         ) : null}
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-          <AddressField id={ids.fullName} label="Ad Soyad" required error={errors.fullName}>
+          <AddressField id={ids.fullName} label={t.fullName} required error={errors.fullName}>
             <Input
               id={ids.fullName}
               name="fullName"
               autoComplete="name"
-              placeholder="Örn. Elif Yılmaz"
+              placeholder={t.fullNamePlaceholder}
               value={values.fullName}
               onChange={(e) => setField("fullName", e.target.value)}
               disabled={isDisabled}
@@ -296,7 +310,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
             />
           </AddressField>
 
-          <AddressField id={ids.phone} label="Telefon" required error={errors.phone}>
+          <AddressField id={ids.phone} label={t.phone} required error={errors.phone}>
             <div
               className={cn(
                 "flex h-9 w-full items-center rounded-md border border-input bg-transparent shadow-sm pointer-coarse:h-[2.875rem] transition-[border-color,box-shadow] duration-200 hover:border-ring/40 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15",
@@ -317,7 +331,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel-national"
-                placeholder="5XX XXX XX XX"
+                placeholder={t.phonePlaceholder}
                 value={formatTrPhone(values.phone)}
                 onChange={handlePhoneChange}
                 disabled={isDisabled}
@@ -328,7 +342,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
             </div>
           </AddressField>
 
-          <AddressField id={ids.province} label="İl" required error={errors.province}>
+          <AddressField id={ids.province} label={t.province} required error={errors.province}>
             <Select
               value={values.province || undefined}
               onValueChange={handleProvinceChange}
@@ -340,7 +354,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
                 aria-describedby={describedBy("province", ids.province)}
                 className={cn(errors.province && invalidInputClass)}
               >
-                <SelectValue placeholder="İl seçin" />
+                <SelectValue placeholder={t.provincePlaceholder} />
               </SelectTrigger>
               <SelectContent>
                 {provinces.map((province) => (
@@ -352,7 +366,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
             </Select>
           </AddressField>
 
-          <AddressField id={ids.district} label="İlçe" required error={errors.district}>
+          <AddressField id={ids.district} label={t.district} required error={errors.district}>
             <Select
               value={values.district || undefined}
               onValueChange={(value) => setField("district", value)}
@@ -364,7 +378,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
                 aria-describedby={describedBy("district", ids.district)}
                 className={cn(errors.district && invalidInputClass)}
               >
-                <SelectValue placeholder={values.province ? "İlçe seçin" : "Önce il seçin"} />
+                <SelectValue placeholder={values.province ? t.districtPlaceholder : t.districtDisabledPlaceholder} />
               </SelectTrigger>
               <SelectContent>
                 {districtOptions.map((district) => (
@@ -378,7 +392,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
 
           <AddressField
             id={ids.neighborhood}
-            label="Mahalle"
+            label={t.neighborhood}
             required
             error={errors.neighborhood}
             className="sm:col-span-2"
@@ -387,7 +401,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
               id={ids.neighborhood}
               name="neighborhood"
               autoComplete="address-level3"
-              placeholder="Örn. Caferağa Mahallesi"
+              placeholder={t.neighborhoodPlaceholder}
               value={values.neighborhood}
               onChange={(e) => setField("neighborhood", e.target.value)}
               disabled={isDisabled}
@@ -399,7 +413,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
 
           <AddressField
             id={ids.addressLine}
-            label="Açık Adres"
+            label={t.addressLine}
             required
             error={errors.addressLine}
             className="sm:col-span-2"
@@ -409,7 +423,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
               name="addressLine"
               autoComplete="street-address"
               rows={3}
-              placeholder="Cadde/sokak, bina no, kat, daire ve tarif bilgilerini yazın."
+              placeholder={t.addressLinePlaceholder}
               value={values.addressLine}
               onChange={(e) => setField("addressLine", e.target.value)}
               disabled={isDisabled}
@@ -422,10 +436,10 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-foreground">Adres başlığı</span>
+            <span className="text-sm font-medium text-foreground">{t.labelHeading}</span>
             <div
               role="radiogroup"
-              aria-label="Adres başlığı"
+              aria-label={t.labelHeading}
               className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1"
             >
               {labelOptions.map((option) => {
@@ -466,7 +480,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
               onCheckedChange={(checked) => setField("isDefault", checked === true)}
               disabled={isDisabled}
             />
-            Varsayılan adres olarak kaydet
+            {t.isDefault}
           </label>
         </div>
 
@@ -484,7 +498,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
           ) : null}
           <Button type="submit" disabled={isDisabled} className="sm:min-w-40">
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-            {busy ? "Kaydediliyor…" : submitLabel}
+            {busy ? t.submitting : submitLabel}
           </Button>
         </div>
       </form>

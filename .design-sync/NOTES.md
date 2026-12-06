@@ -70,7 +70,7 @@
 - [GENERAL] Görsel-taşıyan kartlar (CartLineItem, ConditionSelector, FavoriteButton overlay, ProductCard) örnek görselleri broken-image placeholder ikonuyla gösterir — HEM storybook HEM preview'da simetrik → örnek-görsel durumu, kusur değil → match.
 - [GENERAL] AccountSwitcher (ve benzeri inline-anchored dropdown'lar): compare [PORTAL?] uyarısı verebilir ama açık liste tetiğin hemen altına inline demirlenir (hücreden kaçmaz) ve temalıdır → full-res'te iki taraf da aynı açık durumu render eder → match, override GEREKMEZ, açık durumu nötrleme.
 - [GENERAL] Composite sheet'te preview kolonu storybook'tan dar/farklı-oranlı görünebilir → saf sheet framing/ölçek artefaktı (ds ham canvas daha geniş render edilip küçültülür) → full-res'te kart genişliği/kompozisyonu aynıdır → match; yalnız sheet'te görülen görünür genişlik farklarını kovalama.
-- [PENDING config] validate [GRID_OVERFLOW]: CartDrawer + UserAccountMenu + ContextMenu → cfg.overrides cardMode:"single" gerekli (sona toplu uygulanacak; grade'i etkilemez).
+- [UYGULANDI] validate [GRID_OVERFLOW]: CartDrawer + UserAccountMenu + ContextMenu → cfg.overrides cardMode:"single" (config.json'da mevcut).
 - [GENERAL] CenteredHero (marketing): atmosphere="aurora"/"gradient" dekoratif katmanı `-z-10 absolute inset-0` div, `relative overflow-hidden` bölüm stacking-context kurmadığı için -z-10 köke kaçar → storybook harness'ın opak canvas'ı arkasında GIZLI, preview'da GORUNUR. Icerik birebir aynı; sadece dekoratif wash farkli → KABUL EDILEBILIR `close` (preview daha dogru render). Gelecek iyilestirme: bolume `isolate`/`z-0` ekle (kaynak degisikligi + tam rebuild gerektirir). bg-aurora + -z-10 atmosfer kullanan diger bilesenler izole ebeveyn icindeyse ayni asimetriyi gosterebilir (AuroraBackground/GradientHero/GradientMesh bu turda match cikti — onlar izole/farkli katmanli).
 
 ## 2026-09-27 re-sync (paket adı `@wowsyler/ds-ui`)
@@ -94,3 +94,73 @@
   karşılaştırma yanıltabilir.
 - Varsayılan temanın sans fontu sistem fontu — `font-medium` ağırlığı yakalama
   ortamına göre biraz farklı görünebilir (iki tarafta simetrik).
+
+## 2026-12-06 — Faz 6 re-sync hazırlığı (0.1 → 0.2 dalı; YÜKLEME YAPILMADI)
+
+### Önce: dalı origin/main ile birleştirin
+`origin/main` bu yerel dal ile ayrıştı (28 commit; 0.2.0/0.2.1/0.3.0 yayınlandı; `textmanipulator`
+teması, MegaMenu, NoticeStack, OptionForm, TextWorkspace, SplitWorkspace, LanguageSelectorTrigger).
+Re-sync'i **birleştirmeden sonra** yapın; yoksa uzaktaki bileşenler katalogdan düşer ya da iki kez
+yüklenir. Birleştirmeden sonra aşağıdaki "eklenen" listesine upstream bileşenleri de girer.
+
+### Config değişiklikleri (config.json)
+- `extraEntries: ["./dist/entries/form.js"]` — Form ailesi Faz 4'te kök barrel'dan `/form` alt
+  girişine taşındı. Yol paket köküne (packages/ui) göredir; `dist/entries/form.js` derlenmiş olmalı.
+  Ad çakışması yok (kökteki `LabeledField` ≠ `FormField`). react-hook-form / @hookform/resolvers /
+  zod packages/ui/node_modules'ta kurulu (devDependency) → bundle'a girer.
+  - **Dikkat:** `.ds-sync/lib/story-imports.mjs:134` yol biçimindeki extraEntries'i story import
+    shim'inden çıkarır. `form.stories.tsx` `@wowsyler/ds-ui/form`'dan import eder → bu import
+    global'e değil kaynak bundling'e düşer (iç bileşen modülleri kural 2 ile yine global'e yönlenir).
+    İlk re-sync'te Form kartlarının render olduğunu doğrulayın. Bozuksa yedek:
+    `"storyImports": { "shim": ["dist/entries/form"] }` ekleyin (alt girişi global ad alanına zorlar).
+- `titleMap.Locale = "DsLocaleProvider"` — yeni `Foundations/Locale` story'si (aksi halde TITLE_UNMAPPED).
+- Yeni overrides:
+  - Katman (portal) bileşenleri, açık durumlu story ile `cardMode: "single"`: `ActionSheet`
+    (`AltSayfaAcik`), `FilterSheet` (`AltSayfaAcik`), `ConfirmSheet` (`AltSayfaAcik`),
+    `KeyboardShortcutsHelp` (`AcikWindows`), `SavedFilterMenu` (`Acik`).
+  - Geniş bileşenler `cardMode: "column"`: `Scheduler`, `ResourceTimeline`, `MonthCalendar`,
+    `Kanban`, `Paywall`.
+  - `Menubar` / `NavigationMenu` açık durum story'si yok (menüler yalnızca etkileşimle açılır) →
+    override verilmedi; kapalı çubuk kartı yeterli.
+  - Diğer yeni bileşenler için override verilmedi; validate `[GRID_OVERFLOW]` verirse sona toplu ekleyin.
+- Mevcut 78 override'ın hiçbiri silinen bileşenlere ait değil; `primaryStory` adlarının hepsi story
+  dosyalarında hâlâ var (2026-12-06 kontrol edildi).
+
+### Katalog farkı (çapa `.cache/remote-sync.json`, 279 bileşen ↔ güncel story'ler)
+- **Düşecek (17, Faz 3'te silindi → upload.deletePaths):** AlertCallout, AnnouncementBar,
+  BottomSheetDraggable, BudgetBar, BudgetRing, DataTableAdvanced, EmptyState, ErrorPageState, KpiTile,
+  MetricBar, ProgressRing, PromoBanner, QuotaMeter, ResponsiveTable, ResultState, StatCard, StatRing.
+  Karşılıkları: Alert, Drawer, Meter, Stat, DataTable, StateView (docs/migration-0.2.md).
+- **Eklenecek (~47):** Meter, Stat, StateView (birleşik), ActionSheet, FilterSheet, ConfirmSheet,
+  ChartTooltip, CaptureFrame, ImageViewer, CropRotateEditor, PhotoStrip, Image, AiBadge, InsightCard,
+  ConfidenceHint, Paywall, TrialBanner, QuotaBadge, LockedOverlay, OfflineBanner, SyncBadge, QueueStatus,
+  Scheduler, ResourceTimeline, MonthCalendar, WeeklyHoursEditor, DateExceptionList, TagInput,
+  SavedFilterMenu, SortableList, Kanban, LocalizedField, Text, Fieldset, Inline, Truncate, InlineEdit,
+  PasswordStrength, Link, Icon, NavigationMenu, Menubar, Toolbar, KeyboardShortcutsHelp, VirtualList,
+  DsLocaleProvider (Locale).
+- **Form:** çapada var; `extraEntries` olmadan katalogdan düşerdi.
+- Bilinen uyarı aynen sürer: `[TITLE_UNMAPPED] Toaster(Sonner), ThemeProvider`.
+- Birçok mevcut bileşenin kaynağı Faz 2–5'te değişti (API v2, i18n, z-index, diakritik) → çok sayıda
+  `changed` + yeniden yükleme beklenir; story dosyası değişenler pendingGrade'e düşer.
+
+### Re-sync komut sırası (repo kökünden; uzun süreçleri arka planda)
+```bash
+# 0) origin/main ile birleştir, temiz ağaç; artık süreçleri kapat
+pkill -f "storybook dev" ; pkill -f esbuild
+# 1) paketleri derle (tokens → ui; dist/entries/form.js dahil)
+pnpm build
+# 2) referans storybook'u YALNIZ web story'leriyle derle (Native/* çakışmasın)
+DS_STORIES=web pnpm --filter @wowsyler/ds-storybook exec storybook build -o ../../.design-sync/sb-reference
+# 3) çapayı uzaktan al: DesignSync get_file → .design-sync/.cache/remote-sync.json
+# 4) driver (bellek tavanı + arka plan)
+NODE_OPTIONS="--max-old-space-size=8192" node .ds-sync/resync.mjs \
+  --config .design-sync/config.json --node-modules packages/ui/node_modules \
+  --entry packages/ui/dist/index.js --out ./ds-bundle \
+  --remote .design-sync/.cache/remote-sync.json \
+  --storybook-static .design-sync/sb-reference
+# 5) verdict (.resync-verdict.json): pendingGrade'i notlandır, validate warn'larını bu dosyadaki
+#    bilinen listeyle karşılaştır, upload.any true ise gözetimli yükleme (deletePaths dahil)
+```
+- `.design-sync/learnings/` boş olmalı (doluysa verdict `ok:false`); öğrenimleri bu dosyaya katlayın.
+- DTS çıkarımı ~310 bileşende uzun sürer (276'da ~61 dk); SIGKILL olursa driver'ı yeniden koşturun (idempotent).
+

@@ -11,6 +11,7 @@ import * as React from "react";
 import { Filter, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 export interface ActiveFilterChipItem {
@@ -32,7 +33,7 @@ export interface ActiveFilterChipsProps
   onClearAll?: () => void;
   /** Verildiginde sonuc sayaci ("128 sonuc") gosterilir. */
   resultCount?: number;
-  /** Sonuc sayaci ekindeki kelime. Varsayilan "sonuc". */
+  /** Sonuc sayaci ekindeki kelime. Varsayilan "sonuç". */
   resultNoun?: string;
   /** "Tumunu temizle" buton metni. */
   clearAllLabel?: string;
@@ -52,15 +53,19 @@ const ActiveFilterChips = React.forwardRef<
       onRemove,
       onClearAll,
       resultCount,
-      resultNoun = "sonuc",
-      clearAllLabel = "Tümünü temizle",
-      ariaLabel = "Aktif filtreler",
+      resultNoun: resultNounProp,
+      clearAllLabel: clearAllLabelProp,
+      ariaLabel: ariaLabelProp,
       emptyMessage,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const resultNoun = resultNounProp ?? m.activeFilterChips.resultNoun;
+    const clearAllLabel = clearAllLabelProp ?? m.activeFilterChips.clearAll;
+    const ariaLabel = ariaLabelProp ?? m.activeFilterChips.label;
     const hasFilters = filters.length > 0;
 
     if (!hasFilters && emptyMessage === undefined) {
@@ -125,7 +130,7 @@ const ActiveFilterChips = React.forwardRef<
                     <button
                       type="button"
                       onClick={() => onRemove(filter.id)}
-                      aria-label={`${filter.label} filtresini kaldır`}
+                      aria-label={m.activeFilterChips.remove(filter.label)}
                       className="ms-0.5 inline-flex size-5 shrink-0 touch-hitbox items-center justify-center rounded-full text-muted-foreground transition-all duration-200 hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.9]"
                     >
                       <X className="size-3.5" aria-hidden="true" />

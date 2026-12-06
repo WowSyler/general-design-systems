@@ -13,6 +13,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { ShoppingBag } from "lucide-react";
 
 import { BadgeOverlay } from "@/components/ui-extras/count-badge";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const miniCartBadgeVariants = cva(
@@ -108,13 +109,13 @@ const MiniCartBadge = React.forwardRef<HTMLElement, MiniCartBadgeProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const Comp = asChild ? Slot : "button";
     const resolvedSize = size ?? "md";
     const showBadge = count > 0 || showZero;
     const capped = count > max;
     const badgeText = capped ? `${max}+` : `${count}`;
-    const computedLabel =
-      label ?? `Sepet: ${count > max ? `${max}+` : count} ürün`;
+    const computedLabel = label ?? m.miniCartBadge.label(badgeText);
 
     const cartIcon = icon ?? (
       <ShoppingBag className={iconSizeClasses[resolvedSize]} aria-hidden="true" />

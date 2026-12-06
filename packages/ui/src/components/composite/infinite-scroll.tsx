@@ -12,6 +12,7 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface InfiniteScrollProps
@@ -87,12 +88,14 @@ const InfiniteScroll = React.forwardRef<HTMLDivElement, InfiniteScrollProps>(
       root = null,
       loader,
       endMessage,
-      loadingLabel = "Daha fazla yükleniyor",
+      loadingLabel: loadingLabelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const loadingLabel = loadingLabelProp ?? m.infiniteScroll.loading;
     const sentinelRef = React.useRef<HTMLDivElement | null>(null);
 
     // onLoadMore kimligi her render degisebilir; ref ile guncel tutulur.

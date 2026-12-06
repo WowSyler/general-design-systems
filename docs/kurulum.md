@@ -6,8 +6,11 @@ her zaman **aynı sürümle** yayınlanır.
 | Paket | İçerik | Kimler kullanır |
 |---|---|---|
 | `@wowsyler/ds-tokens` | Temalar (5 proje × light/dark), CSS değişkenleri, Tailwind v3 preset'i, Tailwind v4 köprüsü, fontlar, React Native tema objeleri | Hepsi (diğer iki paket bağımlılık olarak getirir) |
-| `@wowsyler/ds-ui` | React web bileşenleri (Radix + Tailwind), `DsThemeProvider`, hazır `styles.css` | Next.js / Vite web uygulamaları |
+| `@wowsyler/ds-ui` | React web bileşenleri (Radix + Tailwind), `DsThemeProvider`, hazır `styles.css` / `styles.layered.css`, alan alt girişleri (`/charts`, `/form` …) | Next.js / Vite web uygulamaları |
 | `@wowsyler/ds-ui-native` | React Native bileşenleri (StyleSheet, NativeWind yok), `NativeThemeProvider`, `./charts` | Expo / React Native uygulamaları |
+
+0.1'den yükseltiyorsanız önce [`migration-0.2.md`](migration-0.2.md) dosyasındaki kırıcı değişiklik listesine bakın.
+Hangi bileşenin ne zaman kullanılacağı: [`kullanim-kurallari.md`](kullanim-kurallari.md).
 
 İçindekiler:
 
@@ -15,10 +18,12 @@ her zaman **aynı sürümle** yayınlanır.
 - [2. CI / Coolify / EAS'te token](#2-ci--coolify--eas-te-token)
 - [3. Next.js (App Router)](#3-nextjs-app-router)
 - [4. Vite + React](#4-vite--react)
+- [4a. Alt girişler ve isteğe bağlı bağımlılıklar](#4a-alt-girişler-ve-isteğe-bağlı-bağımlılıklar)
 - [5. Tailwind v3 preset'i (kendi Tailwind derlemeniz varsa)](#5-tailwind-v3-preseti-kendi-tailwind-derlemeniz-varsa)
 - [6. Tailwind v4 projeleri](#6-tailwind-v4-projeleri)
 - [7. Expo / React Native](#7-expo--react-native)
 - [8. Tema, karanlık mod ve RTL](#8-tema-karanlık-mod-ve-rtl)
+- [8a. Metinler (i18n) ve ikonlar](#8a-metinler-i18n-ve-ikonlar)
 - [9. Sürüm yükseltme ve yayın](#9-sürüm-yükseltme-ve-yayın)
 - [Sık karşılaşılan sorunlar](#sık-karşılaşılan-sorunlar)
 
@@ -91,7 +96,9 @@ Kurulumun yapıldığı her ortamda `NPM_TOKEN` tanımlı olmalıdır.
 
 ## 3. Next.js (App Router)
 
-En hızlı yol: hazır, kendi kendine yeterli CSS.
+En hızlı yol: hazır, kendi kendine yeterli CSS. Proje Tailwind v4 kullanıyorsa `styles.css` yerine
+**`styles.layered.css`** kullanın (bkz. [§ 6](#6-tailwind-v4-projeleri)); aksi halde DS stilleri uygulama
+utility'lerini ezebilir.
 
 ```tsx
 // app/layout.tsx
@@ -137,6 +144,9 @@ taşır. Bu yüzden:
   **çağrılabilir**.
 - `useDsTheme`, `useBreakpoint` gibi hook'lar yalnızca `"use client"`
   dosyalarında kullanılır (React kuralı).
+- **`next-themes` gerekmez** (0.2'de bağımlılıktan çıkarıldı). `Toaster` temayı sırasıyla `theme` prop'u →
+  `DsThemeProvider` → `<html>` üzerindeki `dark`/`light` sınıfından okur. next-themes'i sınıf dışı bir
+  ayarla (`attribute="data-theme"`) kullanıyorsanız `<Toaster theme={resolvedTheme} />` verin.
 
 ## 4. Vite + React
 
@@ -144,6 +154,7 @@ taşır. Bu yüzden:
 
 - **Hazır CSS** (Tailwind kullanmıyorsanız): `main.tsx`'te
   `import "@wowsyler/ds-tokens/fonts.css"; import "@wowsyler/ds-ui/styles.css";`
+- **Tailwind v4 kullanıyorsanız:** `styles.css` yerine `styles.layered.css` (bkz. [§ 6](#6-tailwind-v4-projeleri)).
 - **Kendi Tailwind v3 derlemeniz varsa:** bir sonraki bölümdeki preset'i
   kullanın ve `styles.css`'i **import etmeyin** (Tailwind temel stilleri iki
   kez yüklenir).
@@ -160,6 +171,41 @@ createRoot(document.getElementById("root")!).render(
   </DsThemeProvider>,
 );
 ```
+
+## 4a. Alt girişler ve isteğe bağlı bağımlılıklar
+
+Genel bileşenler kök girişte (`@wowsyler/ds-ui`), alana özgü olanlar alt girişlerdedir:
+
+| Giriş | İçerik |
+|---|---|
+| `@wowsyler/ds-ui` | primitive'ler, layout, genel composite'ler (Meter, Stat, DataTable, StateView, Scheduler, sheet desenleri …), `DsThemeProvider`, `DsLocaleProvider`, `Icon` |
+| `@wowsyler/ds-ui/charts` | grafikler + grafik primitive'leri (`ChartAxis`, `ChartTooltip`, `useChartInteraction` …) |
+| `@wowsyler/ds-ui/commerce` | ürün kartı, sepet, ödeme, sipariş takibi … |
+| `@wowsyler/ds-ui/marketing` | hero'lar, `PricingTable`, `CtaBanner`, `FooterColumns` … |
+| `@wowsyler/ds-ui/iconic` | `BentoGrid`, `SpotlightCard`, `Marquee`, `Dock` … |
+| `@wowsyler/ds-ui/devtools` | `CiPipeline`, `LogViewer`, `DiffViewer`, `DeploymentRow` … |
+| `@wowsyler/ds-ui/wellness` | `FaceScanOverlay`, `SkinMetricCard`, `RoutineChecklist` … |
+| `@wowsyler/ds-ui/finance` | `AccountCard`, `TransactionRow`, `CategoryBreakdown` … |
+| `@wowsyler/ds-ui/form` | `Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormMessage` … + `useForm`, `Controller`, `zodResolver` |
+
+- Kök giriş alan bileşenlerini 0.x boyunca **hâlâ** dışa aktarır (geriye uyumluluk). 1.0'da kalkacağı için
+  yeni kodda alt girişi kullanın. Tam liste: [`migration-0.2.md` → Faz 4](migration-0.2.md#faz-4--paket-yapısı).
+- **Form yalnızca `/form`'dadır** (kökten kaldırıldı). Bu giriş isteğe bağlı peer bağımlılıklar ister:
+
+  ```bash
+  pnpm add react-hook-form @hookform/resolvers zod
+  # aralıklar: react-hook-form ^7.55 · @hookform/resolvers ^5 · zod ^3.25 || ^4
+  ```
+
+  ```ts
+  import { Button } from "@wowsyler/ds-ui";
+  import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, useForm, zodResolver } from "@wowsyler/ds-ui/form";
+  ```
+
+  `/form` kullanmayan uygulama bu üç paketi kurmak zorunda değildir.
+- `tailwindcss` peer'i `^3.4 || ^4` ve isteğe bağlıdır (yalnızca v3 preset'ini kullanıyorsanız gerekir).
+- Metro (RN) ve Vite alt yolları `exports` alanından çözer. Next.js'te `optimizePackageImports: ["@wowsyler/ds-ui"]`
+  alt girişleri de kapsar.
 
 ## 5. Tailwind v3 preset'i (kendi Tailwind derlemeniz varsa)
 
@@ -198,20 +244,32 @@ Kendi kodunuzda da **yalnızca semantik sınıfları** kullanın (`bg-primary`,
 
 ## 6. Tailwind v4 projeleri
 
-Bileşen stilleri Tailwind v3 ile önceden derlenmiştir; v4 projelerinde:
+Bileşen stilleri Tailwind v3 ile önceden derlenmiştir. v4 projelerinde **katmanlı** dosyayı kullanın:
 
 ```css
-/* app.css */
+/* app/globals.css */
+@layer theme, base, ds, components, utilities;   /* EN BAŞTA: ds katmanının sırası */
 @import "tailwindcss";
-@import "@wowsyler/ds-tokens/css/v4-bridge.css";  /* bg-primary vb. utility'leri DS değişkenlerine bağlar */
+@import "@wowsyler/ds-tokens/css/v4-bridge.css";  /* bg-primary vb. v4 utility'lerini DS değişkenlerine bağlar */
 @import "@wowsyler/ds-tokens/fonts.css";
-@import "@wowsyler/ds-ui/styles.css";             /* DS bileşenlerinin stilleri + tema değişkenleri */
+@import "@wowsyler/ds-ui/styles.layered.css";     /* DS bileşen stilleri + temalar, @layer ds içinde */
 ```
 
-- Kendi yazdığınız utility'ler (`bg-primary`, `rounded-lg`, `font-sans` …) v4
-  köprüsüyle DS temasına bağlanır.
-- DS bileşenlerinin sınıfları `styles.css`'ten gelir; v4'ün bunları yeniden
-  üretmesi gerekmez.
+| Dosya | İçerik | Ne zaman |
+|---|---|---|
+| `@wowsyler/ds-ui/styles.css` | derlenmiş stiller + temalar (katmansız) | Tailwind'siz uygulama, DS stilleri tek kaynak |
+| `@wowsyler/ds-ui/styles.layered.css` | aynısı, `@layer ds { … }` içinde | **Tailwind v4** ya da kendi CSS'i DS'i ezmesi gereken uygulama |
+
+- `ds` katmanı Tailwind preflight'ının (base) üstünde, uygulamanın `utilities` katmanının ve katmansız
+  CSS'inin altındadır: `<Button className="bg-destructive">` gibi uygulama sınıfları her zaman kazanır.
+- `@layer …;` satırı **ilk satır** olmalı. Tailwind'in katmanları önce bildirilirse `ds` sona eklenir ve
+  utility'lerin üstüne çıkar. (`styles.layered.css` aynı satırı kendi başında da taşır.)
+- Kendi yazdığınız utility'ler (`bg-primary`, `rounded-lg`, `font-sans`, `bg-primary-subtle`, `z-modal` …)
+  v4 köprüsüyle DS temasına bağlanır. DS bileşenlerinin sınıflarını v4'ün yeniden üretmesi gerekmez, v3
+  preset'i ve `content` taraması da gerekmez.
+- Greetside'daki elle sarmalama (`scripts/build-ds-css.mjs`, `@import … layer(ds)`) artık gerekmez.
+- Bilinen uyarı: `@wowsyler/ds-tokens`'ın `tailwindcss` peer aralığı hâlâ `^3.4.0` (isteğe bağlı). v4
+  projesinde paket yöneticisi peer uyarısı verebilir. Köprü CSS'i v4 ile çalışır, uyarı zararsızdır.
 - v4'te `pointer-coarse:` yerleşiktir; `hover-none:` gerekiyorsa:
   `@custom-variant hover-none (@media (hover: none));`
 
@@ -250,7 +308,7 @@ export default function App() {
   kaynağından (`src/`) derler; ek Babel ayarı gerekmez. Tip çözümlemesi Expo'nun
   `tsconfig.base` ayarıyla (`customConditions: ["react-native"]`) ya da
   `dist/*.d.ts` üzerinden çalışır.
-- **Expo SDK 52 ve öncesi (ör. Fisly):** Metro'da package `exports` desteği
+- **Expo SDK 52 ve öncesi:** Metro'da package `exports` desteği
   varsayılan kapalıdır; ana giriş çalışır ama `@wowsyler/ds-ui-native/charts`
   alt yolu için açın:
 
@@ -261,9 +319,25 @@ export default function App() {
   config.resolver.unstable_enablePackageExports = true;
   module.exports = config;
   ```
+
+  SDK 53 ve sonrasında (ör. Fisly, SDK 57) `exports` desteği varsayılan açıktır; ek ayar gerekmez.
+- **Jest (tüketici uygulama testleri):** paket TypeScript/ESM kaynağıyla gelir; jest-expo /
+  react-native preset'inin `transformIgnorePatterns` listesine `@wowsyler` kapsamını ekleyin, yoksa
+  testler `SyntaxError: Cannot use import statement outside a module` ile düşer:
+
+  ```js
+  // jest.config.js
+  module.exports = {
+    preset: "jest-expo",
+    transformIgnorePatterns: [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|@wowsyler/.*))",
+    ],
+  };
+  ```
 - Peer bağımlılıklar: `react >=18`, `react-native >=0.76`,
   `react-native-safe-area-context >=4.12`, isteğe bağlı `react-native-svg`
-  (yalnız `./charts`). Reanimated / gesture-handler **gerekmez**.
+  (yalnız `./charts`). Reanimated / gesture-handler / expo-haptics **gerekmez**:
+  sheet sürükleme, toast ve carousel `Animated` + `PanResponder` ile çalışır.
 - Tablet: `useBreakpoint()` (`isPhone`, `isTablet`, `isLandscape`, `up("md")`),
   `useResponsiveValue({ base, md, lg })`, `<Show>` / `<Hide>`; `Screen` tablette
   içeriği okunabilir genişlikte ortalar.
@@ -272,6 +346,61 @@ export default function App() {
 - NativeWind kullanan projeler (Dolap mobil) aynı renkler için
   `@wowsyler/ds-tokens/tailwind-preset`'i NativeWind'in `presets` alanına
   ekleyebilir.
+
+**Önerilen kök sağlayıcı sırası:**
+
+```tsx
+import * as Haptics from "expo-haptics";
+import {
+  NativeThemeProvider, DsLocaleProvider, IconProvider, HapticsProvider, ToastProvider,
+  type HapticsAdapter,
+} from "@wowsyler/ds-ui-native";
+
+const haptics: HapticsAdapter = {
+  selection: () => Haptics.selectionAsync(),
+  success: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+  warning: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning),
+  error: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+};
+
+export default function Root() {
+  return (
+    <NativeThemeProvider theme="fisly" mode="system">
+      <DsLocaleProvider locale="tr">
+        <IconProvider render={(name, { size, color }) => <AppIcon name={name} size={size} color={color} />}>
+          <HapticsProvider adapter={haptics}>
+            <ToastProvider max={3} position="bottom">
+              <App />
+            </ToastProvider>
+          </HapticsProvider>
+        </IconProvider>
+      </DsLocaleProvider>
+    </NativeThemeProvider>
+  );
+}
+```
+
+- **Haptik:** varsayılan no-op'tur. `HapticsProvider adapter` ya da uygulama başında bir kez
+  `setHapticsAdapter(adapter)`. Toast, ActionSheet, sheet snap ve ConfirmSheet kullanır. `useHaptics()` → `trigger(kind)`.
+- **Toast:** `ToastProvider` + `const { toast, dismiss } = useToast()`; `toast.success("Kaydedildi")`,
+  `toast({ title, tone, action: { label, onPress } })`. RN `Modal` ayrı pencere açtığından açık bir `Sheet`
+  üstünde toast göstermek için Sheet içine ikinci bir `ToastProvider` koyun.
+- **İkonlar:** paket ikon kütüphanesine bağlı değildir. `IconProvider` yoksa `Icon` hiçbir şey çizmez
+  (kamera/görsel düğmeleri metin glifine düşer). `render` bilinmeyen ad için `null` döndürmelidir.
+- **Tema köprüsü:** uygulamanın kendi tema nesnesi varsa DS'i çatallamadan eşleyin:
+
+  ```tsx
+  import { NativeThemeProvider, createThemeBridge } from "@wowsyler/ds-ui-native";
+  const mapping = { colors: { primary: "colors.brand", background: "colors.background" }, radiusBase: "radius" };
+  <NativeThemeProvider
+    theme="glowscan"
+    overrides={{ light: createThemeBridge(appLight, mapping), dark: createThemeBridge(appDark, mapping) }}
+  >…</NativeThemeProvider>
+  ```
+
+  Çekirdek renk verilince türetilmiş token'lar (`primarySubtle`, `link` …) yeniden üretilir. Kontrast
+  denetimi uygulamanın sorumluluğundadır. Ayrıntı: [`migration-0.2.md` → Faz 5f → Tema köprüsü](migration-0.2.md#tema-köprüsü-createthemebridge--overrides).
+  Kalıcı bir tema için [`yeni-tema-ekleme.md`](yeni-tema-ekleme.md) dosyasına bakın.
 
 ## 8. Tema, karanlık mod ve RTL
 
@@ -300,8 +429,41 @@ const { theme, setTheme, mode, setMode, resolvedMode, dir, setDir } = useDsTheme
   `ml-*`/`left-*` yerine mantıksal karşılıklarını tercih edin.
 
 **React Native — `NativeThemeProvider`:** `theme`, `mode`, `fonts`,
-`direction`; `useNativeTheme()` → `theme` (çözümlenmiş renk/ölçek), `mode`,
+`direction`, `overrides` (tema köprüsü); `useNativeTheme()` → `theme` (çözümlenmiş renk/ölçek), `mode`,
 `setMode`, `toggle`, `fonts`, `direction`.
+
+Yeni bir proje teması eklemek için: [`yeni-tema-ekleme.md`](yeni-tema-ekleme.md).
+
+## 8a. Metinler (i18n) ve ikonlar
+
+**i18n — `DsLocaleProvider`** (web ve RN, aynı API):
+
+```tsx
+import { DsLocaleProvider } from "@wowsyler/ds-ui"; // RN: "@wowsyler/ds-ui-native"
+
+<DsLocaleProvider locale="en" messages={{ dialog: { close: "Dismiss" } }}>{app}</DsLocaleProvider>
+```
+
+- `locale`: `"tr"` (varsayılan) | `"en"`. `messages`: kısmi, derin birleşen override. Parametreli metinler fonksiyondur.
+- Sağlayıcı olmadan bileşenler Türkçe varsayılanlarla çalışır.
+- Öncelik: açık prop (`aria-label`, `labels`, `closeLabel` …) → `messages` → yerleşik sözlük.
+- `useDsMessages()` etkin sözlüğü, `useDsLocale()` dil kodunu verir. Sözlükler `dsMessagesTr` / `dsMessagesEn`
+  olarak dışa aktarılır (başka dil için tam sözlük üretmekte kullanılabilir).
+- Tarih adları (`Calendar`, `MonthCalendar`, `Scheduler`) ve sayı biçimleri etkin dilden `Intl` ile üretilir.
+
+**İkonlar — `Icon` + `IconProvider`:**
+
+```tsx
+// Web: lucide varsayılan; adla ya da bileşenle
+import { Search } from "lucide-react";
+import { Icon, IconProvider } from "@wowsyler/ds-ui";
+<Icon as={Search} size="sm" />
+<Icon name="close" label="Kapat" />   // label → role="img"; yoksa dekoratif
+<IconProvider icons={{ close: MyCloseIcon }}>{app}</IconProvider>   // ad haritasını birleştirerek ezer
+```
+
+- Boyutlar token ölçeğinden: `xs · sm · md · lg · xl` (12/16/20/24/32 → `size-icon-*`).
+- RN: `<IconProvider render={(name, { size, color }) => …}>` (bkz. § 7).
 
 ## 9. Sürüm yükseltme ve yayın
 
@@ -336,3 +498,8 @@ CHANGELOG'daki geçiş notlarını okuyun.
 | Kendi Tailwind derlemenizde bileşenler stilsiz | `content` dizisine `dsUiContent` eklenmemiş. |
 | Next.js'te sayfa JS'i çok büyük | `experimental.optimizePackageImports: ["@wowsyler/ds-ui"]` ekleyin. |
 | RN'de `./charts` import hatası | `react-native-svg` kurulu değil (`npx expo install react-native-svg`). |
+| `Form`/`useForm` `@wowsyler/ds-ui`'de bulunamıyor | 0.2'de `@wowsyler/ds-ui/form` alt girişine taşındı. |
+| `Cannot find module 'react-hook-form'` (ya da `zod`, `@hookform/resolvers`) | `/form` girişi isteğe bağlı peer'lar ister: `pnpm add react-hook-form @hookform/resolvers zod`. |
+| Tailwind v4'te uygulama sınıfları DS stillerini ezemiyor | `styles.css` yerine `styles.layered.css` kullanın ve `@layer theme, base, ds, components, utilities;` satırını dosyanın en başına koyun. |
+| RN'de `Icon` görünmüyor | `IconProvider render={…}` bağlanmamış. |
+| RN'de haptik yok | Adaptör bağlanmamış: `HapticsProvider adapter` ya da `setHapticsAdapter`. |

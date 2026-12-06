@@ -13,6 +13,7 @@
 import * as React from "react";
 import { Info } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn, logicalArrowKey } from "@/lib/utils";
 import {
   Tooltip,
@@ -138,6 +139,7 @@ export const ConditionSelector = React.forwardRef<
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const reactId = React.useId();
     const labelId = label ? `${id ?? reactId}-label` : undefined;
     const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -194,7 +196,7 @@ export const ConditionSelector = React.forwardRef<
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      aria-label="Durum seçimi hakkında bilgi"
+                      aria-label={m.conditionSelector.guide}
                       className="inline-flex size-4 items-center justify-center touch-hitbox rounded-full text-muted-foreground outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
                     >
                       <Info className="size-3.5" aria-hidden="true" />
@@ -212,7 +214,7 @@ export const ConditionSelector = React.forwardRef<
         <div
           role="radiogroup"
           aria-labelledby={labelId}
-          aria-label={label ? undefined : props["aria-label"] ?? "Ürün durumu"}
+          aria-label={label ? undefined : props["aria-label"] ?? m.conditionSelector.group}
           aria-disabled={disabled || undefined}
           onKeyDown={handleKeyDown}
           className="grid gap-2"

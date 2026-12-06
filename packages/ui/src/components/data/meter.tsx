@@ -20,6 +20,7 @@
 import * as React from "react";
 import { TriangleAlert } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type MeterTone = "neutral" | "primary" | "success" | "warning" | "destructive" | "info";
@@ -90,13 +91,6 @@ export interface MeterProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   /** Varsayılan Türkçe metinlerin yerine geçen metinler. */
   labels?: MeterLabels;
 }
-
-const DEFAULT_LABELS: Required<MeterLabels> = {
-  remaining: "kaldı",
-  over: "aşıldı",
-  remainingCaption: "kalan",
-  overCaption: "aşıldı",
-};
 
 /** row varyantında limit çizgisinin, limit aşılmadan önceki sabit konumu. */
 const LIMIT_ANCHOR = 0.85;
@@ -202,7 +196,13 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
   ) => {
     const gradientId = React.useId();
     const glowId = React.useId();
-    const text = { ...DEFAULT_LABELS, ...labels };
+    const m = useDsMessages();
+    const text: Required<MeterLabels> = {
+      remaining: labels?.remaining ?? m.meter.remaining,
+      over: labels?.over ?? m.meter.over,
+      remainingCaption: labels?.remainingCaption ?? m.meter.remainingCaption,
+      overCaption: labels?.overCaption ?? m.meter.overCaption,
+    };
 
     const safeValue = Math.max(0, value);
     const safeMax = Math.max(0, max);
@@ -329,7 +329,7 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
       }
 
       const ariaLabel =
-        ariaLabelProp ?? (labelText ? (isGlow ? `${labelText}: ${pctText}` : labelText) : `İlerleme: ${pctText}`);
+        ariaLabelProp ?? (labelText ? (isGlow ? `${labelText}: ${pctText}` : labelText) : m.meter.progress(pctText));
 
       return (
         <div

@@ -9,6 +9,7 @@ import * as React from "react";
 import { BadgeCheck, MessageCircle, Star, UserPlus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -79,28 +80,32 @@ const SellerProfileHeader = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
     const stats: SellerProfileHeaderStat[] = [
       {
         key: "followers",
         value: numberFormatter.format(followers),
-        label: "Takipçi",
+        label: m.sellerProfileHeader.followers,
       },
       {
         key: "rating",
         value: rating.toFixed(1),
-        label: ratingCount != null ? `${numberFormatter.format(ratingCount)} puan` : "Puan",
+        label:
+          ratingCount != null
+            ? m.sellerProfileHeader.ratingCount(numberFormatter.format(ratingCount))
+            : m.sellerProfileHeader.rating,
         icon: (
           <Star
             className="size-3.5 fill-warning text-warning"
             aria-hidden="true"
           />
         ),
-        srValue: `${rating.toFixed(1)} yıldız`,
+        srValue: m.sellerProfileHeader.stars(rating.toFixed(1)),
       },
       {
         key: "sold",
         value: numberFormatter.format(sold),
-        label: "Satılan ürün",
+        label: m.sellerProfileHeader.sold,
       },
     ];
 
@@ -159,7 +164,7 @@ const SellerProfileHeader = React.forwardRef<
                     aria-pressed={following}
                   >
                     <UserPlus aria-hidden="true" />
-                    {following ? "Takip Ediliyor" : "Takip Et"}
+                    {following ? m.sellerProfileHeader.following : m.sellerProfileHeader.follow}
                   </Button>
                 ) : null}
                 {onMessage ? (
@@ -170,7 +175,7 @@ const SellerProfileHeader = React.forwardRef<
                     onClick={onMessage}
                   >
                     <MessageCircle aria-hidden="true" />
-                    Mesaj
+                    {m.sellerProfileHeader.message}
                   </Button>
                 ) : null}
               </div>
@@ -214,6 +219,7 @@ function SellerProfileHeaderIdentity({
   handle,
   verified,
 }: SellerProfileHeaderIdentityProps) {
+  const m = useDsMessages();
   return (
     <>
       <div className="flex items-center gap-1.5">
@@ -223,7 +229,7 @@ function SellerProfileHeaderIdentity({
         {verified ? (
           <BadgeCheck
             className="size-5 shrink-0 fill-info text-info-foreground"
-            aria-label="Doğrulanmış satıcı"
+            aria-label={m.sellerProfileHeader.verified}
           />
         ) : null}
       </div>

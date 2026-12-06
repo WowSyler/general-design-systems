@@ -8,16 +8,21 @@
 import * as React from "react";
 import { Calendar, Clock } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 /** Dakikayi tr okunusuna cevirir: 45 -> '45 dk', 90 -> '1 sa 30 dk'. */
-function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes} dk`;
+function formatDuration(
+  minutes: number,
+  messages: DsMessages["serviceCard"],
+): string {
+  if (minutes < 60) return messages.minutes(minutes);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest > 0 ? `${hours} sa ${rest} dk` : `${hours} sa`;
+  return rest > 0 ? messages.hoursMinutes(hours, rest) : messages.hours(hours);
 }
 
 /** Sayiyi tr-TR bicimiyle para birimi simgesine (onek) baglar. */
@@ -71,7 +76,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
       imageAlt,
       icon,
       badge,
-      reserveLabel = "Rezervasyon",
+      reserveLabel: reserveLabelProp,
       onReserve,
       action,
       className,
@@ -80,16 +85,21 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const reserveLabel =
+      reserveLabelProp === undefined ? m.serviceCard.reserve : reserveLabelProp;
     const formattedPrice = formatPrice(price, currency);
     const hasMedia = Boolean(image) || Boolean(icon);
 
     const ariaParts: string[] = [];
     if (typeof title === "string") ariaParts.push(title);
     if (typeof durationMinutes === "number") {
-      ariaParts.push(`süre ${formatDuration(durationMinutes)}`);
+      ariaParts.push(
+        m.serviceCard.duration(formatDuration(durationMinutes, m.serviceCard)),
+      );
     }
     ariaParts.push(
-      `${priceFrom ? "başlangıç fiyatı " : ""}${formattedPrice}`,
+      priceFrom ? m.serviceCard.priceFrom(formattedPrice) : formattedPrice,
     );
     const ariaLabel = ariaParts.join(", ");
 
@@ -141,7 +151,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
             <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <Clock className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="tabular-nums">
-                {formatDuration(durationMinutes)}
+                {formatDuration(durationMinutes, m.serviceCard)}
               </span>
             </div>
           ) : null}
@@ -152,7 +162,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
           <div className="flex flex-col sm:items-end">
             {priceFrom ? (
               <span className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
-                başlangıç
+                {m.serviceCard.from}
               </span>
             ) : null}
             <span className="text-lg font-bold tabular-nums text-foreground">

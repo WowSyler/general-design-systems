@@ -20,6 +20,7 @@ import { SmilePlus } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import {
   Popover,
   PopoverContent,
@@ -100,7 +101,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
       allowMultiple = true,
       addOptions,
       onAddReaction,
-      addLabel = "Tepki ekle",
+      addLabel: addLabelProp,
       showZeroCount = false,
       size = "md",
       disabled = false,
@@ -109,6 +110,8 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const addLabel = addLabelProp ?? m.reactionBar.add;
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState<string[]>(
       defaultValue ?? []
@@ -180,7 +183,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
               aria-pressed={active}
               aria-label={
                 showCount
-                  ? `${item.label}, ${displayCount} tepki`
+                  ? m.reactionBar.count(item.label, displayCount)
                   : item.label
               }
               onClick={() => toggle(item.id)}

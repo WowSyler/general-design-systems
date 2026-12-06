@@ -13,6 +13,7 @@ import * as React from "react";
 import { GitBranch, GitCommit, Tag as TagIcon } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/ui-extras/copy-button";
 
@@ -48,13 +49,6 @@ const iconMap: Record<GitRefType, React.ComponentType<{ className?: string }>> =
     tag: TagIcon,
   };
 
-/** Tur -> erisilebilirlik/kopya etiketi (sapkasiz olmayan Turkce). */
-const labelMap: Record<GitRefType, string> = {
-  branch: "Dal",
-  commit: "Commit",
-  tag: "Etiket",
-};
-
 export interface GitRefProps
   extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children">,
     VariantProps<typeof gitRefVariants> {
@@ -76,7 +70,9 @@ const GitRef = React.forwardRef<HTMLSpanElement, GitRefProps>(
     { value, display, copyable, hideIcon, type, size, className, ...props },
     ref
   ) => {
+    const m = useDsMessages();
     const resolvedType: GitRefType = type ?? "branch";
+    const typeLabel = m.gitRef.type[resolvedType];
     const resolvedSize = size ?? "md";
     const Icon = iconMap[resolvedType];
 
@@ -88,13 +84,13 @@ const GitRef = React.forwardRef<HTMLSpanElement, GitRefProps>(
         {...props}
       >
         {hideIcon ? null : <Icon aria-hidden="true" />}
-        <span className="sr-only">{labelMap[resolvedType]}: </span>
+        <span className="sr-only">{typeLabel}: </span>
         <span className="min-w-0 truncate">{display ?? value}</span>
         {copyable ? (
           <CopyButton
             value={value}
             variant="ghost"
-            aria-label={`${labelMap[resolvedType]} değerini kopyala`}
+            aria-label={m.gitRef.copy(typeLabel)}
             className={cn(
               "-me-1 ms-0.5 size-5 rounded text-current opacity-70 transition-all duration-200 hover:bg-foreground/10 hover:text-current hover:opacity-100 [&_svg]:size-3",
               resolvedSize === "sm" && "-me-0.5 ms-0 size-4"

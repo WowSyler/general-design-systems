@@ -6,6 +6,7 @@
 import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Avatar, type AvatarSize } from "./Avatar";
@@ -28,6 +29,7 @@ const PX: Record<AvatarSize, number> = { sm: 32, md: 40, lg: 48, xl: 64 };
 
 export function AvatarGroup({ items, max = 4, size = "md", accessibilityLabel, style }: AvatarGroupProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const shown = items.slice(0, max);
   const rest = items.length - shown.length;
   const px = PX[size];
@@ -38,7 +40,7 @@ export function AvatarGroup({ items, max = 4, size = "md", accessibilityLabel, s
     <View
       accessible
       role="img"
-      aria-label={accessibilityLabel ?? `${items.length} kişi: ${items.slice(0, 3).map((i) => i.name ?? "").filter(Boolean).join(", ")}${items.length > 3 ? " ve diğerleri" : ""}`}
+      aria-label={accessibilityLabel ?? m.avatarGroup.label(items.length, items.slice(0, 3).map((i) => i.name ?? "").filter(Boolean).join(", "), items.length > 3)}
       style={[{ flexDirection: "row", alignItems: "center" }, style]}
     >
       {shown.map((item, i) => (

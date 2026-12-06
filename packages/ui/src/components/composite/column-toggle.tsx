@@ -11,6 +11,7 @@
 import * as React from "react";
 import { Columns3 } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -74,10 +75,10 @@ const ColumnToggle = React.forwardRef<HTMLButtonElement, ColumnToggleProps>(
       visibility,
       defaultVisibility,
       onVisibilityChange,
-      label = "Kolonlar",
-      showAllLabel = "Tümünü göster",
-      hideAllLabel = "Tümünü gizle",
-      menuLabel = "Görünür kolonlar",
+      label: labelProp,
+      showAllLabel: showAllLabelProp,
+      hideAllLabel: hideAllLabelProp,
+      menuLabel: menuLabelProp,
       defaultOpen = false,
       align = "end",
       disabled,
@@ -85,6 +86,11 @@ const ColumnToggle = React.forwardRef<HTMLButtonElement, ColumnToggleProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const label = labelProp ?? m.columnToggle.label;
+    const showAllLabel = showAllLabelProp ?? m.columnToggle.showAll;
+    const hideAllLabel = hideAllLabelProp ?? m.columnToggle.hideAll;
+    const menuLabel = menuLabelProp ?? m.columnToggle.menuLabel;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalVisibility, setInternalVisibility] =
       React.useState<ColumnToggleVisibility>(defaultVisibility ?? {});
@@ -122,7 +128,7 @@ const ColumnToggle = React.forwardRef<HTMLButtonElement, ColumnToggleProps>(
             variant="outline"
             size="sm"
             disabled={disabled}
-            aria-label={`${label} — ${visibleToggleCount}/${toggleColumns.length} görünür`}
+            aria-label={m.columnToggle.summary(label, visibleToggleCount, toggleColumns.length)}
             className={cn("h-9 gap-2", className)}
           >
             <Columns3 className="size-4 shrink-0 opacity-70" aria-hidden="true" />

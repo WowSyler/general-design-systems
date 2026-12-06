@@ -25,6 +25,7 @@ import {
   AdaptiveModal,
   type ModalPresentation,
 } from "../internal/AdaptiveModal";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
@@ -68,7 +69,7 @@ export function Select<T extends string = string>({
   value = null,
   onValueChange,
   label,
-  placeholder = "Seçin",
+  placeholder: placeholderProp,
   modalTitle,
   disabled = false,
   error,
@@ -77,6 +78,8 @@ export function Select<T extends string = string>({
   style,
 }: SelectProps<T>): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const placeholder = placeholderProp ?? m.select.placeholder;
   const [open, setOpen] = React.useState(false);
 
   const selected = options.find((opt) => opt.value === value) ?? null;

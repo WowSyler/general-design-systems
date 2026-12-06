@@ -14,6 +14,7 @@ import * as React from "react";
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 
 import { cn, logicalArrowKey } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 /** Balonun hedefe gore konumu. */
@@ -80,14 +81,6 @@ const CARD_WIDTH = 320;
 
 type Rect = { top: number; left: number; width: number; height: number };
 
-const defaultLabels = {
-  back: "Geri",
-  next: "İleri",
-  finish: "Bitir",
-  skip: "Atla",
-  close: "Kapat",
-};
-
 function resolveTarget(target: ProductTourTarget): HTMLElement | null {
   if (typeof window === "undefined") return null;
   if (typeof target === "string") {
@@ -122,6 +115,7 @@ export const ProductTourCoachmark = React.forwardRef<
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const [openState, setOpenState] = React.useState(defaultOpen);
     const [stepState, setStepState] = React.useState(defaultStep);
     const [rect, setRect] = React.useState<Rect | null>(null);
@@ -143,7 +137,7 @@ export const ProductTourCoachmark = React.forwardRef<
     const total = steps.length;
     const currentStep = clamp(stepProp ?? stepState, 0, Math.max(0, total - 1));
     const activeStep = steps[currentStep];
-    const l = { ...defaultLabels, ...labels };
+    const l = { ...m.productTourCoachmark, ...labels };
 
     const setOpen = React.useCallback(
       (next: boolean) => {

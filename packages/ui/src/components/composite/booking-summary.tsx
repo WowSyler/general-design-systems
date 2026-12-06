@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Ozetteki tek bir detay satiri (hizmet, uzman, tarih/saat, sure...). */
 export interface BookingSummaryDetail {
@@ -102,16 +103,16 @@ function BookingSummaryEditLink({
 const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
   (
     {
-      title = "Rezervasyon Özeti",
+      title: titleProp,
       step,
       details,
       priceRows,
       total,
-      totalLabel = "Toplam",
+      totalLabel: totalLabelProp,
       totalHint,
       note,
       action,
-      ctaLabel = "Onayla ve Öde",
+      ctaLabel: ctaLabelProp,
       ctaHref = "#",
       sticky = false,
       loading = false,
@@ -120,6 +121,10 @@ const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.bookingSummary.title : titleProp;
+    const totalLabel = totalLabelProp === undefined ? m.bookingSummary.total : totalLabelProp;
+    const ctaLabel = ctaLabelProp === undefined ? m.bookingSummary.cta : ctaLabelProp;
     const baseClass = cn(
       "flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow",
       sticky && "sticky top-6",
@@ -130,7 +135,7 @@ const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
       return (
         <section
           ref={ref}
-          aria-label="Rezervasyon özeti yükleniyor"
+          aria-label={m.bookingSummary.loading}
           aria-busy="true"
           className={baseClass}
           {...props}
@@ -164,7 +169,7 @@ const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
     return (
       <section
         ref={ref}
-        aria-label={typeof title === "string" ? title : "Rezervasyon özeti"}
+        aria-label={typeof title === "string" ? title : m.bookingSummary.label}
         className={baseClass}
         {...props}
       >
@@ -211,7 +216,7 @@ const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
               {detail.editHref ? (
                 <BookingSummaryEditLink
                   href={detail.editHref}
-                  label={detail.editLabel ?? "Düzenle"}
+                  label={detail.editLabel ?? m.bookingSummary.edit}
                 />
               ) : null}
             </div>

@@ -81,13 +81,15 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
 
     const summary =
       series.length > 0
-        ? `Cizgi grafik: ${series
-            .map((s) => {
-              const last = s.data[s.data.length - 1];
-              return `${s.label} serisi ${s.data.length} nokta, son değer ${last ?? "yok"}`;
-            })
-            .join("; ")}`
-        : "Çizgi grafik: veri yok";
+        ? m.lineChart.summary(
+            series
+              .map((s) => {
+                const last = s.data[s.data.length - 1];
+                return m.lineChart.series(s.label, s.data.length, last ?? m.lineChart.noValue);
+              })
+              .join("; ")
+          )
+        : m.lineChart.empty;
 
     const interaction = useChartInteraction({ count: pointCount, enabled: tooltip });
     const active = interaction.activeIndex;

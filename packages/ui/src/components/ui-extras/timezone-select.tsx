@@ -12,6 +12,7 @@
 import * as React from "react";
 import { Check, ChevronsUpDown, Globe } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -168,9 +169,9 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
       value,
       defaultValue,
       onValueChange,
-      placeholder = "Saat dilimi seçin...",
-      searchPlaceholder = "Şehir veya bölge ara...",
-      emptyMessage = "Saat dilimi bulunamadı.",
+      placeholder: placeholderProp,
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
       defaultOpen = false,
       disabled,
       liveClock = true,
@@ -180,6 +181,10 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp ?? m.timezoneSelect.placeholder;
+    const searchPlaceholder = searchPlaceholderProp ?? m.timezoneSelect.searchPlaceholder;
+    const emptyMessage = emptyMessageProp ?? m.timezoneSelect.empty;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(
       () => defaultValue ?? getBrowserTimezone()
@@ -229,7 +234,7 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            aria-label="Saat dilimi seçici"
+            aria-label={m.timezoneSelect.label}
             disabled={disabled}
             className={cn(
               "h-11 w-full justify-between font-normal",
@@ -304,7 +309,7 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
                       </span>
                       <span
                         className="shrink-0 rounded-md bg-muted px-2 py-1 text-xs font-semibold tabular-nums text-foreground"
-                        aria-label={`Yerel saat ${zone.localTime}`}
+                        aria-label={m.timezoneSelect.localTime(zone.localTime)}
                       >
                         {zone.localTime}
                       </span>

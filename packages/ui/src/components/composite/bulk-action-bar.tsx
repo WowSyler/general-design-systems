@@ -11,6 +11,7 @@ import { X } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
@@ -68,8 +69,8 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
       count,
       actions = [],
       onClearSelection,
-      countLabel = (n) => `${n} seçildi`,
-      clearLabel = "Seçimi temizle",
+      countLabel: countLabelProp,
+      clearLabel: clearLabelProp,
       forceVisible = false,
       position,
       tone,
@@ -78,6 +79,9 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const countLabel = countLabelProp === undefined ? m.bulkActionBar.count : countLabelProp;
+    const clearLabel = clearLabelProp ?? m.bulkActionBar.clear;
     const visible = forceVisible || count > 0;
 
     React.useEffect(() => {
@@ -95,7 +99,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
       <div
         ref={ref}
         role="region"
-        aria-label="Toplu işlem çubuğu"
+        aria-label={m.bulkActionBar.label}
         className={cn(bulkActionBarVariants({ position, tone }), className)}
         {...props}
       >

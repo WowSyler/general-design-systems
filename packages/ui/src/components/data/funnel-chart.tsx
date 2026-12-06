@@ -55,16 +55,18 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
     const stepPct = (value: number, prev: number) =>
       prev > 0 ? (Math.max(0, value) / prev) * 100 : 0;
 
-    const summary = `Huni grafigi: ${stages
-      .map((stage, index) => {
-        const overall = Math.round(overallPct(stage.value));
-        if (index === 0) {
-          return `${stage.label} ${formatValue(stage.value)}, giriş aşaması`;
-        }
-        const step = Math.round(stepPct(stage.value, stages[index - 1]!.value));
-        return `${stage.label} ${formatValue(stage.value)}, girişe göre yüzde ${overall}, önceki aşamaya göre yüzde ${step} dönüşüm`;
-      })
-      .join("; ")}`;
+    const summary = m.funnelChart.summary(
+      stages
+        .map((stage, index) => {
+          const overall = Math.round(overallPct(stage.value));
+          if (index === 0) {
+            return m.funnelChart.entryStage(stage.label, formatValue(stage.value));
+          }
+          const step = Math.round(stepPct(stage.value, stages[index - 1]!.value));
+          return m.funnelChart.stage(stage.label, formatValue(stage.value), overall, step);
+        })
+        .join("; ")
+    );
 
     return (
       <div
@@ -133,7 +135,7 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
                   %{overall}
                 </span>
                 {index === 0 ? (
-                  <span className="text-xs text-muted-foreground">Giriş</span>
+                  <span className="text-xs text-muted-foreground">{m.funnelChart.entry}</span>
                 ) : (
                   <span className="flex items-center gap-0.5 text-xs tabular-nums text-muted-foreground">
                     <StepIcon className="size-3" aria-hidden="true" />%{step}

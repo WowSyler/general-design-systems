@@ -13,6 +13,7 @@
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
   Command,
@@ -130,19 +131,23 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
       defaultValue,
       onValueChange,
       placeholder,
-      searchPlaceholder = "Ülke veya kod ara…",
-      emptyMessage = "Ülke bulunamadı.",
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
       disabled,
       id,
       name,
       required,
-      numberAriaLabel = "Telefon numarası",
+      numberAriaLabel: numberAriaLabelProp,
       defaultOpen = false,
       className,
       contentClassName,
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const searchPlaceholder = searchPlaceholderProp ?? m.phoneInput.searchPlaceholder;
+    const emptyMessage = emptyMessageProp ?? m.phoneInput.empty;
+    const numberAriaLabel = numberAriaLabelProp ?? m.phoneInput.number;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internal, setInternal] = React.useState<PhoneInputValue>(
       () => defaultValue ?? { country: countries[0]?.code ?? "TR", number: "" }
@@ -206,7 +211,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
               type="button"
               role="combobox"
               aria-expanded={open}
-              aria-label={`Ülke kodu: ${selected.name} (${selected.dial})`}
+              aria-label={m.phoneInput.country(selected.name, selected.dial)}
               disabled={disabled}
               className="inline-flex h-full shrink-0 items-center gap-1.5 rounded-s-md border-e border-input px-2.5 text-sm font-medium text-foreground outline-none transition-colors duration-200 hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none"
             >
@@ -280,7 +285,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           required={required}
           disabled={disabled}
           aria-label={numberAriaLabel}
-          placeholder={placeholder ?? selected.example ?? "Telefon numarası"}
+          placeholder={placeholder ?? selected.example ?? m.phoneInput.number}
           value={display}
           onChange={handleNumberChange}
           className="h-full min-w-0 flex-1 rounded-e-md bg-transparent px-3 text-sm tabular-nums text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"

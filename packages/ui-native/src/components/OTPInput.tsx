@@ -7,6 +7,7 @@
 import * as React from "react";
 import { Platform, Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -39,6 +40,7 @@ export function OTPInput({
   style,
 }: OTPInputProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const inputRef = React.useRef<TextInput>(null);
   const [focused, setFocused] = React.useState(false);
   const hasError = error !== undefined && error.length > 0;
@@ -106,7 +108,7 @@ export function OTPInput({
           caretHidden
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          aria-label={accessibilityLabel ?? `Doğrulama kodu, ${length} hane`}
+          aria-label={accessibilityLabel ?? m.otpInput.label(length)}
           accessibilityHint={hasError ? error : undefined}
           style={styles.hiddenInput}
         />

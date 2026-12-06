@@ -15,16 +15,10 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Clock, Hourglass } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type CountdownTimerUnitKey = "days" | "hours" | "minutes" | "seconds";
-
-const defaultLabels: Record<CountdownTimerUnitKey, string> = {
-  days: "Gün",
-  hours: "Saat",
-  minutes: "Dakika",
-  seconds: "Saniye",
-};
 
 const blockNumber = cva(
   "font-display font-bold leading-none tabular-nums",
@@ -101,7 +95,7 @@ const CountdownTimer = React.forwardRef<HTMLDivElement, CountdownTimerProps>(
       hideDays = false,
       labels,
       onComplete,
-      completedLabel = "Sona erdi",
+      completedLabel: completedLabelProp,
       icon,
       title,
       description,
@@ -110,6 +104,9 @@ const CountdownTimer = React.forwardRef<HTMLDivElement, CountdownTimerProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const completedLabel =
+      completedLabelProp === undefined ? m.countdownTimer.completed : completedLabelProp;
     const target = React.useMemo(() => toTimestamp(to), [to]);
 
     // onComplete'i ref'te tutuyoruz: her render'da yeni fonksiyon gelse bile
@@ -148,7 +145,10 @@ const CountdownTimer = React.forwardRef<HTMLDivElement, CountdownTimerProps>(
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
 
-    const resolvedLabels = { ...defaultLabels, ...labels };
+    const resolvedLabels: Record<CountdownTimerUnitKey, string> = {
+      ...m.countdownTimer.units,
+      ...labels,
+    };
 
     const units: Array<{ key: CountdownTimerUnitKey; value: number }> = [
       ...(hideDays ? [] : [{ key: "days" as const, value: days }]),
@@ -160,8 +160,8 @@ const CountdownTimer = React.forwardRef<HTMLDivElement, CountdownTimerProps>(
     const srText = isComplete
       ? typeof completedLabel === "string"
         ? completedLabel
-        : "Sona erdi"
-      : `Kalan süre: ${hideDays ? "" : `${days} gün `}${hours} saat ${minutes} dakika ${seconds} saniye`;
+        : m.countdownTimer.completed
+      : m.countdownTimer.remaining(hideDays ? undefined : days, hours, minutes, seconds);
 
     const completedPill = (
       <span

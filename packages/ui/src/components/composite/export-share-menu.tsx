@@ -25,6 +25,8 @@ import {
   Mail,
 } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
@@ -105,29 +107,31 @@ export interface ExportShareMenuProps {
 }
 
 /** Varsayilan bicim secenekleri. */
-function defaultFormats(): ExportShareMenuFormatOption[] {
+function defaultFormats(
+  labels: DsMessages["exportShareMenu"]["formats"]
+): ExportShareMenuFormatOption[] {
   return [
     {
       key: "csv",
-      label: "CSV olarak indir",
+      label: labels.csv,
       icon: <FileText aria-hidden="true" />,
       hint: ".csv",
     },
     {
       key: "xlsx",
-      label: "Excel çalışma kitabı",
+      label: labels.xlsx,
       icon: <FileSpreadsheet aria-hidden="true" />,
       hint: ".xlsx",
     },
     {
       key: "pdf",
-      label: "PDF raporu",
+      label: labels.pdf,
       icon: <FileType aria-hidden="true" />,
       hint: ".pdf",
     },
     {
       key: "png",
-      label: "PNG görüntüsü",
+      label: labels.png,
       icon: <ImageIcon aria-hidden="true" />,
       hint: ".png",
     },
@@ -137,26 +141,26 @@ function defaultFormats(): ExportShareMenuFormatOption[] {
 const ExportShareMenu = React.forwardRef<HTMLButtonElement, ExportShareMenuProps>(
   (
     {
-      triggerLabel = "Dışa aktar",
+      triggerLabel: triggerLabelProp,
       triggerVariant = "outline",
       triggerSize = "md",
       formats,
       onExport,
-      formatsLabel = "Dosya olarak indir",
+      formatsLabel: formatsLabelProp,
       showShare = true,
-      shareLabel = "Paylaş",
+      shareLabel: shareLabelProp,
       shareUrl,
-      copyLinkLabel = "Bağlantıyı kopyala",
-      copiedLabel = "Bağlantı kopyalandı",
+      copyLinkLabel: copyLinkLabelProp,
+      copiedLabel: copiedLabelProp,
       onCopyLink,
-      emailLabel = "E-posta ile gönder",
+      emailLabel: emailLabelProp,
       onEmailShare,
       showCalendar = true,
-      calendarLabel = "Takvime ekle",
+      calendarLabel: calendarLabelProp,
       onAddToCalendar,
       exportingKey = null,
       progress = null,
-      progressLabel = "Hazırlanıyor...",
+      progressLabel: progressLabelProp,
       align = "end",
       side = "bottom",
       defaultOpen = false,
@@ -166,6 +170,16 @@ const ExportShareMenu = React.forwardRef<HTMLButtonElement, ExportShareMenuProps
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.exportShareMenu;
+    const triggerLabel = triggerLabelProp ?? t.trigger;
+    const formatsLabel = formatsLabelProp ?? t.formatsLabel;
+    const shareLabel = shareLabelProp ?? t.share;
+    const copyLinkLabel = copyLinkLabelProp ?? t.copyLink;
+    const copiedLabel = copiedLabelProp ?? t.copied;
+    const emailLabel = emailLabelProp ?? t.email;
+    const calendarLabel = calendarLabelProp ?? t.calendar;
+    const progressLabel = progressLabelProp ?? t.progress;
     const [copied, setCopied] = React.useState(false);
     const copyTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -176,7 +190,7 @@ const ExportShareMenu = React.forwardRef<HTMLButtonElement, ExportShareMenuProps
       []
     );
 
-    const items = formats ?? defaultFormats();
+    const items = formats ?? defaultFormats(t.formats);
     const isExporting =
       exportingKey != null || (typeof progress === "number" && progress >= 0);
 

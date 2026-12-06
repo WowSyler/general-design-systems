@@ -54,9 +54,11 @@ const DonutChart = React.forwardRef<HTMLDivElement, DonutChartProps>(
     const percents = segments.map((s) =>
       total > 0 ? (Math.max(0, s.value) / total) * 100 : 0
     );
-    const summary = `Halka grafik: ${segments
-      .map((s, i) => `${s.label} yüzde ${Math.round(percents[i] ?? 0)}`)
-      .join(", ")}`;
+    const summary = m.donutChart.summary(
+      segments
+        .map((s, i) => m.donutChart.segment(s.label, Math.round(percents[i] ?? 0)))
+        .join(", ")
+    );
 
     let accumulated = 0;
 

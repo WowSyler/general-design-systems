@@ -12,6 +12,7 @@ import * as React from "react";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Dogal gorunum icin satir bazli, deterministik metin genislikleri. */
@@ -20,9 +21,12 @@ const lineWidths = ["w-full", "w-11/12", "w-4/5", "w-3/4", "w-5/6", "w-2/3"];
 /** SkeletonChart bar yukseklikleri (yuzde) — sabit, hidrasyon-guvenli. */
 const barHeights = [58, 82, 44, 70, 92, 50, 76, 64, 40, 88];
 
-/** Yardimci: ekran okuyucu icin gizli yukleme etiketi. */
-function LoadingLabel({ label }: { label: string }): React.JSX.Element {
-  return <span className="sr-only">{label}</span>;
+type SkeletonKind = "list" | "table" | "card" | "statGrid" | "chart" | "detail";
+
+/** Yardimci: ekran okuyucu icin gizli yukleme etiketi (verilmezse sozlukten). */
+function LoadingLabel({ label, kind }: { label?: string; kind: SkeletonKind }): React.JSX.Element {
+  const m = useDsMessages();
+  return <span className="sr-only">{label ?? m.skeletonTemplates[kind]}</span>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -46,7 +50,7 @@ const SkeletonList = React.forwardRef<HTMLDivElement, SkeletonListProps>(
       count = 5,
       showAvatar = true,
       hideTrailing = false,
-      label = "Liste yükleniyor",
+      label,
       className,
       ...props
     },
@@ -59,7 +63,7 @@ const SkeletonList = React.forwardRef<HTMLDivElement, SkeletonListProps>(
       className={cn("space-y-3", className)}
       {...props}
     >
-      <LoadingLabel label={label} />
+      <LoadingLabel label={label} kind="list" />
       <div aria-hidden="true" className="space-y-3">
         {Array.from({ length: Math.max(1, count) }).map((_, i) => (
           <div
@@ -106,7 +110,7 @@ const SkeletonTable = React.forwardRef<HTMLDivElement, SkeletonTableProps>(
       rows = 5,
       columns = 4,
       hideHeader = false,
-      label = "Tablo yükleniyor",
+      label,
       className,
       ...props
     },
@@ -127,7 +131,7 @@ const SkeletonTable = React.forwardRef<HTMLDivElement, SkeletonTableProps>(
         )}
         {...props}
       >
-        <LoadingLabel label={label} />
+        <LoadingLabel label={label} kind="table" />
         {hideHeader ? null : (
           <div
             aria-hidden="true"
@@ -182,7 +186,7 @@ const SkeletonCard = React.forwardRef<HTMLDivElement, SkeletonCardProps>(
       lines = 3,
       showMedia = false,
       hideFooter = false,
-      label = "Kart yükleniyor",
+      label,
       className,
       ...props
     },
@@ -195,7 +199,7 @@ const SkeletonCard = React.forwardRef<HTMLDivElement, SkeletonCardProps>(
       className={cn("w-full", className)}
       {...props}
     >
-      <LoadingLabel label={label} />
+      <LoadingLabel label={label} kind="card" />
       {showMedia ? (
         <div aria-hidden="true" className="px-6 pt-6">
           <Skeleton className="h-40 w-full rounded-lg" />
@@ -246,7 +250,7 @@ const SkeletonStatGrid = React.forwardRef<
     {
       count = 4,
       columns = 4,
-      label = "Özet kartları yükleniyor",
+      label,
       className,
       ...props
     },
@@ -270,7 +274,7 @@ const SkeletonStatGrid = React.forwardRef<
         style={gridStyle}
         {...props}
       >
-        <LoadingLabel label={label} />
+        <LoadingLabel label={label} kind="statGrid" />
         {Array.from({ length: Math.max(1, count) }).map((_, i) => (
           <Card key={i} aria-hidden="true">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -308,7 +312,7 @@ const SkeletonChart = React.forwardRef<HTMLDivElement, SkeletonChartProps>(
     {
       bars = 7,
       hideAxis = false,
-      label = "Grafik yükleniyor",
+      label,
       className,
       ...props
     },
@@ -323,7 +327,7 @@ const SkeletonChart = React.forwardRef<HTMLDivElement, SkeletonChartProps>(
         className={cn("w-full", className)}
         {...props}
       >
-        <LoadingLabel label={label} />
+        <LoadingLabel label={label} kind="chart" />
         <CardHeader aria-hidden="true" className="space-y-2">
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-3 w-24" />
@@ -380,7 +384,7 @@ const SkeletonDetail = React.forwardRef<HTMLDivElement, SkeletonDetailProps>(
     {
       fields = 4,
       hideAction = false,
-      label = "Detaylar yükleniyor",
+      label,
       className,
       ...props
     },
@@ -393,7 +397,7 @@ const SkeletonDetail = React.forwardRef<HTMLDivElement, SkeletonDetailProps>(
       className={cn("w-full", className)}
       {...props}
     >
-      <LoadingLabel label={label} />
+      <LoadingLabel label={label} kind="detail" />
       <CardHeader aria-hidden="true">
         <div className="flex items-center gap-4">
           <Skeleton className="size-16 shrink-0 rounded-full" />

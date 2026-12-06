@@ -14,6 +14,7 @@ import { Check, Plus, Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useRadioGroupNavigation } from "@/hooks/use-radio-group-navigation";
 
@@ -152,16 +153,21 @@ const CategoryPicker = React.forwardRef<HTMLDivElement, CategoryPickerProps>(
       onValueChange,
       columns = 4,
       searchable = false,
-      searchPlaceholder = "Kategori ara...",
+      searchPlaceholder: searchPlaceholderProp,
       onAddCategory,
-      addLabel = "Yeni kategori",
-      label = "Kategori",
-      emptyText = "Kategori bulunamadi",
+      addLabel: addLabelProp,
+      label: labelProp,
+      emptyText: emptyTextProp,
       className,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const searchPlaceholder = searchPlaceholderProp ?? m.categoryPicker.searchPlaceholder;
+    const addLabel = addLabelProp ?? m.categoryPicker.add;
+    const label = labelProp ?? m.categoryPicker.label;
+    const emptyText = emptyTextProp ?? m.categoryPicker.empty;
     const [query, setQuery] = React.useState("");
     const trimmed = query.trim().toLocaleLowerCase("tr-TR");
     const filtered =

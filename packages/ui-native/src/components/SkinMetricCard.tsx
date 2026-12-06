@@ -7,6 +7,7 @@ import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
 import { withAlpha } from "../internal/color";
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Card } from "./Card";
@@ -25,17 +26,19 @@ export interface SkinMetricCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-function level(score: number): { label: string; tone: "success" | "warning" | "destructive" } {
-  if (score >= 70) return { label: "İyi", tone: "success" };
-  if (score >= 45) return { label: "Orta", tone: "warning" };
-  return { label: "Dikkat", tone: "destructive" };
+function level(score: number): { key: "good" | "fair" | "attention"; tone: "success" | "warning" | "destructive" } {
+  if (score >= 70) return { key: "good", tone: "success" };
+  if (score >= 45) return { key: "fair", tone: "warning" };
+  return { key: "attention", tone: "destructive" };
 }
 
 function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style }: SkinMetricCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const lv = level(clamped);
   const toneColor = theme.colors[lv.tone];
+  const lvLabel = m.skinMetricCard.levels[lv.key];
   const deltaText =
     delta === undefined ? null : delta > 0 ? `▲ ${delta}` : delta < 0 ? `▼ ${Math.abs(delta)}` : "– 0";
 
@@ -43,7 +46,7 @@ function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style
     <Card
       accessible
       role="summary"
-      aria-label={`${label}: 100 üzerinden ${clamped}, ${levelLabel ?? lv.label}${delta !== undefined ? `, önceki analize göre ${delta > 0 ? "artı" : delta < 0 ? "eksi" : ""} ${Math.abs(delta)}` : ""}`}
+      aria-label={`${label}: ${m.skinMetricCard.score(clamped)}, ${levelLabel ?? lvLabel}${delta !== undefined ? `, ${m.skinMetricCard.delta(delta)}` : ""}`}
       style={[{ rowGap: theme.space.sm }, style]}
     >
       <View style={{ flexDirection: "row", alignItems: "center", columnGap: theme.space.sm }}>
@@ -54,7 +57,7 @@ function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style
           {label}
         </DsText>
         <View style={{ backgroundColor: withAlpha(toneColor, 0.14), borderRadius: theme.radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
-          <DsText style={{ color: toneColor, fontSize: 11, fontWeight: "700" }}>{levelLabel ?? lv.label}</DsText>
+          <DsText style={{ color: toneColor, fontSize: 11, fontWeight: "700" }}>{levelLabel ?? lvLabel}</DsText>
         </View>
       </View>
       <View style={{ flexDirection: "row", alignItems: "baseline", columnGap: theme.space.sm }}>

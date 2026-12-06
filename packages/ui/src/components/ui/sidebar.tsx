@@ -182,6 +182,7 @@ const Sidebar = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages()
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
     if (collapsible === "none") {
@@ -214,8 +215,8 @@ const Sidebar = React.forwardRef<
             side={side}
           >
             <SheetHeader className="sr-only">
-              <SheetTitle>Sidebar</SheetTitle>
-              <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+              <SheetTitle>{m.sidebar.mobileTitle}</SheetTitle>
+              <SheetDescription>{m.sidebar.mobileDescription}</SheetDescription>
             </SheetHeader>
             <div className="flex h-full w-full flex-col">{children}</div>
           </SheetContent>
@@ -623,7 +624,7 @@ const SidebarMenuAction = React.forwardRef<
         // Dokunmatik cihazlarda görünmez ≥44px dokunma alanı
         "touch-hitbox",
         "peer-data-[size=sm]/menu-button:top-1",
-        "peer-data-[size=default]/menu-button:top-1.5",
+        "peer-data-[size=md]/menu-button:top-1.5",
         "peer-data-[size=lg]/menu-button:top-2.5",
         "group-data-[collapsible=icon]:hidden",
         showOnHover &&

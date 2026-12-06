@@ -11,6 +11,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Images, SwitchCamera, Timer, Zap, ZapOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export type CameraControlsFlashMode = "off" | "on" | "auto";
 
@@ -31,24 +32,18 @@ const cameraControlsVariants = cva(
 
 const flashConfig: Record<
   CameraControlsFlashMode,
-  { icon: React.ReactNode; label: string; tag: string; active: boolean }
+  { icon: React.ReactNode; active: boolean }
 > = {
   off: {
     icon: <ZapOff className="size-4" aria-hidden="true" />,
-    label: "Flaş: kapalı",
-    tag: "Kapalı",
     active: false,
   },
   on: {
     icon: <Zap className="size-4" aria-hidden="true" />,
-    label: "Flaş: açık",
-    tag: "Açık",
     active: true,
   },
   auto: {
     icon: <Zap className="size-4" aria-hidden="true" />,
-    label: "Flaş: otomatik",
-    tag: "Oto",
     active: true,
   },
 };
@@ -88,12 +83,12 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
   (
     {
       onCapture,
-      captureLabel = "Fotoğraf çek",
+      captureLabel: captureLabelProp,
       galleryThumbnail,
-      galleryLabel = "Galeriyi aç",
+      galleryLabel: galleryLabelProp,
       onOpenGallery,
       onFlipCamera,
-      flipLabel = "Kamerayı çevir",
+      flipLabel: flipLabelProp,
       flash,
       onFlashToggle,
       timerSeconds,
@@ -106,12 +101,15 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.cameraControls;
+    const captureLabel = captureLabelProp ?? t.capture;
+    const galleryLabel = galleryLabelProp ?? t.gallery;
+    const flipLabel = flipLabelProp ?? t.flip;
     const hasOptionsRow = flash !== undefined || timerSeconds !== undefined;
     const flashState = flash ? flashConfig[flash] : null;
     const timerActive = timerSeconds !== undefined && timerSeconds > 0;
-    const timerLabel = timerActive
-      ? `Zamanlayıcı: ${timerSeconds} saniye`
-      : "Zamanlayıcı: kapalı";
+    const timerLabel = timerActive ? t.timerOn(timerSeconds ?? 0) : t.timerOff;
 
     const optionButton =
       "inline-flex items-center gap-1.5 rounded-full border pointer-coarse:min-h-11 pointer-coarse:min-w-11 px-3 py-1.5 text-xs font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40";
@@ -120,7 +118,7 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
       <div
         ref={ref}
         role="toolbar"
-        aria-label="Kamera kontrolleri"
+        aria-label={t.label}
         aria-orientation="horizontal"
         className={cn(cameraControlsVariants({ fixed }), className)}
         {...props}
@@ -132,7 +130,7 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
                 type="button"
                 disabled={disabled}
                 aria-pressed={flashState.active}
-                aria-label={flashState.label}
+                aria-label={t.flash[flash!]}
                 onClick={onFlashToggle}
                 className={cn(
                   optionButton,
@@ -142,7 +140,7 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
                 )}
               >
                 {flashState.icon}
-                <span aria-hidden="true">{flashState.tag}</span>
+                <span aria-hidden="true">{t.flashTag[flash!]}</span>
               </button>
             ) : null}
             {timerSeconds !== undefined ? (
@@ -161,7 +159,7 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
               >
                 <Timer className="size-4" aria-hidden="true" />
                 <span className="tabular-nums" aria-hidden="true">
-                  {timerActive ? `${timerSeconds}s` : "Kapalı"}
+                  {timerActive ? `${timerSeconds}s` : t.timerOffTag}
                 </span>
               </button>
             ) : null}

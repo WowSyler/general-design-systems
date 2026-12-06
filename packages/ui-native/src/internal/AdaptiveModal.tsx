@@ -124,6 +124,7 @@ export function AdaptiveModal({
   avoidKeyboard,
 }: AdaptiveModalProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const insets = useSafeInsets();
   const mode = useResolvedPresentation(presentation);
   const reducedMotion = useReducedMotion();
@@ -196,7 +197,7 @@ export function AdaptiveModal({
     <>
       <Pressable
         role="button"
-        aria-label="Kapat"
+        aria-label={m.adaptiveModal.close}
         disabled={!dismissable}
         style={styles.backdrop}
         onPress={handleDismiss}

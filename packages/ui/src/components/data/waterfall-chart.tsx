@@ -162,14 +162,16 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
 
     const summary =
       segments.length > 0
-        ? `Selale grafigi. ${segments
-            .map((s) => {
-              const sign =
-                s.type === "artis" ? "+" : s.type === "azalis" ? "-" : "";
-              return `${s.label} ${sign}${format(s.display)}`;
-            })
-            .join("; ")}.`
-        : "Şelale grafiği: veri yok";
+        ? m.waterfallChart.summary(
+            segments
+              .map((s) => {
+                const sign =
+                  s.type === "artis" ? "+" : s.type === "azalis" ? "-" : "";
+                return `${s.label} ${sign}${format(s.display)}`;
+              })
+              .join("; ")
+          )
+        : m.waterfallChart.empty;
 
     return (
       <div

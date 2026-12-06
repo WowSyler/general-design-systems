@@ -11,6 +11,7 @@ import {
   type ViewProps,
 } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -28,13 +29,14 @@ function ScoreBadgeImpl({
   ...rest
 }: ScoreBadgeProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const display = value.toFixed(1);
 
   return (
     <View
       accessible
       
-      aria-label={`Skor: ${display} / ${max}`}
+      aria-label={m.scoreBadge.label(display, max)}
       {...rest}
       style={[
         styles.base,

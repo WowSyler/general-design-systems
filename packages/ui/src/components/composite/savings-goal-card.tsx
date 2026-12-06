@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Meter } from "@/components/data/meter";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 type SavingsGoalCardVariant = "ring" | "bar";
 type SavingsGoalCardTone = "primary" | "success" | "warning";
@@ -65,12 +66,14 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
       variant = "ring",
       tone = "primary",
       action,
-      ctaLabel = "Para ekle",
+      ctaLabel: ctaLabelProp,
       className,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const ctaLabel = ctaLabelProp === undefined ? m.savingsGoalCard.cta : ctaLabelProp;
     const safeTarget = Math.max(0, target);
     const safeSaved = Math.max(0, saved);
     const percent =
@@ -82,10 +85,10 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
     const savedLabel = formatAmount(safeSaved, currency);
     const targetLabel = formatAmount(safeTarget, currency);
     const remainingLabel = formatAmount(remaining, currency);
-    const nameText = typeof name === "string" ? name : "Tasarruf hedefi";
+    const nameText = typeof name === "string" ? name : m.savingsGoalCard.fallbackName;
     const cardAriaLabel = completed
-      ? `${nameText} hedefine ulaşıldı: ${savedLabel}`
-      : `${nameText}: ${savedLabel} / ${targetLabel}, yüzde ${percent}, kalan ${remainingLabel}`;
+      ? m.savingsGoalCard.reachedLabel(nameText, savedLabel)
+      : m.savingsGoalCard.progressSummary(nameText, savedLabel, targetLabel, percent, remainingLabel);
 
     const amounts = (
       <div className="min-w-0">
@@ -98,7 +101,7 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
           </span>
         </div>
         <div className="mt-0.5 text-xs tabular-nums text-muted-foreground">
-          {completed ? "Hedef tamamlandı" : `Kalan ${remainingLabel}`}
+          {completed ? m.savingsGoalCard.completed : m.savingsGoalCard.remaining(remainingLabel)}
         </div>
       </div>
     );
@@ -134,7 +137,7 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
           {completed ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
               <CircleCheck className="size-3.5" aria-hidden="true" />
-              Ulaşıldı
+              {m.savingsGoalCard.reached}
             </span>
           ) : null}
         </div>
@@ -169,7 +172,7 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={percent}
-              aria-label={`${nameText} ilerlemesi`}
+              aria-label={m.savingsGoalCard.progress(nameText)}
               className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
             >
               <div
@@ -187,7 +190,7 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
           <div className="flex items-center gap-1.5 border-t border-border/60 pt-3 text-xs text-muted-foreground">
             <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
             <span>
-              Tahmini tamamlanma:{" "}
+              {m.savingsGoalCard.estimated}{" "}
               <span className="font-medium text-foreground">{estimatedDate}</span>
             </span>
           </div>

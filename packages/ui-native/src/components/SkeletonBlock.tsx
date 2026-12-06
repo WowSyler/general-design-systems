@@ -20,6 +20,7 @@ import {
 
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { usePulseOpacity } from "../internal/skeletonPulse";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
@@ -105,10 +106,12 @@ export function SkeletonText({
   lastLineWidth = "60%",
   radius = "sm",
   animated = true,
-  accessibilityLabel = "İçerik yükleniyor",
+  accessibilityLabel: accessibilityLabelProp,
   style,
 }: SkeletonTextProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
+  const accessibilityLabel = accessibilityLabelProp ?? m.skeleton.loading;
   const opacity = usePulseOpacity(animated);
   const rowGap = gap ?? theme.space.sm;
   const count = Math.max(1, Math.floor(lines));

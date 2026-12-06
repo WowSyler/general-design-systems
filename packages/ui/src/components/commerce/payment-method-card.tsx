@@ -10,6 +10,7 @@
 import * as React from "react";
 import { Check, CreditCard, Pencil, Plus, Trash2 } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,12 +22,12 @@ type PaymentMethodCardBrand =
   | "troy"
   | "generic";
 
-const brandLabels: Record<PaymentMethodCardBrand, string> = {
+/** Marka adlari (dil disi); "generic" sozlukten gelir. */
+const brandLabels: Record<Exclude<PaymentMethodCardBrand, "generic">, string> = {
   visa: "Visa",
   mastercard: "Mastercard",
   amex: "American Express",
   troy: "Troy",
-  generic: "Kart",
 };
 
 /** Marka isaretini sabit boyutlu bir cip icinde render eder. */
@@ -121,20 +122,28 @@ const PaymentMethodCard = React.forwardRef<
       onSelect,
       onEdit,
       onRemove,
-      editLabel = "Kartı düzenle",
-      removeLabel = "Kartı sil",
+      editLabel: editLabelProp,
+      removeLabel: removeLabelProp,
       className,
       children,
       ...props
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const editLabel = editLabelProp ?? m.paymentMethodCard.edit;
+    const removeLabel = removeLabelProp ?? m.paymentMethodCard.remove;
+    const brandName =
+      brand === "generic" ? m.paymentMethodCard.genericBrand : brandLabels[brand];
     const showRadio = selectable ?? Boolean(onSelect);
     const hasMeta = Boolean(holder) || Boolean(expiry);
 
-    const ariaParts = [`${brandLabels[brand]} kart`, `son dört hane ${last4}`];
-    if (expiry) ariaParts.push(`son kullanma ${expiry}`);
-    if (isDefault) ariaParts.push("varsayılan kart");
+    const ariaParts = [
+      m.paymentMethodCard.brandCard(brandName),
+      m.paymentMethodCard.lastFour(last4),
+    ];
+    if (expiry) ariaParts.push(m.paymentMethodCard.expiryAria(expiry));
+    if (isDefault) ariaParts.push(m.paymentMethodCard.defaultCard);
     const ariaLabel = ariaParts.join(", ");
 
     const info = (
@@ -164,7 +173,7 @@ const PaymentMethodCard = React.forwardRef<
                 className="gap-1 px-1.5 py-0 text-[10px] font-medium"
               >
                 <Check className="size-3" aria-hidden="true" />
-                Varsayılan
+                {m.paymentMethodCard.default}
               </Badge>
             ) : null}
           </span>
@@ -172,7 +181,7 @@ const PaymentMethodCard = React.forwardRef<
             <span className="truncate text-xs text-muted-foreground">
               {holder ? <span className="text-foreground/70">{holder}</span> : null}
               {holder && expiry ? " · " : null}
-              {expiry ? `Son kullanma ${expiry}` : null}
+              {expiry ? m.paymentMethodCard.expiry(expiry) : null}
             </span>
           ) : null}
         </span>
@@ -253,7 +262,9 @@ export interface PaymentMethodCardAddProps
 const PaymentMethodCardAdd = React.forwardRef<
   HTMLButtonElement,
   PaymentMethodCardAddProps
->(({ label = "Yeni kart ekle", className, ...props }, ref) => {
+>(({ label: labelProp, className, ...props }, ref) => {
+  const m = useDsMessages();
+  const label = labelProp === undefined ? m.paymentMethodCard.add : labelProp;
   return (
     <button
       ref={ref}

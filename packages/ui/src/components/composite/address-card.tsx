@@ -24,19 +24,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Adres turu — ikon ve varsayilan etiketi belirler. */
 export type AddressCardType = "home" | "work" | "other";
 
 interface AddressTypeConfig {
-  label: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const typeConfig: Record<AddressCardType, AddressTypeConfig> = {
-  home: { label: "Ev", icon: Home },
-  work: { label: "İş", icon: Briefcase },
-  other: { label: "Diğer", icon: MapPin },
+  home: { icon: Home },
+  work: { icon: Briefcase },
+  other: { icon: MapPin },
 };
 
 const addressCardVariants = cva(
@@ -101,19 +101,23 @@ const AddressCard = React.forwardRef<HTMLDivElement, AddressCardProps>(
       phone,
       address,
       isDefault = false,
-      defaultLabel = "Varsayılan",
+      defaultLabel: defaultLabelProp,
       selected = false,
       onSelect,
       onEdit,
       onDelete,
-      editLabel = "Düzenle",
-      deleteLabel = "Sil",
+      editLabel: editLabelProp,
+      deleteLabel: deleteLabelProp,
       loading = false,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const defaultLabel = defaultLabelProp ?? m.addressCard.default;
+    const editLabel = editLabelProp ?? m.addressCard.edit;
+    const deleteLabel = deleteLabelProp ?? m.addressCard.delete;
     if (loading) {
       return (
         <div
@@ -136,7 +140,8 @@ const AddressCard = React.forwardRef<HTMLDivElement, AddressCardProps>(
 
     const config = typeConfig[type];
     const Icon = config.icon;
-    const label = typeLabel ?? config.label;
+    const typeText = m.addressCard.types[type];
+    const label = typeLabel ?? typeText;
     const selectable = Boolean(onSelect);
 
     const handleSelect = () => onSelect?.();
@@ -150,11 +155,10 @@ const AddressCard = React.forwardRef<HTMLDivElement, AddressCardProps>(
           }
         : undefined;
 
-    const ariaLabel = `${
-      typeof label === "string" ? label : config.label
-    } adresi, ${typeof recipient === "string" ? recipient : ""}${
-      isDefault ? `, ${defaultLabel.toLocaleLowerCase("tr-TR")}` : ""
-    }`;
+    const ariaLabel = `${m.addressCard.label(
+      typeof label === "string" ? label : typeText,
+      typeof recipient === "string" ? recipient : ""
+    )}${isDefault ? `, ${defaultLabel.toLocaleLowerCase("tr-TR")}` : ""}`;
 
     return (
       <div

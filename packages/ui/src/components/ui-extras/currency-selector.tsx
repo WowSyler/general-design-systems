@@ -12,6 +12,7 @@
 import * as React from "react";
 import { Check, ChevronsUpDown, Coins } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -95,9 +96,9 @@ const CurrencySelector = React.forwardRef<
       value,
       defaultValue,
       onValueChange,
-      placeholder = "Para birimi seçin...",
-      searchPlaceholder = "Kod, sembol veya ad ara...",
-      emptyMessage = "Para birimi bulunamadı.",
+      placeholder: placeholderProp,
+      searchPlaceholder: searchPlaceholderProp,
+      emptyMessage: emptyMessageProp,
       showRate = true,
       rateSymbol = "₺",
       defaultOpen = false,
@@ -107,6 +108,10 @@ const CurrencySelector = React.forwardRef<
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp ?? m.currencySelector.placeholder;
+    const searchPlaceholder = searchPlaceholderProp ?? m.currencySelector.searchPlaceholder;
+    const emptyMessage = emptyMessageProp ?? m.currencySelector.empty;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(
       () => defaultValue ?? currencies[0]?.value ?? ""
@@ -132,7 +137,7 @@ const CurrencySelector = React.forwardRef<
             aria-expanded={open}
             aria-label={
               selected
-                ? `Para birimi: ${selected.name} (${selected.value})`
+                ? m.currencySelector.selected(selected.name, selected.value)
                 : placeholder
             }
             disabled={disabled}
@@ -211,10 +216,9 @@ const CurrencySelector = React.forwardRef<
                       {showRate && currency.rate !== undefined ? (
                         <span
                           className="shrink-0 text-end text-xs font-medium tabular-nums text-muted-foreground"
-                          aria-label={`Guncel kur ${formatRate(
-                            currency.rate,
-                            rateSymbol
-                          )}`}
+                          aria-label={m.currencySelector.rate(
+                            formatRate(currency.rate, rateSymbol)
+                          )}
                         >
                           {formatRate(currency.rate, rateSymbol)}
                         </span>

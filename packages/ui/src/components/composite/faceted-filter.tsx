@@ -118,8 +118,8 @@ const FacetedFilter = React.forwardRef<HTMLButtonElement, FacetedFilterProps>(
             aria-expanded={open}
             aria-label={
               selectedCount > 0
-                ? `${title}: ${selectedCount} seçili`
-                : `${title} filtresi`
+                ? m.facetedFilter.selectedLabel(title, selectedCount)
+                : m.facetedFilter.filterLabel(title)
             }
             className={cn("h-9 border-dashed", className)}
           >
@@ -143,7 +143,7 @@ const FacetedFilter = React.forwardRef<HTMLButtonElement, FacetedFilterProps>(
                       variant="secondary"
                       className="rounded px-1.5 font-normal tabular-nums"
                     >
-                      {selectedCount} secili
+                      {m.facetedFilter.selectedCount(selectedCount)}
                     </Badge>
                   ) : (
                     selectedOptions.map((option) => (

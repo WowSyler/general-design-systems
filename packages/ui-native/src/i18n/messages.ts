@@ -5,13 +5,33 @@
  */
 export const tr = {
   banner: { close: "Kapat" },
-  datePicker: { previousMonth: "Önceki ay", nextMonth: "Sonraki ay" },
-  searchBar: { clear: "Aramayı temizle" },
+  datePicker: {
+    previousMonth: "Önceki ay",
+    nextMonth: "Sonraki ay",
+    placeholder: "Tarih seçin",
+    label: "Tarih",
+    notSelected: "seçilmedi",
+    openHint: "Takvimi açar",
+  },
+  searchBar: { clear: "Aramayı temizle", cancel: "Vazgeç", placeholder: "Ara" },
   periodSwitcher: { granularity: "Dönem türü", previous: "Önceki dönem", next: "Sonraki dönem" },
-  productCard: { addFavorite: "Favorilere ekle", removeFavorite: "Favorilerden çıkar" },
-  passwordInput: { show: "Parolayı göster", hide: "Parolayı gizle" },
+  productCard: {
+    addFavorite: "Favorilere ekle",
+    removeFavorite: "Favorilerden çıkar",
+    soldOut: "Satıldı",
+    soldOutA11y: "satıldı",
+    openHint: "Ürün detayını açar",
+  },
+  passwordInput: {
+    show: "Parolayı göster",
+    hide: "Parolayı gizle",
+    showText: "Göster",
+    hideText: "Gizle",
+    strength: (level: string): string => `Parola gücü: ${level}`,
+    strengthLevels: { 0: "Çok zayıf", 1: "Zayıf", 2: "Orta", 3: "İyi", 4: "Güçlü" },
+  },
   spinner: { label: "Yükleniyor" },
-  quantity: { decrement: "Azalt", increment: "Artır" },
+  quantity: { decrement: "Azalt", increment: "Artır", label: "Adet" },
   progress: { label: "İlerleme" },
   slider: { label: "Kaydırıcı" },
   // Faz 5a — toast / sheet / grafik
@@ -34,6 +54,11 @@ export const tr = {
     sparkline: "Trend",
     selectHint: "Değerleri görmek için dokunun ya da sürükleyin",
     other: "Diğer",
+    points: (n: number): string => `${n} nokta`,
+    range: (from: string, to: string): string => `${from} değerinden ${to} değerine`,
+    trendUp: "artış",
+    trendDown: "düşüş",
+    trendFlat: "yatay",
   },
   // Faz 5b — çekim ve görsel araçları
   captureFrame: {
@@ -264,6 +289,58 @@ export const tr = {
   tag: { remove: (label: string): string => `${label} etiketini kaldır` },
   tooltip: { close: "Kapat" },
   skeleton: { loading: "İçerik yükleniyor" },
+  avatar: {
+    fallback: "Avatar",
+    presence: { online: "çevrimiçi", offline: "çevrimdışı", away: "uzakta", busy: "meşgul" },
+  },
+  avatarGroup: {
+    label: (count: number, names: string, more: boolean): string =>
+      `${count} kişi: ${names}${more ? " ve diğerleri" : ""}`,
+  },
+  budgetBar: {
+    over: (amount: string): string => `${amount} aşıldı`,
+    remaining: (amount: string): string => `${amount} kaldı`,
+  },
+  categoryPicker: { label: "Kategori" },
+  confirmDialog: { confirm: "Onayla", cancel: "Vazgeç" },
+  header: { back: "Geri" },
+  modalDialog: { close: "Kapat" },
+  adaptiveModal: { close: "Kapat" },
+  money: { minus: "eksi ", plus: "artı " },
+  numericKeypad: { decimal: "Ondalık ayırıcı", backspace: "Sil" },
+  otpInput: { label: (length: number): string => `Doğrulama kodu, ${length} hane` },
+  priceTag: {
+    price: (now: string): string => `Fiyat ${now}`,
+    discounted: (now: string, was: string, pct: number): string =>
+      `Fiyat ${now}, önceki ${was}, yüzde ${pct} indirim`,
+  },
+  rating: {
+    label: "Puan",
+    value: (max: number, value: string): string => `${max} üzerinden ${value}`,
+    count: (n: number): string => `${n} değerlendirme`,
+  },
+  scoreBadge: { label: (value: string, max: number): string => `Skor: ${value} / ${max}` },
+  select: { placeholder: "Seçin" },
+  skinMetricCard: {
+    levels: { good: "İyi", fair: "Orta", attention: "Dikkat" },
+    score: (score: number): string => `100 üzerinden ${score}`,
+    delta: (delta: number): string =>
+      `önceki analize göre ${delta > 0 ? "artı" : delta < 0 ? "eksi" : ""} ${Math.abs(delta)}`,
+  },
+  statCard: {
+    change: (value: string): string => `değişim ${value}`,
+    changeValue: (value: string): string => `Değişim: ${value}`,
+  },
+  statusChip: { label: (label: string): string => `Durum: ${label}` },
+  loadingState: { message: "Yükleniyor…" },
+  errorState: {
+    title: "Bir şeyler ters gitti",
+    description: "Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+    retry: "Tekrar dene",
+  },
+  textArea: { count: (length: number, max: number): string => `${length} / ${max} karakter` },
+  timeSlotPicker: { empty: "Bu gün için uygun saat yok.", group: "Saat", booked: "dolu" },
+  transactionRow: { pending: "Bekliyor", expense: "gider", income: "gelir" },
 };
 
 export type DsMessages = typeof tr;
@@ -271,13 +348,33 @@ export type DsLocale = "tr" | "en";
 
 export const en: DsMessages = {
   banner: { close: "Close" },
-  datePicker: { previousMonth: "Previous month", nextMonth: "Next month" },
-  searchBar: { clear: "Clear search" },
+  datePicker: {
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    placeholder: "Select a date",
+    label: "Date",
+    notSelected: "not selected",
+    openHint: "Opens the calendar",
+  },
+  searchBar: { clear: "Clear search", cancel: "Cancel", placeholder: "Search" },
   periodSwitcher: { granularity: "Period type", previous: "Previous period", next: "Next period" },
-  productCard: { addFavorite: "Add to favorites", removeFavorite: "Remove from favorites" },
-  passwordInput: { show: "Show password", hide: "Hide password" },
+  productCard: {
+    addFavorite: "Add to favorites",
+    removeFavorite: "Remove from favorites",
+    soldOut: "Sold",
+    soldOutA11y: "sold",
+    openHint: "Opens product details",
+  },
+  passwordInput: {
+    show: "Show password",
+    hide: "Hide password",
+    showText: "Show",
+    hideText: "Hide",
+    strength: (level: string): string => `Password strength: ${level}`,
+    strengthLevels: { 0: "Very weak", 1: "Weak", 2: "Fair", 3: "Good", 4: "Strong" },
+  },
   spinner: { label: "Loading" },
-  quantity: { decrement: "Decrease", increment: "Increase" },
+  quantity: { decrement: "Decrease", increment: "Increase", label: "Quantity" },
   progress: { label: "Progress" },
   slider: { label: "Slider" },
   // Faz 5a — toast / sheet / chart
@@ -300,6 +397,11 @@ export const en: DsMessages = {
     sparkline: "Trend",
     selectHint: "Tap or drag to see values",
     other: "Other",
+    points: (n: number): string => `${n} ${n === 1 ? "point" : "points"}`,
+    range: (from: string, to: string): string => `from ${from} to ${to}`,
+    trendUp: "rising",
+    trendDown: "falling",
+    trendFlat: "flat",
   },
   // Phase 5b — capture & image tools
   captureFrame: {
@@ -530,6 +632,58 @@ export const en: DsMessages = {
   tag: { remove: (label) => `Remove ${label}` },
   tooltip: { close: "Close" },
   skeleton: { loading: "Loading content" },
+  avatar: {
+    fallback: "Avatar",
+    presence: { online: "online", offline: "offline", away: "away", busy: "busy" },
+  },
+  avatarGroup: {
+    label: (count: number, names: string, more: boolean): string =>
+      `${count} ${count === 1 ? "person" : "people"}: ${names}${more ? " and others" : ""}`,
+  },
+  budgetBar: {
+    over: (amount: string): string => `${amount} over`,
+    remaining: (amount: string): string => `${amount} left`,
+  },
+  categoryPicker: { label: "Category" },
+  confirmDialog: { confirm: "Confirm", cancel: "Cancel" },
+  header: { back: "Back" },
+  modalDialog: { close: "Close" },
+  adaptiveModal: { close: "Close" },
+  money: { minus: "minus ", plus: "plus " },
+  numericKeypad: { decimal: "Decimal separator", backspace: "Delete" },
+  otpInput: { label: (length: number): string => `Verification code, ${length} digits` },
+  priceTag: {
+    price: (now: string): string => `Price ${now}`,
+    discounted: (now: string, was: string, pct: number): string =>
+      `Price ${now}, was ${was}, ${pct} percent off`,
+  },
+  rating: {
+    label: "Rating",
+    value: (max: number, value: string): string => `${value} out of ${max}`,
+    count: (n: number): string => `${n} ${n === 1 ? "review" : "reviews"}`,
+  },
+  scoreBadge: { label: (value: string, max: number): string => `Score: ${value} / ${max}` },
+  select: { placeholder: "Select" },
+  skinMetricCard: {
+    levels: { good: "Good", fair: "Fair", attention: "Needs attention" },
+    score: (score: number): string => `${score} out of 100`,
+    delta: (delta: number): string =>
+      `${delta > 0 ? "plus" : delta < 0 ? "minus" : ""} ${Math.abs(delta)} since last analysis`,
+  },
+  statCard: {
+    change: (value: string): string => `change ${value}`,
+    changeValue: (value: string): string => `Change: ${value}`,
+  },
+  statusChip: { label: (label: string): string => `Status: ${label}` },
+  loadingState: { message: "Loading…" },
+  errorState: {
+    title: "Something went wrong",
+    description: "Please check your connection and try again.",
+    retry: "Try again",
+  },
+  textArea: { count: (length: number, max: number): string => `${length} / ${max} characters` },
+  timeSlotPicker: { empty: "No available times for this day.", group: "Time", booked: "booked" },
+  transactionRow: { pending: "Pending", expense: "expense", income: "income" },
 };
 
 export const dsMessages: Record<DsLocale, DsMessages> = { tr, en };

@@ -142,16 +142,15 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
 
     const summary =
       series.length > 0 && categories.length > 0
-        ? `Gruplu çubuk grafik. Kategoriler: ${categories.join(", ")}. ` +
-          series
-            .map(
-              (s) =>
-                `${s.label} serisi degerleri ${s.data
-                  .map((v) => formatValue(v))
-                  .join(", ")}`
-            )
-            .join("; ")
-        : "Gruplu çubuk grafik: veri yok";
+        ? m.groupedBarChart.summary(
+            categories.join(", "),
+            series
+              .map((s) =>
+                m.groupedBarChart.series(s.label, s.data.map((v) => formatValue(v)).join(", "))
+              )
+              .join("; ")
+          )
+        : m.groupedBarChart.empty;
 
     return (
       <div

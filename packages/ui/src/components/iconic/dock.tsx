@@ -10,6 +10,7 @@
 
 import * as React from "react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn, logicalArrowKey } from "@/lib/utils";
 
 export interface DockItem {
@@ -33,6 +34,7 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
     { items, magnification = 0.45, radius = 110, className, onKeyDown, ...props },
     ref
   ) => {
+    const m = useDsMessages();
     const itemsRef = React.useRef<Array<HTMLButtonElement | null>>([]);
     // Boş dizi = duraıan hâl → her öğe scales[i] ?? 1 = 1 (deterministik ilk render).
     const [scales, setScales] = React.useState<number[]>([]);
@@ -95,7 +97,7 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
       <div
         ref={ref}
         role="toolbar"
-        aria-label="Uygulama dock"
+        aria-label={m.dock.label}
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
         onMouseMove={handleMouseMove}

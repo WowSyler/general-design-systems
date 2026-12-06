@@ -10,6 +10,7 @@
 import * as React from "react";
 import { CreditCard, Download, Share2 } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -97,7 +98,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
       currency = "₺",
       subtotal,
       tax,
-      taxLabel = "KDV",
+      taxLabel: taxLabelProp,
       total,
       paymentMethod,
       footerNote,
@@ -112,6 +113,8 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const taxLabel = taxLabelProp === undefined ? m.receiptCard.tax : taxLabelProp;
     const computedSubtotal =
       typeof subtotal === "number"
         ? subtotal
@@ -122,11 +125,11 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
         : computedSubtotal + (typeof tax === "number" ? tax : 0);
 
     const merchantText =
-      typeof merchant === "string" ? merchant : "Makbuz";
-    const ariaLabel = `${merchantText} fisi, toplam ${formatCurrency(
-      computedTotal,
-      currency,
-    )}`;
+      typeof merchant === "string" ? merchant : m.receiptCard.fallbackMerchant;
+    const ariaLabel = m.receiptCard.aria(
+      merchantText,
+      formatCurrency(computedTotal, currency),
+    );
 
     const showActions = Boolean(onDownload || onShare);
 
@@ -171,7 +174,11 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
           ) : null}
           {documentNo || date ? (
             <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-2xs text-muted-foreground">
-              {documentNo ? <span>No: {documentNo}</span> : null}
+              {documentNo ? (
+                <span>
+                  {m.receiptCard.documentNo} {documentNo}
+                </span>
+              ) : null}
               {documentNo && date ? (
                 <span aria-hidden="true">·</span>
               ) : null}
@@ -219,7 +226,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
         {/* Ozet: ara toplam / KDV / toplam */}
         <dl className="flex flex-col gap-1.5 font-mono text-sm">
           <div className="flex items-center justify-between text-muted-foreground">
-            <dt>Ara Toplam</dt>
+            <dt>{m.receiptCard.subtotal}</dt>
             <dd className="tabular-nums">
               {formatCurrency(computedSubtotal, currency)}
             </dd>
@@ -231,7 +238,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
             </div>
           ) : null}
           <div className="mt-1.5 flex items-baseline justify-between border-t border-border pt-2.5 text-foreground">
-            <dt className="text-sm font-semibold">Toplam</dt>
+            <dt className="text-sm font-semibold">{m.receiptCard.total}</dt>
             <dd className="text-lg font-bold tabular-nums">
               {formatCurrency(computedTotal, currency)}
             </dd>
@@ -293,7 +300,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
                 onClick={onDownload}
               >
                 <Download aria-hidden="true" />
-                İndir
+                {m.receiptCard.download}
               </Button>
             ) : null}
             {onShare ? (
@@ -305,7 +312,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
                 onClick={onShare}
               >
                 <Share2 aria-hidden="true" />
-                Paylaş
+                {m.receiptCard.share}
               </Button>
             ) : null}
           </div>

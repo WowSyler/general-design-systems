@@ -7,6 +7,7 @@
 import * as React from "react";
 import { ChevronsLeftRight } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface CompareSliderProps
@@ -27,20 +28,23 @@ const CompareSlider = React.forwardRef<HTMLDivElement, CompareSliderProps>(
       before,
       after,
       position = 50,
-      beforeLabel = "Önce",
-      afterLabel = "Sonra",
+      beforeLabel: beforeLabelProp,
+      afterLabel: afterLabelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const beforeLabel = beforeLabelProp ?? m.compareSlider.before;
+    const afterLabel = afterLabelProp ?? m.compareSlider.after;
     const clamped = Math.min(100, Math.max(0, position));
 
     return (
       <div
         ref={ref}
         role="group"
-        aria-label={`${beforeLabel} / ${afterLabel} karşılaştırması`}
+        aria-label={m.compareSlider.label(beforeLabel, afterLabel)}
         className={cn(
           "relative overflow-hidden rounded-xl border shadow-md",
           className

@@ -12,6 +12,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 /** Tonlu ikon da'iresi icin grafik renk tonu (1-5). */
 export type CategoryNavTilesTone = 1 | 2 | 3 | 4 | 5;
@@ -142,7 +143,9 @@ export interface CategoryNavTilesProps
 }
 
 const CategoryNavTiles = React.forwardRef<HTMLElement, CategoryNavTilesProps>(
-  ({ items, columns = 4, variant = "default", label = "Kategoriler", className, ...props }, ref) => {
+  ({ items, columns = 4, variant = "default", label: labelProp, className, ...props }, ref) => {
+    const m = useDsMessages();
+    const label = labelProp ?? m.categoryNavTiles.label;
     return (
       <nav ref={ref} aria-label={label} className={cn(className)} {...props}>
         <ul role="list" className={cn("grid gap-3", columnClasses[columns])}>
@@ -248,7 +251,9 @@ function CategoryNavTilesPill({ item }: { item: CategoryNavTilesPillItem }) {
 const CategoryNavTilesPillStrip = React.forwardRef<
   HTMLElement,
   CategoryNavTilesPillStripProps
->(({ items, label = "Kategoriler", className, ...props }, ref) => {
+>(({ items, label: labelProp, className, ...props }, ref) => {
+  const m = useDsMessages();
+  const label = labelProp ?? m.categoryNavTiles.label;
   return (
     <nav ref={ref} aria-label={label} className={cn("relative", className)} {...props}>
       <ul

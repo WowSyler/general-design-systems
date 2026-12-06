@@ -84,7 +84,7 @@ const OnboardingChecklist = React.forwardRef<
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="font-medium text-foreground">
-              {completed}/{total} tamamlandı
+              {m.onboardingChecklist.count(completed, total)}
             </span>
             <span className="font-medium tabular-nums text-muted-foreground">
               %{percent}
@@ -113,7 +113,7 @@ const OnboardingChecklist = React.forwardRef<
         <ol className="divide-y divide-border">
           {steps.map((step, index) => {
             const isDone = Boolean(step.done);
-            const actionLabel = step.action?.label ?? "Başla";
+            const actionLabel = step.action?.label ?? m.onboardingChecklist.start;
             return (
               <li
                 key={index}
@@ -163,7 +163,7 @@ const OnboardingChecklist = React.forwardRef<
                 {isDone ? (
                   <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-success">
                     <Check className="size-3.5" aria-hidden="true" />
-                    Tamamlandı
+                    {m.onboardingChecklist.done}
                   </span>
                 ) : step.action ? (
                   step.action.href ? (

@@ -57,8 +57,8 @@ function ProductCardImpl({
     <View style={[{ opacity: soldOut ? 0.6 : 1 }, style]}>
       <Pressable
         role="button"
-        aria-label={[brand, title, meta, soldOut ? "satıldı" : undefined].filter(Boolean).join(", ")}
-        accessibilityHint="Ürün detayını açar"
+        aria-label={[brand, title, meta, soldOut ? m.productCard.soldOutA11y : undefined].filter(Boolean).join(", ")}
+        accessibilityHint={m.productCard.openHint}
         onPress={onPress}
         disabled={onPress === undefined}
         style={({ pressed }) => [{ rowGap: theme.space.sm, opacity: pressed ? 0.85 : 1 }]}
@@ -72,7 +72,7 @@ function ProductCardImpl({
           {badge !== undefined || soldOut ? (
             <View style={[styles.badge, { backgroundColor: soldOut ? theme.colors.foreground : theme.colors.primary, borderRadius: theme.radius.pill }]}>
               <DsText style={{ color: soldOut ? theme.colors.background : theme.colors.primaryForeground, fontSize: 11, fontWeight: "700" }}>
-                {soldOut ? "Satıldı" : badge}
+                {soldOut ? m.productCard.soldOut : badge}
               </DsText>
             </View>
           ) : null}

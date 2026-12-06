@@ -96,16 +96,22 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
     const last = data[data.length - 1];
     const change = first && last ? last.close - first.open : 0;
     const changePct = first && first.open ? (change / first.open) * 100 : 0;
-    const trend = change >= 0 ? "yukselis" : "dusus";
+    const trend = change >= 0 ? m.candlestickChart.up : m.candlestickChart.down;
 
     const summary =
       data.length > 0
-        ? `Mum grafiği: ${data.length} periyot (${first?.date} - ${last?.date}). ` +
-          `Acilis ${valueFormatter(first?.open ?? 0)}, son kapanis ${valueFormatter(
-            last?.close ?? 0
-          )}, ${trend} yuzde ${Math.abs(changePct).toFixed(1)}. ` +
-          `En yüksek ${valueFormatter(maxHigh)}, en düşük ${valueFormatter(minLow)}.`
-        : "Mum grafiği: veri yok.";
+        ? m.candlestickChart.summary({
+            count: data.length,
+            from: first?.date,
+            to: last?.date,
+            open: valueFormatter(first?.open ?? 0),
+            close: valueFormatter(last?.close ?? 0),
+            trend,
+            percent: Math.abs(changePct).toFixed(1),
+            high: valueFormatter(maxHigh),
+            low: valueFormatter(minLow),
+          })
+        : m.candlestickChart.empty;
 
     return (
       <div

@@ -9,6 +9,7 @@
 import * as React from "react";
 import { TextInput, type StyleProp, type TextStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { currencySymbol, formatMoney, formatNumber, parseAmount, DEFAULT_CURRENCY, DEFAULT_LOCALE } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -50,6 +51,7 @@ export function MoneyText({
   style,
 }: MoneyTextProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const abs = formatMoney(Math.abs(amount), currency, locale, fractionDigits);
   const sign = amount < 0 ? "−" : signed && amount > 0 ? "+" : "";
   const color = colorize
@@ -64,7 +66,7 @@ export function MoneyText({
   const s = SIZE[size];
   return (
     <DsText
-      aria-label={`${amount < 0 ? "eksi " : signed && amount > 0 ? "artı " : ""}${abs}`}
+      aria-label={`${amount < 0 ? m.money.minus : signed && amount > 0 ? m.money.plus : ""}${abs}`}
       style={[
         { color, fontSize: s.fontSize, lineHeight: s.lineHeight, fontWeight: s.weight, fontVariant: ["tabular-nums"] },
         style,

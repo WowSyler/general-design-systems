@@ -10,6 +10,8 @@ import * as React from "react";
 import { Check, Minus, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { useDsMessages } from "@/lib/i18n";
+import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
 /** Tablodaki tek bir plan sutunu. */
@@ -62,12 +64,15 @@ export interface PricingTableProps
   caption?: React.ReactNode;
 }
 
-function renderCellValue(value: PricingTableCell) {
+function renderCellValue(
+  value: PricingTableCell,
+  messages: DsMessages["pricingTable"],
+) {
   if (value === true) {
     return (
       <>
         <Check className="size-4 text-success" aria-hidden="true" />
-        <span className="sr-only">Dahil</span>
+        <span className="sr-only">{messages.included}</span>
       </>
     );
   }
@@ -75,7 +80,7 @@ function renderCellValue(value: PricingTableCell) {
     return (
       <>
         <Minus className="size-4 text-muted-foreground/40" aria-hidden="true" />
-        <span className="sr-only">Dahil değil</span>
+        <span className="sr-only">{messages.notIncluded}</span>
       </>
     );
   }
@@ -95,6 +100,7 @@ export const PricingTable = React.forwardRef<HTMLDivElement, PricingTableProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
     const hasFeatures = features.length > 0;
 
     return (
@@ -141,7 +147,7 @@ export const PricingTable = React.forwardRef<HTMLDivElement, PricingTableProps>(
                   {plan.highlighted ? (
                     <Badge className="w-fit gap-1">
                       <Sparkles className="size-3" aria-hidden="true" />
-                      {plan.highlightLabel ?? "En Popüler"}
+                      {plan.highlightLabel ?? m.pricingTable.popular}
                     </Badge>
                   ) : null}
                   <div className="text-base font-semibold text-foreground">
@@ -199,7 +205,7 @@ export const PricingTable = React.forwardRef<HTMLDivElement, PricingTableProps>(
                           : "border-t border-border",
                       )}
                     >
-                      {renderCellValue(feature.values[planIndex])}
+                      {renderCellValue(feature.values[planIndex], m.pricingTable)}
                     </div>
                   ))}
                 </div>

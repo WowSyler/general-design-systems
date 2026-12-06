@@ -8,6 +8,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export type AvatarStatusPresence = "online" | "offline" | "away" | "busy";
@@ -62,14 +63,11 @@ const statusPositionClasses: Record<AvatarStatusShape, string> = {
   square: "-bottom-0.5 -end-0.5",
 };
 
-const presenceConfig: Record<
-  AvatarStatusPresence,
-  { dot: string; label: string }
-> = {
-  online: { dot: "bg-success", label: "Çevrimiçi" },
-  offline: { dot: "bg-muted-foreground/50", label: "Çevrimdışı" },
-  away: { dot: "bg-warning", label: "Uzakta" },
-  busy: { dot: "bg-destructive", label: "Meşgul" },
+const presenceConfig: Record<AvatarStatusPresence, { dot: string }> = {
+  online: { dot: "bg-success" },
+  offline: { dot: "bg-muted-foreground/50" },
+  away: { dot: "bg-warning" },
+  busy: { dot: "bg-destructive" },
 };
 
 const AvatarStatus = React.forwardRef<HTMLSpanElement, AvatarStatusProps>(
@@ -90,10 +88,11 @@ const AvatarStatus = React.forwardRef<HTMLSpanElement, AvatarStatusProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const dims = sizeConfig[size];
     const presence = status ? presenceConfig[status] : null;
     const showDot = showStatus !== false;
-    const presenceText = statusLabel ?? presence?.label;
+    const presenceText = statusLabel ?? (status ? m.avatarStatus.presence[status] : undefined);
 
     return (
       <span

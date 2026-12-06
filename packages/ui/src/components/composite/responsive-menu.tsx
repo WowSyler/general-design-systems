@@ -22,6 +22,7 @@ import * as React from "react";
 import { MoreHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
@@ -135,7 +136,7 @@ const ResponsiveMenu = React.forwardRef<HTMLButtonElement, ResponsiveMenuProps>(
     {
       items,
       trigger,
-      triggerLabel = "Menüyü aç",
+      triggerLabel: triggerLabelProp,
       triggerVariant = "outline",
       triggerSize = "icon",
       title,
@@ -153,6 +154,8 @@ const ResponsiveMenu = React.forwardRef<HTMLButtonElement, ResponsiveMenuProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const triggerLabel = triggerLabelProp ?? m.responsiveMenu.trigger;
     const isMobile = useIsMobile();
     const isControlled = open !== undefined;
     const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
@@ -175,7 +178,7 @@ const ResponsiveMenu = React.forwardRef<HTMLButtonElement, ResponsiveMenuProps>(
       onSelect?.(item.key);
     };
 
-    const sheetTitle = title ?? triggerLabel ?? "Menü";
+    const sheetTitle = title ?? triggerLabel ?? m.responsiveMenu.title;
 
     const triggerNode = trigger ?? (
       <Button
@@ -210,7 +213,7 @@ const ResponsiveMenu = React.forwardRef<HTMLButtonElement, ResponsiveMenuProps>(
             <SheetHeader className="px-5 pb-2 pt-3 text-start">
               <SheetTitle className="text-base">{sheetTitle}</SheetTitle>
               <SheetDescription className={cn(!description && "sr-only")}>
-                {description ?? `${sheetTitle} için eylemler`}
+                {description ?? m.responsiveMenu.actionsFor(sheetTitle)}
               </SheetDescription>
             </SheetHeader>
 

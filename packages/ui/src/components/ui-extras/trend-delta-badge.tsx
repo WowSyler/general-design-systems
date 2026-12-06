@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type TrendDeltaDirection = "up" | "down" | "flat";
@@ -65,13 +66,6 @@ const invertedToneByDirection: Record<TrendDeltaDirection, TrendDeltaTone> = {
   flat: "muted",
 };
 
-/** Ekran okuyucular icin yon aciklamasi. */
-const directionLabel: Record<TrendDeltaDirection, string> = {
-  up: "yükseliş",
-  down: "düşüş",
-  flat: "değişim yok",
-};
-
 export interface TrendDeltaBadgeProps
   extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children">,
     Pick<VariantProps<typeof trendDeltaBadgeVariants>, "size"> {
@@ -101,6 +95,7 @@ const TrendDeltaBadge = React.forwardRef<HTMLSpanElement, TrendDeltaBadgeProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
     const tone = (invertColors ? invertedToneByDirection : toneByDirection)[
       direction
     ];
@@ -114,7 +109,7 @@ const TrendDeltaBadge = React.forwardRef<HTMLSpanElement, TrendDeltaBadgeProps>(
       >
         {hideIcon ? null : <Icon aria-hidden="true" />}
         <span>{value}</span>
-        <span className="sr-only">({directionLabel[direction]})</span>
+        <span className="sr-only">({m.trendDeltaBadge.direction[direction]})</span>
       </span>
     );
   }

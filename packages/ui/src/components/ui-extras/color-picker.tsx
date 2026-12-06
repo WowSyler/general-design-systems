@@ -10,6 +10,7 @@
 import * as React from "react";
 import { Check, Palette, Plus } from "lucide-react";
 
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,8 +107,8 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
       swatches = defaultSwatches,
       recentColors = [],
       allowCustom = true,
-      placeholder = "Renk seçilmedi",
-      label = "Renk seç",
+      placeholder: placeholderProp,
+      label: labelProp,
       defaultOpen = false,
       disabled,
       className,
@@ -115,6 +116,9 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const placeholder = placeholderProp ?? m.colorPicker.placeholder;
+    const label = labelProp ?? m.colorPicker.label;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(defaultValue ?? "");
     const [recents, setRecents] = React.useState<string[]>(() =>
@@ -242,14 +246,14 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
           align="start"
           className={cn("w-64 space-y-3", contentClassName)}
         >
-          {renderGrid(swatches, "Renk paleti")}
+          {renderGrid(swatches, m.colorPicker.palette)}
 
           {recentSwatches.length > 0 ? (
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">
-                Son kullanılanlar
+                {m.colorPicker.recent}
               </p>
-              {renderGrid(recentSwatches, "Son kullanılan renkler")}
+              {renderGrid(recentSwatches, m.colorPicker.recentColors)}
             </div>
           ) : null}
 
@@ -259,7 +263,7 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
                 htmlFor="color-picker-hex"
                 className="text-xs font-medium text-muted-foreground"
               >
-                Ozel renk (HEX)
+                {m.colorPicker.custom}
               </Label>
               <div className="flex items-center gap-2">
                 <span
@@ -279,7 +283,7 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
                   autoComplete="off"
                   maxLength={7}
                   aria-invalid={draftInvalid || undefined}
-                  aria-label="Özel HEX renk kodu"
+                  aria-label={m.colorPicker.customInput}
                   onChange={(event) => {
                     setDraft(event.target.value);
                     setDraftTouched(true);
@@ -298,7 +302,7 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
                   variant="secondary"
                   onClick={applyDraft}
                   disabled={!isValidHex(draft)}
-                  aria-label="Özel rengi uygula"
+                  aria-label={m.colorPicker.applyCustom}
                   className="size-9 shrink-0"
                 >
                   <Plus aria-hidden="true" />
@@ -306,7 +310,7 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
               </div>
               {draftInvalid ? (
                 <p role="alert" className="text-xs text-destructive">
-                  Gecerli bir HEX kodu girin (orn. #1c1c1e).
+                  {m.colorPicker.invalid}
                 </p>
               ) : null}
             </div>

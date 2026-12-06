@@ -152,10 +152,11 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
 
     const summary =
       series.length > 0
-        ? `Dağılım grafiği${xLabel && yLabel ? ` (${xLabel} - ${yLabel})` : ""}: ${series
-            .map((s) => `${s.label} serisi ${s.points.length} nokta`)
-            .join(", ")}`
-        : "Dağılım grafiği: veri yok";
+        ? m.scatterPlot.summary(
+            xLabel && yLabel ? ` (${xLabel} - ${yLabel})` : "",
+            series.map((s) => m.scatterPlot.series(s.label, s.points.length)).join(", ")
+          )
+        : m.scatterPlot.empty;
 
     return (
       <div

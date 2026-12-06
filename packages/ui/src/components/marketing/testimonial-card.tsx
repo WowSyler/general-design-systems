@@ -7,6 +7,7 @@ import * as React from "react";
 import { Star } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
+import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface TestimonialCardProps
@@ -29,6 +30,7 @@ export const TestimonialCard = React.forwardRef<
   HTMLDivElement,
   TestimonialCardProps
 >(({ quote, name, title, avatar, rating, className, ...props }, ref) => {
+  const m = useDsMessages();
   const clampedRating =
     rating === undefined ? undefined : Math.max(0, Math.min(MAX_RATING, Math.round(rating)));
 
@@ -48,7 +50,7 @@ export const TestimonialCard = React.forwardRef<
         <div
           className="flex items-center gap-0.5"
           role="img"
-          aria-label={`${clampedRating} / ${MAX_RATING} yıldız`}
+          aria-label={m.testimonialCard.rating(clampedRating, MAX_RATING)}
         >
           {Array.from({ length: MAX_RATING }, (_, index) => (
             <Star

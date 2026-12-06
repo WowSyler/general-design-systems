@@ -23,6 +23,7 @@ import {
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export type StatusCheckListStatus =
   | "success"
@@ -65,40 +66,34 @@ export interface StatusCheckListProps
 }
 
 type StatusMeta = {
-  label: string;
   icon: React.ReactNode;
   color: string;
   chip: string;
 };
 
-/** Durum -> etiket/ikon/renk eslesmesi (semantik tokenlar). */
+/** Durum -> ikon/renk eslesmesi (etiketler sozlukte) (semantik tokenlar). */
 const statusMeta: Record<StatusCheckListStatus, StatusMeta> = {
   success: {
-    label: "başarılı",
     icon: <CheckCircle2 className="size-5" aria-hidden="true" />,
     color: "text-success",
     chip: "bg-success/10 text-success",
   },
   failed: {
-    label: "başarısız",
     icon: <XCircle className="size-5" aria-hidden="true" />,
     color: "text-destructive",
     chip: "bg-destructive/10 text-destructive",
   },
   pending: {
-    label: "bekliyor",
     icon: <Clock className="size-5" aria-hidden="true" />,
     color: "text-warning",
     chip: "bg-warning/10 text-warning",
   },
   running: {
-    label: "çalışıyor",
     icon: <Loader2 className="size-5 motion-safe:animate-spin" aria-hidden="true" />,
     color: "text-info",
     chip: "bg-info/10 text-info",
   },
   skipped: {
-    label: "atlandı",
     icon: <MinusCircle className="size-5" aria-hidden="true" />,
     color: "text-muted-foreground",
     chip: "bg-muted text-muted-foreground",
@@ -117,7 +112,7 @@ const statusOrder: StatusCheckListStatus[] = [
 const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
   (
     {
-      title = "Kontroller",
+      title: titleProp,
       description,
       checks,
       loading = false,
@@ -127,6 +122,8 @@ const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
     },
     ref,
   ) => {
+    const m = useDsMessages();
+    const title = titleProp === undefined ? m.statusCheckList.title : titleProp;
     if (loading) {
       return (
         <Card ref={ref} className={cn("overflow-hidden", className)} {...props}>
@@ -167,7 +164,7 @@ const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
     const total = checks.length;
     const summaryText = statusOrder
       .filter((status) => counts[status] > 0)
-      .map((status) => `${counts[status]} ${statusMeta[status].label}`)
+      .map((status) => `${counts[status]} ${m.statusCheckList.status[status]}`)
       .join(", ");
 
     // Genel durum tonu: once basarisiz, sonra devam eden, sonra basarili.
@@ -184,12 +181,12 @@ const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
 
     const overallHeadline =
       overall === "failed"
-        ? "Bazı kontroller başarısız"
+        ? m.statusCheckList.headline.failed
         : overall === "running" || overall === "pending"
-          ? "Kontroller sürüyor"
+          ? m.statusCheckList.headline.running
           : overall === "success"
-            ? "Tüm kontroller başarılı"
-            : "Kontrol yok";
+            ? m.statusCheckList.headline.success
+            : m.statusCheckList.headline.empty;
 
     return (
       <Card
@@ -229,7 +226,7 @@ const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
                     : "bg-success/10 text-success",
               )}
             >
-              {counts.success}/{total} geçti
+              {m.statusCheckList.passed(counts.success, total)}
             </span>
           </div>
           {summaryText ? (
@@ -243,7 +240,7 @@ const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
           <ul className="divide-y divide-border">
             {checks.map((check, index) => {
               const meta = statusMeta[check.status];
-              const detailLabel = check.detailLabel ?? "Detay";
+              const detailLabel = check.detailLabel ?? m.statusCheckList.detail;
               const hasDetail = Boolean(check.detailHref || check.onDetailClick);
               return (
                 <li
@@ -252,7 +249,7 @@ const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
                 >
                   <span className={cn("shrink-0", meta.color)}>
                     {meta.icon}
-                    <span className="sr-only">{meta.label}:</span>
+                    <span className="sr-only">{m.statusCheckList.status[check.status]}:</span>
                   </span>
 
                   <div className="min-w-0 flex-1 space-y-0.5">

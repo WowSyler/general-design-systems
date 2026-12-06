@@ -15,6 +15,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
@@ -61,6 +62,7 @@ export const TextArea = React.forwardRef<TextInput, TextAreaProps>(function Text
   ref,
 ): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const [focused, setFocused] = React.useState(false);
   const [internal, setInternal] = React.useState(defaultValue ?? "");
   const [contentHeight, setContentHeight] = React.useState(0);
@@ -136,7 +138,7 @@ export const TextArea = React.forwardRef<TextInput, TextAreaProps>(function Text
           </DsText>
           {showCount && maxLength !== undefined ? (
             <DsText
-              aria-label={`${text.length} / ${maxLength} karakter`}
+              aria-label={m.textArea.count(text.length, maxLength)}
               style={{ fontSize: theme.fontSize["xs"] ?? 12, lineHeight: 16, color: text.length >= maxLength ? theme.colors.destructive : theme.colors.mutedForeground, fontVariant: ["tabular-nums"] }}
             >
               {`${text.length}/${maxLength}`}

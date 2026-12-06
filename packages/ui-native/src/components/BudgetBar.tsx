@@ -6,6 +6,7 @@
 import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { formatMoney } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -35,6 +36,7 @@ function BudgetBarImpl({
   style,
 }: BudgetBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const m = useDsMessages();
   const ratio = limit > 0 ? spent / limit : 0;
   const over = ratio > 1;
   const warn = !over && ratio >= warnAt;
@@ -42,8 +44,8 @@ function BudgetBarImpl({
   const pct = Math.round(ratio * 100);
   const remaining = limit - spent;
   const status = over
-    ? `${formatMoney(-remaining, currency, locale)} aşıldı`
-    : `${formatMoney(remaining, currency, locale)} kaldı`;
+    ? m.budgetBar.over(formatMoney(-remaining, currency, locale))
+    : m.budgetBar.remaining(formatMoney(remaining, currency, locale));
 
   return (
     <View

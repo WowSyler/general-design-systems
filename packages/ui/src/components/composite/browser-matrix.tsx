@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export type BrowserMatrixStatus = "passed" | "failed" | "warning" | "skipped";
 
@@ -83,7 +84,6 @@ export interface BrowserMatrixProps
 }
 
 interface StatusMeta {
-  label: string;
   icon: React.ReactNode;
   chip: string;
   badgeOnThumb: string;
@@ -91,25 +91,21 @@ interface StatusMeta {
 
 const statusMeta: Record<BrowserMatrixStatus, StatusMeta> = {
   passed: {
-    label: "Geçti",
     icon: <Check className="size-4" aria-hidden="true" />,
     chip: "border-success/30 bg-success/15 text-success",
     badgeOnThumb: "bg-success text-success-foreground",
   },
   failed: {
-    label: "Geçmedi",
     icon: <X className="size-4" aria-hidden="true" />,
     chip: "border-destructive/30 bg-destructive/15 text-destructive",
     badgeOnThumb: "bg-destructive text-destructive-foreground",
   },
   warning: {
-    label: "Uyarı",
     icon: <AlertTriangle className="size-4" aria-hidden="true" />,
     chip: "border-warning/30 bg-warning/15 text-warning",
     badgeOnThumb: "bg-warning text-warning-foreground",
   },
   skipped: {
-    label: "Atlandı",
     icon: <Minus className="size-4" aria-hidden="true" />,
     chip: "border-border bg-muted text-muted-foreground",
     badgeOnThumb: "bg-muted text-muted-foreground",
@@ -158,6 +154,8 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
     },
     ref
   ) => {
+    const m = useDsMessages();
+    const t = m.browserMatrix;
     // Ozet: tum hucrelerdeki durum sayimlari + gecme orani.
     const counts: Record<BrowserMatrixStatus, number> = {
       passed: 0,
@@ -173,13 +171,13 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
     const passRate =
       evaluated > 0 ? Math.round((counts.passed / evaluated) * 100) : 0;
 
-    const captionSummary = `Tarayıcı uyumluluk matrisi: ${counts.passed} geçti, ${counts.warning} uyarı, ${counts.failed} geçmedi.`;
+    const captionSummary = t.caption(counts.passed, counts.warning, counts.failed);
 
     return (
       <div
         ref={ref}
         role="group"
-        aria-label={toPlain(title) || "Tarayıcı uyumluluk matrisi"}
+        aria-label={toPlain(title) || t.label}
         className={cn(
           "rounded-xl border border-border bg-card text-card-foreground shadow-sm",
           className
@@ -239,7 +237,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                       >
                         <span aria-hidden="true">{statusMeta[s].icon}</span>
                         {counts[s]}
-                        <span className="sr-only">{statusMeta[s].label}</span>
+                        <span className="sr-only">{t.status[s]}</span>
                       </span>
                     ))}
                 </div>
@@ -248,7 +246,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                     %{passRate}
                   </div>
                   <div className="mt-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-                    Geçme oranı
+                    {t.passRate}
                   </div>
                 </div>
               </div>
@@ -266,7 +264,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                   scope="col"
                   className="sticky start-0 z-10 bg-card px-3 py-2 text-start text-xs font-medium text-muted-foreground"
                 >
-                  Tarayıcı
+                  {t.browser}
                 </th>
                 {columns.map((column, ci) => (
                   <th
@@ -329,7 +327,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                           >
                             <Minus className="size-4" />
                           </span>
-                          <span className="sr-only">Veri yok</span>
+                          <span className="sr-only">{t.noData}</span>
                         </td>
                       );
                     }
@@ -337,7 +335,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                     const meta = statusMeta[cell.status];
                     const cellLabel = `${toPlain(row.browser.name)} ${toPlain(
                       column.label
-                    )}: ${meta.label}`;
+                    )}: ${t.status[cell.status]}`;
 
                     return (
                       <td key={ci} className="px-2 py-2 align-top">
@@ -355,7 +353,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                                   "absolute end-1 top-1 flex size-5 items-center justify-center rounded-full shadow-sm ring-2 ring-card [&_svg]:size-3",
                                   meta.badgeOnThumb
                                 )}
-                                title={meta.label}
+                                title={t.status[cell.status]}
                               >
                                 {meta.icon}
                                 <span className="sr-only">{cellLabel}</span>
@@ -409,7 +407,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
                 >
                   {statusMeta[s].icon}
                 </span>
-                {statusMeta[s].label}
+                {t.status[s]}
               </span>
             ))}
           </div>

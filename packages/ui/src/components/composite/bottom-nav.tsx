@@ -7,6 +7,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessages } from "@/lib/i18n";
 
 export interface BottomNavItem {
   icon: React.ReactNode;
@@ -25,9 +26,11 @@ export interface BottomNavProps
 
 const BottomNav = React.forwardRef<HTMLElement, BottomNavProps>(
   (
-    { items, centerAction, centerActionLabel = "Ana eylem", className, ...props },
+    { items, centerAction, centerActionLabel: centerActionLabelProp, className, ...props },
     ref
   ) => {
+    const m = useDsMessages();
+    const centerActionLabel = centerActionLabelProp ?? m.bottomNav.centerAction;
     const half = Math.ceil(items.length / 2);
     const leftItems = centerAction ? items.slice(0, half) : items;
     const rightItems = centerAction ? items.slice(half) : [];
@@ -59,7 +62,7 @@ const BottomNav = React.forwardRef<HTMLElement, BottomNavProps>(
     return (
       <nav
         ref={ref}
-        aria-label="Alt gezinme"
+        aria-label={m.bottomNav.label}
         className={cn(
           "relative flex h-16 items-stretch border-t bg-background/95 backdrop-blur",
           className
