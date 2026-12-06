@@ -1,5 +1,83 @@
 # @wowsyler/ds-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 65d4195: API sözleşmesi v2 (KIRICI — bkz. docs/migration-0.2.md): `size="default"` → `md`, değer callback'leri `onValueChange`, `error`/`danger` tonları → `destructive`, ColorSwatches `value`/`onValueChange`. Yeni `useControllableState`; 7 bileşen controlled/uncontrolled. Radyo grubu/toolbar klavye deseni (ChoiceCard, CategoryPicker, SegmentedControl, Dock). Semantik z-index katmanları (modal/popover/toast/tooltip), global reduced-motion + `motion-safe`, mantıksal RTL sınıfları, `text-2xs`, ~215 Türkçe metinde diakritik düzeltmesi, Badge `<span>`+ref, kaynak koruma testi. Varsayılan görünüm değişmedi.
+- a315f37: Bileşen birleştirme (KIRICI, alias yok — bkz. docs/migration-0.2.md "Faz 3"):
+  - `Meter` (bar/ring, eşik tonları) ← MetricBar, ProgressRing, BudgetRing, QuotaMeter, BudgetBar, StatRing; `Stat` ← StatCard, KpiTile.
+  - `DataTable` (simple/advanced, sıralama, seçim, sayfalama, kolon görünürlüğü, `mobileLayout="cards"`) ← DataTableAdvanced, ResponsiveTable.
+  - `StateView` (inline/page, preset'ler) ← EmptyState, ResultState, ErrorPageState(s).
+  - `Steps` tek gösterge (FormWizard ve SetupProgress onu kullanır).
+  - `Alert` (default/callout/banner, 6 ton, dismissible) ← AlertCallout, AnnouncementBar, PromoBanner.
+  - `Drawer` snapPoints + `DrawerContent variant="sheet"` ← BottomSheetDraggable.
+  - PeriodSwitcher = SegmentedControl `variant="compact"` + önceki/sonraki; NotificationCenterPanel `NotificationItem variant="panel"` kullanır.
+- ff343fa: Faz 5a/5b — yeni bileşenler:
+  - Web grafik altyapısı: `chart-scale` (linear/band/nice ticks), `ChartGrid/Axis/Legend/Tooltip/DataTable`, `useChartInteraction`; 15 grafik ortak primitive'lere taşındı (görsel aynı), 8 grafikte klavye+fare tooltip, tümünde sr-only veri tablosu. **Kırıcı (test sorguları):** grafik kök rolü `img` → `figure`; tooltip'li grafikler yeni bir sekme durağı kazanır (`tooltip={false}` kapatır) — bkz. docs/migration-0.2.md.
+  - Web `ActionSheet`, `FilterSheet`, `ConfirmSheet` (mobilde Drawer, masaüstünde Dialog/Sheet/AlertDialog).
+  - Native: `ToastProvider` + `useToast` kuyruğu, Sheet `snapPoints` + sürükleme, `ActionSheet`/`FilterSheet`/`ConfirmSheet`, haptik adaptörü, etkileşimli grafikler + `HorizontalBarChart` + `ChartTooltip`, Select FlatList, ListRow/TransactionRow memo, palet chart1–8.
+  - Web + native: `CaptureFrame` (yüz/belge/ürün), `ImageViewer` (zoom/pan), `CropRotateEditor`, `PhotoStrip`, `Image` (yer tutucu + hata yedeği); LightboxViewer `viewer`, CameraControls `captureDisabled`.
+- 3c78392: Faz 5c/5d — yeni bileşenler:
+  - AI kalıpları (web + native): `InsightCard`, `ConfidenceHint`, `AiBadge`.
+  - Monetizasyon (web + native): `Paywall` + `PlanOptionGroup`, `TrialBanner`, `QuotaBadge`, `LockedOverlay`.
+  - Sync/çevrimdışı: web `OfflineBanner`, `SyncBadge`, `QueueStatus`; native `SyncBadge`, `QueueStatus`, mevcut `OfflineBanner` `status` ile genişletildi (geriye uyumlu).
+  - Planlama (web): `Scheduler` (gün/hafta, kaynak sütunları, sürükle/klavye), `ResourceTimeline`, `MonthCalendar`, `WeeklyHoursEditor`, `DateExceptionList`, `useGridNavigation`.
+  - Etiket/sıralama: web `TagInput`, `SavedFilterMenu`, `SortableList`, `Kanban`, `LocalizedField` (bağımlılıksız sürükle-bırak); native `TagInput`, `ContextSwitcher`, `SavedFilterMenu`.
+- 0ddd439: Faz 5e/5f:
+  - Web temel bileşenler: `Text`/`Heading` (textStyles), `Link` (external a11y), `Fieldset`/`Legend`, `Inline`, `Truncate` (orta kırpma), `InlineEdit`, `PasswordStrength`.
+  - Web navigasyon: `NavigationMenu`, `Menubar`, `Toolbar` (yeni Radix bağımlılıkları), `KeyboardShortcutsHelp` + `useHotkey`, bağımlılıksız `VirtualList`.
+  - Native: `Carousel`, `OnboardingCarousel`, `Steps`, `Tag`, `Tooltip`, `WeekCalendar`, Skeleton şablonları, `createThemeBridge` + `NativeThemeProvider overrides`, `QuantityStepper` uncontrolled + basılı tutma.
+  - **Kırıcı (native):** `Calendar` ayrı bileşen oldu; `onChange` → `onValueChange`, `mode="range"`, `locale` eklendi.
+- 810a524: Faz 6 — kalite: ~800 web + 75 native sabit metin `useDsMessages` sözlüklerine taşındı (tr varsayılanları aynı, yalnız diakritik düzeltmeleri); kaynak koruyucu testler (aria-label/placeholder/title literal yasağı, web + native); değer/açık-kapalı sözleşmesi smoke testleri (web) ve 114 bileşenlik native render smoke testi. `ui-native` `publishConfig` GitHub Packages'a ayarlandı.
+- 4f751ee: - Yeni `ImageAnnotator` composite bileşeni (InspectRelease fark bölgeleri ve NovaDermIQ cilt bölgeleri için):
+  - Görsel üzerinde dikdörtgen, elips, nokta ve serbest çizim işaretleri oluşturur. İşaretler seçilir, taşınır,
+    boyutlandırılır ve silinir.
+  - Her işaretin `label` ve `tone` alanı vardır.
+  - Değer API'si `value`/`defaultValue`/`onValueChange`, koordinatlar 0–1 normalizedir. `selectedId` ve `tool`
+    üçlüleri ile `readOnly` modu da vardır.
+  - Klavye: ok tuşları taşır, Delete siler, Tab işaretler arasında gezinir.
+  - Görselin yanında erişilebilir bir işaret listesi bulunur.
+  - Yakınlaştırma `ImageViewer` bileşimiyle gelir.
+  - Yeni sözlük grubu `imageAnnotator` (`tr` + `en`).
+  - `ImageViewer`: isteğe bağlı yeni `overlay` prop'u. Bu katman görselle birlikte ölçeklenir ve kaydırılır.
+    Görünüm değişmez.
+  - `SidebarMenuBadge` görsel hata düzeltmesi: `default` → `md` boyut adı değişikliğinden beri çalışmayan
+    `peer-data-[size=default]` seçicisi `size=md` oldu. Rozet `md` menü düğmesinde yeniden doğru konumda duruyor.
+  - `@wowsyler/ds-tokens`: `hslToHex`, `hexToHsl`, `hexToRgb`, `rgbToHex`, `rotateHue` ve `isDark` artık
+    dışa açık. `hslToHex` fonksiyonunda `s` ve `l` 0–1 kesirdir.
+- origin/main (0.2.0–0.3.0) birleşmesi — upstream bileşenleri API sözleşmesi v2'ye bağlandı (bkz. docs/migration-0.2.md "0.3.0'dan 0.4.0'a"):
+  - `OptionForm`: `values`/`onValuesChange` → `value`/`defaultValue`/`onValueChange(next, name)` (KIRICI, alias yok); `labels` isteğe bağlı (sözlük).
+  - `TextWorkspace` `labels`, `SplitWorkspace` `tabLabels`/`handleLabel`, `NoticeStack` `label`, `LanguageSelector` `label`, `DiffViewer` `labels`, `UserAccountMenu` `*Label`, `NumberField` `increment/decrementLabel`, `Dialog`/`Sheet` `closeLabel` varsayılanları `useDsMessages` sözlüğünden (tr + en). Varsayılan dil `tr`.
+  - `useHotkey` tek API'de birleşti (upstream `allowInInputs`/`window`/Kiril `code` yedeği + `event`/`platform`, harflerde birebir Shift, dışa aktarılan yardımcılar).
+  - `ResultState.toneLabel` → `StateView.toneLabel`; `BottomSheetDraggable` kapat hedefi (`touch-hitbox`) → `DrawerContent variant="sheet"`.
+  - `SegmentedControl` `aria-labelledby` verildiğinde sözlükteki genel `aria-label`'ı eklemez.
+  - `NoticeStack` `z-50` → `z-sticky`; `LanguageSelectorTrigger` `size="default"` → `md`.
+  - tokens: textmanipulator light `chart4` `#CE8509` (WCAG 1.4.11 grafik kontrastı).
+- 910d97d: Modüler paket + ikon + i18n (KIRICI kısımlar: bkz. docs/migration-0.2.md "Faz 4"):
+  - Alt girişler: `/charts`, `/commerce`, `/marketing`, `/iconic`, `/devtools`, `/wellness`, `/finance`, `/form` (kök barrel geriye uyumlu; Form ailesi yalnızca `/form`'da).
+  - `react-hook-form`, `@hookform/resolvers`, `zod` isteğe bağlı peer; `next-themes` kaldırıldı (Toaster temayı DsThemeProvider/`.dark` sınıfından okur). `tailwindcss` peer `^3.4 || ^4`.
+  - Tailwind v4 / Tailwind'siz kullanım için `@wowsyler/ds-ui/styles.layered.css` (`@layer ds`).
+  - `Icon` + `IconProvider` (web: lucide adı → bileşen haritası; native: `render(name, {size, color})`), ikon boyutları token'dan.
+  - `DsLocaleProvider` + `useDsMessages` (tr varsayılan, en) web ve native; 50 web + 11 native bileşenin varsayılan metinleri sözlükten. `tr` sözlüğünde İngilizce/diakritiksiz kalıntılar düzeltildi.
+
+### Patch Changes
+
+- 160bcd7: RSC sınırı + responsive/dokunma hedefi denetimi düzeltmeleri (görsel dil değişmedi).
+
+  - **"use client"**: `useDsMessages()` / `useControllableState()` / `React.use*()` çağıran 95 kaynak modül artık `"use client"` ile başlıyor. i18n geçişiyle hook'a kavuşan ama direktifsiz kalan bileşenler (Stat, Breadcrumb, Pagination, grafikler, kartlar …) Next.js App Router'da server component olarak çalışıp prerender'da "Attempted to call useDsMessages() from the server" hatası veriyordu. Yeni koruyucu test (`test/use-client-directive.test.ts`) hook çağırıp direktifi olmayan modülü ve dist'te kaybolan direktifi yakalar.
+  - **Saf yardımcılar server'da çağrılabilir kalır**: `priceTagVariants`, `accountCardVariants`, `miniCartBadgeVariants`, `gitRefVariants`, `moneyAmountVariants`, `skipLinkVariants`, `statusDotVariants`, `trendDeltaBadgeVariants` ve `getStepState` (+ `StepState` tipi) direktifsiz kardeş modüllere taşındı; aynı adlarla kök barrel ve alt girişlerden export edilir.
+  - **ChartDataTable**: `sr-only` artık tabloyu saran `<div>`'de (tablo 1px'e sıkışmadığından 320px'te sayfayı yatay taşırıyordu).
+  - **Toolbar** `max-w-full` ile dar ekranda sarar; **NavigationMenuList** `flex-wrap`.
+  - **Dokunma alanı (`touch-hitbox`, görünmez ::after)**: Link, InlineEdit, ImageViewer kontrolleri, Paywall `legal` bağlantıları, Scheduler / ResourceTimeline etkinlik düğmeleri (kırpma iç `span`'a taşındı). TagInput kutusu dokunmatikte Input gibi ≥44px ve iç `<input>`'un dokunma hedefi olarak işaretli (`data-touch-target`).
+  - **ui-native** (fixed sürüm grubu): Tag (aç/kapa + kaldır) aç/kapa katmanı çipin tamamını 44pt kaplar; TagInput ✕ ve metin alanı 44pt dokunma kutusu (negatif margin, yerleşim aynı); BarChart etkileşimli sütunları boşluğu içeren bantlar; HorizontalBarChart / DonutChart lejant satırları 44pt; LineChart dokunma şeritleri yoğun ızgara (WCAG 2.5.8) olarak işaretli.
+
+- Updated dependencies [4f751ee]
+- Updated dependencies [4f751ee]
+- Updated dependencies
+- Updated dependencies [c06945e]
+  - @wowsyler/ds-tokens@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

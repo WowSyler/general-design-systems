@@ -1,5 +1,42 @@
 # @wowsyler/ds-ui-native
 
+## 0.4.0
+
+### Minor Changes
+
+- ff343fa: Faz 5a/5b — yeni bileşenler:
+  - Web grafik altyapısı: `chart-scale` (linear/band/nice ticks), `ChartGrid/Axis/Legend/Tooltip/DataTable`, `useChartInteraction`; 15 grafik ortak primitive'lere taşındı (görsel aynı), 8 grafikte klavye+fare tooltip, tümünde sr-only veri tablosu. **Kırıcı (test sorguları):** grafik kök rolü `img` → `figure`; tooltip'li grafikler yeni bir sekme durağı kazanır (`tooltip={false}` kapatır) — bkz. docs/migration-0.2.md.
+  - Web `ActionSheet`, `FilterSheet`, `ConfirmSheet` (mobilde Drawer, masaüstünde Dialog/Sheet/AlertDialog).
+  - Native: `ToastProvider` + `useToast` kuyruğu, Sheet `snapPoints` + sürükleme, `ActionSheet`/`FilterSheet`/`ConfirmSheet`, haptik adaptörü, etkileşimli grafikler + `HorizontalBarChart` + `ChartTooltip`, Select FlatList, ListRow/TransactionRow memo, palet chart1–8.
+  - Web + native: `CaptureFrame` (yüz/belge/ürün), `ImageViewer` (zoom/pan), `CropRotateEditor`, `PhotoStrip`, `Image` (yer tutucu + hata yedeği); LightboxViewer `viewer`, CameraControls `captureDisabled`.
+- 3c78392: Faz 5c/5d — yeni bileşenler:
+  - AI kalıpları (web + native): `InsightCard`, `ConfidenceHint`, `AiBadge`.
+  - Monetizasyon (web + native): `Paywall` + `PlanOptionGroup`, `TrialBanner`, `QuotaBadge`, `LockedOverlay`.
+  - Sync/çevrimdışı: web `OfflineBanner`, `SyncBadge`, `QueueStatus`; native `SyncBadge`, `QueueStatus`, mevcut `OfflineBanner` `status` ile genişletildi (geriye uyumlu).
+  - Planlama (web): `Scheduler` (gün/hafta, kaynak sütunları, sürükle/klavye), `ResourceTimeline`, `MonthCalendar`, `WeeklyHoursEditor`, `DateExceptionList`, `useGridNavigation`.
+  - Etiket/sıralama: web `TagInput`, `SavedFilterMenu`, `SortableList`, `Kanban`, `LocalizedField` (bağımlılıksız sürükle-bırak); native `TagInput`, `ContextSwitcher`, `SavedFilterMenu`.
+- 0ddd439: Faz 5e/5f:
+  - Web temel bileşenler: `Text`/`Heading` (textStyles), `Link` (external a11y), `Fieldset`/`Legend`, `Inline`, `Truncate` (orta kırpma), `InlineEdit`, `PasswordStrength`.
+  - Web navigasyon: `NavigationMenu`, `Menubar`, `Toolbar` (yeni Radix bağımlılıkları), `KeyboardShortcutsHelp` + `useHotkey`, bağımlılıksız `VirtualList`.
+  - Native: `Carousel`, `OnboardingCarousel`, `Steps`, `Tag`, `Tooltip`, `WeekCalendar`, Skeleton şablonları, `createThemeBridge` + `NativeThemeProvider overrides`, `QuantityStepper` uncontrolled + basılı tutma.
+  - **Kırıcı (native):** `Calendar` ayrı bileşen oldu; `onChange` → `onValueChange`, `mode="range"`, `locale` eklendi.
+- 810a524: Faz 6 — kalite: ~800 web + 75 native sabit metin `useDsMessages` sözlüklerine taşındı (tr varsayılanları aynı, yalnız diakritik düzeltmeleri); kaynak koruyucu testler (aria-label/placeholder/title literal yasağı, web + native); değer/açık-kapalı sözleşmesi smoke testleri (web) ve 114 bileşenlik native render smoke testi. `ui-native` `publishConfig` GitHub Packages'a ayarlandı.
+- 4f751ee: Native `Fab` (extended, `tone`/`size`, güvenli alan duyarlı `position="bottom-right"`, kaydırınca gizleme için `visible`, haptik, perdeli hız menüsü), `BulkActionBar` (alttan kayarak gelir, hareketi azalt tercihine uyar, canlı bölgede çoğul sayı, temizle düğmesi, 3'ten fazla eylemde ActionSheet taşması) ve `CompareSlider` (önce/sonra, PanResponder ile sürüklenen ayırıcı, adjustable, 0–1 `value`/`defaultValue`/`onValueChange`) eklendi. `Tag`: aç/kapa ile kaldır birlikte kullanıldığında ✕'nin dokunma alanı yalnız kendi tarafında kalır; aç/kapa en az 44pt ulaşılabilir, görünüm değişmedi.
+- 910d97d: Modüler paket + ikon + i18n (KIRICI kısımlar: bkz. docs/migration-0.2.md "Faz 4"):
+  - Alt girişler: `/charts`, `/commerce`, `/marketing`, `/iconic`, `/devtools`, `/wellness`, `/finance`, `/form` (kök barrel geriye uyumlu; Form ailesi yalnızca `/form`'da).
+  - `react-hook-form`, `@hookform/resolvers`, `zod` isteğe bağlı peer; `next-themes` kaldırıldı (Toaster temayı DsThemeProvider/`.dark` sınıfından okur). `tailwindcss` peer `^3.4 || ^4`.
+  - Tailwind v4 / Tailwind'siz kullanım için `@wowsyler/ds-ui/styles.layered.css` (`@layer ds`).
+  - `Icon` + `IconProvider` (web: lucide adı → bileşen haritası; native: `render(name, {size, color})`), ikon boyutları token'dan.
+  - `DsLocaleProvider` + `useDsMessages` (tr varsayılan, en) web ve native; 50 web + 11 native bileşenin varsayılan metinleri sözlükten. `tr` sözlüğünde İngilizce/diakritiksiz kalıntılar düzeltildi.
+
+### Patch Changes
+
+- Updated dependencies [4f751ee]
+- Updated dependencies [4f751ee]
+- Updated dependencies
+- Updated dependencies [c06945e]
+  - @wowsyler/ds-tokens@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

@@ -1,5 +1,57 @@
 # @wowsyler/ds-tokens
 
+## 0.4.0
+
+### Minor Changes
+
+- 4f751ee: - Yeni `ImageAnnotator` composite bileşeni (InspectRelease fark bölgeleri ve NovaDermIQ cilt bölgeleri için):
+  - Görsel üzerinde dikdörtgen, elips, nokta ve serbest çizim işaretleri oluşturur. İşaretler seçilir, taşınır,
+    boyutlandırılır ve silinir.
+  - Her işaretin `label` ve `tone` alanı vardır.
+  - Değer API'si `value`/`defaultValue`/`onValueChange`, koordinatlar 0–1 normalizedir. `selectedId` ve `tool`
+    üçlüleri ile `readOnly` modu da vardır.
+  - Klavye: ok tuşları taşır, Delete siler, Tab işaretler arasında gezinir.
+  - Görselin yanında erişilebilir bir işaret listesi bulunur.
+  - Yakınlaştırma `ImageViewer` bileşimiyle gelir.
+  - Yeni sözlük grubu `imageAnnotator` (`tr` + `en`).
+  - `ImageViewer`: isteğe bağlı yeni `overlay` prop'u. Bu katman görselle birlikte ölçeklenir ve kaydırılır.
+    Görünüm değişmez.
+  - `SidebarMenuBadge` görsel hata düzeltmesi: `default` → `md` boyut adı değişikliğinden beri çalışmayan
+    `peer-data-[size=default]` seçicisi `size=md` oldu. Rozet `md` menü düğmesinde yeniden doğru konumda duruyor.
+  - `@wowsyler/ds-tokens`: `hslToHex`, `hexToHsl`, `hexToRgb`, `rgbToHex`, `rotateHue` ve `isDark` artık
+    dışa açık. `hslToHex` fonksiyonunda `s` ve `l` 0–1 kesirdir.
+- 4f751ee: `inspectrelease` teması eklendi (7. tema). InspectRelease (browser-compare) kendi kimliğini korur:
+  - primary neredeyse siyah `#171717` (dark'ta `#F7F7F8`), shadcn neutral nötrler;
+  - durum renkleri diff sınıflandırma token'larından gelir;
+  - grafik ve gradyan renkleri marka moru ve camgöbeğidir;
+  - fontlar IBM Plex Sans + Archivo + IBM Plex Mono, radius 8px.
+
+  Değerler uygulamanın `globals.css` dosyasından `hslToHex` ile çevrildi. Kontrast eşiğini tutmayan iki light değer
+  (`info`, `chart2`) `ensureContrast` ile koyulaştırıldı. Tüm WCAG kontrast testleri geçiyor.
+
+  `tailwindcss` peer aralığı `^3.4.0 || ^4.0.0` oldu. Peer hâlâ isteğe bağlıdır; v4 projelerinde peer uyarısı
+  artık çıkmaz.
+
+- c06945e: Token sözleşmesi v2:
+  - Türetilmiş semantik renkler (`src/derive.ts`): `{primary,success,warning,destructive,info}Subtle/SubtleForeground/Border`, `borderStrong` (≥3:1), `placeholder`, `disabled`, `disabledSurface`, `link`, `focusRing`, `scrim`, `onMedia`, `surface1-3`, `chart6-8`, `chartGrid/Axis`, sıralı (`chartSeq1-5`) ve ıraksak (`chartDiv1-5`) rampalar. Temalar `extended` ile ezebilir.
+  - Yeni ölçekler: `motion` (duration/easing), `zIndex` (raised/tooltip eklendi), tek `elevation` (0–5, web + native), `opacity`, `focusRing`, `density`, `iconSize`, `letterSpacing`, `textStyles`, `fontSize.2xs`.
+  - Tailwind preset: `z-modal`, `duration-base`, `ease-standard`, `opacity-disabled`, `text-2xs`, `bg-primary-subtle`, `border-border-strong`, `bg-surface-2`, `bg-chart-6`, `size-icon-md` … (mevcut sınıflar değişmedi).
+  - Çıktılar: `dist/css/scales.css`, `dist/tokens/<tema>.json` (W3C DTCG), `--chart-N` alias'ları, Tailwind v4 köprüsüne font-display / radius-2xl / gölge / easing / chart alias'ları.
+  - Native: `NativeTheme` artık `lineHeight`, `letterSpacing`, `textStyles`, `elevation`, `zIndex`, `motion`, `opacity`, `iconSize`, `density` ve türetilmiş renkleri taşır.
+  - Erişilebilirlik: light temalarda 3:1'in altındaki grafik renkleri (deploylens chart4; dolap chart2/4/5; glowscan chart2-5; fisly chart1/3) aynı tonda koyulaştırıldı.
+  - KIRICI: kullanılmayan `scales.shadows` kaldırıldı → `scales.elevation[n].web`.
+
+### Patch Changes
+
+- origin/main (0.2.0–0.3.0) birleşmesi — upstream bileşenleri API sözleşmesi v2'ye bağlandı (bkz. docs/migration-0.2.md "0.3.0'dan 0.4.0'a"):
+  - `OptionForm`: `values`/`onValuesChange` → `value`/`defaultValue`/`onValueChange(next, name)` (KIRICI, alias yok); `labels` isteğe bağlı (sözlük).
+  - `TextWorkspace` `labels`, `SplitWorkspace` `tabLabels`/`handleLabel`, `NoticeStack` `label`, `LanguageSelector` `label`, `DiffViewer` `labels`, `UserAccountMenu` `*Label`, `NumberField` `increment/decrementLabel`, `Dialog`/`Sheet` `closeLabel` varsayılanları `useDsMessages` sözlüğünden (tr + en). Varsayılan dil `tr`.
+  - `useHotkey` tek API'de birleşti (upstream `allowInInputs`/`window`/Kiril `code` yedeği + `event`/`platform`, harflerde birebir Shift, dışa aktarılan yardımcılar).
+  - `ResultState.toneLabel` → `StateView.toneLabel`; `BottomSheetDraggable` kapat hedefi (`touch-hitbox`) → `DrawerContent variant="sheet"`.
+  - `SegmentedControl` `aria-labelledby` verildiğinde sözlükteki genel `aria-label`'ı eklemez.
+  - `NoticeStack` `z-50` → `z-sticky`; `LanguageSelectorTrigger` `size="default"` → `md`.
+  - tokens: textmanipulator light `chart4` `#CE8509` (WCAG 1.4.11 grafik kontrastı).
+
 ## 0.3.0
 
 ## 0.2.1
