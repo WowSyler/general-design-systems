@@ -1,6 +1,6 @@
 {
   "name": "@wowsyler/ds-ui-native",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "React Native bileşen kütüphanesi — @wowsyler/ds-tokens temalarıyla (token + StyleSheet, NativeWind yok).",
   "type": "module",
   "main": "./dist/index.js",
