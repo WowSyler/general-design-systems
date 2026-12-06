@@ -368,3 +368,55 @@ export * from "./components/data/chart-primitives";
 export * from "./components/composite/action-sheet";
 export * from "./components/composite/filter-sheet";
 export * from "./components/composite/confirm-sheet";
+
+// Faz 5c — AI sonuç kalıpları, monetizasyon kiti, sync/offline (genel; kök barrel)
+export * from "./components/composite/ai-badge";
+export * from "./components/composite/confidence-hint";
+export * from "./components/composite/insight-card";
+export * from "./components/composite/paywall";
+export * from "./components/composite/trial-banner";
+export * from "./components/composite/quota-badge";
+export * from "./components/composite/locked-overlay";
+export * from "./components/composite/offline-banner";
+export * from "./components/composite/sync-badge";
+export * from "./components/composite/queue-status";
+
+// Faz 5d-2 — etiket girişi, kayıtlı filtreler, sıralama, kanban, çok dilli alan (genel; kök barrel)
+export * from "./components/ui-extras/tag-input";
+export * from "./components/ui-extras/localized-field";
+export * from "./components/composite/saved-filter-menu";
+export * from "./components/composite/sortable-list";
+export * from "./components/composite/kanban";
+
+// Faz 5d-1 — planlama bileşenleri ve çalışma saatleri (genel; kök barrel)
+export * from "./components/composite/scheduler";
+export * from "./components/composite/resource-timeline";
+export * from "./components/composite/month-calendar";
+export * from "./components/composite/weekly-hours-editor";
+export * from "./components/composite/date-exception-list";
+export {
+  MINUTES_PER_DAY,
+  WEEKDAY_KEYS,
+  DEFAULT_WEEKLY_HOURS,
+  parseTimeOfDay,
+  formatTimeOfDay,
+  minutesOfDay,
+  withMinutesOfDay,
+  snapMinutes,
+  weekdayKey,
+  orderedWeekdays,
+  isWithinHours,
+  rangesOverlap,
+  layoutOverlaps,
+  monthMatrix,
+  validateTimeRanges,
+  validateWeeklyHours,
+  type WeekdayKey,
+  type TimeRange,
+  type DayHours,
+  type WeeklyHours,
+  type OverlapLayout,
+  type TimeRangeIssue,
+  type TimeRangeIssueCode,
+  type WeeklyHoursIssue,
+} from "./lib/schedule";

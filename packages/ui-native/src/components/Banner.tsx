@@ -2,7 +2,8 @@
  * Banner — sayfa içi uyarı/bilgi şeridi (web Alert karşılığı). Tonlar: info,
  * success, warning, destructive, neutral. Her tonun kendi glifi vardır (renk tek
  * başına sinyal değildir). Opsiyonel başlık, aksiyon ve kapatma butonu.
- * `OfflineBanner` çevrimdışı durum için hazır ön ayardır (Dolap/Fisly).
+ * `OfflineBanner` çevrimdışı durum için hazır ön ayardır (Dolap/Fisly); Faz 5c ile
+ * `status` (offline / reconnecting / online + otomatik gizlenen geri-çevrimiçi) kazandı.
  * (RN'in `Alert` API'siyle çakışmaması için adı Banner'dır.)
  */
 import * as React from "react";
@@ -16,6 +17,7 @@ import { CloseGlyph } from "../internal/Glyphs";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
+import { TextButton } from "./TextButton";
 
 export type BannerTone = "info" | "success" | "warning" | "destructive" | "neutral";
 
@@ -129,22 +131,104 @@ export function Banner({
   );
 }
 
+export type NetworkStatus = "online" | "offline" | "reconnecting";
+
 export interface OfflineBannerProps extends Omit<BannerProps, "tone" | "message"> {
-  /** Görünürlük (ör. NetInfo'dan `!isConnected`). false iken hiçbir şey render etmez. */
+  /**
+   * Görünürlük (ör. NetInfo'dan `!isConnected`). false iken hiçbir şey render etmez.
+   * Yalnız `status` verilmediğinde kullanılır (eski API).
+   */
   visible?: boolean;
   message?: string;
+  /**
+   * Bağlantı durumu (Faz 5c). `offline` → uyarı şeridi, `reconnecting` → bilgi,
+   * offline/reconnecting'den `online`'a geçişte "Tekrar çevrimiçisiniz" (başarı)
+   * `autoHideDelay` ms gösterilip gizlenir. Kibar canlı bölge her zaman bağlıdır.
+   */
+  status?: NetworkStatus;
+  /** Geri-çevrimiçi bildiriminin süresi (ms); varsayılan 3000, 0 → gizlenmez. */
+  autoHideDelay?: number;
+  onHide?: () => void;
+  /** Çevrimdışıyken "Tekrar dene" aksiyonu (`action` verilmemişse). */
+  onRetry?: () => void;
+  retryLabel?: string;
 }
 
 /** Çevrimdışı uyarısı — uyarı tonunda şerit; bağlantı gelince gizlenir. */
 export function OfflineBanner({
   visible = true,
-  title = "Çevrimdışısınız",
-  message = "Değişiklikleriniz bağlantı geri geldiğinde eşitlenecek.",
+  title,
+  message,
   variant = "strip",
+  status,
+  autoHideDelay = 3000,
+  onHide,
+  onRetry,
+  retryLabel,
+  action,
   ...rest
 }: OfflineBannerProps): React.JSX.Element | null {
-  if (!visible) return null;
-  return <Banner tone="warning" title={title} message={message} variant={variant} {...rest} />;
+  const m = useDsMessages();
+  const [prevStatus, setPrevStatus] = React.useState<NetworkStatus | undefined>(status);
+  const [backOnline, setBackOnline] = React.useState(false);
+  const onHideRef = React.useRef(onHide);
+  onHideRef.current = onHide;
+
+  // Geçiş render sırasında algılanır (boş kare / titreme olmaz).
+  if (status !== prevStatus) {
+    setPrevStatus(status);
+    setBackOnline(status === "online" && prevStatus !== undefined && prevStatus !== "online");
+  }
+
+  React.useEffect(() => {
+    if (!backOnline || autoHideDelay <= 0) return undefined;
+    const timer = setTimeout(() => {
+      setBackOnline(false);
+      onHideRef.current?.();
+    }, autoHideDelay);
+    return () => clearTimeout(timer);
+  }, [backOnline, autoHideDelay]);
+
+  const retryAction =
+    action ?? (onRetry ? <TextButton size="sm" title={retryLabel ?? m.offlineBanner.retry} onPress={onRetry} /> : undefined);
+
+  // Eski API: status yok → görünürlük `visible` ile (birebir önceki davranış).
+  if (status === undefined) {
+    if (!visible) return null;
+    return (
+      <Banner
+        tone="warning"
+        title={title ?? m.offlineBanner.offlineTitle}
+        message={message ?? m.offlineBanner.offlineMessage}
+        variant={variant}
+        action={retryAction}
+        {...rest}
+      />
+    );
+  }
+
+  let content: React.ReactNode = null;
+  if (status === "offline") {
+    content = (
+      <Banner
+        tone="warning"
+        title={title ?? m.offlineBanner.offlineTitle}
+        message={message ?? m.offlineBanner.offlineMessage}
+        variant={variant}
+        action={retryAction}
+        {...rest}
+      />
+    );
+  } else if (status === "reconnecting") {
+    content = <Banner tone="info" message={m.offlineBanner.reconnecting} variant={variant} {...rest} />;
+  } else if (backOnline) {
+    content = <Banner tone="success" message={m.offlineBanner.online} variant={variant} {...rest} />;
+  }
+  return (
+    <View accessibilityLiveRegion="polite" aria-live="polite">
+      {content}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

@@ -554,3 +554,195 @@ Ortak `presentation?: "auto" | "sheet" | "dialog"` (varsayılan `auto` = `useIsM
 Yeni anahtar grupları (web, `tr` + `en`): `chart` (tablo başlığı, sütun adları, nokta etiketi,
 etkileşim alanı adı), `actionSheet`, `filterSheet` (`active(n)`), `confirmSheet`. Mevcut grafik
 özet (`aria-label`) metinleri birebir korunmuştur.
+
+## Faz 5d — Planlama bileşenleri
+
+Yeni, **geriye dönük uyumlu** eklemeler (kök barrel, `@wowsyler/ds-ui`). Mevcut `WeekCalendar`
+(salt okunur) ve `TimeSlotGrid` değişmedi; düzenlenebilir planlayıcı için `Scheduler`'a geçin.
+Sürükle-bırak yeni bağımlılık olmadan işaretçi olayları + klavye ile yapılır.
+
+### Yeni API
+
+- **`Scheduler`** — gün / hafta planlayıcı. `view`/`defaultView`/`onViewChange` (`"day" | "week"`,
+  `views` ile kısıtlanır), `date`/`defaultDate`/`onDateChange`, hafta görünümünde tek kaynak için
+  `resourceId`/`defaultResourceId`/`onResourceIdChange`. Gün görünümünde `resources` sütunları
+  (personel/oda/masa), hafta görünümünde 7 gün. `startHour`, `endHour`, `slotMinutes`, `slotHeight`,
+  `weekStartsOn` (varsayılan 1), `businessHours` (+ kaynak bazında `resource.businessHours`) dışı gölgelenir,
+  `now` + `showNowIndicator`. Etkinlik: `{ id, resourceId?, start, end, title, tone?, status?, editable? }`;
+  çakışanlar yan yana şeritlere dizilir.
+  - **`onEventChange({ event, start, end, resourceId, kind: "move" | "resize", source })`** — işaretçiyle
+    sürükle-taşı / alt kenardan boyutlandır (slot'a yapışır; kaynaklar/günler arası taşıma) ve klavye:
+    ↑/↓ taşı, **Shift+↑/↓ süre**, ←/→ komşu gün/kaynak (RTL'de ters), Esc hücreye döner. `events` bir veri
+    prop'udur: yeni değeri üst bileşen yazar. `editable` varsayılanı `Boolean(onEventChange)`.
+  - **`onSlotSelect({ start, end, resourceId })`** — boş aralık: fareyle tıkla/sürükle, dokunmatikte dokun,
+    klavyede Enter (Shift+↑/↓ ile genişlet).
+  - `renderEvent(event, { start, end, timeLabel, resource, dragging, compact })`, `onEventClick`,
+    **`eventMenuItems(event) → ContextMenuEntry[]`** (sağ tık / Shift+F10; durum eylemleri), `statusLabels`.
+  - Erişilebilirlik: `role="grid"` (satır = slot, `rowheader` saat, `columnheader` gün/kaynak), tek sekme
+    durağı (roving), etkinlik düğmesi `aria-label` = başlık, gün, saat, kaynak, durum; değişiklikler
+    `role="status"` ile duyurulur. Mobil: yatay kaydırma + yapışkan saat sütunu ve başlık.
+  - Dokunmatikte etkinlik gövdesi sayfa kaydırmaya bırakılır (taşıma klavye/menü ile); boyutlandırma
+    tutamacı dokunmatikte de çalışır.
+- **`ResourceTimeline`** — kaynak × gün (Gantt benzeri, otel konaklamaları). `resources`, `items`
+  `{ id, resourceId, start, end, title, tone?, status?, editable? }` — **`end` hariç gündür** (çıkış günü);
+  `startDate`, `days` (14), `dayWidth`, `laneHeight`, `now`. `onItemChange` (gün/kaynak taşıma, bitiş
+  boyutlandırma; saat bileşeni korunur), klavye ←/→ gün, ↑/↓ kaynak, Shift+←/→ bitiş. `onItemClick`,
+  `onCellSelect({ resourceId, date })`, `renderItem`, `itemMenuItems`. Bugün sütunu işaretli, kaynak
+  sütunu yapışkan, çakışan öğeler alt alta şeritlenir.
+- **`MonthCalendar`** — ay ızgarası. Seçim **`value`/`defaultValue`/`onValueChange`** (gün), ay
+  `month`/`defaultMonth`/`onMonthChange`; `events` `{ id, date, title, tone? }`, `maxEvents` (3) + "+N daha"
+  (`onMoreClick`), mobilde nokta göstergesi; `renderDay(date, { events, selected, today, outside, disabled })`,
+  `isDateDisabled`, `fixedWeeks`, `weekStartsOn`. Klavye: ok tuşları, Home/End, PageUp/PageDown (ay),
+  Shift+PageUp/PageDown (yıl), Enter/Space. **`onDropItem(date, payload)`** — yerel HTML5 bırakma hedefi;
+  kaynak öğeye `monthCalendarDragSource(payload)` yayın (`MONTH_CALENDAR_DRAG_TYPE`, `dropMimeType`).
+- **`WeeklyHoursEditor`** — `value`/`defaultValue`/`onValueChange` (`WeeklyHours`), gün başına açık/kapalı
+  anahtarı + çoklu aralık (ekle/kaldır, `maxRanges`), "tümüne kopyala", `minuteStep`, `defaultRange`,
+  `weekStartsOn`. Doğrulama mesajları alan altında (`aria-invalid` + `aria-describedby`);
+  `onValidationChange(issues)` (boş dizi = geçerli).
+- **`DateExceptionList`** — `DateException[]` `{ id, start, end?, type: "closed" | "special", ranges?, note? }`
+  (`end` dahil). Ekle (DatePicker) / düzenle / kaldır, satır içi form doğrulaması; `generateId`, `minDate`.
+- **Saf yardımcılar** (sunucuda da kullanılabilir): `validateWeeklyHours`, `validateTimeRanges`,
+  `isWithinHours`, `layoutOverlaps`, `monthMatrix`, `parseTimeOfDay`/`formatTimeOfDay`, `snapMinutes`,
+  `minutesOfDay`/`withMinutesOfDay`, `orderedWeekdays`, `weekdayKey`, `DEFAULT_WEEKLY_HOURS`;
+  ton yardımcıları `schedulerToneClasses`, `schedulerEventTone`.
+
+### Değer şekli — `WeeklyHours`
+
+```ts
+type WeeklyHours = Partial<Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", {
+  open: boolean;
+  ranges: { start: "HH:mm"; end: "HH:mm" }[]; // bitiş hariç, 24 saat
+}>>; // eksik gün = kapalı
+```
+
+`WeeklyHoursEditor` çıktısı doğrudan `Scheduler businessHours` / `resource.businessHours` olarak verilebilir.
+
+### i18n
+
+Yeni anahtar grupları (web, `tr` + `en`): `scheduler` (araç çubuğu, görünümler, talimat, duyurular,
+`status.*`), `resourceTimeline` (`nights(n)`), `monthCalendar` (`more(n)`, `events(n)`, `dropped`),
+`weeklyHours` (gün bazlı alan adları, `errors.*`), `dateExceptions`. Gün/ay adları `Intl.DateTimeFormat`
+ile `DsLocaleProvider` dilinden (ya da bileşenin `locale` prop'undan) üretilir.
+
+## Faz 5c — AI, monetizasyon, sync
+
+Tümü genel bileşenlerdir: web'de **kök barrel** (`@wowsyler/ds-ui`), RN'de `@wowsyler/ds-ui-native`.
+Mevcut bileşenlerin görünümü değişmedi. Yeni metinler `tr` + `en` sözlüklerinde: `aiBadge`, `insightCard`,
+`confidenceHint`, `paywall`, `trialBanner`, `quotaBadge`, `lockedOverlay`, `offlineBanner`, `syncBadge`,
+`queueStatus` (parametreli: `confidenceHint.value(n)`, `trialBanner.daysLeft(n)`, `quotaBadge.usage(used, limit)`,
+`syncBadge.pending(n)`, `queueStatus.pending/syncing/failed(n)`).
+
+### AI sonuç kalıpları (InspectRelease, Fisly, Dolap, NovaDermIQ)
+
+- **`AiBadge`** — `variant="subtle" | "solid"`, `size="sm" | "md"`, `label`, `description` (ekran okuyucu metni,
+  varsayılan "Yapay zekâ ile oluşturuldu"), `hideIcon`.
+- **`InsightCard`** — `title`, `summary`, `verdict={{ label, tone }}` (sınıflandırma çipi), `confidence` (0–1; `Meter`,
+  ton `confidenceLevel` ile), `riskScore` (0–100; ton `riskThresholds`, varsayılan `RISK_THRESHOLDS` =
+  `{ warning: 0.33, destructive: 0.67 }` — Meter `meterLevel` kuralı), `reasons[]`, `actions` ya da
+  `onAccept`/`onReject` (+ etiketler), `disclosure` (varsayılan "AI ile oluşturuldu…", `false` gizler),
+  `loading` (iskelet + `aria-busy`), `streaming` (imleç, aksiyonlar pasif). Kök `<article>`.
+- **`ConfidenceHint`** — alanı sarar: `confidence` (0–1) ya da `level="high" | "medium" | "low"`, `thresholds`
+  (varsayılan `CONFIDENCE_THRESHOLDS` = `{ high: 0.85, medium: 0.6 }`; `>=` karşılaştırma), `description`,
+  `showValue`, `showWhenHigh`, `verified`, `onVerify` ("Doğrula"). Web'de açıklama görünür metindir ve tek öğe
+  çocuğa `aria-describedby` ile bağlanır (tooltip kullanılmaz — dokunmatikte de erişilebilir).
+  Yardımcılar: `confidenceLevel(value, thresholds?)`, `confidenceTone(level)`.
+
+### Monetizasyon kiti (5 uygulama)
+
+- **`Paywall`** — `title`, `description`, `hero`, `features[]` (onay ikonlu), `plans[]` (`PlanOptionGroup`),
+  `value`/`defaultValue`/`onValueChange` (varsayılan: ilk etkin plan), `ctaLabel`, `onSubscribe(plan)`, `loading`,
+  `trialNote`, `onRestore` ("Satın alımları geri yükle"), `legal` (koşullar/gizlilik slotu), `onClose`,
+  `children` (ör. `PlanCard` ızgarası). RN: gövde kayar, CTA alt bölümde sabit; `fill` ile tam ekran, `Sheet`
+  içinde de kullanılabilir.
+- **`PlanOptionGroup`** — kompakt seçilebilir plan listesi: `options[{ value, name, price, period?, description?,
+  badge?, disabled? }]`, `value`/`defaultValue`/`onValueChange`, `size`, `disabled`. Web: WAI-ARIA radio grubu
+  (roving tabindex, ok tuşları — RTL'de ters —, Home/End, devre dışı atlanır). RN: seçimde haptik `selection`.
+- **`TrialBanner`** — `daysLeft`, `thresholds` (varsayılan `TRIAL_THRESHOLDS` = `{ warning: 3, destructive: 1 }`),
+  `tone` (ezme), `onCtaClick` (RN `onCtaPress`) + `ctaLabel` ya da `action`. Ton: `> warning` info,
+  `<= warning` warning, `<= destructive` / bitti destructive (`trialTone`). Web: `Alert appearance="banner"`
+  (ya da `"callout"`) üzerine, rol varsayılan `status`; RN: `Banner` üzerine.
+- **`QuotaBadge`** — `used`, `limit`, `thresholds` (varsayılan `USAGE_THRESHOLDS`: oran > 0.8 warning, >= 1 destructive),
+  `tone`, `label`, `icon` (web), `size`, `format`. Ekran okuyucu: "5 hakkın 3 tanesi kullanıldı" (+ "Kota doldu").
+  Yardımcı: `quotaLevel(used, limit, thresholds?)`.
+- **`LockedOverlay`** — `locked` (varsayılan true), `title`, `description`, `onUnlock` + `ctaLabel` ya da `action`,
+  `icon`, `blur="sm" | "md" | "lg"` (web). Kilitliyken içerik `inert` + `aria-hidden` (RN: `aria-hidden` +
+  `importantForAccessibility="no-hide-descendants"` + `pointerEvents: "none"`, bulanıklık yerine soluklaştırma
+  ve yarı saydam örtü); CTA içerik alt ağacının dışında kalır.
+
+### Sync / çevrimdışı (Dolap, Fisly)
+
+- **`OfflineBanner`** — `status="offline" | "reconnecting" | "online"`, `autoHideDelay` (ms, varsayılan 3000),
+  `onHide`, `onRetry`. Yalnızca offline/reconnecting → online geçişinde "Tekrar çevrimiçisiniz" gösterilir ve
+  süre sonunda gizlenir. Kibar canlı bölge her zaman bağlıdır. Web'de yeni; **RN'de mevcut `OfflineBanner`
+  genişletildi**: `status` verilmezse eski `visible` davranışı birebir korunur (aynı uyarı şeridi; varsayılan
+  metinler artık `m.offlineBanner.offlineTitle/offlineMessage`, Türkçe metinler aynı).
+- **`SyncBadge`** — `status="synced" | "syncing" | "pending" | "error"` (durum enum'u, tone değil), `pendingCount`,
+  `onRetry` (+ `retryLabel`), `label`, `size`.
+- **`QueueStatus`** — `items[{ id, label, description?, status: "pending" | "syncing" | "error", error? }]`,
+  `onRetry(id)` (hatalı öğeler), `onDiscard(id)` (eşitlenmekte olmayan öğeler), `onRetryAll`, `title` (`null`
+  gizler), `emptyLabel`. Özet sayılar canlı bölgede. Yardımcı: `queueCounts(items)`.
+
+## Faz 5d — Etiket, sıralama, kanban, çok dilli alan
+
+Tamamen eklemeli; mevcut bileşenlerin görünümü ve API'si değişmedi. Sürükle-bırak bağımlılıksızdır
+(`@dnd-kit` eklenmedi): işaretçi olayları + WAI-ARIA klavye deseni; tüm yeni bileşenler **kök barrel**'dadır
+(yeni alt giriş yok).
+
+### Web (`@wowsyler/ds-ui`)
+
+- **`TagInput`** — serbest metinli etiket girişi. `value` / `defaultValue` / `onValueChange(string[])`.
+  Enter veya `separators` (varsayılan `[",", ";"]`) ekler; boş girişte Backspace son etiketi siler;
+  yapıştırılan metin ayırıcı/satır sonlarından bölünür. Tekrarlar Türkçe küçük harf + `ı→i` katlamasıyla
+  (`tagKey`) reddedilir; `max`, `validate(tag, current) → boolean | string`, `transform`, `allowCustom`,
+  `addOnBlur`, `tagVariant`. `suggestions` verilince iç `<input>` WAI-ARIA **combobox** olur (liste kutusu,
+  Yukarı/Aşağı, Enter, Escape, `aria-activedescendant`). Eklemeler/kaldırmalar/hatalar canlı bölgeden duyurulur.
+  Yardımcılar: `splitTags(text, separators)`, `tagKey(tag)`.
+- **`SavedFilterMenu`** — FilterToolbar'ın yanına konan kayıtlı filtre menüsü (tetik `Button variant="outline"`,
+  aynı yükseklik). Popover içinde: ada basmak uygular (`value` / `defaultValue` / `onValueChange(id | null)`,
+  `aria-pressed`), yıldız varsayılanı değiştirir (`onDefaultChange(id | null)`), kalem satır içi yeniden
+  adlandırır (`onRename`), çöp kutusu siler (`onDelete`), "Mevcut filtreyi kaydet" ad ister (`onSave(name)`,
+  `canSave`). Boş ad ve aynı ad reddedilir. `open` / `defaultOpen` / `onOpenChange`, `triggerLabel`, `iconOnly`.
+  Satır başına birden çok eylem olduğundan menü rolleri yerine düz düğmeler kullanılır (iç içe etkileşim yok).
+- **`SortableList`** — dikey yeniden sıralanabilir liste. `items[{ id, label, content?, disabled? }]`,
+  `value` / `defaultValue` / `onValueChange(order: string[])` (yalnız bırakışta ve sıra değiştiyse),
+  `renderItem(item, { index, dragging, disabled })`, `handle` (tutamaç görseli yuvası), `disabled`.
+  Klavye: tutamaçta Boşluk/Enter tut → Yukarı/Aşağı/Home/End taşı → Boşluk/Enter bırak, Escape iptal, Tab
+  bırakır. Her adım `role="status"` canlı bölgesinden duyurulur; tutamaç `aria-roledescription`,
+  `aria-describedby` (talimat), tutulunca `aria-pressed`. İşaretçi: fare/kalemle satırdan, dokunmada yalnız
+  tutamaçtan (`touch-none`; sayfa kaydırması korunur). Saf yardımcılar: `arrayMove`, `dropIndexFromMidpoints`,
+  `resolveOrder`, `isFromNestedInteractive`.
+- **`Kanban`** — `columns[{ id, title, limit?, description? }]`, `cards[{ id, label, content?, disabled? }]`,
+  `value` / `defaultValue` / `onValueChange(Record<columnId, cardId[]>)`, `onCardMove({ cardId, from, to, index })`,
+  `renderCard`, `renderColumnHeader`, kart ekleme yuvası (`renderAddCard` ya da `onAddCard` + `addCardLabel`),
+  `enforceLimits`, `handle`. Başlıkta sayaç; `limit` varsa `n/limit` rozeti (sınırda uyarı, aşınca tehlike tonu).
+  Klavye: Yukarı/Aşağı sütun içinde, Sol/Sağ sütunlar arası (RTL'de ters); sütun değişince odak tutamaçta
+  kalır. Saf yardımcılar: `moveKanbanCard`, `findKanbanCard`, `kanbanDropTarget`.
+- **`LocalizedField`** — çok dilli alan: `locales` (`"tr"` ya da `{ code, label?, flag? }`), değer
+  `{ tr: "…", en: "…" }` (`value` / `defaultValue` / `onValueChange`), dil sekmesi `activeLocale` /
+  `defaultActiveLocale` / `onActiveLocaleChange`. Boş diller sekmede nokta + sr-only "çeviri eksik", başlıkta
+  eksik sayısı. `requiredLocales` (varsayılan ilk dil) boşsa `aria-invalid` + hata (alan ziyaret edilince ya da
+  `showValidation`). `onTranslate(from, to, text) => Promise<string>` ile kaynak dil dışındaki sekmelerde
+  "Çevir" (beklerken pasif, hata iletisi). `multiline` → Textarea; `name` → `${name}.${code}`; her alan
+  `lang` + `dir="auto"`. Yardımcı: `getMissingLocales(value, codes)`.
+- **ContextSwitcher (web)** eklenmedi: mevcut `AccountSwitcher` aynı kullanımı (avatar, rol, onay işareti,
+  "Yeni hesap ekle", `value` / `defaultValue` / `onValueChange`) karşılıyor. Not: `AccountSwitcher`'da sözlüğe
+  taşınmamış sabit metinler var (ayrı iş).
+
+### Native (`@wowsyler/ds-ui-native`)
+
+- **`TagInput`** — TextInput + kaldırılabilir çipler + öneri satırları; web ile aynı ekleme/tekrar/`max`/
+  `validate` kuralları (`tagKey`, `splitTags` dışa aktarılır). Gönder (Enter) ve ayırıcılar ekler, boş girişte
+  Backspace son çipi siler; `editable={false}` salt okunur.
+- **`ContextSwitcher`** — aile / defter / organizasyon bağlamı: başlık tetiği (avatar + ad + rol + ⌄) →
+  telefonda alttan sayfa, tablette kart; satırlar `role="radio"` + `aria-checked`, avatar, rol/açıklama, ✓;
+  `onAdd` ile "Yeni ekle". `value` / `defaultValue` / `onValueChange`, `open` / `defaultOpen` / `onOpenChange`.
+- **`SavedFilterMenu`** — `visible` + `onClose` (ActionSheet gibi). Liste satırına basmak uygular ve kapatır;
+  "⋯" → `ActionSheet` (varsayılan yap/kaldır, yeniden adlandır, sil); "Mevcut filtreyi kaydet" ad istemi. Aynı
+  anda tek modal açıktır.
+- Dahili: `internal/useControllableState` (web hook'uyla aynı sözleşme).
+
+### i18n
+
+Yeni anahtar grupları — web (`tr` + `en`): `tagInput`, `savedFilterMenu`, `sortable`, `kanban`,
+`localizedField`; native: `tagInput`, `contextSwitcher`, `savedFilterMenu`. Duyuru metinleri parametreli
+fonksiyonlardır (ör. `m.sortable.moved(label, pos, total)`).

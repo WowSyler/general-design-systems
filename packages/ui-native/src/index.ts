@@ -173,3 +173,20 @@ export * from "./components/ImageViewer";
 export * from "./components/CaptureFrame";
 export * from "./components/CropRotateEditor";
 export * from "./components/PhotoStrip";
+
+// Faz 5c — AI sonuç kalıpları, monetizasyon kiti, sync/offline
+// (OfflineBanner: ./components/Banner — `status` + otomatik gizleme eklendi)
+export * from "./components/AiBadge";
+export * from "./components/ConfidenceHint";
+export * from "./components/InsightCard";
+export * from "./components/Paywall";
+export * from "./components/TrialBanner";
+export * from "./components/QuotaBadge";
+export * from "./components/LockedOverlay";
+export * from "./components/SyncBadge";
+export * from "./components/QueueStatus";
+
+// Faz 5d-2 — etiket girişi, bağlam değiştirici, kayıtlı filtreler
+export * from "./components/TagInput";
+export * from "./components/ContextSwitcher";
+export * from "./components/SavedFilterMenu";
