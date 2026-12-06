@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * HeatCalendar — GitHub katki izgarasi tarzinda yogunluk takvimi.
  * 0-4 arasi yogunluk kademeleri hafta x 7 sutun akisiyla dizilir;

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * TestimonialCard — musteri yorumu karti.
  * Alinti, isim/unvan, opsiyonel avatar ve 0-5 yildiz puanini sunar.

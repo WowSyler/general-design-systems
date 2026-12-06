@@ -16,6 +16,7 @@ import Svg, { Circle, G } from "react-native-svg";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { pressedState } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
+import { touchOverhang, touchSize } from "../internal/touch";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { useChartSelection, type ChartSelectionProps } from "./interaction";
 import { colorAt } from "./palette";
@@ -172,7 +173,8 @@ export function DonutChart({
                 aria-label={`${a.datum.label}: ${formatValue(a.datum.value, a.pct)}`}
                 {...pressedState(selected === i)}
                 onPress={() => toggle(i)}
-                style={[rowStyle, { minHeight: 32 }]}
+                // Görsel satır 32pt; dokunma kutusu 44pt (negatif dikey margin → yerleşim değişmez)
+                style={[rowStyle, { minHeight: touchSize(32), marginVertical: -touchOverhang(32) }]}
               >
                 {row}
               </Pressable>

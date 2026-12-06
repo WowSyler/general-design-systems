@@ -219,7 +219,7 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(
             disabled={disabled}
             onClick={() => setEditing(true)}
             className={cn(
-              "group -mx-2 inline-flex min-h-9 max-w-full items-center gap-2 rounded-md px-2 text-start transition-colors duration-fast",
+              "group -mx-2 inline-flex min-h-9 max-w-full touch-hitbox items-center gap-2 rounded-md px-2 text-start transition-colors duration-fast",
               "hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background",
               "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent",
               multiline ? "whitespace-pre-wrap py-1.5" : "",

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * BrowserFrame — Tarayici penceresi cercevesi.
  * Ust bar (macOS trafik-isigi noktalari + opsiyonel gezinme kontrolleri +

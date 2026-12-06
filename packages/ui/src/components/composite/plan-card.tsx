@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * PlanCard — abonelik/paket karti.
  * Fiyatlandirma sayfalarinda (paywall, billing) plan secenegini gosterir;

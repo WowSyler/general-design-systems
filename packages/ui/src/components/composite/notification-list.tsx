@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * NotificationItem / NotificationList — Bildirim listesi.
  * NotificationItem: ikon, baslik, aciklama ve zaman; okunmamis

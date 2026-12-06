@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * WaterfallChart — SVG/CSS selale (waterfall) grafigi.
  * Bir baslangic degerinden baslar; ardil artis/azalis adimlari kumulatif

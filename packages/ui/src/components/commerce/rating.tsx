@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Rating — yildizli puan gostergesi.
  * 0-5 arasi degeri dolu/bos yildizlarla, istege bagli sayisal

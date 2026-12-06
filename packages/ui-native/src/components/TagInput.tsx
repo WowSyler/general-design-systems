@@ -27,6 +27,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { CloseGlyph } from "../internal/Glyphs";
 import { DsText } from "../internal/DsText";
+import { touchOverhang, touchSize } from "../internal/touch";
 import { useControllableState } from "../internal/useControllableState";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -230,8 +231,9 @@ export const TagInput = React.forwardRef<TextInput, TagInputProps>(function TagI
               <Pressable
                 role="button"
                 aria-label={m.tagInput.remove(tag)}
-                hitSlop={10}
                 onPress={() => removeAt(index)}
+                // Görsel ✕ alanı 24pt; dokunma kutusu 44pt (negatif margin → yerleşim değişmez).
+                // hitSlop web'de DOM kutusuna yansımaz; kutunun kendisi büyütülür (internal/touch).
                 style={({ pressed }) => [styles.remove, pressed ? { opacity: 0.6 } : null]}
               >
                 <CloseGlyph color={theme.colors.mutedForeground} size={12} />
@@ -338,7 +340,21 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   chip: { flexDirection: "row", alignItems: "center", minHeight: 32, maxWidth: "100%" },
-  remove: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
-  input: { flexGrow: 1, flexShrink: 1, minWidth: 96, minHeight: 36, paddingVertical: 0 },
+  remove: {
+    width: touchSize(24),
+    height: touchSize(24),
+    margin: -touchOverhang(24),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Görsel/yerleşim yüksekliği 36pt; dokunma kutusu 44pt (negatif dikey margin)
+  input: {
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 96,
+    minHeight: touchSize(36),
+    marginVertical: -touchOverhang(36),
+    paddingVertical: 0,
+  },
   option: { justifyContent: "center" },
 });

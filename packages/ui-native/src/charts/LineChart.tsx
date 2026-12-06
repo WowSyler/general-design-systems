@@ -134,6 +134,10 @@ export function LineChart({
             return (
               <Pressable
                 key={i}
+                // Bitişik dokunma şeritleri: genişlik = grafik / nokta sayısı (dar ekranda
+                // <44px olabilir), yükseklik = çizim alanı. WCAG 2.5.8 AA (≥24px aralık)
+                // yoğun ızgara istisnası — takvim günleriyle aynı işaret (audit-responsive).
+                testID="ds-touch-dense:line-chart-band"
                 role="button"
                 aria-label={`${p.label !== undefined ? `${p.label}: ` : ""}${formatValue(p.value)}`}
                 {...pressedState(selected === i)}

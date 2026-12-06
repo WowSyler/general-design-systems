@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * PaymentMethodCard — kayitli odeme yontemi karti (Fisly/Dolap/Randevu odeme).
  * Kart markasi isareti (Visa/Mastercard/Amex/Troy basit SVG), maskeli son dort

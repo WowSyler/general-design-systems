@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ProductMatchCard — cilt profiline gore urun eslesme karti (GlowScan onerileri).
  * Urun gorseli/ikonu, adi ve markasi ile birlikte buyuk ve renkli bir eslesme

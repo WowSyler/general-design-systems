@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CategoryNavTiles — Kategori kesif izgarasi (Dolap ana sayfa kategori kesfi).
  * Ikon + etiketli, tonlu ikon daireli tiklanabilir kategori karolari; 2-6

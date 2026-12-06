@@ -337,7 +337,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   write(
     join(app, "app/page.tsx"),
     `// SERVER component — adlandırılmış import'lar
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Stat, Tabs, TabsContent, TabsList, TabsTrigger, buttonVariants, cn } from "${U}";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Stat, StatusDot, Tabs, TabsContent, TabsList, TabsTrigger, buttonVariants, cn, getStepState, statusDotVariants } from "${U}";
 import { Counter } from "./counter";
 
 export default function Page() {
@@ -350,6 +350,9 @@ export default function Page() {
           <Button>Server buton</Button>
           <a className={buttonVariants({ variant: "outline" })} href="#">Link buton</a>
           <Stat label="Randevu" value="42" />
+          {/* hook çağıran ("use client") bileşen + aynı ailenin saf yardımcıları server'da çağrılır */}
+          <StatusDot variant="success" />
+          <span className={statusDotVariants({ variant: "success" })} data-step={getStepState(0, 0)}>Saf yardımcı</span>
           <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsContent value="a">İçerik</TabsContent></Tabs>
           <Counter />
         </CardContent>
@@ -406,7 +409,7 @@ export function Counter() {
   npmInstall(app);
   run("npm run build", app, { NEXT_TELEMETRY_DISABLED: "1" });
   const html = readFileSync(join(app, ".next/server/app/index.html"), "utf8");
-  for (const needle of ["RSC smoke", "Server buton", "Link buton"]) {
+  for (const needle of ["RSC smoke", "Server buton", "Link buton", "Saf yardımcı", 'data-step="current"']) {
     if (!html.includes(needle)) throw new Error(`Next prerender çıktısında yok: ${needle}`);
   }
   const all = readFileSync(join(app, ".next/server/app/tum-exportlar.html"), "utf8");

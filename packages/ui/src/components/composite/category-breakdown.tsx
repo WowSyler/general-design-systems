@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CategoryBreakdown — Yatay cubuklu kategori dagilimi (Fisly).
  * Her satirda renkli nokta, etiket, yuzde ve deger; altinda CSS-only

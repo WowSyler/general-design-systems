@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * AccountCard — Hesap / cuzdan karti (Fisly hesaplar ekrani).
  * Banka/hesap adini, tur ikonunu (banka/nakit/kredi karti), buyuk bakiye
@@ -8,30 +10,15 @@
  * Loading durumunda Skeleton yer tutuculari render eder. Tema-agnostiktir.
  */
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { CreditCard, Landmark, Wallet } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { accountCardVariants } from "./account-card-variants";
 
 type AccountCardType = "bank" | "cash" | "credit";
-
-const accountCardVariants = cva(
-  "relative flex flex-col overflow-hidden p-5 transition-all duration-300",
-  {
-    variants: {
-      variant: {
-        card: "rounded-xl border bg-card text-card-foreground shadow hover:-translate-y-0.5 hover:shadow-md",
-        gradient:
-          "rounded-2xl bg-brand-gradient bg-sheen text-primary-foreground shadow-lg hover:-translate-y-0.5 hover:shadow-xl",
-      },
-    },
-    defaultVariants: {
-      variant: "card",
-    },
-  }
-);
 
 const typeIcons: Record<AccountCardType, React.ComponentType<{ className?: string }>> = {
   bank: Landmark,
@@ -209,5 +196,5 @@ const AccountCard = React.forwardRef<HTMLDivElement, AccountCardProps>(
 );
 AccountCard.displayName = "AccountCard";
 
-export { AccountCard, accountCardVariants };
+export { AccountCard };
 export type { AccountCardType };

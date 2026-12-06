@@ -457,7 +457,9 @@ export const ResourceTimeline = React.forwardRef<HTMLDivElement, ResourceTimelin
                                   if (!suppressClick.current) onItemClick?.(p.item);
                                 }}
                                 className={cn(
-                                  "flex h-full w-full items-center gap-1 overflow-hidden rounded-md border px-2 text-start text-xs font-medium shadow-sm",
+                                  // Kırpma (overflow-hidden) içteki span'da: butonun kendisi kırpmazsa
+                                  // touch-hitbox'ın ::after'ı dokunmatikte ≥44px dokunma alanı açar.
+                                  "flex h-full w-full touch-hitbox rounded-md border px-2 text-start text-xs font-medium shadow-sm",
                                   "transition-shadow duration-fast ease-standard hover:shadow",
                                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                                   schedulerToneClasses[schedulerEventTone(p.item)],
@@ -468,11 +470,13 @@ export const ResourceTimeline = React.forwardRef<HTMLDivElement, ResourceTimelin
                                   p.e > days && "rounded-e-none border-e-0",
                                 )}
                               >
-                                {renderItem ? (
-                                  renderItem(p.item, { nights, resource, dragging })
-                                ) : (
-                                  <span className="truncate">{p.item.title}</span>
-                                )}
+                                <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+                                  {renderItem ? (
+                                    renderItem(p.item, { nights, resource, dragging })
+                                  ) : (
+                                    <span className="truncate">{p.item.title}</span>
+                                  )}
+                                </span>
                               </button>
                             );
                             const menuItems = itemMenuItems?.(p.item);

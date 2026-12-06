@@ -16,6 +16,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { pressedState } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
+import { touchOverhang, touchSize } from "../internal/touch";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { useChartSelection, type ChartSelectionProps } from "./interaction";
 import { colorAt } from "./palette";
@@ -128,7 +129,8 @@ export function HorizontalBarChart({
             aria-label={describe(d)}
             {...pressedState(selected === i)}
             onPress={() => toggle(i)}
-            style={[rowStyle, { minHeight: 36, justifyContent: "center" }]}
+            // Görsel satır 36pt; dokunma kutusu 44pt (negatif dikey margin → yerleşim değişmez)
+            style={[rowStyle, { minHeight: touchSize(36), marginVertical: -touchOverhang(36), justifyContent: "center" }]}
           >
             {body}
           </Pressable>

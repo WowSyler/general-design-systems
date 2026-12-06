@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * AvatarGroup — Üst üste binen avatar yığını.
  * Ekip üyeleri veya katılımcıları kompakt biçimde gösterir;

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * SetupProgress — Kurulum ilerleme gostergesi (yuzde odakli).
  * Onboarding ust seridi icin: asama etiketleri + tamam/aktif/bekleyen

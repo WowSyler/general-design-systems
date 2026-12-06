@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * GaugeChart — SVG gosterge/kadran (hiz saati) grafigi.
  * Yarim (180) veya genis (270) derece yay uzerinde min-max araligindaki

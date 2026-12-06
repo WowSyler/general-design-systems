@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ReviewCard — Degerlendirme / yorum karti (Dolap / Randevu / GlowScan).
  * Kullanici avatari + isim + yildiz puani (Rating) + tarih + dogrulanmis-alici

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * IngredientList — cilt bakim icerik/formul listesi (GlowScan).
  * Bir urunun icerdigi aktif ve yardimci maddeleri satir satir listeler.

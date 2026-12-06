@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * TimeSlotGrid — saat araligi secici.
  * Randevu akislarinda uygun saat dilimlerini grid halinde listeler;

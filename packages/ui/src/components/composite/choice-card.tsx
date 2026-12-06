@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ChoiceCard — Onboarding hedef/yol secim karti (GlowScan cilt-hedefi, Fisly kullanim-amaci).
  * Toggle-card'dan buyuk, resimli bir secenek karti: buyuk ikon/emoji illustrasyon +

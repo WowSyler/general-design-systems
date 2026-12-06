@@ -76,7 +76,7 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
         target={external ? (target ?? "_blank") : target}
         rel={relValue}
         className={cn(
-          "rounded-sm font-medium decoration-from-font transition-colors duration-fast hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background",
+          "touch-hitbox rounded-sm font-medium decoration-from-font transition-colors duration-fast hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background",
           external && "inline-flex items-center gap-1",
           toneClasses[tone],
           underlineClasses[underline],

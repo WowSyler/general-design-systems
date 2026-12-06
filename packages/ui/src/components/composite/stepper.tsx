@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Steps — ortak adım göstergesi (Faz 3: tek kanonik gösterge).
  * Çok adımlı akışlarda (onboarding, sihirbaz, kurulum) tamamlanan, aktif ve
@@ -11,6 +13,7 @@ import * as React from "react";
 import { Check, Circle, CircleCheck, CircleDot } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { getStepState, type StepState } from "./stepper-state";
 import { useDsMessages } from "@/lib/i18n";
 
 export interface StepItem {
@@ -21,7 +24,6 @@ export interface StepItem {
 }
 
 export type StepsVariant = "default" | "emphasis" | "chips";
-export type StepState = "done" | "current" | "upcoming";
 
 export interface StepsProps extends React.HTMLAttributes<HTMLOListElement> {
   /** Adım listesi. */
@@ -78,12 +80,6 @@ const chipIcons: Record<StepState, React.ReactNode> = {
   current: <CircleDot className="size-3.5 text-primary" aria-hidden="true" />,
   upcoming: <Circle className="size-3.5" aria-hidden="true" />,
 };
-
-export function getStepState(index: number, current: number): StepState {
-  if (index < current) return "done";
-  if (index === current) return "current";
-  return "upcoming";
-}
 
 export const Steps = React.forwardRef<HTMLOListElement, StepsProps>(
   (

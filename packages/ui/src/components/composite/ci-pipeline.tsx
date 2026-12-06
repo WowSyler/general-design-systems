@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CiPipeline — CI/CD asama akisi (DeployLens pipeline).
  * Yatay bagli asamalari (Kur -> Derle -> Test -> Dagit) durum ikonuyla gosterir:

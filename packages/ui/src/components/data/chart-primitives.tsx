@@ -607,12 +607,8 @@ export interface ChartDataTableProps extends React.TableHTMLAttributes<HTMLTable
 const ChartDataTable = React.forwardRef<HTMLTableElement, ChartDataTableProps>(
   ({ caption, rowHeader, columns, rows, visible = false, className, ...props }, ref) => {
     const m = useDsMessages();
-    return (
-      <table
-        ref={ref}
-        className={cn(visible ? "w-full text-start text-xs" : "sr-only", className)}
-        {...props}
-      >
+    const table = (
+      <table ref={ref} className={cn(visible && "w-full text-start text-xs", className)} {...props}>
         <caption>{caption ?? m.chart.dataTable}</caption>
         <thead>
           <tr>
@@ -636,6 +632,10 @@ const ChartDataTable = React.forwardRef<HTMLTableElement, ChartDataTableProps>(
         </tbody>
       </table>
     );
+    // sr-only bir SARMALAYICIYA uygulanır: <table> 1px genişliğe sıkışmaz, içerik
+    // genişliğine büyür; sr-only doğrudan tabloda olsaydı dar ekranda (320px)
+    // kırpılmadan viewport dışına taşar ve yatay kaydırma üretirdi.
+    return visible ? table : <div className="sr-only">{table}</div>;
   },
 );
 ChartDataTable.displayName = "ChartDataTable";

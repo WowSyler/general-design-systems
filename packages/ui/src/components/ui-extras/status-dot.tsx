@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * StatusDot — Durum noktasi (DeployLens dagitim durumu / Randevu musaitlik).
  * cva ile renklendirilmis kucuk bir daire; cevrimici, mesgul, hata gibi
@@ -6,36 +8,11 @@
  * Opsiyonel gorunur etiket alir; her durum ekran okuyuculara duyurulur.
  */
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 
 import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-
-const statusDotVariants = cva("inline-block shrink-0 rounded-full", {
-  variants: {
-    variant: {
-      online: "bg-success",
-      offline: "bg-muted-foreground",
-      away: "bg-warning",
-      busy: "bg-destructive",
-      success: "bg-success",
-      warning: "bg-warning",
-      error: "bg-destructive",
-      info: "bg-info",
-      running:
-        "bg-info ring-4 ring-info/20 animate-glow-pulse motion-reduce:animate-none",
-    },
-    size: {
-      sm: "size-2",
-      md: "size-2.5",
-      lg: "size-3",
-    },
-  },
-  defaultVariants: {
-    variant: "online",
-    size: "md",
-  },
-});
+import { statusDotVariants } from "./status-dot-variants";
 
 type StatusDotVariant = NonNullable<
   VariantProps<typeof statusDotVariants>["variant"]
@@ -84,4 +61,4 @@ const StatusDot = React.forwardRef<HTMLSpanElement, StatusDotProps>(
 );
 StatusDot.displayName = "StatusDot";
 
-export { StatusDot, statusDotVariants };
+export { StatusDot };

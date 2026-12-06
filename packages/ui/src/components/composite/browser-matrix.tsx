@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * BrowserMatrix — Tarayici uyumluluk matrisi (DeployLens gorsel test).
  * Satirlar tarayicilari (Chrome/Safari/Firefox/Edge + surum), sutunlar ise

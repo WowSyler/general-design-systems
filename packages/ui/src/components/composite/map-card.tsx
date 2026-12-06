@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * MapCard — Konum/harita karti (Randevu mekan, Dolap satici konumu).
  * Gercek harita YOK; stilize edilmis bir placeholder harita arka plani

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Spinner — Yuklenme gostergesi.
  * Donen Loader2 ikonu ile bekleme durumunu belirtir; sr-only etiket ve

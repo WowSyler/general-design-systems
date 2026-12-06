@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ReceiptCard — fis/makbuz karti (Fisly fis, genel makbuz).
  * Isyeri basligi + belge no + tarih/saat, tek tek kalem listesi (ad + tutar),

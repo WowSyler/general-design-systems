@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * StatusCheckList — Durum kontrol listesi (PR/build kontrolleri tarzi).
  * Her kontrol satiri bir durum ikonu (basarili/basarisiz/bekliyor/calisiyor/

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * AddressCard — Kayitli adres karti (Dolap/Randevu adres defteri).
  * Adres basligini tur ikonu + rozetiyle (Ev / Is / Diger), alici adini,

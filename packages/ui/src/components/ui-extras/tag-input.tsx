@@ -274,8 +274,11 @@ const TagInput = React.forwardRef<HTMLDivElement, TagInputProps>(
             if (!disabled && event.target === event.currentTarget) inputRef.current?.focus();
           }}
           data-disabled={disabled || undefined}
+          // Kutunun boş alanına tıklamak iç <input>'a odaklanır: kutunun tamamı
+          // giriş alanının dokunma hedefidir (dokunmatikte Input gibi ≥44px).
+          data-touch-target=""
           className={cn(
-            "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2 py-1.5 text-sm shadow-sm ring-offset-background transition-colors duration-200 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:border-ring/60 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+            "flex min-h-9 pointer-coarse:min-h-11 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2 py-1.5 text-sm shadow-sm ring-offset-background transition-colors duration-200 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:border-ring/60 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
             (error || ariaInvalid) && "border-destructive",
             className
           )}

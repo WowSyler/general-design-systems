@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Stat — Tek metrik kartı: etiket + değer + opsiyonel trend (delta), ikon,
  * alt bilgi ve sparkline slotu. Eski StatCard ve KpiTile'ın yerini alır (Faz 3).

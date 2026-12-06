@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * IntegrationCard — Entegrasyon karti (DeployLens/genel entegrasyonlar).
  * Servis logo/ikonu, adi, kisa aciklamasi ve bagli / bagli-degil durumunu

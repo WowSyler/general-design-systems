@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * OnboardingChecklist — Kurulum gorev listesi + ilerleme.
  * Baslik, toplam ilerleme (X/Y tamamlandi + ilerleme cubugu) ve sirali

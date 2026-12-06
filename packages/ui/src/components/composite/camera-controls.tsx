@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CameraControls — Kamera kontrol cubugu (foto cekme alt bari).
  * Ortada buyuk yuvarlak deklansör (shutter) butonu, solda galeri/son-foto

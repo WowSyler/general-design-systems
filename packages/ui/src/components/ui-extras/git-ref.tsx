@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * GitRef — Git referans rozeti (inline, kompakt).
  * Tur ikonu (branch -> GitBranch, commit -> GitCommit, tag -> Tag) ile
@@ -11,35 +13,15 @@
  */
 import * as React from "react";
 import { GitBranch, GitCommit, Tag as TagIcon } from "lucide-react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 
 import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { gitRefVariants } from "./git-ref-variants";
 import { CopyButton } from "@/components/ui-extras/copy-button";
 
 /** GitRef tur secenekleri. */
 export type GitRefType = "branch" | "commit" | "tag";
-
-const gitRefVariants = cva(
-  "inline-flex max-w-full items-center whitespace-nowrap rounded-md border font-mono font-medium tabular-nums align-middle transition-all duration-200 [&_svg]:shrink-0",
-  {
-    variants: {
-      type: {
-        branch: "border-info/25 bg-info/10 text-info",
-        commit: "border-border bg-muted text-foreground",
-        tag: "border-primary/25 bg-primary/10 text-primary",
-      },
-      size: {
-        sm: "gap-1 px-1.5 py-0 text-2xs [&_svg]:size-3",
-        md: "gap-1.5 px-2 py-0.5 text-xs [&_svg]:size-3.5",
-      },
-    },
-    defaultVariants: {
-      type: "branch",
-      size: "md",
-    },
-  }
-);
 
 /** Tur -> lucide ikon eslemesi. */
 const iconMap: Record<GitRefType, React.ComponentType<{ className?: string }>> =
@@ -103,4 +85,4 @@ const GitRef = React.forwardRef<HTMLSpanElement, GitRefProps>(
 );
 GitRef.displayName = "GitRef";
 
-export { GitRef, gitRefVariants };
+export { GitRef };

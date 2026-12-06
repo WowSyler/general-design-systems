@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ThemeModeToggle — light/dark geçiş düğmesi (Sun/Moon).
  * ThemeDirectionToggle — ltr/rtl yazı yönü geçişi.

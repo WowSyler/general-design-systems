@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ConversationListItem / ConversationList — Konusma (mesajlasma) listesi.
  * ConversationListItem: her satir avatar (AvatarStatus ile mevcudiyet noktasi)

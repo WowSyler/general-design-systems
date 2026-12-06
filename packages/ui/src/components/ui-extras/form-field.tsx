@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * LabeledField — Etiket + kontrol + ipucu/hata sarmalayicisi.
  * Herhangi bir form kontrolunu dikey dizilimde Label, opsiyonel ipucu

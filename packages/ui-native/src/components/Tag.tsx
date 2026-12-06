@@ -68,6 +68,7 @@ export const Tag = React.memo(function Tag({
   const fontSize = size === "sm" ? (theme.fontSize["xs"] ?? 12) : (theme.fontSize["sm"] ?? 14);
   const interactive = onPress !== undefined;
   const removeOverhang = touchOverhang(height);
+  const [togglePressed, setTogglePressed] = React.useState(false);
 
   const content = (
     <>
@@ -132,23 +133,29 @@ export const Tag = React.memo(function Tag({
 
   if (onRemove !== undefined) {
     // Aç/kapa ve kaldır KARDEŞ düğmelerdir (iç içe düğme ekran okuyucuda ✕'yi gizler).
+    // Aç/kapa düğmesi çipin TAMAMINI 44pt yükseklikte kaplayan saydam bir katmandır
+    // (kısa etiketlerde de ≥44pt dokunma hedefi; görsel çip değişmez); ✕ düğmesi
+    // sonraki kardeş olduğundan üstte kalır ve kendi bölgesinde dokunmayı alır.
     return (
       <View testID={testID} style={[styles.outer, styles.touch, style]}>
         {face(
           false,
-          <Pressable
-            role="button"
-            aria-label={label}
-            {...ariaState({ disabled })}
-            {...pressedState(selected)}
-            disabled={disabled}
-            onPress={onPress}
-            style={{ minHeight: MIN_TOUCH_TARGET, marginVertical: -removeOverhang, justifyContent: "center" }}
-          >
-            {({ pressed }) => (
-              <View style={[styles.inline, { columnGap: theme.space.xs, opacity: pressed ? 0.85 : 1 }]}>{content}</View>
-            )}
-          </Pressable>,
+          <>
+            <View aria-hidden style={[styles.inline, { columnGap: theme.space.xs, opacity: togglePressed ? 0.85 : 1 }]}>
+              {content}
+            </View>
+            <Pressable
+              role="button"
+              aria-label={label}
+              {...ariaState({ disabled })}
+              {...pressedState(selected)}
+              disabled={disabled}
+              onPress={onPress}
+              onPressIn={() => setTogglePressed(true)}
+              onPressOut={() => setTogglePressed(false)}
+              style={{ position: "absolute", start: 0, end: 0, top: -removeOverhang - 1, bottom: -removeOverhang - 1 }}
+            />
+          </>,
         )}
       </View>
     );

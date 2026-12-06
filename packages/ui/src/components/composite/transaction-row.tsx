@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * TransactionRow — Islem satiri (Fisly islem listesi cekirdegi).
  * Sol tonlu daire icinde kategori ikonu, ortada isyeri basligi ile

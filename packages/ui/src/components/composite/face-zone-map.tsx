@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * FaceZoneMap — Yuz bolge haritasi (GlowScan bolgesel cilt analizi).
  * Stilize bir yuz SVG'si uzerinde tiklanabilir/vurgulanabilir anatomik

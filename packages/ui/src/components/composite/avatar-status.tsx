@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * AvatarStatus — Mevcut Avatar'i saran durum/sekil varyanti.
  * Sag-alt kosede halka ile cevrelenmis bir mevcudiyet noktasi (online/offline/

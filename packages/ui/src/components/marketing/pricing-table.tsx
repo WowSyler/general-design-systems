@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * PricingTable — plan karsilastirma tablosu.
  * Birden fazla abonelik planini (ad, fiyat/donem, aciklama, CTA) yan yana

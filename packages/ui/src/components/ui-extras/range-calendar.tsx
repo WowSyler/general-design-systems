@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * RangeCalendar — Inline iki-ay yan yana aralik takvimi (Randevu rezervasyon,
  * Fisly rapor donemi). Popover yoktur; ekrana dogrudan gomulur. Calendar

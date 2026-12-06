@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * AppointmentCard — Randevu karti (Randevu).
  * Sol tarafta buyuk tarih/saat blogu (gun + ay + saat), ortada hizmet adi,

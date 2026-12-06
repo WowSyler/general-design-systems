@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ShareButtons — Paylas butonlari yatay grubu (Dolap urun, GlowScan sonuc).
  * Sosyal platform ikonlarini (WhatsApp / X / Facebook / e-posta / baglanti

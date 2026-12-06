@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * PriceTag — fiyat gosterimi (Dolap urun karti / detay / ray).
  * Guncel fiyati buyuk ve tabular-nums olarak; opsiyonel ustu-cizili
@@ -7,25 +9,13 @@
  * tutarli gorunur.
  */
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { Handshake } from "lucide-react";
 
 import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { priceTagVariants } from "./price-tag-variants";
 import { Badge } from "@/components/ui/badge";
-
-const priceTagVariants = cva("inline-flex flex-col items-start gap-1.5", {
-  variants: {
-    size: {
-      sm: "",
-      md: "",
-      lg: "",
-    },
-  },
-  defaultVariants: {
-    size: "md",
-  },
-});
 
 type PriceTagSize = NonNullable<VariantProps<typeof priceTagVariants>["size"]>;
 
@@ -189,4 +179,4 @@ const PriceTag = React.forwardRef<HTMLDivElement, PriceTagProps>(
 );
 PriceTag.displayName = "PriceTag";
 
-export { PriceTag, priceTagVariants };
+export { PriceTag };

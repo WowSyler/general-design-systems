@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * BottomNav — Mobil alt gezinme cubugu.
  * Ikon + etiketli ogeler ve istege bagli yukseltilmis orta eylem butonu

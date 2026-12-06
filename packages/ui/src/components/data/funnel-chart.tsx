@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * FunnelChart — SVG huni (funnel) grafigi.
  * Sirali asamalar (or. Ziyaret -> Sepet -> Odeme -> Tamamlandi) daralan

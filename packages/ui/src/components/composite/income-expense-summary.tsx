@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * IncomeExpenseSummary — Gelir-gider ozet karti (Fisly ozet/dashboard).
  * Gelir (yesil) ve gider (kirmizi) toplamlarini yan yana veya ust uste

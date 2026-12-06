@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * RadarChart — SVG radar/orumcek grafigi.
  * N eksen esit acilarla merkez etrafina dizilir; her seri, eksen degerlerini

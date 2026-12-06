@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * SavingsGoalCard — Tasarruf hedefi karti (Fisly hedefler).
  * Hedef adi + ikon/emoji, biriken/hedef ilerlemesi (Meter halkası veya cubuk

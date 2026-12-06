@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * MoneyAmount — Bicimli para tutari gosterimi.
  * Tutari Intl.NumberFormat("tr-TR") ile bicimler (binlik "." ondalik ",")
@@ -10,10 +12,11 @@
  * Kullanim: Fisly her yerde tutar/bakiye, Dolap urun fiyati, gelir-gider ozeti.
  */
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 
 import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { moneyAmountVariants } from "./money-amount-variants";
 
 /** Desteklenen para birimi kodlari. */
 export type MoneyAmountCurrency = "TRY" | "USD" | "EUR";
@@ -24,30 +27,6 @@ const currencySymbols: Record<MoneyAmountCurrency, string> = {
   USD: "$",
   EUR: "€",
 };
-
-const moneyAmountVariants = cva(
-  "inline-flex items-baseline whitespace-nowrap font-semibold tabular-nums leading-none",
-  {
-    variants: {
-      size: {
-        sm: "gap-0.5 text-sm",
-        md: "gap-0.5 text-base",
-        lg: "gap-1 text-xl",
-        xl: "gap-1 text-3xl font-bold tracking-tight",
-      },
-      tone: {
-        default: "text-foreground",
-        muted: "text-muted-foreground",
-        success: "text-success",
-        destructive: "text-destructive",
-      },
-    },
-    defaultVariants: {
-      size: "md",
-      tone: "default",
-    },
-  }
-);
 
 export interface MoneyAmountProps
   extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children">,
@@ -166,4 +145,4 @@ const MoneyAmount = React.forwardRef<HTMLSpanElement, MoneyAmountProps>(
 );
 MoneyAmount.displayName = "MoneyAmount";
 
-export { MoneyAmount, moneyAmountVariants };
+export { MoneyAmount };

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * QrCode — Stilize/dekoratif QR kod gosterim blogu.
  * ONEMLI: Gercek bir QR kodlamasi YAPMAZ; taranabilir veri uretmez.

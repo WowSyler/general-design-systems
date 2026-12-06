@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CommentThread — Ic-ice (girintili) yorum dizisi (Dolap/genel sosyal).
  * Her yorum avatar + isim (opsiyonel dogrulanmis rozeti) + zaman + metin ve

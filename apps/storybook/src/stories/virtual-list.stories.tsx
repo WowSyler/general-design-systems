@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   VirtualList,
+  useMediaQuery,
   type VirtualListHandle,
 } from "@wowsyler/ds-ui";
 
@@ -105,10 +106,15 @@ export const OlculenYukseklik: Story = {
   ),
 };
 
-/** Listbox — ↑/↓/Home/End/PageUp/PageDown, Enter seçer. */
+/**
+ * Listbox — ↑/↓/Home/End/PageUp/PageDown, Enter seçer. Seçilebilir satırlar
+ * dokunma hedefidir: dokunmatik cihazda (`pointer: coarse`) satır yüksekliği
+ * ≥44px verilir (WCAG 2.5.5); fare/trackpad'de yoğun 36px kalır.
+ */
 export const Listbox: Story = {
   render: () => {
     const [secili, setSecili] = React.useState<number | null>(null);
+    const coarse = useMediaQuery("(pointer: coarse)");
     return (
       <div className="w-full max-w-sm space-y-2">
         <VirtualList
@@ -116,7 +122,7 @@ export const Listbox: Story = {
           aria-label="Müşteri seç"
           items={islemler}
           getKey={(t) => t.id}
-          itemHeight={36}
+          itemHeight={coarse ? 44 : 36}
           height={240}
           className="border"
           itemClassName="px-3"

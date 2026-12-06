@@ -864,7 +864,8 @@ export const Scheduler = React.forwardRef<HTMLDivElement, SchedulerProps>(
                                     onEventClick?.(p.event);
                                   }}
                                   className={cn(
-                                    "flex h-full w-full flex-col overflow-hidden rounded-md border px-2 py-1 text-start text-xs shadow-sm",
+                                    // Kırpma içteki span'da (bkz. ResourceTimeline): touch-hitbox ::after kırpılmasın
+                                    "flex h-full w-full touch-hitbox rounded-md border px-2 py-1 text-start text-xs shadow-sm",
                                     "transition-shadow duration-fast ease-standard hover:shadow",
                                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                                     schedulerToneClasses[tone],
@@ -873,29 +874,31 @@ export const Scheduler = React.forwardRef<HTMLDivElement, SchedulerProps>(
                                     dragging && "cursor-grabbing shadow-md ring-2 ring-ring",
                                   )}
                                 >
-                                  {renderEvent ? (
-                                    renderEvent(p.event, {
-                                      start: pStart,
-                                      end: pEnd,
-                                      timeLabel: tl,
-                                      resource: c.resource,
-                                      dragging,
-                                      compact,
-                                    })
-                                  ) : compact ? (
-                                    <span className="truncate">
-                                      <span className="font-medium">{p.event.title}</span>
-                                      <span className="opacity-muted"> · {tl}</span>
-                                    </span>
-                                  ) : (
-                                    <>
-                                      <span className="truncate font-medium">{p.event.title}</span>
-                                      <span className="truncate tabular-nums opacity-muted">{tl}</span>
-                                      {status && height >= 64 ? (
-                                        <span className="truncate text-2xs opacity-muted">{status}</span>
-                                      ) : null}
-                                    </>
-                                  )}
+                                  <span className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                                    {renderEvent ? (
+                                      renderEvent(p.event, {
+                                        start: pStart,
+                                        end: pEnd,
+                                        timeLabel: tl,
+                                        resource: c.resource,
+                                        dragging,
+                                        compact,
+                                      })
+                                    ) : compact ? (
+                                      <span className="truncate">
+                                        <span className="font-medium">{p.event.title}</span>
+                                        <span className="opacity-muted"> · {tl}</span>
+                                      </span>
+                                    ) : (
+                                      <>
+                                        <span className="truncate font-medium">{p.event.title}</span>
+                                        <span className="truncate tabular-nums opacity-muted">{tl}</span>
+                                        {status && height >= 64 ? (
+                                          <span className="truncate text-2xs opacity-muted">{status}</span>
+                                        ) : null}
+                                      </>
+                                    )}
+                                  </span>
                                 </button>
                               );
                               const menuItems = eventMenuItems?.(p.event);

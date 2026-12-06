@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * DsThemeProvider — çoklu tema (theme-<ad> sınıfı) + light/dark/system modu +
  * yazı yönü (ltr/rtl) yönetir.

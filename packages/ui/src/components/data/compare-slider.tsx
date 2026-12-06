@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CompareSlider — Once/sonra karsilastirma gorunumu.
  * Iki icerik katmanini statik bir yuzde konumunda dikey ayirici ile

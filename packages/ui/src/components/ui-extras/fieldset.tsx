@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Fieldset + Legend — Form kontrollerini anlamsal olarak gruplar.
  *

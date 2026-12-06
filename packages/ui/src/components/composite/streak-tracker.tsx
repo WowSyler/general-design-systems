@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * StreakTracker — Seri/streak takibi karti (GlowScan rutin sadakati, Fisly gunluk giris).
  * Buyuk alev ikonuyla mevcut seriyi (gun sayisi), son gunlerin nokta/kare

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * TrendDeltaBadge — Trend/delta rozeti (yon oku + yuzde/deger).
  * cva ile hap formunda kucuk bir rozet: yone gore ok ikonu
@@ -16,34 +18,14 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 
 import { useDsMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { trendDeltaBadgeVariants } from "./trend-delta-badge-variants";
 
 type TrendDeltaDirection = "up" | "down" | "flat";
 type TrendDeltaTone = "success" | "destructive" | "muted";
-
-const trendDeltaBadgeVariants = cva(
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent font-medium tabular-nums transition-all duration-200 [&_svg]:shrink-0",
-  {
-    variants: {
-      tone: {
-        success: "bg-success/15 text-success",
-        destructive: "bg-destructive/15 text-destructive",
-        muted: "bg-muted text-muted-foreground",
-      },
-      size: {
-        sm: "px-1.5 py-0.5 text-xs [&_svg]:size-3",
-        md: "px-2 py-0.5 text-sm [&_svg]:size-3.5",
-      },
-    },
-    defaultVariants: {
-      tone: "muted",
-      size: "md",
-    },
-  }
-);
 
 /** Yone gore ok ikonu. */
 const directionIcon: Record<TrendDeltaDirection, LucideIcon> = {
@@ -116,4 +98,4 @@ const TrendDeltaBadge = React.forwardRef<HTMLSpanElement, TrendDeltaBadgeProps>(
 );
 TrendDeltaBadge.displayName = "TrendDeltaBadge";
 
-export { TrendDeltaBadge, trendDeltaBadgeVariants };
+export { TrendDeltaBadge };

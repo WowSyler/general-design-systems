@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ColorSwatches — Renk yuvası seçici.
  * Ürün verisi olan renkleri (hex) yuvarlak yuvalar halinde sunar;

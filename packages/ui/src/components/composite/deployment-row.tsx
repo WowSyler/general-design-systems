@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * DeploymentRow — Dagitim (deploy) satiri (DeployLens dagitim listesi cekirdegi).
  * Solda durum noktasi (basarili/basarisiz/calisiyor/sirada/iptal) — "calisiyor"

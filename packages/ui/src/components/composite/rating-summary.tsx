@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * RatingSummary — Puan dagilim ozeti (Dolap urun, Randevu isletme).
  * Buyuk ortalama puan + yildizli gosterge + toplam degerlendirme sayisi ve

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * SkinMetricCard — Cilt metrik karti (GlowScan analiz sonuclari).
  * Metrik adi (Nem/Gozenek/Kirisiklik vb) + 0-100 buyuk skor (tabular-nums),

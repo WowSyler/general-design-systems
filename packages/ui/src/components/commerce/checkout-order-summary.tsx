@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CheckoutOrderSummary — odeme ozet karti (Dolap checkout / Randevu on-odeme).
  * Urun/hizmet satirlarini (ad + adet + birim fiyat), ara toplami, kargoyu,

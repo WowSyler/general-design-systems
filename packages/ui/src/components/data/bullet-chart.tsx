@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * BulletChart — SVG mermi grafigi (KPI vs hedef).
  * Her satir; kalitatif esik bantlari (arka planda muted tonlari),

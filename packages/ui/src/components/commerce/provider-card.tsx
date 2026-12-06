@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ProviderCard — saglayici/isletme karti (Randevu saglayici listesi).
  * Logo/avatar, isim + dogrulanmis rozeti, kategori, yildizli puan + yorum

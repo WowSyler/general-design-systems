@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * DiffViewer — Kod diff (fark) goruntuleyici.
  * Satir-satir ekleme (bg-success/10 text-success, +), silme (bg-destructive/10

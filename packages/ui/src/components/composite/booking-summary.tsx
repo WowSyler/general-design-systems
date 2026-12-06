@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * BookingSummary — Rezervasyon ozet karti (yapiskan sihirbaz yani paneli).
  * Randevu cok adimli akisinin son onay adiminda: secilen hizmet + uzman +

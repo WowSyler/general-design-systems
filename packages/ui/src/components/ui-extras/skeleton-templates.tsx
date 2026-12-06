@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * SkeletonTemplates — Hazir yukleme (skeleton) kompozisyonlari.
  * Mevcut Skeleton primitifinden turetilen alti hazir sablon: liste, tablo,

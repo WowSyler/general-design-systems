@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Sparkline — Mini cizgi grafik.
  * Normalize edilmis noktalarla SVG polyline cizer; altinda saydamlasan

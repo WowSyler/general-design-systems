@@ -16,3 +16,4 @@ export * from "../components/composite/stack-trace";
 export * from "../components/composite/status-check-list";
 export * from "../components/data/uptime-bars";
 export * from "../components/ui-extras/git-ref";
+export * from "../components/ui-extras/git-ref-variants";

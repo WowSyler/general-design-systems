@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CandlestickChart — SVG mum (OHLC) grafigi.
  * Her veri noktasi acilis/en yuksek/en dusuk/kapanis degerleriyle bir mum cizer:

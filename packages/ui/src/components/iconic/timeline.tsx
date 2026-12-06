@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Timeline — Dikey animasyonlu zaman çizelgesi.
  * Sol dikey çizgi (border-l-2) boyunca her adımda nokta/ikon dairesi ve

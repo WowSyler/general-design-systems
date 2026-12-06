@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ServiceCard — hizmet listesi karti (Randevu hizmet secimi).
  * Hizmet adi, aciklama, sure (Clock) ve fiyat ('X TL'dan baslayan' veya

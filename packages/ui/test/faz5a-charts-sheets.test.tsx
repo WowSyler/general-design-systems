@@ -148,7 +148,10 @@ describe("ChartDataTable", () => {
     );
     const tables = screen.getAllByRole("table");
     expect(tables).toHaveLength(2);
-    expect(tables[0]).toHaveClass("sr-only");
+    // sr-only sarmalayıcıda: <table> içerik genişliğine büyüdüğünden sr-only'nin
+    // 1px kutusu tabloya doğrudan uygulanınca dar ekranda sayfayı taşırır.
+    expect(tables[0]!.parentElement).toHaveClass("sr-only");
+    expect(tables[0]).not.toHaveClass("sr-only");
     expect(screen.getByRole("rowheader", { name: "Kira" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "%75" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Süre" })).toBeInTheDocument();

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * CodeBlock — Duz metin kod blogu.
  * Uc nokta suslu baslik cubugu, istege bagli baslik + dil rozeti ve

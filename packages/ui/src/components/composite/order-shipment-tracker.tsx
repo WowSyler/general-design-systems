@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * OrderShipmentTracker — Kargo durum takibi (Dolap siparisi).
  * Yatay veya dikey adimlar (Siparis alindi -> Hazirlaniyor -> Kargoda ->

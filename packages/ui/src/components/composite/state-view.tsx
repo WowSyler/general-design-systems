@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * StateView — Birleşik boş / sonuç / hata durumu gösterimi (Faz 3).
  * Eski EmptyState, ResultState ve ErrorPageState tek bileşende birleşti:

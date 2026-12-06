@@ -56,7 +56,7 @@ const Toolbar = React.forwardRef<
         dir={dir}
         orientation={orientation}
         className={cn(
-          "group flex w-max min-w-0 gap-1 rounded-md border bg-background p-1 shadow-sm",
+          "group flex w-max min-w-0 max-w-full gap-1 rounded-md border bg-background p-1 shadow-sm",
           orientation === "vertical" ? "flex-col items-stretch" : "flex-wrap items-center",
           className
         )}

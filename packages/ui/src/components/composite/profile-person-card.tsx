@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * ProfilePersonCard — Kisi / profil karti (team-member, satici, danisan).
  * Avatar (opsiyonel durum noktasi) + isim + rol/unvan + dogrulanmis rozeti,

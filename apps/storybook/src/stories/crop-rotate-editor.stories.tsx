@@ -34,7 +34,7 @@ export const Varsayilan: Story = {
     return (
       <div className="flex flex-col gap-3">
         <CropRotateEditor {...args} value={value} onValueChange={setValue} />
-        <pre className="rounded-md bg-muted p-2 text-xs">{JSON.stringify(value)}</pre>
+        <pre className="overflow-x-auto rounded-md bg-muted p-2 text-xs">{JSON.stringify(value)}</pre>
       </div>
     );
   },

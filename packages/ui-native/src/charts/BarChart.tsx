@@ -74,8 +74,21 @@ export function BarChart({
   const columnWidth = data.length > 0 ? (contentW - gap * (data.length - 1)) / data.length : 0;
   const barHeight = (d: BarDatum) => Math.max(2, (d.value / max) * plotH);
 
+  // Etkileşimli grafikte her sütun, komşu boşluğun yarısını iki yanında dolgu olarak
+  // içeren bir BANT olarak dokunulur (aradaki ölü boşluk kalkar; dokunma hedefi
+  // büyür). Satır -gap/2 taşırılır: görsel çubuk konumu ve genişliği birebir aynı kalır.
+  const banded = interactive && !scroll;
   const bars = (
-    <View style={{ flexDirection: "row", alignItems: "flex-end", height, columnGap: gap, width: scroll ? needed : "100%" }}>
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "flex-end",
+        height,
+        columnGap: banded ? 0 : gap,
+        width: scroll ? needed : banded ? undefined : "100%",
+        marginHorizontal: banded ? -gap / 2 : 0,
+      }}
+    >
       {data.map((d, i) => {
         const h = barHeight(d);
         const active = focus === undefined || focus === i;
@@ -102,7 +115,13 @@ export function BarChart({
             </DsText>
           </>
         );
-        const columnStyle: ViewStyle = { flex: 1, alignItems: "center", justifyContent: "flex-end", height };
+        const columnStyle: ViewStyle = {
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "flex-end",
+          height,
+          paddingHorizontal: banded ? gap / 2 : 0,
+        };
         return interactive ? (
           <Pressable
             key={`${d.label}-${i}`}

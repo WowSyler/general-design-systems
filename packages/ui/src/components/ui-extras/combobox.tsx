@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Combobox — Aranabilir açılır seçim kutusu.
  * Popover + Command birleşimiyle klasik shadcn combobox deseni:

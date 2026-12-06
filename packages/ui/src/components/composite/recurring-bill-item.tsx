@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * RecurringBillItem — Yinelenen fatura / abonelik satiri (Fisly duzenli odemeler).
  * Sol tonlu kare icinde marka ikonu/logosu, ortada abonelik adi + periyot

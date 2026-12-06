@@ -285,7 +285,7 @@ const Paywall = React.forwardRef<HTMLElement, PaywallProps>(
         </div>
 
         {onRestore || legal ? (
-          <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground [&_a]:touch-hitbox">
             {onRestore ? (
               <button
                 type="button"

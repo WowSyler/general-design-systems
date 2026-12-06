@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * UptimeBars — Status page tarzi calisma suresi cubuklari.
  * Ince dikey cubuk seridi (30/60/90 gun): her cubuk gun durumunu tasir

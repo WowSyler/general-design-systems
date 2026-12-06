@@ -244,7 +244,7 @@ const ImageViewer = React.forwardRef<HTMLDivElement, ImageViewerProps>(
     const label = labelProp ?? (alt ? `${m.imageViewer.label}: ${alt}` : m.imageViewer.label);
     const inverse = tone === "inverse";
     const controlButton = cn(
-      "grid size-8 place-content-center rounded-full transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40",
+      "grid size-8 touch-hitbox place-content-center rounded-full transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40",
       inverse
         ? "text-white hover:bg-white/20 focus-visible:ring-white/70"
         : "text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring",

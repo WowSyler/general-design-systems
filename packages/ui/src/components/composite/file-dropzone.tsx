@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * FileDropzone — Gorsel dosya birakma alani (yalnizca gorunum).
  * Kesikli cerceve, ortalanmis ikon + etiket + ipucu; hover'da

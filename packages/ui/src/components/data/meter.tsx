@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Meter — Tek ölçer primitive'i: yatay çubuk (`shape="bar"`) veya dairesel
  * halka (`shape="ring"`). Eski MetricBar, ProgressRing, BudgetRing,

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * SellerProfileHeader — Satici profil ust blogu (Dolap guven sinyali).
  * Buyuk avatar + isim + dogrulanmis rozeti (BadgeCheck) + istatistikler
