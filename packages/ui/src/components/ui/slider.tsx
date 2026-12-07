@@ -4,7 +4,8 @@ import * as React from "react"
 import * as SliderPrimitive from "@radix-ui/react-slider"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sliderMessages } from "@/lib/dict/slider";
 
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
@@ -14,7 +15,7 @@ const Slider = React.forwardRef<
   }
 >(({ className, thumbLabels, "aria-label": ariaLabel, ...props }, ref) => {
   // Değer dizisi kadar tutamaç: [min, max] aralık seçiciler de çalışır
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ slider: sliderMessages })
   const count = (props.value ?? props.defaultValue ?? [props.min ?? 0]).length
   return (
     <SliderPrimitive.Root

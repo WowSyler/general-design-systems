@@ -14,7 +14,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { mapCardMessages } from "@/lib/dict/mapCard";
 import { cn } from "@/lib/utils";
 
 /** Pin tonu — konum turune gore renk vurgusu (mekan, satici, uyari vb.). */
@@ -100,7 +101,7 @@ const MapCard = React.forwardRef<HTMLDivElement, MapCardProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ mapCard: mapCardMessages });
     const directionsLabel = directionsLabelProp ?? m.mapCard.directions;
     const expandLabel = expandLabelProp ?? m.mapCard.expand;
     const gridId = React.useId();

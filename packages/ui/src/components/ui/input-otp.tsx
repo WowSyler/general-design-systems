@@ -5,13 +5,14 @@ import { OTPInput, OTPInputContext } from "input-otp"
 import { Minus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { inputOtpMessages } from "@/lib/dict/inputOtp";
 
 const InputOTP = React.forwardRef<
   React.ElementRef<typeof OTPInput>,
   React.ComponentPropsWithoutRef<typeof OTPInput>
 >(({ className, containerClassName, ...props }, ref) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ inputOtp: inputOtpMessages })
   return (
   <OTPInput
     ref={ref}

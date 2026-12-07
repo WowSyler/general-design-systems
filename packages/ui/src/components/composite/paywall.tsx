@@ -16,7 +16,8 @@ import * as React from "react";
 import { Check, Loader2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { paywallMessages } from "@/lib/dict/paywall";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useRadioGroupNavigation } from "@/hooks/use-radio-group-navigation";
 import { Icon } from "@/components/ui/icon";
@@ -63,7 +64,7 @@ const PlanOptionGroup = React.forwardRef<HTMLDivElement, PlanOptionGroupProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ paywall: paywallMessages });
     const [value, setValue] = useControllableState<string | undefined>({
       value: valueProp,
       defaultValue,
@@ -206,7 +207,7 @@ const Paywall = React.forwardRef<HTMLElement, PaywallProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ paywall: paywallMessages });
     const titleId = React.useId();
     const featuresId = React.useId();
     const firstEnabled = plans?.find((p) => !p.disabled)?.value;

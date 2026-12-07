@@ -29,7 +29,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { captureFrameMessages } from "@/lib/dict/captureFrame";
 import { Icon } from "@/components/ui/icon";
 import {
   CameraControls,
@@ -172,7 +173,7 @@ const CaptureFrame = React.forwardRef<HTMLDivElement, CaptureFrameProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ captureFrame: captureFrameMessages });
     const t = m.captureFrame;
     const geometry = guideGeometry(variant, documentAspect);
     const beam = scanBeam ?? status === "capturing";

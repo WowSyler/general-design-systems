@@ -9,7 +9,8 @@ import * as React from "react";
 import { ImageOff, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { cartLineItemMessages } from "@/lib/dict/cartLineItem";
 import { Button } from "@/components/ui/button";
 
 export interface CartLineItemProps
@@ -46,7 +47,7 @@ export const CartLineItem = React.forwardRef<HTMLDivElement, CartLineItemProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ cartLineItem: cartLineItemMessages });
     return (
       <div
         ref={ref}

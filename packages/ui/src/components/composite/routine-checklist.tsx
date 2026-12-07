@@ -17,7 +17,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { routineChecklistMessages } from "@/lib/dict/routineChecklist";
 
 export type RoutineChecklistPeriod = "AM" | "PM";
 
@@ -113,7 +114,7 @@ const RoutineChecklist = React.forwardRef<HTMLDivElement, RoutineChecklistProps>
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ routineChecklist: routineChecklistMessages });
     const title = titleProp === undefined ? m.routineChecklist.title : titleProp;
     const isControlled = value !== undefined;
     const [internal, setInternal] = React.useState<string[]>(

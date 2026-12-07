@@ -20,7 +20,8 @@ import { X } from "lucide-react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { drawerMessages } from "@/lib/dict/drawer";
 import { useControllableState } from "@/hooks/use-controllable-state"
 
 export type DrawerSnapPoint = number | string
@@ -203,7 +204,7 @@ const DrawerContent = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages()
+    const m = useDsMessagesFor({ drawer: drawerMessages })
     return (
     <DrawerPortal>
       <DrawerOverlay />
@@ -249,7 +250,7 @@ const DrawerHeader = ({
   closeLabel: closeLabelProp,
   ...props
 }: DrawerHeaderProps) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ drawer: drawerMessages })
   const closeLabel = closeLabelProp ?? m.drawer.close
   const variant = React.useContext(DrawerVariantContext)
   const ctx = React.useContext(DrawerContext)

@@ -23,7 +23,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { ingredientListMessages } from "@/lib/dict/ingredientList";
 import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
@@ -139,7 +140,7 @@ export const IngredientRoleBadge = React.forwardRef<
   HTMLSpanElement,
   IngredientRoleBadgeProps
 >(({ role, hideIcon = false, className, ...props }, ref) => {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ ingredientList: ingredientListMessages });
   const config = roleConfig[role];
   const Icon = config.icon;
   return (
@@ -187,7 +188,7 @@ const IngredientList = React.forwardRef<HTMLDivElement, IngredientListProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ ingredientList: ingredientListMessages });
     const title = titleProp === undefined ? m.ingredientList.title : titleProp;
     const reactId = React.useId();
     const headingId = `${id ?? reactId}-heading`;

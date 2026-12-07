@@ -16,7 +16,8 @@ import * as React from "react";
 import { ImagePlus, Paperclip, SendHorizontal, Tag } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { messageComposerMessages } from "@/lib/dict/messageComposer";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -78,7 +79,7 @@ const MessageComposer = React.forwardRef<HTMLFormElement, MessageComposerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ messageComposer: messageComposerMessages });
     const placeholder = placeholderProp === undefined ? m.messageComposer.placeholder : placeholderProp;
     const offerLabel = offerLabelProp === undefined ? m.messageComposer.offer : offerLabelProp;
     const ariaLabel = ariaLabelProp === undefined ? m.messageComposer.label : ariaLabelProp;

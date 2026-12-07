@@ -22,7 +22,8 @@ import { CalendarRange, X } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { dateRangePickerMessages } from "@/lib/dict/dateRangePicker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
@@ -128,7 +129,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ dateRangePicker: dateRangePickerMessages });
     const placeholder = placeholderProp === undefined ? m.dateRangePicker.placeholder : placeholderProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalRange, setInternalRange] = React.useState<DateRange | undefined>(

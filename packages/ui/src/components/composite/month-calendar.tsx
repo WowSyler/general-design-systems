@@ -16,7 +16,8 @@ import { addDays, addMonths, addYears, isSameDay, isSameMonth, startOfDay, start
 
 import { cn, logicalArrowKey } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
-import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { monthCalendarMessages } from "@/lib/dict/monthCalendar";
 import { dayKey, intlLocale, monthMatrix } from "@/lib/schedule";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -111,9 +112,9 @@ export const MonthCalendar = React.forwardRef<HTMLDivElement, MonthCalendarProps
     },
     ref,
   ) => {
-    const m = useDsMessages();
-    const dsLocale = useDsLocale();
-    const loc = intlLocale(localeProp ?? dsLocale);
+    const m = useDsMessagesFor({ monthCalendar: monthCalendarMessages });
+    const dsIntlLocale = useDsIntlLocale();
+    const loc = localeProp ? intlLocale(localeProp) : dsIntlLocale;
     const now = nowProp ?? new Date();
 
     const [value, setValue] = useControllableState<Date | undefined>({

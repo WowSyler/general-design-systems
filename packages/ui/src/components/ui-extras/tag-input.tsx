@@ -16,7 +16,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { tagInputMessages } from "@/lib/dict/tagInput";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Tag } from "@/components/ui-extras/tag";
 
@@ -99,7 +100,7 @@ const TagInput = React.forwardRef<HTMLDivElement, TagInputProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ tagInput: tagInputMessages });
     const uid = React.useId();
     const inputId = id ?? `${uid}-input`;
     const listId = `${uid}-listbox`;

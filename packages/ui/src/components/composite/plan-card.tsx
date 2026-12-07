@@ -9,7 +9,8 @@ import * as React from "react";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { planCardMessages } from "@/lib/dict/planCard";
 
 export interface PlanCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Plan adi. */
@@ -49,7 +50,7 @@ export const PlanCard = React.forwardRef<HTMLDivElement, PlanCardProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ planCard: planCardMessages });
     const highlightLabel = highlightLabelProp === undefined ? m.planCard.highlight : highlightLabelProp;
     return (
       <div

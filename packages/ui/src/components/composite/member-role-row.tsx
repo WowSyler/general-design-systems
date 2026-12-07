@@ -12,7 +12,8 @@
 import * as React from "react";
 import { MoreHorizontal, RefreshCw, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { memberRoleRowMessages } from "@/lib/dict/memberRoleRow";
 import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -121,7 +122,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ memberRoleRow: memberRoleRowMessages });
     const t = m.memberRoleRow;
     const roles = rolesProp ?? defaultRoles(t.roles);
     const isControlled = role !== undefined;
@@ -274,7 +275,7 @@ const MemberRoleRowInvite = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ memberRoleRow: memberRoleRowMessages });
     const t = m.memberRoleRow;
     const roles = rolesProp ?? defaultRoles(t.roles);
     const placeholder = placeholderProp ?? t.invitePlaceholder;

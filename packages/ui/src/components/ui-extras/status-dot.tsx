@@ -10,7 +10,8 @@
 import * as React from "react";
 import type { VariantProps } from "class-variance-authority";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { statusDotMessages } from "@/lib/dict/statusDot";
 import { cn } from "@/lib/utils";
 import { statusDotVariants } from "./status-dot-variants";
 
@@ -32,7 +33,7 @@ const StatusDot = React.forwardRef<HTMLSpanElement, StatusDotProps>(
     { variant, size, label, srLabel, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ statusDot: statusDotMessages });
     const resolvedVariant: StatusDotVariant = variant ?? "online";
     const accessibleLabel =
       srLabel ??

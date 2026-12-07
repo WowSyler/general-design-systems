@@ -11,7 +11,8 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { periodSwitcherMessages } from "@/lib/dict/periodSwitcher";
 import {
   SegmentedControl,
   type SegmentedControlOption,
@@ -55,7 +56,7 @@ const PeriodSwitcher = React.forwardRef<HTMLDivElement, PeriodSwitcherProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ periodSwitcher: periodSwitcherMessages });
     const hasNavigation = Boolean(onPrevious || onNext || periodLabel);
 
     return (

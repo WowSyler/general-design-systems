@@ -13,7 +13,8 @@
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { envSwitcherMessages } from "@/lib/dict/envSwitcher";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -131,7 +132,7 @@ const EnvSwitcher = React.forwardRef<HTMLButtonElement, EnvSwitcherProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ envSwitcher: envSwitcherMessages });
     const label = labelProp === undefined ? m.envSwitcher.label : labelProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(

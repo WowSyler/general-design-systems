@@ -15,7 +15,7 @@ import {
 
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
-import { useDsLocale } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { DsText as RNText } from "../internal/DsText";
 import { formatPercent } from "../internal/format";
@@ -66,7 +66,7 @@ function MetricBarImpl({
   ...rest
 }: MetricBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
-  const locale = useDsLocale();
+  const locale = useDsIntlLocale();
 
   const clamped = Math.min(100, Math.max(0, value));
   const fillColor = toneColor(theme, tone);

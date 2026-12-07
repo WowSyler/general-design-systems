@@ -15,7 +15,8 @@ import * as React from "react";
 import { GitBranch, GitCommit, Tag as TagIcon } from "lucide-react";
 import type { VariantProps } from "class-variance-authority";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { gitRefMessages } from "@/lib/dict/gitRef";
 import { cn } from "@/lib/utils";
 import { gitRefVariants } from "./git-ref-variants";
 import { CopyButton } from "@/components/ui-extras/copy-button";
@@ -52,7 +53,7 @@ const GitRef = React.forwardRef<HTMLSpanElement, GitRefProps>(
     { value, display, copyable, hideIcon, type, size, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ gitRef: gitRefMessages });
     const resolvedType: GitRefType = type ?? "branch";
     const typeLabel = m.gitRef.type[resolvedType];
     const resolvedSize = size ?? "md";

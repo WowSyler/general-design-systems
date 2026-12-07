@@ -78,6 +78,8 @@ Kurallar:
 - `TrialBanner` tonu kalan güne göre kendiliğinden yükselir (`TRIAL_THRESHOLDS`). Elle `tone`
   vermeyin, eşik gerekiyorsa `thresholds` ile değiştirin.
 - `OfflineBanner` `status` prop'u ile yönetilir. Kendi "çevrimdışısınız" metninizi yazmayın.
+  RN (0.5.2): başlığı `title` ile değiştirin ya da `title={null}` ile gizleyin; dar alanlarda (sekme çubuğu üstü,
+  liste başı) `variant="slim"` tek satırlık, başlıksız şerit verir (aksiyon satır sonunda).
 - `SyncBadge` `status` bir durum enum'udur (`synced · syncing · pending · error`), ton değildir.
 - Birden çok kalıcı alt bildirim aynı anda yarışabiliyorsa her birini ayrı `fixed` banner olarak değil,
   `useNotice({ id, priority, render })` ile `NoticeStack`'e kaydedin. Tek yuva görünür (`z-sticky`, modal
@@ -296,17 +298,24 @@ RN `Button` yerleşimi ve metni (0.5.1):
 import { DsLocaleProvider } from "@wowsyler/ds-ui";          // RN: "@wowsyler/ds-ui-native"
 <DsLocaleProvider locale="en" messages={{ tag: { remove: "Delete" } }}>{app}</DsLocaleProvider>
 
-// de, fr, es, it, pt, pt-BR, nl, pl, ar: ayrı giriş noktası (yalnız import edilen dil pakete girer)
+// de, fr, es, it, pt, pt-BR, nl, pl, ar, zh, ja: ayrı giriş noktası (yalnız import edilen dil pakete girer)
 import { de } from "@wowsyler/ds-ui/locales/de";            // RN: "@wowsyler/ds-ui-native/locales/de"
 <DsLocaleProvider locale="de" messages={de}>{app}</DsLocaleProvider>
 ```
 
-- Varsayılan `tr`'dir, tam diakritiklidir. `en` gömülüdür. de/fr/es/it/pt/pt-BR/nl/pl/ar sözlükleri `…/locales/<dil>` girişinden
-  import edilip `messages` ile verilir; verilmezse (ya da bilinmeyen dilde) `en`e düşülür, `locale` yine Intl biçimini belirler.
+- Varsayılan `tr`'dir, tam diakritiklidir. `en` gömülüdür. de/fr/es/it/pt/pt-BR/nl/pl/ar/zh/ja sözlükleri `…/locales/<dil>` girişinden
+  import edilip `messages` ile verilir; verilmezse (ya da bilinmeyen dilde) metinler `en`e düşer, sayı/tarih/ay adları
+  (Intl) ise **istenen dilde** kalır: `locale="ko"` → metin İngilizce, `1.234` Korece biçimde; `locale="zh-TW"` +
+  `messages={zh}` → Basitleştirilmiş Çince metin, `zh-TW` biçimi. Etkin Intl etiketi: `useDsIntlLocale()`.
+- Web paket boyutu (0.5.2): bileşenler yalnız kendi metinlerini taşır (`lib/dict/<ad>.ts`); `DsLocaleProvider`
+  sözlük içermez. Tam sözlüğü döndüren `useDsMessages()` herkese açık kalır, ama çağırırsanız tüm `tr` + `en`
+  (~90 kB) paketinize girer — kendi bileşeninizde yalnız birkaç DS metnine ihtiyacınız varsa kopyalamayı düşünün.
 - Öncelik sırası: **açık prop** (`aria-label`, `labels`, `placeholder`, `closeLabel`…) → `DsLocaleProvider messages` → yerleşik sözlük.
 - Uygulamanın kendi metinleri DS sözlüğüne girmez. DS yalnızca kendi bileşenlerinin metinlerini taşır.
 - Tarih/sayı biçimi `Intl` ile etkin dilden gelir (`Calendar`, `MonthCalendar`, `QuotaBadge`). Kendi biçimleyicinizi yalnızca `format` prop'u ile verin.
-- Yeni DS metni eklerken 11 sözlüğün hepsine (`tr`, `en`, `src/locales/*`) aynı anahtarla ekleyin (anahtar şekli testle doğrulanır).
+- Yeni DS metni eklerken 13 sözlüğün hepsine (web: `lib/dict/<ad>.ts` içindeki `tr` + `en`, `src/locales/*`; RN:
+  `i18n/messages.ts` + `src/locales/*`) aynı anahtarla ekleyin (anahtar şekli testle doğrulanır). Web bileşeni metni
+  `useDsMessagesFor({ ad: adMessages })` ile okur, `useDsMessages()` ile değil (kaynak koruyucu testi).
 
 **İkonlar**
 
@@ -346,7 +355,18 @@ Her ekran / PR için:
 - [ ] Canlı bölgeler: toast, `OfflineBanner`, `QueueStatus` ve sürükle-bırak duyuruları zaten bağlı.
       Kendi durum mesajınız için `role="status"` (kibar) ya da `role="alert"` (acil) kullanın.
 - [ ] Grafiklerde `aria-label` özeti var. Kök `role="figure"`, sr-only veri tablosu otomatik eklenir.
-- [ ] Dekoratif görseller `alt=""`, anlamlı görseller açıklayıcı `alt` taşıyor.
+- [ ] **Kart başlıkları başlık olarak işaretli.** `CardTitle` geriye uyum için varsayılan `div` render eder;
+      ekran okuyucu bunu başlık olarak duyurmaz ve başlıkla gezinme (VoiceOver rotoru, NVDA `H`) kartı atlar.
+      Kart sayfanın başlık hiyerarşisindeyse **her zaman** düzeyi verin: bölüm altındaki kartlarda `as="h3"`,
+      sayfanın ana bölümleri kartsa `as="h2"` (WCAG 1.3.1). Düzey atlamayın (h2 → h4). Açıklama düz metinse
+      `CardDescription as="p"` verin.
+
+      ```tsx
+      <CardTitle as="h3">Aylık özet</CardTitle>
+      <CardDescription as="p">Son 30 gün</CardDescription>
+      ```
+- [ ] Dekoratif görseller `alt=""`, anlamlı görseller açıklayıcı `alt` taşıyor. RN `Avatar` adın hemen yanında
+      duruyorsa `decorative` verin (ad iki kez okunmasın).
 - [ ] `lang` / `dir` doğru. Çok dilli alanlarda `LocalizedField` alan başına `lang` verir.
 - [ ] Storybook'ta yeni story `apps/storybook/test` altında render + axe testinden geçiyor.
 

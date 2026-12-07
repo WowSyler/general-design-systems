@@ -15,7 +15,8 @@ import { Minus, Plus } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { quantityMessages } from "@/lib/dict/quantity";
 
 const numberFieldVariants = cva(
   "group inline-flex items-stretch overflow-hidden rounded-md border border-input bg-transparent shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:focus-within:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/15",
@@ -143,7 +144,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ quantity: quantityMessages });
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState<number | null>(
       value ?? defaultValue

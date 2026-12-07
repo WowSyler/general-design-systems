@@ -9,7 +9,8 @@
 import * as React from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sortDropdownMessages } from "@/lib/dict/sortDropdown";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -82,7 +83,7 @@ const SortDropdown = React.forwardRef<HTMLButtonElement, SortDropdownProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ sortDropdown: sortDropdownMessages });
     const label = labelProp ?? m.sortDropdown.label;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(defaultValue ?? "");

@@ -15,7 +15,8 @@ import { CalendarRange } from "lucide-react";
 import type { DateRange, Matcher } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { rangeCalendarMessages } from "@/lib/dict/rangeCalendar";
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 
@@ -66,7 +67,7 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ rangeCalendar: rangeCalendarMessages });
     const from = value?.from;
     const to = value?.to;
     const dayCount = from && to ? differenceInCalendarDays(to, from) + 1 : 0;

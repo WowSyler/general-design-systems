@@ -9,7 +9,8 @@ import * as React from "react";
 import { Minus, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { quantityMessages } from "@/lib/dict/quantity";
 import { Button } from "@/components/ui/button";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
@@ -46,7 +47,7 @@ export const QuantityStepper = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ quantity: quantityMessages });
     const [value, setValue] = useControllableState({
       value: valueProp,
       defaultValue: defaultValue ?? min,

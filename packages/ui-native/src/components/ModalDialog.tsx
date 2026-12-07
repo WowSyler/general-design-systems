@@ -7,7 +7,10 @@
  *
  * Kapatma: scrim'e basma ya da donanım geri tuşu (`dismissable` true iken);
  * kritik onaylarda `dismissable=false` ile yalnızca aksiyonla kapanır.
- * Erişilebilirlik: kart `accessibilityViewIsModal`; başlık `role="header"`.
+ * Erişilebilirlik: modal kapsam (`accessibilityViewIsModal`) scrim + kartı saran kaptadır
+ * (0.5.2; önceden kartın `aria-modal`'ı kardeş scrim'i VoiceOver'dan gizliyordu); kart
+ * `role="dialog"` + başlık etiketi. `dismissable=false` iken scrim erişilebilirlikten gizlenir.
+ * Başlık `role="header"`.
  */
 import * as React from "react";
 import {
@@ -96,18 +99,26 @@ export function ModalDialog({
       animationType={modalAnimation("fade", reducedMotion)}
       onRequestClose={handleDismiss}
     >
-      <View testID={testID} style={[styles.container, { padding: theme.space.xl }]}>
+      <View
+        testID={testID}
+        accessibilityViewIsModal
+        onAccessibilityEscape={handleDismiss}
+        style={[styles.container, { padding: theme.space.xl }]}
+      >
         <Pressable
+          testID="ds-modal-scrim"
           role="button"
           aria-label={m.modalDialog.close}
           disabled={!dismissable}
+          // Kapatamayan scrim ekran okuyucuya sunulmaz (işlevsiz düğme).
+          accessibilityElementsHidden={!dismissable}
+          importantForAccessibility={dismissable ? "auto" : "no-hide-descendants"}
           style={styles.backdrop}
           onPress={handleDismiss}
         />
 
         <View
           role="dialog"
-          aria-modal
           aria-label={title}
           style={[
             styles.panel,

@@ -13,7 +13,8 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Heart } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { favoriteButtonMessages } from "@/lib/dict/favoriteButton";
 import { cn } from "@/lib/utils";
 
 const favoriteButtonVariants = cva(
@@ -92,7 +93,7 @@ const FavoriteButton = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ favoriteButton: favoriteButtonMessages });
     const label = labelProp === undefined ? m.favoriteButton.add : labelProp;
     const activeLabel =
       activeLabelProp === undefined ? m.favoriteButton.active : activeLabelProp;

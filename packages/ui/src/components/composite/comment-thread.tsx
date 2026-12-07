@@ -15,7 +15,8 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { BadgeCheck, CornerDownRight, Heart, MessageSquareReply, Pin } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { commentThreadMessages } from "@/lib/dict/commentThread";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -88,7 +89,7 @@ const CommentThreadItem = React.forwardRef<HTMLElement, CommentThreadItemProps>(
   ({ comment, depth = 0, density, onReply, onLike, className, ...props }, ref) => {
     const { author, timestamp, content, likeCount, liked = false, pinned = false } = comment;
     const nested = depth > 0;
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ commentThread: commentThreadMessages });
 
     return (
       <article
@@ -209,7 +210,7 @@ const CommentThread = React.forwardRef<HTMLElement, CommentThreadProps>(
     { comments, onReply, onLike, onShowReplies, density, depth = 0, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ commentThread: commentThreadMessages });
     return (
     <ol
       ref={ref as React.Ref<HTMLOListElement>}

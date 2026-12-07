@@ -16,7 +16,9 @@ import * as React from "react";
 import { Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { confidenceHintMessages } from "@/lib/dict/confidenceHint";
+import { insightCardMessages } from "@/lib/dict/insightCard";
 import { intlLocale } from "@/lib/locale";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -100,8 +102,8 @@ const InsightCard = React.forwardRef<HTMLElement, InsightCardProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
-    const locale = useDsLocale();
+    const m = useDsMessagesFor({ confidenceHint: confidenceHintMessages, insightCard: insightCardMessages });
+    const locale = useDsIntlLocale();
     const reasonsId = React.useId();
     const busy = loading || streaming;
     const label = ariaLabel ?? (typeof title === "string" ? title : m.insightCard.region);

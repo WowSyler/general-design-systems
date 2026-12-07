@@ -12,7 +12,8 @@ import * as React from "react";
 import { Check, Minus, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { pricingTableMessages } from "@/lib/dict/pricingTable";
 import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
@@ -102,7 +103,7 @@ export const PricingTable = React.forwardRef<HTMLDivElement, PricingTableProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ pricingTable: pricingTableMessages });
     const hasFeatures = features.length > 0;
 
     return (

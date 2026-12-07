@@ -14,7 +14,8 @@ import { Check, Plus, Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { categoryPickerMessages } from "@/lib/dict/categoryPicker";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useRadioGroupNavigation } from "@/hooks/use-radio-group-navigation";
 
@@ -163,7 +164,7 @@ const CategoryPicker = React.forwardRef<HTMLDivElement, CategoryPickerProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ categoryPicker: categoryPickerMessages });
     const searchPlaceholder = searchPlaceholderProp ?? m.categoryPicker.searchPlaceholder;
     const addLabel = addLabelProp ?? m.categoryPicker.add;
     const label = labelProp ?? m.categoryPicker.label;

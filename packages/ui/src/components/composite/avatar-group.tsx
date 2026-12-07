@@ -8,7 +8,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { avatarGroupMessages } from "@/lib/dict/avatarGroup";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export interface AvatarGroupItem {
@@ -30,7 +31,7 @@ const sizeClasses: Record<NonNullable<AvatarGroupProps["size"]>, string> = {
 
 const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
   ({ items, max = 4, size = "md", className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ avatarGroup: avatarGroupMessages });
     const visible = items.slice(0, max);
     const overflow = items.length - visible.length;
 

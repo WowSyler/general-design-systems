@@ -14,7 +14,8 @@
 import * as React from "react";
 import { Flag, Search, SlidersHorizontal } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { featureFlagListMessages } from "@/lib/dict/featureFlagList";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
@@ -142,7 +143,7 @@ const FeatureFlagList = React.forwardRef<HTMLDivElement, FeatureFlagListProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ featureFlagList: featureFlagListMessages });
     const t = m.featureFlagList;
     const title = titleProp === undefined ? t.title : titleProp;
     const searchPlaceholder = searchPlaceholderProp ?? t.searchPlaceholder;

@@ -31,8 +31,11 @@ export interface BannerProps {
   action?: React.ReactNode;
   /** Verilirse kapatma (✕) butonu gösterilir. */
   onDismiss?: () => void;
-  /** Tam genişlik, köşesiz şerit (ekran üstü uyarılar için). */
-  variant?: "card" | "strip";
+  /**
+   * `strip`: tam genişlik, köşesiz şerit (ekran üstü uyarılar için). `slim` (0.5.2): şerit gibi
+   * ama tek satır — başlık gösterilmez, mesaj tek satıra kırpılır, aksiyon satırın sonundadır.
+   */
+  variant?: "card" | "strip" | "slim";
   style?: StyleProp<ViewStyle>;
   /** Kök öğenin test kimliği. */
   testID?: string;
@@ -77,6 +80,7 @@ export function Banner({
   const m = useDsMessages();
   const accent = toneColor(theme, tone);
   const urgent = tone === "destructive" || tone === "warning";
+  const slim = variant === "slim";
 
   return (
     <View testID={testID}
@@ -93,6 +97,7 @@ export function Banner({
         variant === "card"
           ? { borderRadius: theme.radius.lg, borderWidth: StyleSheet.hairlineWidth }
           : { borderBottomWidth: StyleSheet.hairlineWidth },
+        slim ? { alignItems: "center", paddingVertical: theme.space.xs, columnGap: theme.space.sm } : null,
         style,
       ]}
     >
@@ -100,7 +105,7 @@ export function Banner({
         <View
           aria-hidden
           importantForAccessibility="no"
-          style={[styles.chip, { backgroundColor: accent, borderRadius: theme.radius.pill }]}
+          style={[styles.chip, slim ? styles.chipSlim : null, { backgroundColor: accent, borderRadius: theme.radius.pill }]}
         >
           <DsText
             allowFontScaling={false}
@@ -110,6 +115,17 @@ export function Banner({
           </DsText>
         </View>
       )}
+      {slim ? (
+        <>
+          <DsText
+            numberOfLines={1}
+            style={{ flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, lineHeight: 20 }}
+          >
+            {message}
+          </DsText>
+          {action !== undefined ? <View>{action}</View> : null}
+        </>
+      ) : (
       <View style={{ flex: 1, rowGap: 2 }}>
         {title !== undefined ? (
           <DsText style={{ color: theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, fontWeight: "600", lineHeight: 20 }}>
@@ -121,6 +137,7 @@ export function Banner({
         </DsText>
         {action !== undefined ? <View style={{ marginTop: theme.space.xs }}>{action}</View> : null}
       </View>
+      )}
       {onDismiss !== undefined ? (
         <IconButton
           size="sm"
@@ -136,7 +153,12 @@ export function Banner({
 
 export type NetworkStatus = "online" | "offline" | "reconnecting";
 
-export interface OfflineBannerProps extends Omit<BannerProps, "tone" | "message"> {
+export interface OfflineBannerProps extends Omit<BannerProps, "tone" | "message" | "title"> {
+  /**
+   * Çevrimdışı başlığı (0.5.2): verilmezse sözlükteki "Çevrimdışısınız"; `null` başlığı gizler
+   * (yalnız mesaj). `variant="slim"` her zaman başlıksızdır.
+   */
+  title?: string | null;
   /**
    * Görünürlük (ör. NetInfo'dan `!isConnected`). false iken hiçbir şey render etmez.
    * Yalnız `status` verilmediğinde kullanılır (eski API).
@@ -157,7 +179,10 @@ export interface OfflineBannerProps extends Omit<BannerProps, "tone" | "message"
   retryLabel?: string;
 }
 
-/** Çevrimdışı uyarısı — uyarı tonunda şerit; bağlantı gelince gizlenir. */
+/**
+ * Çevrimdışı uyarısı — uyarı tonunda şerit; bağlantı gelince gizlenir.
+ * `variant="slim"` (0.5.2): tek satırlık, başlıksız ince şerit (aksiyon satır sonunda).
+ */
 export function OfflineBanner({
   visible = true,
   title,
@@ -192,6 +217,7 @@ export function OfflineBanner({
     return () => clearTimeout(timer);
   }, [backOnline, autoHideDelay]);
 
+  const offlineTitle = variant === "slim" || title === null ? undefined : (title ?? m.offlineBanner.offlineTitle);
   const retryAction =
     action ?? (onRetry ? <TextButton size="sm" title={retryLabel ?? m.offlineBanner.retry} onPress={onRetry} /> : undefined);
 
@@ -201,7 +227,7 @@ export function OfflineBanner({
     return (
       <Banner
         tone="warning"
-        title={title ?? m.offlineBanner.offlineTitle}
+        title={offlineTitle}
         message={message ?? m.offlineBanner.offlineMessage}
         variant={variant}
         action={retryAction}
@@ -215,7 +241,7 @@ export function OfflineBanner({
     content = (
       <Banner
         tone="warning"
-        title={title ?? m.offlineBanner.offlineTitle}
+        title={offlineTitle}
         message={message ?? m.offlineBanner.offlineMessage}
         variant={variant}
         action={retryAction}
@@ -245,5 +271,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginTop: 1,
+  },
+  chipSlim: {
+    width: 18,
+    height: 18,
+    marginTop: 0,
   },
 });

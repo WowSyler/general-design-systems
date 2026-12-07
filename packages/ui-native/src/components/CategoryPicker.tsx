@@ -14,7 +14,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { resolveResponsiveValue, useBreakpoint, type ResponsiveValue } from "../hooks/useBreakpoint";
 import { withAlpha } from "../internal/color";
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -55,7 +55,7 @@ export function CategoryPicker<T extends string = string>({
 }: CategoryPickerProps<T>): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const dsLocale = useDsLocale();
+  const dsLocale = useDsIntlLocale();
   const accessibilityLabel = accessibilityLabelProp ?? m.categoryPicker.label;
   const { breakpoint } = useBreakpoint();
   const count = Math.max(1, typeof columns === "number" ? columns : (resolveResponsiveValue(columns, breakpoint) ?? 4));

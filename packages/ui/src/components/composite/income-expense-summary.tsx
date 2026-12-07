@@ -12,7 +12,8 @@ import { CalendarRange, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { incomeExpenseSummaryMessages } from "@/lib/dict/incomeExpenseSummary";
 import { cn } from "@/lib/utils";
 
 type IncomeExpenseSummaryOrientation = "horizontal" | "vertical";
@@ -115,7 +116,7 @@ const IncomeExpenseSummary = React.forwardRef<HTMLDivElement, IncomeExpenseSumma
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ incomeExpenseSummary: incomeExpenseSummaryMessages });
     const t = m.incomeExpenseSummary;
     const heading = headingProp === undefined ? t.heading : headingProp;
     const incomeLabel = incomeLabelProp === undefined ? t.income : incomeLabelProp;

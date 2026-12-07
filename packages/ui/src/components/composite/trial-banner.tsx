@@ -12,7 +12,8 @@
  */
 import * as React from "react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { trialBannerMessages } from "@/lib/dict/trialBanner";
 import { Alert, type AlertProps, type AlertTone } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
@@ -65,7 +66,7 @@ const TrialBanner = React.forwardRef<HTMLDivElement, TrialBannerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ trialBanner: trialBannerMessages });
     const tone = toneProp ?? trialTone(daysLeft, thresholds);
     const days = Math.max(0, Math.ceil(daysLeft));
     const text =

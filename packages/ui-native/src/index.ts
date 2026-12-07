@@ -158,6 +158,7 @@ export {
   DsLocaleProvider,
   useDsMessages,
   useDsLocale,
+  useDsIntlLocale,
   type DsLocaleProviderProps,
 } from "./i18n/DsLocaleProvider";
 export {
@@ -171,7 +172,15 @@ export {
   type DsBuiltinLocale,
 } from "./i18n/messages";
 // 0.4.2 — çok dilli: de/fr/es/it/pt/pt-BR/nl/pl/ar sözlükleri ayrı giriş noktasıdır (…/locales/de), kökte YOKTUR.
-export { DS_LOCALES, DS_RTL_LOCALES, isRtlLocale, resolveDsLocale, plural, type PluralForms } from "./i18n/locale";
+export {
+  DS_LOCALES,
+  DS_RTL_LOCALES,
+  isRtlLocale,
+  resolveDsLocale,
+  resolveDsIntlLocale,
+  plural,
+  type PluralForms,
+} from "./i18n/locale";
 // === Faz 5a — toast kuyruğu, sheet desenleri, haptik ===
 export * from "./components/Haptics";
 export * from "./components/ToastProvider";

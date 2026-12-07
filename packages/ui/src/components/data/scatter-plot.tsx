@@ -13,7 +13,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { scatterPlotMessages } from "@/lib/dict/scatterPlot";
 import {
   CHART_GRID_COLOR,
   ChartAxis,
@@ -97,7 +99,7 @@ const ScatterPlot = React.forwardRef<HTMLDivElement, ScatterPlotProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, scatterPlot: scatterPlotMessages });
     const allPoints = series.flatMap((s) => s.points);
     const xs = allPoints.map((p) => p.x);
     const ys = allPoints.map((p) => p.y);

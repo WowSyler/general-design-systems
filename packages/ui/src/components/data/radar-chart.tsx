@@ -12,7 +12,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { radarChartMessages } from "@/lib/dict/radarChart";
 import {
   CHART_AXIS_COLOR,
   CHART_GRID_COLOR,
@@ -80,7 +82,7 @@ const RadarChart = React.forwardRef<HTMLDivElement, RadarChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, radarChart: radarChartMessages });
     const axisCount = axes.length;
     const cx = size / 2;
     const cy = size / 2;

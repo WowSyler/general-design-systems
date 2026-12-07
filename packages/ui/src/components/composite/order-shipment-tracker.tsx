@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { orderShipmentTrackerMessages } from "@/lib/dict/orderShipmentTracker";
 import { Badge } from "@/components/ui/badge";
 
 export interface OrderShipmentTrackerStep {
@@ -153,7 +154,7 @@ const OrderShipmentTracker = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ orderShipmentTracker: orderShipmentTrackerMessages });
     const steps: OrderShipmentTrackerStepInput[] = stepsProp ?? m.orderShipmentTracker.steps;
     const normalized = steps.map(normalizeStep);
     const total = normalized.length;

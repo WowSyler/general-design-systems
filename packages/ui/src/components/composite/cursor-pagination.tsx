@@ -19,7 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { cursorPaginationMessages } from "@/lib/dict/cursorPagination";
 
 export interface CursorPaginationProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -66,7 +67,7 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ cursorPagination: cursorPaginationMessages });
     const pageSizeLabel = pageSizeLabelProp === undefined ? m.cursorPagination.pageSize : pageSizeLabelProp;
     const prevDisabled = loading || !hasPrevious;
     const nextDisabled = loading || !hasNext;

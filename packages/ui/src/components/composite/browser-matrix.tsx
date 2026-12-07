@@ -25,7 +25,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { browserMatrixMessages } from "@/lib/dict/browserMatrix";
 
 export type BrowserMatrixStatus = "passed" | "failed" | "warning" | "skipped";
 
@@ -156,7 +157,7 @@ const BrowserMatrix = React.forwardRef<HTMLDivElement, BrowserMatrixProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ browserMatrix: browserMatrixMessages });
     const t = m.browserMatrix;
     // Ozet: tum hucrelerdeki durum sayimlari + gecme orani.
     const counts: Record<BrowserMatrixStatus, number> = {

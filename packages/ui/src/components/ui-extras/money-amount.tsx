@@ -14,7 +14,8 @@
 import * as React from "react";
 import type { VariantProps } from "class-variance-authority";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { moneyAmountMessages } from "@/lib/dict/moneyAmount";
 import { cn } from "@/lib/utils";
 import { moneyAmountVariants } from "./money-amount-variants";
 
@@ -69,7 +70,7 @@ const MoneyAmount = React.forwardRef<HTMLSpanElement, MoneyAmountProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ moneyAmount: moneyAmountMessages });
     const currencyName = m.moneyAmount.currency[currency];
     const currencySymbol = symbol ?? currencySymbols[currency];
 

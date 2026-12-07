@@ -16,7 +16,8 @@ import * as React from "react";
 import { AlertTriangle, CalendarClock, PauseCircle, Repeat } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { recurringBillItemMessages } from "@/lib/dict/recurringBillItem";
 import type { DsMessages } from "@/lib/messages";
 
 export type RecurringBillItemPeriod = "monthly" | "yearly";
@@ -151,7 +152,7 @@ const RecurringBillItem = React.forwardRef<HTMLDivElement, RecurringBillItemProp
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ recurringBillItem: recurringBillItemMessages });
     const clickable = Boolean(onClick);
     const paused = status === "paused";
     const badge = resolveBadge(status, daysLeft, warningThreshold, m.recurringBillItem);

@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Meter } from "@/components/data/meter";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { savingsGoalCardMessages } from "@/lib/dict/savingsGoalCard";
 
 type SavingsGoalCardVariant = "ring" | "bar";
 type SavingsGoalCardTone = "primary" | "success" | "warning";
@@ -74,7 +75,7 @@ const SavingsGoalCard = React.forwardRef<HTMLDivElement, SavingsGoalCardProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ savingsGoalCard: savingsGoalCardMessages });
     const ctaLabel = ctaLabelProp === undefined ? m.savingsGoalCard.cta : ctaLabelProp;
     const safeTarget = Math.max(0, target);
     const safeSaved = Math.max(0, saved);

@@ -19,14 +19,14 @@ import { de } from "../src/locales/de";
 import { fr } from "../src/locales/fr";
 
 const SRC = resolve(__dirname, "../src");
-const LOCALES = ["de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar"];
+const LOCALES = ["de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar", "zh", "ja"];
 const pkg = JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8")) as {
   exports: Record<string, { types: string; import: string }>;
   typesVersions: { "*": Record<string, string[]> };
 };
 
 describe("dil giriş noktaları", () => {
-  it("src/locales yalnızca 9 ek dili içerir", () => {
+  it("src/locales yalnızca 11 ek dili içerir", () => {
     expect(readdirSync(resolve(SRC, "locales")).map((f) => f.replace(/\.ts$/, "")).sort()).toEqual([...LOCALES].sort());
   });
 
@@ -40,7 +40,7 @@ describe("dil giriş noktaları", () => {
   });
 
   it("kök barrel ve lib/messages dil dosyalarını import etmez", () => {
-    for (const file of ["index.ts", "lib/messages.ts", "lib/i18n.tsx", "lib/locale.ts"]) {
+    for (const file of ["index.ts", "lib/messages.ts", "lib/i18n.tsx", "lib/i18n-core.tsx", "lib/locale.ts"]) {
       const text = readFileSync(resolve(SRC, file), "utf8");
       expect(text).not.toMatch(/from\s+["'][^"']*locales\//);
     }
@@ -79,7 +79,7 @@ describe("DsLocaleProvider dil çözümleme", () => {
         <DsLocaleProvider locale="fr-CA">
           <Probe />
         </DsLocaleProvider>
-        <DsLocaleProvider locale="ja">
+        <DsLocaleProvider locale="ko">
           <Probe />
         </DsLocaleProvider>
       </>,
@@ -90,7 +90,7 @@ describe("DsLocaleProvider dil çözümleme", () => {
   });
 
   it("yardımcılar", () => {
-    expect(DS_LOCALES).toHaveLength(11);
+    expect(DS_LOCALES).toHaveLength(13);
     expect(resolveDsLocale("pt-BR")).toBe("pt-BR");
     expect(resolveDsLocale("pt-PT")).toBe("pt");
     expect(resolveDsLocale("ar-SA")).toBe("ar");

@@ -15,7 +15,8 @@ import * as React from "react";
 import { ImageOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { imageMessages } from "@/lib/dict/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Icon } from "@/components/ui/icon";
 
@@ -86,7 +87,7 @@ const Image = React.forwardRef<HTMLDivElement, ImageProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ image: imageMessages });
     const [status, setStatus] = React.useState<ImageStatus>(src ? "loading" : "error");
     const imgRef = React.useRef<HTMLImageElement>(null);
 

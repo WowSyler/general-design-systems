@@ -18,3 +18,14 @@ export const Tonlar: StoryObj<typeof meta> = {
     </VStack>
   ),
 };
+
+/** 0.5.2: OfflineBanner başlık ezme / gizleme (`title={null}`) ve tek satırlık `variant="slim"`. */
+export const OfflineBannerVaryantlari: StoryObj<typeof meta> = {
+  render: () => (
+    <VStack gap="md">
+      <OfflineBanner title="Bağlantı yok" />
+      <OfflineBanner title={null} />
+      <OfflineBanner variant="slim" onRetry={() => undefined} />
+    </VStack>
+  ),
+};

@@ -4,7 +4,7 @@
  * enum → SegmentedControl (≤ 3 secenek) ya da Select, boolean → Switch,
  * number → NumberField (+ nullable ise "sinirsiz" Switch), string → Input/Textarea.
  * Alan etiketleri/aciklamalari tuketiciden gelir. "Daha fazla", legend ve
- * artir/azalt `labels` ile ezilebilir; verilmeyenler `useDsMessages()` sozlugunden
+ * artir/azalt `labels` ile ezilebilir; verilmeyenler `useDsMessagesFor({ optionForm: optionFormMessages })` sozlugunden
  * (`m.optionForm`, `m.quantity`). Deger API'si sozlesmeye uyar: `value` /
  * `defaultValue` / `onValueChange(next, changedName)`.
  */
@@ -14,7 +14,8 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cva } from "class-variance-authority";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { optionFormMessages } from "@/lib/dict/optionForm";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -307,7 +308,7 @@ const OptionForm = React.forwardRef<HTMLDivElement, OptionFormProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ optionForm: optionFormMessages });
     const [values, setValues] = useControllableState<Record<string, unknown>>({
       value: valueProp,
       defaultValue: defaultValue ?? {},

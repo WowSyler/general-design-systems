@@ -15,6 +15,8 @@
  * böylece VoiceOver scrim'i ("Kapat" düğmesi, `closeLabel`) okur ve kapatma yolu
  * bulunur. iOS kaçış hareketi (iki parmak Z) `onAccessibilityEscape` ile kapatır.
  * `dismissable=false` iken scrim erişilebilirlik ağacından gizlenir ve kaçış etkisizdir.
+ * 0.5.2: iç panelde `aria-modal` da yok (iOS'ta accessibilityViewIsModal'a eşlenip kardeş
+ * scrim'i yine gizliyordu); panel `role="dialog"` + başlık etiketini korur.
  */
 import * as React from "react";
 import {
@@ -241,7 +243,8 @@ export function AdaptiveModal({
       ) : (
         <View
           role="dialog"
-          aria-modal
+          // aria-modal YOK (0.5.2): iOS'ta accessibilityViewIsModal'a eşlenir ve kardeş scrim'i
+          // VoiceOver'dan gizler. Modal kapsam dıştaki kaptadır (scrim + panel).
           aria-label={title}
           onAccessibilityEscape={handleDismiss}
           style={[
@@ -466,7 +469,7 @@ function SnapPanel({
   return (
     <Animated.View
       role="dialog"
-      aria-modal
+      // aria-modal YOK (0.5.2) — modal kapsam dıştaki kaptadır; bkz. AdaptiveModal paneli.
       aria-label={title}
       onAccessibilityEscape={onEscape}
       style={[

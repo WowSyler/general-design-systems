@@ -3,6 +3,8 @@ import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from "
 import { dirname, join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 
+import { pureAnnotate } from "./scripts/pure-annotate";
+
 /**
  * @wowsyler/ds-ui derlemesi — dosya başına (unbundled) ESM çıktısı.
  *
@@ -22,6 +24,10 @@ import ts from "typescript";
  *     veya client-only paket (Radix, cmdk, vaul…) import eden modüllerin
  *     çıktısına "use client" eklenir.
  *  3. TypeScript API'siyle .d.ts üretilir; aynı yol dönüşümü uygulanır.
+ *  4. (0.5.2) Ağaç sallama: üst seviye `forwardRef`/`memo`/`createContext`/`cva` çağrıları
+ *     `/* @__PURE__ *\/` ile işaretlenir, `X.displayName = …` atamaları bildirime
+ *     `Object.assign` ile katlanır (scripts/pure-annotate.ts) — kullanılmayan alt bileşenler
+ *     (ör. yalnız DropdownMenu + DropdownMenuItem import edilince diğerleri) tüketici paketinden düşer.
  */
 
 const SRC = resolve(__dirname, "src");
@@ -136,12 +142,18 @@ function emitDeclarations() {
 function postprocess() {
   let clientCount = 0;
   let autoClient: string[] = [];
+  const pure = { folded: 0, skipped: 0, annotated: 0 };
   for (const file of walk(DIST)) {
     if (file.endsWith(".js")) {
       const src = srcFor(file, "js");
       if (!src) continue;
       const source = readFileSync(src, "utf8");
       let code = rewriteSpecifiers(readFileSync(file, "utf8"), file, src);
+      const annotated = pureAnnotate(code, file);
+      code = annotated.code;
+      pure.folded += annotated.folded;
+      pure.skipped += annotated.skipped;
+      pure.annotated += annotated.annotated;
       const declared = HAS_DIRECTIVE.test(source);
       const needsClient = declared || CLIENT_SIGNALS.test(source) || CLIENT_IMPORTS.test(source);
       if (needsClient) {
@@ -166,6 +178,10 @@ function postprocess() {
     }
   }
   console.log(`✓ @wowsyler/ds-ui: ${clientCount} client modül ("use client")`);
+  console.log(
+    `✓ tree-shaking: ${pure.annotated} üst seviye çağrı @__PURE__, ${pure.folded} displayName katlandı` +
+      (pure.skipped ? `, ${pure.skipped} atama olduğu gibi bırakıldı` : ""),
+  );
   if (autoClient.length) {
     console.log(
       `  ↳ ${autoClient.length} modül kaynakta direktifsiz ama hook/olay kullanıyor — çıktıya otomatik eklendi`,

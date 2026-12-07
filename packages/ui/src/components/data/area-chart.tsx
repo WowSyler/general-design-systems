@@ -11,7 +11,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { areaChartMessages } from "@/lib/dict/areaChart";
+import { chartMessages } from "@/lib/dict/chart";
 import {
   CHART_AXIS_COLOR,
   ChartDataTable,
@@ -109,7 +111,7 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ areaChart: areaChartMessages, chart: chartMessages });
     const baseId = React.useId();
 
     const allValues = series.flatMap((s) => s.data);

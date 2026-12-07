@@ -19,7 +19,7 @@ import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 import { DsText as RNText } from "../internal/DsText";
 import { useReducedMotion } from "../internal/useReducedMotion";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { formatPercent } from "../internal/format";
 import { ariaValue } from "../internal/a11y";
@@ -83,7 +83,7 @@ export function ProgressBar({
 }: ProgressBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const locale = useDsLocale();
+  const locale = useDsIntlLocale();
 
   const clamped = Math.min(100, Math.max(0, value));
   const fillColor = toneColor(theme, tone);

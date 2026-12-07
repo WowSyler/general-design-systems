@@ -7,7 +7,8 @@
  */
 import * as React from "react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { labeledFieldMessages } from "@/lib/dict/labeledField";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -31,7 +32,7 @@ const LabeledField = React.forwardRef<HTMLDivElement, LabeledFieldProps>(
     { label, htmlFor, hint, error, required, children, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ labeledField: labeledFieldMessages });
     return (
       <div ref={ref} className={cn("flex flex-col gap-1.5", className)} {...props}>
         <Label htmlFor={htmlFor}>

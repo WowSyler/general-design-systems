@@ -12,7 +12,8 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { infiniteScrollMessages } from "@/lib/dict/infiniteScroll";
 import { cn } from "@/lib/utils";
 
 export interface InfiniteScrollProps
@@ -94,7 +95,7 @@ const InfiniteScroll = React.forwardRef<HTMLDivElement, InfiniteScrollProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ infiniteScroll: infiniteScrollMessages });
     const loadingLabel = loadingLabelProp ?? m.infiniteScroll.loading;
     const sentinelRef = React.useRef<HTMLDivElement | null>(null);
 

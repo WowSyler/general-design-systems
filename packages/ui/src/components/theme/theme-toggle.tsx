@@ -10,7 +10,8 @@ import * as React from "react";
 import { Languages, Moon, Palette, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { themeToggleMessages } from "@/lib/dict/themeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +22,7 @@ import { useDsTheme } from "@/components/theme/theme-provider";
 
 export function ThemeModeToggle({ className }: { className?: string }) {
   const { resolvedMode, setMode } = useDsTheme();
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ themeToggle: themeToggleMessages });
   const next = resolvedMode === "dark" ? "light" : "dark";
   return (
     <Button
@@ -42,7 +43,7 @@ export function ThemeModeToggle({ className }: { className?: string }) {
 
 export function ThemeDirectionToggle({ className }: { className?: string }) {
   const { dir, setDir } = useDsTheme();
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ themeToggle: themeToggleMessages });
   const next = dir === "rtl" ? "ltr" : "rtl";
   return (
     <Button

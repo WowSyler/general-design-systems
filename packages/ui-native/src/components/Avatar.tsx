@@ -5,6 +5,11 @@
  * (ya da doğrudan sayısal), şekil circle/rounded. Opsiyonel presence noktası
  * alt-sonda (LTR: sağ-alt, RTL: sol-alt) durum rengiyle çizilir: online→success, offline→mutedForeground,
  * away→warning, busy→destructive. Renkler yalnızca temadan gelir. Dolap/Randevu.
+ *
+ * 0.5.2: `testID` görsele / baş harf yedeğine `${testID}-image` / `${testID}-fallback` olarak
+ * iletilir; `decorative` rol ve etiketi kaldırır (adın yanında yinelenen avatar ekran okuyucudan
+ * gizlenir); `initialsCount` (1–3) baş harf sayısı; tüketicinin `role` / `aria-label` /
+ * `accessibilityLabel`'ı varsayılanları ezer (`consumerLabel`).
  */
 import * as React from "react";
 import {
@@ -17,6 +22,7 @@ import {
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { consumerLabel } from "../internal/a11y";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -39,6 +45,13 @@ export interface AvatarProps extends Omit<ViewProps, "children"> {
   shape?: AvatarShape;
   /** Sağ-altta gösterilecek durum noktası. */
   presence?: AvatarPresence;
+  /**
+   * Dekoratif avatar (0.5.2): `role="img"` ve erişilebilir ad verilmez, alt ağaç ekran
+   * okuyucudan gizlenir — ad zaten yanında yazılıysa (liste satırı, yorum başlığı) yinelenmesin.
+   */
+  decorative?: boolean;
+  /** `name`'den türetilen baş harf sayısı (1–3); varsayılan 2. `initials` verilirse yok sayılır. */
+  initialsCount?: 1 | 2 | 3;
 }
 
 const SIZE_PX: Record<AvatarSize, number> = {
@@ -63,18 +76,23 @@ function presenceColor(theme: NativeTheme, presence: AvatarPresence): string {
   }
 }
 
-/** İsimden baş harfleri türetir: tek kelimede ilk iki harf, çok kelimede ilk+son. */
-function deriveInitials(name?: string): string {
+/**
+ * İsimden baş harfleri türetir (varsayılan 2): tek kelimede ilk `count` harf; çok kelimede
+ * ilk `count - 1` kelimenin baş harfi + son kelimenin baş harfi ("Ayşe Nur Kaya" → 2: "AK", 3: "ANK";
+ * 1 → yalnız ilk kelime).
+ */
+export function deriveInitials(name?: string, count: number = 2): string {
+  const n = Math.min(3, Math.max(1, Math.round(count)));
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) {
     return "?";
   }
-  if (parts.length === 1) {
-    return parts[0]!.slice(0, 2).toUpperCase();
+  if (parts.length === 1 || n === 1) {
+    return parts[0]!.slice(0, parts.length === 1 ? n : 1).toUpperCase();
   }
-  const first = parts[0]![0] ?? "";
+  const head = parts.slice(0, Math.min(n - 1, parts.length - 1)).map((p) => p[0] ?? "");
   const last = parts[parts.length - 1]![0] ?? "";
-  return (first + last).toUpperCase();
+  return (head.join("") + last).toUpperCase();
 }
 
 function AvatarImpl({
@@ -84,8 +102,13 @@ function AvatarImpl({
   size = "md",
   shape = "circle",
   presence,
+  decorative = false,
+  initialsCount = 2,
   style,
+  testID,
+  role,
   accessibilityLabel,
+  "aria-label": ariaLabel,
   ...rest
 }: AvatarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -102,24 +125,29 @@ function AvatarImpl({
     shape === "circle" ? dimension / 2 : theme.radius.lg;
 
   const showImage = uri !== undefined && uri.length > 0 && !failed;
-  const label = initials ?? deriveInitials(name);
+  const label = initials ?? deriveInitials(name, initialsCount);
   const initialsFontSize = Math.max(11, Math.round(dimension * 0.4));
 
   // Presence noktası ve onu zeminden ayıran halka.
   const dotSize = Math.max(8, Math.round(dimension * 0.28));
   const ringWidth = Math.max(1.5, Math.round(dimension * 0.05));
 
-  const a11yLabel =
-    accessibilityLabel ??
-    (presence !== undefined
+  const a11yLabel = consumerLabel(
+    ariaLabel,
+    accessibilityLabel,
+    presence !== undefined
       ? `${name ?? m.avatar.fallback}, ${m.avatar.presence[presence]}`
-      : (name ?? m.avatar.fallback));
+      : (name ?? m.avatar.fallback),
+  );
+  const a11yProps = decorative
+    ? ({ "aria-hidden": true, importantForAccessibility: "no-hide-descendants", accessibilityElementsHidden: true } as const)
+    : { role: role ?? "img", "aria-label": a11yLabel };
 
   return (
     <View
-      role="img"
-      aria-label={a11yLabel}
       {...rest}
+      {...a11yProps}
+      testID={testID}
       style={[{ width: dimension, height: dimension }, style]}
     >
       <View
@@ -134,6 +162,7 @@ function AvatarImpl({
       >
         {showImage ? (
           <Image
+            testID={testID !== undefined ? `${testID}-image` : undefined}
             source={{ uri }}
             onError={() => setFailed(true)}
             resizeMode="cover"
@@ -142,6 +171,7 @@ function AvatarImpl({
           />
         ) : (
           <RNText
+            testID={testID !== undefined ? `${testID}-fallback` : undefined}
             allowFontScaling={false}
             numberOfLines={1}
             style={{

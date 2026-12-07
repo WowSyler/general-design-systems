@@ -20,7 +20,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { bulletChartMessages } from "@/lib/dict/bulletChart";
+import { chartMessages } from "@/lib/dict/chart";
 import { ChartDataTable, chartColor, type ChartColorIndex } from "./chart-primitives";
 
 
@@ -90,7 +92,7 @@ const BulletChart = React.forwardRef<HTMLDivElement, BulletChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ bulletChart: bulletChartMessages, chart: chartMessages });
     const summary =
       rows.length > 0
         ? m.bulletChart.summary(

@@ -14,7 +14,8 @@ import * as React from "react";
 import { ArrowRight, ShoppingBag, ShoppingCart, Truck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { cartDrawerMessages } from "@/lib/dict/cartDrawer";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -113,7 +114,7 @@ const CartDrawer = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ cartDrawer: cartDrawerMessages });
     const t = m.cartDrawer;
     const title = titleProp ?? t.title;
     const checkoutLabel = checkoutLabelProp ?? t.checkout;

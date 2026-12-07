@@ -12,7 +12,8 @@ import * as React from "react";
 
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { notificationPreferencesMessages } from "@/lib/dict/notificationPreferences";
 
 /** rowId -> channelId -> acik/kapali. */
 export type NotificationPreferenceValue = Record<
@@ -117,7 +118,7 @@ const NotificationPreferences = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ notificationPreferences: notificationPreferencesMessages });
     const rowHeaderLabel = rowHeaderLabelProp === undefined ? m.notificationPreferences.rowHeader : rowHeaderLabelProp;
     const caption = captionProp === undefined ? m.notificationPreferences.caption : captionProp;
     const handleToggle = React.useCallback(

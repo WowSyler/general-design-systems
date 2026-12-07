@@ -11,7 +11,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { setupProgressMessages } from "@/lib/dict/setupProgress";
 import { Steps } from "@/components/composite/stepper";
 
 export interface SetupProgressStep {
@@ -56,7 +57,7 @@ const SetupProgress = React.forwardRef<HTMLDivElement, SetupProgressProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ setupProgress: setupProgressMessages });
     const normalized = steps.map(normalizeStep);
     const total = normalized.length;
     const current = Math.max(0, Math.min(currentStep, total));

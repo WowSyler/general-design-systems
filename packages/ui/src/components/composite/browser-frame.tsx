@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { browserFrameMessages } from "@/lib/dict/browserFrame";
 
 export interface BrowserFrameTab {
   /** Sekme basligi. */
@@ -91,7 +92,7 @@ const BrowserFrame = React.forwardRef<HTMLDivElement, BrowserFrameProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ browserFrame: browserFrameMessages });
     const hasTabs = Array.isArray(tabs) && tabs.length > 0;
     const label = url ? m.browserFrame.labelWithUrl(toPlain(url)) : m.browserFrame.label;
 

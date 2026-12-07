@@ -93,7 +93,7 @@ for (const key of ["tokens", "ui", ...(wantNative ? ["native"] : [])]) {
     if (missing.length) throw new Error(`ui exports hedefleri tarball'da yok:\n  ${missing.join("\n  ")}`);
     if (!packed.exports["./charts"] || !packed.exports["./form"]) throw new Error("ui alt girişleri (./charts, ./form) exports'ta yok");
     // 0.4.2: dil sözlükleri ayrı giriş noktası; kök barrel onları içermemeli (paket boyutu)
-    for (const code of ["de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar"]) {
+    for (const code of ["de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar", "zh", "ja"]) {
       if (!packed.exports[`./locales/${code}`]) throw new Error(`ui ./locales/${code} exports'ta yok`);
     }
     const indexJs = execSync(`tar -xzOf "${tgz[key]}" package/dist/index.js`).toString();
@@ -189,7 +189,11 @@ if (only.includes("vite")) {
   write(
     join(app, "tailwind.config.ts"),
     `import type { Config } from "tailwindcss";
-import dsUiPreset, { dsUiContent } from "${U}/tailwind-preset";
+import dsUiPreset, { dsUiContent, dsUiContentFor } from "${U}/tailwind-preset";
+
+// 0.5.2: seçici content listesi tarball'da çözülür (tip + çalışma zamanı); derleme yine tüm dist'i tarar.
+const selected: string[] = dsUiContentFor(["button", "card", "dialog", "AlertDialog"]);
+if (!selected.some((f) => f.endsWith("components/ui/button.js"))) throw new Error("dsUiContentFor iç bağımlılığı (button) eksik");
 
 export default {
   presets: [dsUiPreset],

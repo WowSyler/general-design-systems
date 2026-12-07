@@ -15,7 +15,8 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import type { Matcher } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { datePickerMessages } from "@/lib/dict/datePicker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -70,7 +71,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ datePicker: datePickerMessages });
     const placeholder = placeholderProp === undefined ? m.datePicker.placeholder : placeholderProp;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalDate, setInternalDate] = React.useState<Date | undefined>(

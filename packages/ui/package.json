@@ -107,6 +107,16 @@
       "import": "./dist/locales/ar.js",
       "default": "./dist/locales/ar.js"
     },
+    "./locales/zh": {
+      "types": "./dist/locales/zh.d.ts",
+      "import": "./dist/locales/zh.js",
+      "default": "./dist/locales/zh.js"
+    },
+    "./locales/ja": {
+      "types": "./dist/locales/ja.d.ts",
+      "import": "./dist/locales/ja.js",
+      "default": "./dist/locales/ja.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles.layered.css": "./dist/styles.layered.css",
     "./tailwind-preset": {
@@ -168,6 +178,12 @@
       ],
       "locales/ar": [
         "./dist/locales/ar.d.ts"
+      ],
+      "locales/zh": [
+        "./dist/locales/zh.d.ts"
+      ],
+      "locales/ja": [
+        "./dist/locales/ja.d.ts"
       ],
       "tailwind-preset": [
         "./tailwind-preset.d.ts"

@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { tr } from "../i18n/messages";
 import { formatPercent } from "../internal/format";
@@ -82,7 +82,7 @@ export function HorizontalBarChart({
 }: HorizontalBarChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const locale = useDsLocale();
+  const locale = useDsIntlLocale();
   const percentText = (v: number) => formatPercent(Math.round(v), intlLocale(locale));
   const rows = React.useMemo(
     () => prepareBreakdown(data, { sort, maxItems, otherLabel: otherLabel ?? m.chart.other }),

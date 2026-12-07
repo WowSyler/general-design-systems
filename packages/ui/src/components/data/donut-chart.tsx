@@ -10,7 +10,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { donutChartMessages } from "@/lib/dict/donutChart";
 import {
   ChartDataTable,
   ChartInteractionArea,
@@ -45,7 +47,7 @@ function resolveColorIndex(segment: DonutChartSegment, index: number): ChartColo
 
 const DonutChart = React.forwardRef<HTMLDivElement, DonutChartProps>(
   ({ segments, size = 160, centerLabel, tooltip = true, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, donutChart: donutChartMessages });
     const strokeWidth = Math.max(12, Math.round(size / 8));
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;

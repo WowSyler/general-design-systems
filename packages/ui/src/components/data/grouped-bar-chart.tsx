@@ -12,7 +12,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { groupedBarChartMessages } from "@/lib/dict/groupedBarChart";
 import {
   ChartAxis,
   ChartDataTable,
@@ -83,7 +85,7 @@ const GroupedBarChart = React.forwardRef<HTMLDivElement, GroupedBarChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, groupedBarChart: groupedBarChartMessages });
     const formatValue = React.useCallback(
       (value: number) =>
         valueFormatter ? valueFormatter(value) : String(value),

@@ -16,7 +16,8 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { ClipboardPaste, Download, Eraser, Upload } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { textWorkspaceMessages } from "@/lib/dict/textWorkspace";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui-extras/copy-button";
@@ -176,7 +177,7 @@ const TextWorkspace = React.forwardRef<HTMLTextAreaElement, TextWorkspaceProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ textWorkspace: textWorkspaceMessages });
     const labels: TextWorkspaceLabels = { ...m.textWorkspace };
     if (labelsProp) {
       for (const key of Object.keys(labelsProp) as (keyof TextWorkspaceLabels)[]) {

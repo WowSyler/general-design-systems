@@ -20,7 +20,8 @@ import { addDays, isSameDay, startOfDay, startOfWeek } from "date-fns";
 import { cn, logicalArrowKey } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useGridNavigation } from "@/hooks/use-grid-navigation";
-import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { schedulerMessages } from "@/lib/dict/scheduler";
 import {
   intlLocale,
   isWithinHours,
@@ -238,9 +239,9 @@ export const Scheduler = React.forwardRef<HTMLDivElement, SchedulerProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
-    const dsLocale = useDsLocale();
-    const loc = intlLocale(localeProp ?? dsLocale);
+    const m = useDsMessagesFor({ scheduler: schedulerMessages });
+    const dsIntlLocale = useDsIntlLocale();
+    const loc = localeProp ? intlLocale(localeProp) : dsIntlLocale;
     const instructionsId = React.useId();
 
     const [view, setView] = useControllableState<SchedulerView>({

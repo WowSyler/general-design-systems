@@ -8,7 +8,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { categoryBreakdownMessages } from "@/lib/dict/categoryBreakdown";
 import type { DsMessages } from "@/lib/messages";
 
 type ChartColorIndex = 1 | 2 | 3 | 4 | 5;
@@ -60,7 +61,7 @@ function describeItems(
 
 const CategoryBreakdown = React.forwardRef<HTMLDivElement, CategoryBreakdownProps>(
   ({ items, title, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ categoryBreakdown: categoryBreakdownMessages });
     return (
     <div ref={ref} className={cn("space-y-3", className)} {...props}>
       {title ? <div className="text-sm font-medium text-foreground">{title}</div> : null}

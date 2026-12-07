@@ -14,7 +14,8 @@ import * as React from "react";
 import { Briefcase, Home, Loader2, MapPin } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { addressFormMessages } from "@/lib/dict/addressForm";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -173,7 +174,7 @@ const AddressForm = React.forwardRef<HTMLFormElement, AddressFormProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ addressForm: addressFormMessages });
     const t = m.addressForm;
     const submitLabel = submitLabelProp ?? t.submit;
     const cancelLabel = cancelLabelProp ?? t.cancel;

@@ -13,7 +13,7 @@ import * as React from "react";
 import { Pressable, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle, G } from "react-native-svg";
 
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { formatPercent } from "../internal/format";
 import { pressedState } from "../internal/a11y";
@@ -79,7 +79,7 @@ export function DonutChart({
 }: DonutChartProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const locale = useDsLocale();
+  const locale = useDsIntlLocale();
   const formatValue = formatValueProp ?? ((_v: number, p: number) => formatPercent(Math.round(p), intlLocale(locale)));
   const { active: interactive, index: selected, toggle } = useChartSelection(data, selection);
   const stroke = thickness ?? Math.round(size * 0.14);

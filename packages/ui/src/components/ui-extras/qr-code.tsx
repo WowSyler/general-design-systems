@@ -17,7 +17,8 @@ import { Download, Share2 } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { qrCodeMessages } from "@/lib/dict/qrCode";
 import { Button } from "@/components/ui/button";
 
 const qrCodeVariants = cva(
@@ -163,7 +164,7 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ qrCode: qrCodeMessages });
     const downloadLabel = downloadLabelProp ?? m.qrCode.download;
     const shareLabel = shareLabelProp ?? m.qrCode.share;
     const resolvedTone: QrCodeTone = tone ?? "card";

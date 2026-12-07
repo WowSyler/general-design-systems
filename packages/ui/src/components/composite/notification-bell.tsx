@@ -16,7 +16,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { notificationBellMessages } from "@/lib/dict/notificationBell";
 import { cn } from "@/lib/utils";
 
 export interface NotificationBellItem {
@@ -84,7 +85,7 @@ const NotificationBell = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ notificationBell: notificationBellMessages });
     const heading = headingProp === undefined ? m.notificationBell.heading : headingProp;
     const emptyLabel = emptyLabelProp === undefined ? m.notificationBell.empty : emptyLabelProp;
     const hasUnread = unreadCount > 0;

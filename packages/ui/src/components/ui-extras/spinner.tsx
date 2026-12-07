@@ -9,7 +9,8 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { spinnerMessages } from "@/lib/dict/spinner";
 
 type SpinnerSize = "sm" | "md" | "lg";
 
@@ -27,7 +28,7 @@ const sizeClasses: Record<SpinnerSize, string> = {
 
 const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
   ({ size = "md", label, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ spinner: spinnerMessages });
     return (
     <span
       ref={ref}

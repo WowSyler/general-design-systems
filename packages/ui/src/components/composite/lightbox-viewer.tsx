@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 
 import { cn, logicalArrowKey } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { lightboxMessages } from "@/lib/dict/lightbox";
 import { ImageViewer } from "@/components/composite/image-viewer";
 
 /** Galerideki tek bir gorsel. */
@@ -87,7 +88,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ lightbox: lightboxMessages });
     const label = labelProp === undefined ? m.lightbox.label : labelProp;
     const count = images.length;
 

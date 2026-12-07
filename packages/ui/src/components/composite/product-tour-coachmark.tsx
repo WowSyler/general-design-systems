@@ -14,7 +14,8 @@ import * as React from "react";
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 
 import { cn, logicalArrowKey } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { productTourCoachmarkMessages } from "@/lib/dict/productTourCoachmark";
 import { Button } from "@/components/ui/button";
 
 /** Balonun hedefe gore konumu. */
@@ -115,7 +116,7 @@ export const ProductTourCoachmark = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ productTourCoachmark: productTourCoachmarkMessages });
     const [openState, setOpenState] = React.useState(defaultOpen);
     const [stepState, setStepState] = React.useState(defaultStep);
     const [rect, setRect] = React.useState<Rect | null>(null);

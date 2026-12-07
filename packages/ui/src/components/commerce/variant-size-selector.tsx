@@ -12,7 +12,8 @@
 
 import * as React from "react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { variantSizeSelectorMessages } from "@/lib/dict/variantSizeSelector";
 import type { DsMessages } from "@/lib/messages";
 import { cn, logicalArrowKey } from "@/lib/utils";
 
@@ -274,7 +275,7 @@ export const VariantSizeSelector = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ variantSizeSelector: variantSizeSelectorMessages });
     const t = m.variantSizeSelector;
     const sizeLabel = sizeLabelProp === undefined ? t.size : sizeLabelProp;
     const colorLabel = colorLabelProp === undefined ? t.color : colorLabelProp;

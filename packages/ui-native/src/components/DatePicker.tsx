@@ -9,7 +9,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { AdaptiveModal, type ModalPresentation } from "../internal/AdaptiveModal";
 import { formatDateLong, localeMonthNames } from "../internal/date";
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
@@ -46,7 +46,7 @@ export function DatePicker({
   const placeholder = placeholderProp ?? m.datePicker.placeholder;
   const [open, setOpen] = React.useState(false);
   const hasError = error !== undefined && error.length > 0;
-  const dsLocale = useDsLocale();
+  const dsLocale = useDsIntlLocale();
   // Tetik metni takvimle aynı dilde (varsayılan tr → değişmez).
   const triggerMonths = calendarProps.monthNames ?? localeMonthNames(calendarProps.locale ?? dsLocale);
   const text = value ? (formatDate ?? ((d: Date) => formatDateLong(d, triggerMonths)))(value) : placeholder;

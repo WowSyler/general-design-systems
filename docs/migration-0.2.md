@@ -1471,3 +1471,134 @@ tüketicinin `aria-label`'ı, sonra `accessibilityLabel`'ı, en son bileşenin �
 - `scroll={false}` kipi kapta tema zeminini (`colors.background`) uygular. Bu davranış artık belgelendi.
 - **`transparent`** (varsayılan false): bu kipte zemini kaldırır, böylece alttaki gradyan ya da görsel görünür.
   `scroll` kipinde etkisizdir, çünkü zemin `Screen`'den gelir.
+
+## 0.5.2 — Dolap entegrasyonu geri bildirimi (+ Fisly modal erişilebilirliği)
+
+Kırıcı API değişikliği yok; tüm eklemeler isteğe bağlıdır. Görsel fark yalnız bir hata düzeltmesinde vardır:
+Dialog / AlertDialog / Sheet footer'ı mobil dikey yerleşimde artık düğmeler arasında 8 px bırakır.
+
+### Web paket boyutu: sözlükler bileşen başına (ui)
+
+`lib/messages.ts` tüm `tr` + `en` sözlüğünü (minify ~90 kB) statik import ediyordu ve bağlamın varsayılan değeri
+`tr` olduğu için `useDsMessages()` çağıran her bileşen (Dialog dahil) bu sözlüğü her Next sayfasına taşıyordu.
+
+- Metinler 214 ad alanı modülüne bölündü: `src/lib/dict/<ad>.ts` → `export const dialogMessages = { tr, en }`.
+  `lib/messages.ts` yalnızca birleştirir (`tr`, `en`, `dsMessages`, `DsMessages` tipi aynı).
+- `DsLocaleProvider` ve bağlam (`lib/i18n-core.tsx`) sözlük içermez: yalnız `locale`, Intl etiketi ve tüketicinin
+  `messages` override'ını taşır. Bileşenler `useDsMessagesFor({ dialog: dialogMessages })` ile yalnız kendi ad
+  alanlarını yükler; `locale === "tr"` ise `tr`, diğer her dilde `en` tabanı + `messages` override'ı (önceki kural).
+- **`locale="en"` aynen çalışır** — `en` metinleri de bileşenin ad alanı modülündedir; sağlayıcıya `messages={en}`
+  vermek gerekmez (Greetside web-admin vb. değişiklik yapmaz). `en`'i ayrı girişe taşımayı bu yüzden seçmedik.
+- `useDsMessages()` herkese açık kalır ve tam sözlüğü döndürür; çağıran tüketici tüm sözlüğü (~98 kB, ad alanı
+  sarmalayıcıları dahil; önceden ~90 kB) paketine alır. DS bileşenleri artık onu çağırmaz (kaynak koruyucu testi).
+
+esbuild ölçümü (minify, ESM, react/react-dom harici; "DS payı" = `@wowsyler/ds-ui` dosyalarından gelen bayt):
+
+| Import | Önce (toplam / DS payı) | Sonra (toplam / DS payı) |
+|---|---|---|
+| `DsLocaleProvider` | 90,8 kB / 90,7 kB | 0,9 kB / 0,9 kB |
+| `Dialog` + `DialogContent` + `DialogFooter` | 107,5 kB / 52,4 kB (sözlük 49,8 kB) | 57,7 kB / 2,6 kB (sözlük 0,06 kB) |
+| `Button` | 24,8 kB / 1,7 kB | 24,8 kB / 1,8 kB |
+| `DropdownMenu` + `DropdownMenuItem` | 103,8 kB / 4,0 kB | 98,8 kB / 0,7 kB |
+
+(Toplamın geri kalanı Radix / lucide / tailwind-merge bağımlılıklarıdır.)
+
+RN (`ui-native`): `DsLocaleProvider` tek başına 19,2 kB sözlük taşıyor (Sheet 10,6 kB). Metro varsayılan olarak
+ağaç sallamadığı ve paket `react-native` koşulunda kaynaktan çözüldüğü için bölme kazancı yoktur; bilinçli olarak
+değiştirilmedi.
+
+### Ağaç sallama: `displayName` ve `forwardRef` saf (ui)
+
+`package.json` `sideEffects` zaten yalnız `**/*.css` idi; asıl engel modül seviyesindeki `X.displayName = …`
+atamaları ve işaretsiz `React.forwardRef(...)` çağrılarıydı. Derleme (tsup `onSuccess`) artık çıktıyı dönüştürür
+(`scripts/pure-annotate.ts`):
+
+```js
+const DropdownMenuItem = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef(...), {
+  displayName: /* @__PURE__ */ (() => DropdownMenuPrimitive.Item.displayName)(),
+});
+```
+
+- 552 üst seviye çağrı (`forwardRef`, `memo`, `createContext`, `cva`) işaretlenir, 501 atama katlanır; davranış ve
+  `displayName` değerleri aynıdır. Kaynakta shadcn kalıbı değişmedi. Satır numaraları korunur (kaynak haritası).
+- Doğrulama: `test/tree-shaking.test.ts` dist'i esbuild ile paketler — yalnız `DropdownMenu` + `DropdownMenuItem`
+  import edilince diğer alt bileşenler düşer; dist'te üst seviye `X.displayName =` kalmaz.
+
+### Tailwind: `dsUiContentFor` (ui)
+
+`dsUiContent` tüm dist'i taradığı için tüketici Tailwind'i her bileşenin sınıflarını üretiyordu (Dolap ana CSS
+38 → 159 kB). Yeni yardımcı yalnız verilen modülleri ve paket içi bağımlılıklarını döndürür:
+
+```ts
+import dsUiPreset, { dsUiContentFor } from "@wowsyler/ds-ui/tailwind-preset";
+content: ["./src/**/*.{ts,tsx}", ...dsUiContentFor(["button", "card", "dialog", "dropdown-menu", "input", "badge"])],
+```
+
+Ölçüm (boş uygulama + bu 6 modül, minify): `dsUiContent` 147 kB (gzip 24 kB) → `dsUiContentFor` 20 kB (gzip 4,7 kB).
+Bilinmeyen ad hata fırlatır. `dsUiContent` aynen duruyor. Ayrıntı ve hazır `styles.css` karşılaştırması:
+`docs/kurulum.md` §5.
+
+### Card başlık semantiği (ui)
+
+- `CardTitle` varsayılanı **değişmedi** (`div`, geriye uyum). Kart başlığı sayfa başlık hiyerarşisindeyse
+  `as="h2"` / `as="h3"` verin — `docs/kullanim-kurallari.md` §5 kontrol listesine eklendi.
+- Yeni: `CardDescription as` — `"div"` (varsayılan) · `"p"`. Ref tipi `HTMLDivElement` kaldı. Yeni tip:
+  `CardDescriptionProps`, `CardDescriptionElement`.
+
+### Footer aralığı: `gap-2` (ui)
+
+`DialogFooter`, `AlertDialogFooter`, `SheetFooter`: `flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2
+rtl:sm:space-x-reverse` → `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`. Mobil dikey yığında düğmeler
+artık 8 px aralıklı (önceden bitişikti); `sm:` ve üstünde yatay aralık aynı (8 px) ve RTL'de `space-x-reverse`
+gerekmez. **Tüketici notu:** footer'a shadcn'in eski geçici çözümü `className="gap-2 sm:gap-0"` verdiyseniz
+kaldırın — `sm:gap-0` artık yatay aralığı da sıfırlar.
+
+### zh / ja ve Intl dili (ui + ui-native)
+
+- Yeni sözlükler: `@wowsyler/ds-ui/locales/zh`, `…/locales/ja` (RN: `@wowsyler/ds-ui-native/locales/zh|ja`).
+  `DsLocale` ve `DS_LOCALES` `"zh"`, `"ja"` içerir; `zh`, `zh-CN`, `zh-Hans`, `zh-TW`, `zh_HK` → `zh`; `ja-JP` → `ja`.
+  zh sözlüğü Basitleştirilmiş Çincedir (`zh-TW` metinde de onu kullanır).
+- **Hata düzeltmesi — Intl dili:** sözlüğü olmayan dil (`"ko"`) önceden `en`e çözülüp sayı/tarih/ay adlarını da
+  `en-US` ile biçimliyordu. Artık metin `en`e düşer ama Intl etiketi istenen dildir: `useDsIntlLocale()` /
+  `resolveDsIntlLocale()` → `"ko"`, `"zh-TW"`, `"de-AT"`, bölgesiz yerleşik dilde varsayılan bölge (`"de"` →
+  `"de-DE"`, `"zh"` → `"zh-CN"`, `"ja"` → `"ja-JP"`). Geçersiz etiket yerleşik dilin etiketine düşer.
+- Etkilenen bileşenler (web): `MonthCalendar`, `Scheduler`, `ResourceTimeline`, `WeeklyHoursEditor`,
+  `DateExceptionList`, `QuotaBadge`, `InsightCard`. RN: `Calendar`, `WeekCalendar`, `DatePicker` (ay/gün adları),
+  `ProgressBar`, `ProgressRing`, `DonutChart`, `HorizontalBarChart`, `MetricBar`, `BudgetBar`, `PriceTag`,
+  `ScoreBadge`, `Rating`, `TransactionRow`, `CategoryPicker`.
+- Bölgeli yerleşik dil artık bölgesini korur: `locale="de-AT"` önceden `de-DE` biçimliyordu, şimdi `de-AT`
+  (ör. Avusturya ay adı "Jänner"). Bilinçli düzeltmedir.
+- `useDsLocale()` sözlük dilini döndürmeye devam eder (`"ko"` → `"en"`); Intl için `useDsIntlLocale()` kullanın.
+- Kapsam dışı (değişmedi): bazı web bileşenleri Intl etiketini sabit `"tr-TR"` ile yazar (Rating, FavoriteButton,
+  ProviderCard, AppointmentCard, LogViewer, ActiveFilterChips) ya da `locale` prop'u alır (MakeOfferPanel) —
+  bunlar sağlayıcı dilinden bağımsızdır.
+
+### Avatar (ui-native)
+
+- `testID` görsele `${testID}-image`, baş harf yedeğine `${testID}-fallback` olarak iletilir.
+- `decorative`: `role="img"` ve erişilebilir ad verilmez, alt ağaç ekran okuyucudan gizlenir (ad hemen yanında
+  yazılıyken iki kez okunmasın).
+- `initialsCount` (1–3, varsayılan 2 — önceki davranış): "Ayşe Nur Kaya" → 1: `A`, 2: `AK`, 3: `ANK`; tek kelimede
+  ilk N harf.
+- Tüketicinin `role`, `aria-label`, `accessibilityLabel`'ı varsayılanı ezer (`consumerLabel` sırası).
+
+### OfflineBanner / Banner (ui-native)
+
+- `OfflineBanner title`: dize başlığı değiştirir, `null` gizler (yalnız mesaj). Verilmezse sözlük başlığı (değişmedi).
+- `variant="slim"` (OfflineBanner ve Banner): tek satırlık, başlıksız ince şerit — mesaj tek satıra kırpılır, aksiyon
+  ("Tekrar dene") satırın sonunda, glif 18 pt.
+
+### Modal scrim'i VoiceOver'a açık (ui-native, Fisly)
+
+0.5.1'de `accessibilityViewIsModal` scrim + paneli saran kaba taşınmıştı, ama iç `role="dialog"` paneli hâlâ
+`aria-modal` taşıyordu; iOS'ta bu da accessibilityViewIsModal'a eşlenir ve kardeş scrim'i (kapatma düğmesi)
+VoiceOver'dan gizler. Düzeltme:
+
+- AdaptiveModal (Sheet, ActionSheet, FilterSheet, ConfirmDialog, ConfirmSheet, Select, ContextSwitcher, DatePicker,
+  SavedFilterMenu; snap paneli dahil): iç panelden `aria-modal` kaldırıldı; `role="dialog"` ve başlık etiketi kaldı.
+- ModalDialog: modal kapsam (`accessibilityViewIsModal` + `onAccessibilityEscape`) dış kaba taşındı, kart
+  `aria-modal` taşımaz; scrim `testID="ds-modal-scrim"` aldı ve `dismissable={false}` iken erişilebilirlikten gizlenir.
+- Test: scrim `getByRole("button", { name: closeLabel })` ile gizli öğeler dahil edilmeden bulunur,
+  `dismissable={false}` iken gizlidir (`test/dolap-0.5.2.test.tsx`; paket testleri react-native-web üzerinde
+  koştuğu için RNTL'nin `isHiddenFromAccessibility` kuralı — kardeş modal kapsam gizler — testte uygulanır;
+  eski yapıda testler düşer).

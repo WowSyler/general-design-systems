@@ -11,7 +11,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { commandPaletteMessages } from "@/lib/dict/commandPalette";
 import {
   Command,
   CommandEmpty,
@@ -53,7 +54,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ commandPalette: commandPaletteMessages });
     const placeholder = placeholderProp === undefined ? m.commandPalette.placeholder : placeholderProp;
     const emptyMessage = emptyMessageProp === undefined ? m.commandPalette.empty : emptyMessageProp;
     return (

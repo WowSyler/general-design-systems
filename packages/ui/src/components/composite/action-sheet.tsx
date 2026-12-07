@@ -18,7 +18,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { actionSheetMessages } from "@/lib/dict/actionSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/components/ui/button";
@@ -103,7 +104,7 @@ const ActionSheet = React.forwardRef<HTMLDivElement, ActionSheetProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ actionSheet: actionSheetMessages });
     const mobile = useSheetPresentation(presentation);
     const [open, setOpen] = useControllableState({
       value: openProp,

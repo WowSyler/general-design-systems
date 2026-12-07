@@ -12,7 +12,8 @@ import * as React from "react";
 import { BellOff, CheckCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { notificationCenterPanelMessages } from "@/lib/dict/notificationCenterPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -83,7 +84,7 @@ function NotificationSections({
   emptyMessage,
   onItemClick,
 }: NotificationSectionsProps) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ notificationCenterPanel: notificationCenterPanelMessages });
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
@@ -142,7 +143,7 @@ const NotificationCenterPanel = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ notificationCenterPanel: notificationCenterPanelMessages });
     const title = titleProp === undefined ? m.notificationCenterPanel.title : titleProp;
     const markAllLabel = markAllLabelProp ?? m.notificationCenterPanel.markAll;
     const emptyMessage = emptyMessageProp === undefined ? m.notificationCenterPanel.empty : emptyMessageProp;

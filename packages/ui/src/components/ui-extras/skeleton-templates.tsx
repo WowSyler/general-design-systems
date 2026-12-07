@@ -14,7 +14,8 @@ import * as React from "react";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { skeletonTemplatesMessages } from "@/lib/dict/skeletonTemplates";
 import { cn } from "@/lib/utils";
 
 /** Dogal gorunum icin satir bazli, deterministik metin genislikleri. */
@@ -27,7 +28,7 @@ type SkeletonKind = "list" | "table" | "card" | "statGrid" | "chart" | "detail";
 
 /** Yardimci: ekran okuyucu icin gizli yukleme etiketi (verilmezse sozlukten). */
 function LoadingLabel({ label, kind }: { label?: string; kind: SkeletonKind }): React.JSX.Element {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ skeletonTemplates: skeletonTemplatesMessages });
   return <span className="sr-only">{label ?? m.skeletonTemplates[kind]}</span>;
 }
 

@@ -10,7 +10,8 @@
 import * as React from "react";
 import { Check, Palette, Plus } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { colorPickerMessages } from "@/lib/dict/colorPicker";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -116,7 +117,7 @@ const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ colorPicker: colorPickerMessages });
     const placeholder = placeholderProp ?? m.colorPicker.placeholder;
     const label = labelProp ?? m.colorPicker.label;
     const [open, setOpen] = React.useState(defaultOpen);

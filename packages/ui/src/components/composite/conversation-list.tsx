@@ -13,7 +13,8 @@
 import * as React from "react";
 import { CheckCheck } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { conversationListMessages } from "@/lib/dict/conversationList";
 import { cn } from "@/lib/utils";
 import {
   AvatarStatus,
@@ -70,7 +71,7 @@ const ConversationListItem = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ conversationList: conversationListMessages });
     const hasUnread = unreadCount > 0;
     const unreadLabel = unreadCount > 99 ? "99+" : String(unreadCount);
 

@@ -29,7 +29,7 @@ const DeleteDialogBody = () => (
         olarak silinecek. Bu işlem geri alınamaz.
       </DialogDescription>
     </DialogHeader>
-    <DialogFooter className="gap-2 sm:gap-0">
+    <DialogFooter>
       <Button variant="outline">Vazgeç</Button>
       <Button variant="destructive">
         <Trash2 className="mr-2 size-4" /> Sil

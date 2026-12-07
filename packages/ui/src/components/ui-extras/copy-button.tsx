@@ -14,7 +14,8 @@ import * as React from "react";
 import { Check, Copy } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { copyButtonMessages } from "@/lib/dict/copyButton";
 import { Button } from "@/components/ui/button";
 
 /** Degeri panoya yazar; clipboard API yoksa gizli textarea yedegine duser. */
@@ -135,7 +136,7 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ copyButton: copyButtonMessages });
     const copiedLabel = copiedLabelProp === undefined ? m.copyButton.copied : copiedLabelProp;
     const { copied, copy } = useCopyState(timeout);
     const isIconOnly = !label;
@@ -208,7 +209,7 @@ const CopyField = React.forwardRef<HTMLDivElement, CopyFieldProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ copyButton: copyButtonMessages });
     const copiedLabel = copiedLabelProp === undefined ? m.copyButton.copied : copiedLabelProp;
     return (
       <div

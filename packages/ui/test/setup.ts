@@ -60,68 +60,71 @@ export function setCoarsePointer(coarse: boolean) {
   notify();
 }
 
-window.matchMedia = (query: string) => {
-  const entry = { query, matches: evaluate(query), listeners: new Set<Listener>() };
-  lists.add(entry);
-  const mql = {
-    get matches() {
-      return entry.matches;
-    },
-    media: query,
-    onchange: null,
-    addEventListener: (_: string, fn: Listener) => entry.listeners.add(fn),
-    removeEventListener: (_: string, fn: Listener) => entry.listeners.delete(fn),
-    addListener: (fn: Listener) => entry.listeners.add(fn),
-    removeListener: (fn: Listener) => entry.listeners.delete(fn),
-    dispatchEvent: () => true,
+// Node ortamlı testler (`// @vitest-environment node`, ör. tree-shaking.test.ts) DOM polyfill almaz.
+if (typeof window !== "undefined") {
+  window.matchMedia = (query: string) => {
+    const entry = { query, matches: evaluate(query), listeners: new Set<Listener>() };
+    lists.add(entry);
+    const mql = {
+      get matches() {
+        return entry.matches;
+      },
+      media: query,
+      onchange: null,
+      addEventListener: (_: string, fn: Listener) => entry.listeners.add(fn),
+      removeEventListener: (_: string, fn: Listener) => entry.listeners.delete(fn),
+      addListener: (fn: Listener) => entry.listeners.add(fn),
+      removeListener: (fn: Listener) => entry.listeners.delete(fn),
+      dispatchEvent: () => true,
+    };
+    return mql as unknown as MediaQueryList;
   };
-  return mql as unknown as MediaQueryList;
-};
 
-class ResizeObserverMock {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-class IntersectionObserverMock {
-  root = null;
-  rootMargin = "";
-  thresholds = [];
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return [];
+  class ResizeObserverMock {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
   }
-}
-globalThis.ResizeObserver ??= ResizeObserverMock as unknown as typeof ResizeObserver;
-globalThis.IntersectionObserver ??= IntersectionObserverMock as unknown as typeof IntersectionObserver;
-
-Element.prototype.scrollIntoView ??= function () {};
-Element.prototype.scrollTo ??= function () {};
-window.scrollTo = () => {};
-document.elementFromPoint ??= () => null;
-Element.prototype.hasPointerCapture ??= () => false;
-Element.prototype.setPointerCapture ??= () => {};
-Element.prototype.releasePointerCapture ??= () => {};
-if (!("PointerEvent" in window)) {
-  class PointerEventPolyfill extends MouseEvent {
-    pointerId: number;
-    pointerType: string;
-    constructor(type: string, init: PointerEventInit = {}) {
-      super(type, init);
-      this.pointerId = init.pointerId ?? 1;
-      this.pointerType = init.pointerType ?? "mouse";
+  class IntersectionObserverMock {
+    root = null;
+    rootMargin = "";
+    thresholds = [];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
     }
   }
-  (window as unknown as { PointerEvent: unknown }).PointerEvent = PointerEventPolyfill;
-}
+  globalThis.ResizeObserver ??= ResizeObserverMock as unknown as typeof ResizeObserver;
+  globalThis.IntersectionObserver ??= IntersectionObserverMock as unknown as typeof IntersectionObserver;
 
-afterEach(() => {
-  cleanup();
-  setViewport(1024);
-  setColorScheme(false);
-  setCoarsePointer(false);
-  document.documentElement.className = "";
-  document.documentElement.removeAttribute("dir");
-});
+  Element.prototype.scrollIntoView ??= function () {};
+  Element.prototype.scrollTo ??= function () {};
+  window.scrollTo = () => {};
+  document.elementFromPoint ??= () => null;
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.setPointerCapture ??= () => {};
+  Element.prototype.releasePointerCapture ??= () => {};
+  if (!("PointerEvent" in window)) {
+    class PointerEventPolyfill extends MouseEvent {
+      pointerId: number;
+      pointerType: string;
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 1;
+        this.pointerType = init.pointerType ?? "mouse";
+      }
+    }
+    (window as unknown as { PointerEvent: unknown }).PointerEvent = PointerEventPolyfill;
+  }
+
+  afterEach(() => {
+    cleanup();
+    setViewport(1024);
+    setColorScheme(false);
+    setCoarsePointer(false);
+    document.documentElement.className = "";
+    document.documentElement.removeAttribute("dir");
+  });
+}

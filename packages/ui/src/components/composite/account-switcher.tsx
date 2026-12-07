@@ -13,7 +13,8 @@ import * as React from "react";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { accountSwitcherMessages } from "@/lib/dict/accountSwitcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Command,
@@ -114,7 +115,7 @@ const AccountSwitcher = React.forwardRef<HTMLButtonElement, AccountSwitcherProps
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ accountSwitcher: accountSwitcherMessages });
     const addAccountLabel = addAccountLabelProp ?? m.accountSwitcher.addAccount;
     const searchPlaceholder = searchPlaceholderProp ?? m.accountSwitcher.searchPlaceholder;
     const emptyMessage = emptyMessageProp ?? m.accountSwitcher.empty;

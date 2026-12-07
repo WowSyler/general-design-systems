@@ -12,7 +12,9 @@ import * as React from "react";
 import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { funnelChartMessages } from "@/lib/dict/funnelChart";
 import {
   ChartDataTable,
   chartColor,
@@ -48,7 +50,7 @@ const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
     { stages, stageHeight = 60, formatValue = defaultFormat, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, funnelChart: funnelChartMessages });
     const max = Math.max(...stages.map((s) => Math.max(0, s.value)), 0);
     const entry = Math.max(0, stages[0]?.value ?? 0);
 

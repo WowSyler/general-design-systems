@@ -19,7 +19,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Copy, Mail, Share2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { shareButtonsMessages } from "@/lib/dict/shareButtons";
 
 /** Desteklenen paylasim platformlari. */
 export type ShareButtonsPlatform = "whatsapp" | "x" | "facebook" | "email" | "copy";
@@ -182,7 +183,7 @@ const ShareButtons = React.forwardRef<HTMLDivElement, ShareButtonsProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ shareButtons: shareButtonsMessages });
     const heading = headingProp ?? m.shareButtons.heading;
     const handleCopy = () => {
       if (

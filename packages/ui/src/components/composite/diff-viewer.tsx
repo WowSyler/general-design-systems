@@ -10,7 +10,8 @@
 import * as React from "react";
 import { FileDiff } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { diffViewerMessages } from "@/lib/dict/diffViewer";
 import { cn } from "@/lib/utils";
 
 type DiffViewerLineType = "add" | "remove" | "context";
@@ -55,7 +56,7 @@ export interface DiffViewerProps
   /** Ozet silme sayisi; verilmezse satirlardan hesaplanir. */
   deletions?: number;
   /**
-   * Metin ezmeleri; verilmeyen anahtarlar `useDsMessages().diffViewer` sözlüğünden gelir
+   * Metin ezmeleri; verilmeyen anahtarlar `useDsMessagesFor({ diffViewer: diffViewerMessages }).diffViewer` sözlüğünden gelir
    * (öncelik: `labels` → `DsLocaleProvider` → yerleşik `tr`).
    */
   labels?: Partial<DiffViewerLabels>;
@@ -178,7 +179,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ diffViewer: diffViewerMessages });
     const totalAdd = additions ?? lines.filter((l) => l.type === "add").length;
     const totalDel = deletions ?? lines.filter((l) => l.type === "remove").length;
 

@@ -9,7 +9,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { quotaBadgeMessages } from "@/lib/dict/quotaBadge";
 import { intlLocale } from "@/lib/locale";
 import {
   USAGE_THRESHOLDS,
@@ -61,8 +62,8 @@ const QuotaBadge = React.forwardRef<HTMLSpanElement, QuotaBadgeProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
-    const locale = useDsLocale();
+    const m = useDsMessagesFor({ quotaBadge: quotaBadgeMessages });
+    const locale = useDsIntlLocale();
     const format = formatProp ?? localeFormat(locale);
     const level = quotaLevel(used, limit, thresholds);
     const activeTone: DsTone = level === "over" ? "destructive" : level === "warning" ? "warning" : tone;

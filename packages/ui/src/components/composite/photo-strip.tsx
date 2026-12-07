@@ -16,7 +16,8 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight, ImagePlus, Star, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { photoStripMessages } from "@/lib/dict/photoStrip";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Icon } from "@/components/ui/icon";
 import { Image } from "@/components/composite/image";
@@ -95,7 +96,7 @@ const PhotoStrip = React.forwardRef<HTMLDivElement, PhotoStripProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ photoStrip: photoStripMessages });
     const t = m.photoStrip;
     const [items, setItems] = useControllableState<PhotoStripItem[]>({
       value: valueProp,

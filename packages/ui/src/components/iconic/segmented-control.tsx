@@ -23,7 +23,8 @@
 
 import * as React from "react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { segmentedControlMessages } from "@/lib/dict/segmentedControl";
 import { cn } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useRadioGroupNavigation } from "@/hooks/use-radio-group-navigation";
@@ -65,7 +66,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ segmentedControl: segmentedControlMessages });
     // Görünür etikete aria-labelledby ile bağlıysa sözlükteki genel ad eklenmez.
     const ariaLabel =
       ariaLabelProp ?? (props["aria-labelledby"] ? undefined : m.segmentedControl.label);

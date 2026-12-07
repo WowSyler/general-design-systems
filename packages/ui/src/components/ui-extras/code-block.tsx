@@ -9,7 +9,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { codeBlockMessages } from "@/lib/dict/codeBlock";
 
 export interface CodeBlockProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -24,7 +25,7 @@ export interface CodeBlockProps
 
 const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
   ({ code, language, title, showLineNumbers = false, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ codeBlock: codeBlockMessages });
     const lines = code.split("\n");
     const numberWidth = String(lines.length).length;
 

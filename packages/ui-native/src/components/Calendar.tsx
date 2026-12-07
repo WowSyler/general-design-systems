@@ -30,7 +30,7 @@ import { DsText } from "../internal/DsText";
 import { Chevron } from "../internal/Glyphs";
 import { useControllableState } from "../internal/useControllableState";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { IconButton } from "./IconButton";
 import { ariaState, pressedState } from "../internal/a11y";
 
@@ -123,7 +123,7 @@ export function Calendar(props: CalendarProps): React.JSX.Element {
 
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const dsLocale = useDsLocale();
+  const dsLocale = useDsIntlLocale();
   const lang = locale ?? dsLocale;
   const monthNames = React.useMemo(() => monthNamesProp ?? localeMonthNames(lang), [monthNamesProp, lang]);
   const names = React.useMemo(

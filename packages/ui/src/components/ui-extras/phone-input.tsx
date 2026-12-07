@@ -13,7 +13,8 @@
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { phoneInputMessages } from "@/lib/dict/phoneInput";
 import { cn } from "@/lib/utils";
 import {
   Command,
@@ -147,7 +148,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ phoneInput: phoneInputMessages });
     const searchPlaceholder = searchPlaceholderProp ?? m.phoneInput.searchPlaceholder;
     const emptyMessage = emptyMessageProp ?? m.phoneInput.empty;
     const numberAriaLabel = numberAriaLabelProp ?? m.phoneInput.number;

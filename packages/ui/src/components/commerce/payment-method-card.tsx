@@ -12,7 +12,8 @@
 import * as React from "react";
 import { Check, CreditCard, Pencil, Plus, Trash2 } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { paymentMethodCardMessages } from "@/lib/dict/paymentMethodCard";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -132,7 +133,7 @@ const PaymentMethodCard = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ paymentMethodCard: paymentMethodCardMessages });
     const editLabel = editLabelProp ?? m.paymentMethodCard.edit;
     const removeLabel = removeLabelProp ?? m.paymentMethodCard.remove;
     const brandName =
@@ -265,7 +266,7 @@ const PaymentMethodCardAdd = React.forwardRef<
   HTMLButtonElement,
   PaymentMethodCardAddProps
 >(({ label: labelProp, className, ...props }, ref) => {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ paymentMethodCard: paymentMethodCardMessages });
   const label = labelProp === undefined ? m.paymentMethodCard.add : labelProp;
   return (
     <button

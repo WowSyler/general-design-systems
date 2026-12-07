@@ -13,7 +13,8 @@
 import * as React from "react";
 import { ScanFace } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { faceZoneMapMessages } from "@/lib/dict/faceZoneMap";
 import { cn } from "@/lib/utils";
 
 export type FaceZoneMapZoneId =
@@ -139,7 +140,7 @@ function resolveStatus(zone: FaceZoneMapZone): FaceZoneMapStatus {
 
 const FaceZoneMap = React.forwardRef<HTMLDivElement, FaceZoneMapProps>(
   ({ zones, selectedZoneId, onZoneSelect, title, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ faceZoneMap: faceZoneMapMessages });
     const t = m.faceZoneMap;
     const selectedZone = zones.find((zone) => zone.id === selectedZoneId);
 

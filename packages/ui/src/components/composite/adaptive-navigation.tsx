@@ -17,7 +17,8 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { adaptiveNavigationMessages } from "@/lib/dict/adaptiveNavigation";
 import { useBreakpoint } from "@/components/ui-extras/use-breakpoint";
 
 /** Masaustu (lg+) yerlesim secimi. */
@@ -134,7 +135,7 @@ const AdaptiveNavigation = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ adaptiveNavigation: adaptiveNavigationMessages });
     const mobileCenterActionLabel =
       mobileCenterActionLabelProp ?? m.adaptiveNavigation.centerAction;
     const ariaLabel = ariaLabelProp ?? m.adaptiveNavigation.label;

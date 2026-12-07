@@ -22,7 +22,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { responsiveDialogMessages } from "@/lib/dict/responsiveDialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
@@ -329,7 +330,7 @@ const ResponsiveDialog = ({
   contentClassName,
   bodyClassName,
 }: ResponsiveDialogProps) => {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ responsiveDialog: responsiveDialogMessages });
   const accessibleTitle = accessibleTitleProp ?? m.responsiveDialog.title;
   const hasVisibleHeader = Boolean(title) || Boolean(description);
 

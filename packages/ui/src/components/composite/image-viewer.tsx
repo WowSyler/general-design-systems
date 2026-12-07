@@ -17,7 +17,8 @@ import * as React from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { imageViewerMessages } from "@/lib/dict/imageViewer";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Icon } from "@/components/ui/icon";
 import { Image } from "@/components/composite/image";
@@ -82,7 +83,7 @@ const ImageViewer = React.forwardRef<HTMLDivElement, ImageViewerProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ imageViewer: imageViewerMessages });
     const hintId = React.useId();
     const [zoomRaw, setZoomRaw] = useControllableState({
       value: zoomProp,

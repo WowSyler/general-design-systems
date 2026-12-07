@@ -11,7 +11,8 @@ import * as React from "react";
 import { Filter, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { activeFilterChipsMessages } from "@/lib/dict/activeFilterChips";
 import { Button } from "@/components/ui/button";
 
 export interface ActiveFilterChipItem {
@@ -62,7 +63,7 @@ const ActiveFilterChips = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ activeFilterChips: activeFilterChipsMessages });
     const resultNoun = resultNounProp ?? m.activeFilterChips.resultNoun;
     const clearAllLabel = clearAllLabelProp ?? m.activeFilterChips.clearAll;
     const ariaLabel = ariaLabelProp ?? m.activeFilterChips.label;

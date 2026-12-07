@@ -9,7 +9,8 @@ import * as React from "react";
 import { Star } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { testimonialCardMessages } from "@/lib/dict/testimonialCard";
 import { cn } from "@/lib/utils";
 
 export interface TestimonialCardProps
@@ -32,7 +33,7 @@ export const TestimonialCard = React.forwardRef<
   HTMLDivElement,
   TestimonialCardProps
 >(({ quote, name, title, avatar, rating, className, ...props }, ref) => {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ testimonialCard: testimonialCardMessages });
   const clampedRating =
     rating === undefined ? undefined : Math.max(0, Math.min(MAX_RATING, Math.round(rating)));
 

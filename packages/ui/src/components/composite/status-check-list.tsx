@@ -25,7 +25,8 @@ import {
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { statusCheckListMessages } from "@/lib/dict/statusCheckList";
 
 export type StatusCheckListStatus =
   | "success"
@@ -124,7 +125,7 @@ const StatusCheckList = React.forwardRef<HTMLDivElement, StatusCheckListProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ statusCheckList: statusCheckListMessages });
     const title = titleProp === undefined ? m.statusCheckList.title : titleProp;
     if (loading) {
       return (

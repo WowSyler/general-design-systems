@@ -12,7 +12,8 @@ import * as React from "react";
 import { Check, ChevronRight } from "lucide-react";
 
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { onboardingCarouselMessages } from "@/lib/dict/onboardingCarousel";
 import { Button } from "@/components/ui/button";
 
 export interface OnboardingCarouselSlide {
@@ -67,7 +68,7 @@ const OnboardingCarousel = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ onboardingCarousel: onboardingCarouselMessages });
     const skipLabel = skipLabelProp === undefined ? m.onboardingCarousel.skip : skipLabelProp;
     const nextLabel = nextLabelProp === undefined ? m.onboardingCarousel.next : nextLabelProp;
     const ctaLabel = ctaLabelProp === undefined ? m.onboardingCarousel.cta : ctaLabelProp;

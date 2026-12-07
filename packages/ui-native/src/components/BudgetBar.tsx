@@ -6,7 +6,7 @@
 import * as React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 
 import { DsText } from "../internal/DsText";
@@ -47,7 +47,7 @@ function BudgetBarImpl({
 }: BudgetBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const dsLocale = useDsLocale();
+  const dsLocale = useDsIntlLocale();
   const ratio = limit > 0 ? spent / limit : 0;
   const over = ratio > 1;
   const warn = !over && ratio >= warnAt;

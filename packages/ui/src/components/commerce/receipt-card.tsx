@@ -12,7 +12,8 @@
 import * as React from "react";
 import { CreditCard, Download, Share2 } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { receiptCardMessages } from "@/lib/dict/receiptCard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -115,7 +116,7 @@ const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ receiptCard: receiptCardMessages });
     const taxLabel = taxLabelProp === undefined ? m.receiptCard.tax : taxLabelProp;
     const computedSubtotal =
       typeof subtotal === "number"

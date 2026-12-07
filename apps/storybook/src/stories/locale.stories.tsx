@@ -10,6 +10,8 @@ import {
   Tag,
   type DsLocale,
 } from "@wowsyler/ds-ui";
+import { ja } from "@wowsyler/ds-ui/locales/ja";
+import { zh } from "@wowsyler/ds-ui/locales/zh";
 
 const meta: Meta<typeof DsLocaleProvider> = {
   title: "Foundations/Locale",
@@ -65,5 +67,25 @@ export const KismiOverride: Story = {
     <DsLocaleProvider locale="en" messages={{ tag: { remove: "Delete tag" } }}>
       <Tag label="Design" onRemove={() => {}} />
     </DsLocaleProvider>
+  ),
+};
+
+/** 0.5.2: Basitleştirilmiş Çince ve Japonca sözlükler (ayrı giriş noktası). */
+export const CinceVeJaponca: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <DsLocaleProvider locale="zh-CN" messages={zh}>
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <Tag label="React" onRemove={() => {}} />
+          <StateView preset="empty" />
+        </div>
+      </DsLocaleProvider>
+      <DsLocaleProvider locale="ja" messages={ja}>
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <Tag label="React" onRemove={() => {}} />
+          <StateView preset="empty" />
+        </div>
+      </DsLocaleProvider>
+    </div>
   ),
 };

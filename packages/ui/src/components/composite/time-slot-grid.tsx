@@ -8,7 +8,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { timeSlotGridMessages } from "@/lib/dict/timeSlotGrid";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
 export interface TimeSlot {
@@ -56,7 +57,7 @@ export const TimeSlotGrid = React.forwardRef<HTMLDivElement, TimeSlotGridProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ timeSlotGrid: timeSlotGridMessages });
     const [value, setValue] = useControllableState<string | undefined>({
       value: valueProp,
       defaultValue,

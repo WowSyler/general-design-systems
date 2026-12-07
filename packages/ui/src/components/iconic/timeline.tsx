@@ -12,7 +12,8 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { timelineMessages } from "@/lib/dict/timeline";
 import { cn } from "@/lib/utils";
 
 export type TimelineStatus = "done" | "current" | "upcoming";
@@ -44,7 +45,7 @@ const dotClass: Record<TimelineStatus, string> = {
 
 const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
   ({ items, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ timeline: timelineMessages });
     return (
       <ol ref={ref} className={cn("relative", className)} {...props}>
         {items.map((item, index) => {

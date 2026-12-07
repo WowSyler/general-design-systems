@@ -17,7 +17,8 @@ import * as React from "react";
 import { Languages, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { localizedFieldMessages } from "@/lib/dict/localizedField";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -100,7 +101,7 @@ const LocalizedField = React.forwardRef<HTMLDivElement, LocalizedFieldProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ localizedField: localizedFieldMessages });
     const uid = React.useId();
     const locales = React.useMemo(() => localesProp.map(normalizeLocale), [localesProp]);
     const codes = locales.map((l) => l.code);

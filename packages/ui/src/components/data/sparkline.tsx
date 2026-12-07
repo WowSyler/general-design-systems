@@ -8,7 +8,8 @@
  */
 import * as React from "react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sparklineMessages } from "@/lib/dict/sparkline";
 import { cn } from "@/lib/utils";
 
 type SparklineTone = "primary" | "success" | "warning" | "destructive";
@@ -32,7 +33,7 @@ const VIEW_WIDTH = 100;
 
 const Sparkline = React.forwardRef<HTMLDivElement, SparklineProps>(
   ({ data, height = 40, tone = "primary", className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ sparkline: sparklineMessages });
     const gradientId = React.useId();
     const color = toneStrokes[tone];
 

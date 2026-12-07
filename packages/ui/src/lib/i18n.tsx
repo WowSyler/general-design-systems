@@ -2,62 +2,38 @@
  * DsLocaleProvider — bileşenlerin varsayılan metinleri (aria-label, placeholder,
  * boş durum vb.) için dil sağlayıcısı.
  *
- * - `locale`: "tr" (varsayılan) | "en" | "de" | "fr" | "es" | "it" | "pt" | "pt-BR" | "nl" | "pl" | "ar" — yerleşik
- *   sözlüğü seçer. Bölgeli kodlar ("de-AT") ana dile çözülür; bilinmeyen diller "en"e düşer.
+ * - `locale`: "tr" (varsayılan) | "en" | "de" | "fr" | "es" | "it" | "pt" | "pt-BR" | "nl" | "pl" | "ar" | "zh" | "ja"
+ *   — yerleşik sözlüğü seçer. Bölgeli kodlar ("de-AT") ana dile çözülür; bilinmeyen diller
+ *   metinde "en"e düşer (Intl biçimlendirmesi istenen dilde kalır: `useDsIntlLocale()`).
  * - `messages`: kısmi override; yerleşik sözlüğün üstüne derinlemesine birleşir.
  * - Sağlayıcı yoksa `useDsMessages()` Türkçe sözlüğü döndürür (bugünkü davranış).
  * - Bileşene verilen açık prop/etiket her zaman sözlükten önce gelir.
+ *
+ * 0.5.2: sağlayıcı ve bağlam sözlük içermez (`lib/i18n-core.tsx`); bileşenler yalnız kendi
+ * ad alanlarını yükler. Tam sözlüğü döndüren `useDsMessages()` geriye uyum için burada kalır —
+ * yalnız onu çağıran tüketici tüm `tr` + `en` sözlüğünü paketine alır.
  */
 "use client";
 
 import * as React from "react";
 
-import { resolveDsLocale } from "./locale";
-import {
-  en,
-  mergeMessages,
-  tr,
-  type DsLocale,
-  type DsMessages,
-  type DsMessagesOverride,
-} from "./messages";
+import { DsLocaleContext } from "./i18n-core";
+import { mergeMessages } from "./merge-messages";
+import { en, tr, type DsMessages } from "./messages";
 
-interface DsLocaleContextValue {
-  locale: DsLocale;
-  messages: DsMessages;
-}
+export {
+  DsLocaleProvider,
+  useDsLocale,
+  useDsIntlLocale,
+  useDsMessagesFor,
+  type DsLocaleProviderProps,
+} from "./i18n-core";
 
-const DsLocaleContext = React.createContext<DsLocaleContextValue>({
-  locale: "tr",
-  messages: tr,
-});
-
-export interface DsLocaleProviderProps {
-  /**
-   * Yerleşik sözlük. Varsayılan "tr". Bölgeli ya da serbest kod da verilebilir
-   * ("de-AT" → "de"); yerleşik sözlüğü olmayan diller "en"e düşer.
-   */
-  locale?: DsLocale | (string & {});
-  /** Sözlüğün üstüne yazılacak kısmi metinler. */
-  messages?: DsMessagesOverride;
-  children?: React.ReactNode;
-}
-
-export function DsLocaleProvider({ locale: localeProp = "tr", messages, children }: DsLocaleProviderProps) {
-  const locale = resolveDsLocale(localeProp);
-  const value = React.useMemo<DsLocaleContextValue>(
-    () => ({ locale, messages: mergeMessages(locale === "tr" ? tr : en, messages) }),
-    [locale, messages],
-  );
-  return <DsLocaleContext.Provider value={value}>{children}</DsLocaleContext.Provider>;
-}
-
-/** Etkin sözlük (sağlayıcı yoksa `tr`). */
+/** Etkin tam sözlük (sağlayıcı yoksa `tr`). Bileşen içinde `useDsMessagesFor` tercih edin. */
 export function useDsMessages(): DsMessages {
-  return React.useContext(DsLocaleContext).messages;
-}
-
-/** Etkin dil kodu (sağlayıcı yoksa "tr"). */
-export function useDsLocale(): DsLocale {
-  return React.useContext(DsLocaleContext).locale;
+  const ctx = React.useContext(DsLocaleContext);
+  return React.useMemo(
+    () => mergeMessages(ctx.locale === "tr" ? tr : en, ctx.messages),
+    [ctx],
+  );
 }

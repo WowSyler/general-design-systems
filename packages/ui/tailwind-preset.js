@@ -12,11 +12,16 @@
  *     content: ["./src/**\/*.{ts,tsx}", dsUiContent],
  *   };
  *
+ * Yalnız kullandığınız bileşenlerin sınıflarını üretmek için (0.5.2) `dsUiContentFor`:
+ *
+ *   content: ["./src/**\/*.{ts,tsx}", ...dsUiContentFor(["button", "card", "dialog"])],
+ *
  * Kendi Tailwind derlemeniz yoksa bunun yerine `@wowsyler/ds-ui/styles.css` import edin
  * (ikisini birlikte kullanmayın — preflight iki kez yüklenir).
  */
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { dsPreset } from "@wowsyler/ds-tokens/tailwind-preset";
 import animate from "tailwindcss-animate";
 
@@ -27,6 +32,102 @@ export const dsUiContent = join(
   dirname(require.resolve("./package.json")),
   "dist/**/*.js",
 );
+
+const DIST = join(dirname(require.resolve("./package.json")), "dist");
+/** Taranacak modül kökleri (giriş barrel'ları `index.js` / `entries/` hariç) */
+const MODULE_ROOTS = ["components", "lib", "hooks"];
+
+function walkJs(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walkJs(p, out);
+    else if (name.endsWith(".js")) out.push(p);
+  }
+  return out;
+}
+
+let moduleIndex;
+/** ad → dist dosyaları ("dialog", "ui/dialog", "components/ui/dialog" hepsi aynı dosyaya) */
+function getModuleIndex() {
+  if (moduleIndex) return moduleIndex;
+  moduleIndex = new Map();
+  const add = (key, file) => {
+    const list = moduleIndex.get(key) ?? [];
+    if (!list.includes(file)) list.push(file);
+    moduleIndex.set(key, list);
+  };
+  for (const root of MODULE_ROOTS) {
+    for (const file of walkJs(join(DIST, root))) {
+      const rel = relative(DIST, file).split(sep).join("/").replace(/\.js$/, "");
+      const parts = rel.split("/");
+      add(rel, file); // components/ui/dialog, lib/utils
+      if (root !== "components") continue; // kısa adlar yalnız bileşenler için
+      add(parts.slice(1).join("/"), file); // ui/dialog
+      add(parts[parts.length - 1], file); // dialog
+    }
+  }
+  return moduleIndex;
+}
+
+/** "DropdownMenu" → "dropdown-menu"; "ui/Dialog" → "ui/dialog" */
+function normalizeModuleName(name) {
+  return name
+    .trim()
+    .replace(/\.js$/, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .toLowerCase();
+}
+
+const IMPORT_RE = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}\/[^"']+)["']/g;
+
+/**
+ * Yalnız verilen bileşen modüllerini (ve onların paket içi bağımlılıklarını — ör. Dialog →
+ * `lib/utils`, AlertDialog → `ui/button`) kapsayan mutlak content dosya listesi. Tüketici
+ * Tailwind derlemesi böylece yalnız kullanılan bileşenlerin sınıflarını üretir
+ * (`dsUiContent` tüm `dist`'i tarar).
+ *
+ * Adlar: dosya adı (`"dialog"`, `"dropdown-menu"`), klasörlü (`"ui/dialog"`,
+ * `"composite/data-table"`) ya da bileşen adı (`"DropdownMenu"` → `dropdown-menu`).
+ * Bilinmeyen ad hata fırlatır (yazım hatası sessizce stilsiz bileşen üretmesin).
+ *
+ * @param {readonly string[]} modules
+ * @returns {string[]}
+ */
+export function dsUiContentFor(modules) {
+  const index = getModuleIndex();
+  const seen = new Set();
+  const queue = [];
+  for (const raw of modules) {
+    const key = normalizeModuleName(raw);
+    const files = index.get(key);
+    if (!files) {
+      throw new Error(
+        `dsUiContentFor: "${raw}" adlı @wowsyler/ds-ui modülü bulunamadı. ` +
+          `Dosya adını kullanın (ör. "dialog", "dropdown-menu", "ui/card").`,
+      );
+    }
+    if (files.length > 1) {
+      throw new Error(
+        `dsUiContentFor: "${raw}" birden çok modüle uyuyor (${files
+          .map((f) => relative(DIST, f).replace(/\.js$/, ""))
+          .join(", ")}); klasörlü adı kullanın.`,
+      );
+    }
+    queue.push(files[0]);
+  }
+  while (queue.length > 0) {
+    const file = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const code = readFileSync(file, "utf8");
+    for (const match of code.matchAll(IMPORT_RE)) {
+      const target = resolve(dirname(file), match[1]);
+      if (target.endsWith(".js") && existsSync(target) && !seen.has(target)) queue.push(target);
+    }
+  }
+  return [...seen].sort();
+}
 
 const dsUiPreset = {
   presets: [dsPreset],

@@ -9,7 +9,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { bottomNavMessages } from "@/lib/dict/bottomNav";
 
 export interface BottomNavItem {
   icon: React.ReactNode;
@@ -31,7 +32,7 @@ const BottomNav = React.forwardRef<HTMLElement, BottomNavProps>(
     { items, centerAction, centerActionLabel: centerActionLabelProp, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ bottomNav: bottomNavMessages });
     const centerActionLabel = centerActionLabelProp ?? m.bottomNav.centerAction;
     const half = Math.ceil(items.length / 2);
     const leftItems = centerAction ? items.slice(0, half) : items;

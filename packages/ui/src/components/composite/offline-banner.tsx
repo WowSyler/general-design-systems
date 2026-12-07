@@ -15,7 +15,8 @@ import * as React from "react";
 import { Loader2, Wifi, WifiOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { offlineBannerMessages } from "@/lib/dict/offlineBanner";
 import { Icon } from "@/components/ui/icon";
 import { subtleToneClasses } from "@/lib/tone-classes";
 
@@ -48,7 +49,7 @@ const OfflineBanner = React.forwardRef<HTMLDivElement, OfflineBannerProps>(
     { status, autoHideDelay = 3000, onHide, onRetry, labels, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ offlineBanner: offlineBannerMessages });
     const [prevStatus, setPrevStatus] = React.useState<NetworkStatus>(status);
     const [backOnline, setBackOnline] = React.useState(false);
     const onHideRef = React.useRef(onHide);

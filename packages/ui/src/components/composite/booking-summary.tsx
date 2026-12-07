@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { bookingSummaryMessages } from "@/lib/dict/bookingSummary";
 
 /** Ozetteki tek bir detay satiri (hizmet, uzman, tarih/saat, sure...). */
 export interface BookingSummaryDetail {
@@ -123,7 +124,7 @@ const BookingSummary = React.forwardRef<HTMLDivElement, BookingSummaryProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ bookingSummary: bookingSummaryMessages });
     const title = titleProp === undefined ? m.bookingSummary.title : titleProp;
     const totalLabel = totalLabelProp === undefined ? m.bookingSummary.total : totalLabelProp;
     const ctaLabel = ctaLabelProp === undefined ? m.bookingSummary.cta : ctaLabelProp;

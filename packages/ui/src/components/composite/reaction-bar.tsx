@@ -20,7 +20,8 @@ import { SmilePlus } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { reactionBarMessages } from "@/lib/dict/reactionBar";
 import {
   Popover,
   PopoverContent,
@@ -110,7 +111,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ reactionBar: reactionBarMessages });
     const addLabel = addLabelProp ?? m.reactionBar.add;
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState<string[]>(

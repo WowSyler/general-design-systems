@@ -11,7 +11,8 @@
 import * as React from "react";
 import { ShieldCheck, Tag, Truck } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { checkoutOrderSummaryMessages } from "@/lib/dict/checkoutOrderSummary";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -129,7 +130,7 @@ const CheckoutOrderSummary = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ checkoutOrderSummary: checkoutOrderSummaryMessages });
     const title = titleProp === undefined ? m.checkoutOrderSummary.title : titleProp;
     const ctaLabel = ctaLabelProp === undefined ? m.checkoutOrderSummary.cta : ctaLabelProp;
     const footnote =

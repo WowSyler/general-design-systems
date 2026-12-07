@@ -10,7 +10,9 @@ import * as React from "react";
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { queueStatusMessages } from "@/lib/dict/queueStatus";
+import { syncBadgeMessages } from "@/lib/dict/syncBadge";
 import { Icon } from "@/components/ui/icon";
 import { subtleToneClasses, type DsTone } from "@/lib/tone-classes";
 
@@ -47,7 +49,7 @@ const SyncBadge = React.forwardRef<HTMLSpanElement, SyncBadgeProps>(
     { status, pendingCount, onRetry, retryLabel, label, size = "sm", className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ queueStatus: queueStatusMessages, syncBadge: syncBadgeMessages });
     const text =
       label ??
       (status === "pending" && pendingCount !== undefined

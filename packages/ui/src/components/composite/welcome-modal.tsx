@@ -23,7 +23,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { welcomeModalMessages } from "@/lib/dict/welcomeModal";
 
 const welcomeModalIconVariants = cva(
   "grid shrink-0 place-content-center rounded-2xl [&_svg]:size-7",
@@ -142,7 +143,7 @@ const WelcomeModal = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ welcomeModal: welcomeModalMessages });
     const dontShowAgainLabel = dontShowAgainLabelProp === undefined ? m.welcomeModal.dontShowAgain : dontShowAgainLabelProp;
     const isControlled = open !== undefined;
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(

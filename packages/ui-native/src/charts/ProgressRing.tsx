@@ -9,7 +9,7 @@ import Svg, { Circle } from "react-native-svg";
 
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { formatPercent } from "../internal/format";
 import { ariaValue } from "../internal/a11y";
@@ -46,7 +46,7 @@ export function ProgressRing({
 }: ProgressRingProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const locale = useDsLocale();
+  const locale = useDsIntlLocale();
   const clamped = Math.max(0, Math.min(100, value));
   const stroke = strokeWidth ?? Math.max(6, Math.round(size * 0.09));
   const r = (size - stroke) / 2;

@@ -9,7 +9,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
 import {
   ChartDataTable,
   ChartInteractionArea,
@@ -37,7 +38,7 @@ export interface BarChartProps
 
 const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
   ({ data, height = 160, showValues = false, tooltip = true, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages });
     const max = Math.max(...data.map((d) => d.value), 0);
     const valueReserve = showValues ? 20 : 0;
     const summary = `Cubuk grafik: ${data

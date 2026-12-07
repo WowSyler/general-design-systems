@@ -25,7 +25,8 @@ import {
   Mail,
 } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { exportShareMenuMessages } from "@/lib/dict/exportShareMenu";
 import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -170,7 +171,7 @@ const ExportShareMenu = React.forwardRef<HTMLButtonElement, ExportShareMenuProps
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ exportShareMenu: exportShareMenuMessages });
     const t = m.exportShareMenu;
     const triggerLabel = triggerLabelProp ?? t.trigger;
     const formatsLabel = formatsLabelProp ?? t.formatsLabel;

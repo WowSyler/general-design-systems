@@ -22,7 +22,8 @@ import {
   XCircle,
 } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { makeOfferPanelMessages } from "@/lib/dict/makeOfferPanel";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,7 +67,7 @@ export function MakeOfferStatusBadge({
   className,
   ...props
 }: MakeOfferStatusBadgeProps) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ makeOfferPanel: makeOfferPanelMessages });
   const meta = statusMeta[status];
   return (
     <Badge
@@ -159,7 +160,7 @@ export const MakeOfferPanel = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ makeOfferPanel: makeOfferPanelMessages });
     const submitLabel = submitLabelProp ?? m.makeOfferPanel.submit;
     const title = titleProp === undefined ? m.makeOfferPanel.title : titleProp;
     const reactId = React.useId();

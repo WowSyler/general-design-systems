@@ -48,13 +48,17 @@ gibi alan değerleri olduğu gibi kalır.
 ## Metinler ve i18n
 
 - Bileşen içinde kullanıcıya dönük **sabit metin yazılmaz**: aria-label, placeholder, boş durum, düğme
-  metni `useDsMessages()` sözlüğünden gelir (`packages/ui/src/lib/messages.ts`, RN: `packages/ui-native/src/i18n/messages.ts`).
-  Yeni metin eklerken **11 sözlüğün hepsine** aynı anahtarla ekleyin: gömülü `tr`, `en` ve ayrı giriş
-  noktası olan `src/locales/{de,fr,es,it,pt,pt-BR,nl,pl,ar}.ts` (anahtar şekli testle doğrulanır).
+  metni sözlükten gelir. Web (0.5.2): metinler ad alanı başına `packages/ui/src/lib/dict/<ad>.ts` (`{ tr, en }`);
+  bileşen yalnız kendi ad alanını `const m = useDsMessagesFor({ dialog: dialogMessages })` (`@/lib/i18n-core`)
+  ile okur — tam sözlüğü çeken `useDsMessages()` / `@/lib/i18n` bileşen içinde kullanılmaz (kaynak koruyucu test).
+  `lib/messages.ts` yalnızca birleştirir. RN: `packages/ui-native/src/i18n/messages.ts` + `useDsMessages()`.
+  Yeni metin eklerken **13 sözlüğün hepsine** aynı anahtarla ekleyin: gömülü `tr`, `en` ve ayrı giriş
+  noktası olan `src/locales/{de,fr,es,it,pt,pt-BR,nl,pl,ar,zh,ja}.ts` (anahtar şekli testle doğrulanır).
 - Dil dosyaları paket köküne gömülmez (paket boyutu): tüketici yalnızca kullandığını import eder —
   `import { de } from "@wowsyler/ds-ui/locales/de"` → `<DsLocaleProvider locale="de" messages={de}>`
   (RN: `@wowsyler/ds-ui-native/locales/de`). `messages` verilmeyen dil (ve bilinmeyen kod) `en`e düşer;
-  `locale` yine de Intl biçimlendirmesini (sayı, yüzde, tarih) belirler.
+  `locale` yine de Intl biçimlendirmesini (sayı, yüzde, tarih, ay adları) belirler — bileşen Intl etiketini
+  `useDsIntlLocale()` ile alır (`"ko"` → `"ko"`, `"zh-TW"` → `"zh-TW"`), `intlLocale(useDsLocale())` ile değil.
 - Sayıya bağlı çoğullar `plural(locale, n, { one, other })` (Intl.PluralRules) ile; sayı/yüzde metni
   sözlükte değil `Intl.NumberFormat` ile (`intlLocale(locale)`) üretilir — `%${n}` gibi sabit biçim yazılmaz.
 - Anahtarlar bileşen bazında gruplanır (`m.dialog.close`, `m.dataTable.selectRow`); parametreli metinler
@@ -66,6 +70,11 @@ gibi alan değerleri olduğu gibi kalır.
   `accessibilityLabel`'ını bu sırayla kendi adından önce alır: `consumerLabel(ariaLabel, accessibilityLabel, dictLabel)`
   (`src/internal/a11y.ts`). RN ≥ 0.71'de `aria-label` `accessibilityLabel`'ı ezdiği için bileşen
   `aria-label={dictLabel}` yazıp `{...rest}` yaymakla yetinmez.
+
+- Ağaç sallama (web, 0.5.2): üst seviye `forwardRef`/`memo`/`createContext`/`cva` çağrıları ve
+  `X.displayName = …` atamaları derlemede `/* @__PURE__ */` + `Object.assign` ile saf hale getirilir
+  (`packages/ui/scripts/pure-annotate.ts`); kaynakta shadcn kalıbı aynen yazılabilir. `package.json`
+  `sideEffects` yalnız CSS'tir.
 
 ## İkonlar
 

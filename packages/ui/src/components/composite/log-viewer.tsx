@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { logViewerMessages } from "@/lib/dict/logViewer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -168,7 +169,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ logViewer: logViewerMessages });
     const searchPlaceholder = searchPlaceholderProp ?? m.logViewer.searchPlaceholder;
     const emptyMessage = emptyMessageProp ?? m.logViewer.empty;
     const [query, setQuery] = React.useState("");

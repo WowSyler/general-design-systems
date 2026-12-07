@@ -4,13 +4,14 @@ import * as React from "react"
 import * as ProgressPrimitive from "@radix-ui/react-progress"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { progressMessages } from "@/lib/dict/progress";
 
 const Progress = React.forwardRef<
   React.ElementRef<typeof ProgressPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
 >(({ className, value, ...props }, ref) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ progress: progressMessages })
   return (
   <ProgressPrimitive.Root
     ref={ref}

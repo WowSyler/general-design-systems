@@ -17,7 +17,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { RefreshCw } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { pullToRefreshMessages } from "@/lib/dict/pullToRefresh";
 
 type PullToRefreshStatus = "idle" | "pulling" | "ready" | "refreshing";
 
@@ -88,7 +89,7 @@ const PullToRefresh = React.forwardRef<HTMLDivElement, PullToRefreshProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ pullToRefresh: pullToRefreshMessages });
     const pullingLabel = pullingLabelProp ?? m.pullToRefresh.pulling;
     const releaseLabel = releaseLabelProp ?? m.pullToRefresh.release;
     const refreshingLabel = refreshingLabelProp ?? m.pullToRefresh.refreshing;

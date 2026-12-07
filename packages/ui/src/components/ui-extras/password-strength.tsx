@@ -16,7 +16,8 @@ import * as React from "react";
 import { Check, Circle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { passwordStrengthMessages } from "@/lib/dict/passwordStrength";
 import { Meter, type MeterTone } from "@/components/data/meter";
 import { Icon } from "@/components/ui/icon";
 
@@ -126,7 +127,7 @@ const PasswordStrength = React.forwardRef<HTMLDivElement, PasswordStrengthProps>
     { password, rules, minLength = 8, scorer, showChecklist = true, label, onStrengthChange, className, ...props },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ passwordStrength: passwordStrengthMessages });
     const activeRules = React.useMemo(() => rules ?? createPasswordRules(minLength), [rules, minLength]);
     const result = React.useMemo(
       () => scorePassword(password, { rules: activeRules, scorer }),

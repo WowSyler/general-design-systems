@@ -13,7 +13,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { stackedBarChartMessages } from "@/lib/dict/stackedBarChart";
 import {
   ChartDataTable,
   ChartGrid,
@@ -83,7 +85,7 @@ const StackedBarChart = React.forwardRef<HTMLDivElement, StackedBarChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, stackedBarChart: stackedBarChartMessages });
     const columns = bandScale(categories.length, { width: VIEW_WIDTH, fraction: 0.62 });
     const columnWidth = columns.step;
     const barWidth = columns.bandwidth;

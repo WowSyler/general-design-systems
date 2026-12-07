@@ -15,7 +15,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { waterfallChartMessages } from "@/lib/dict/waterfallChart";
 import { CHART_AXIS_COLOR, ChartDataTable, ChartGrid } from "./chart-primitives";
 
 export type WaterfallChartStepType =
@@ -145,7 +147,7 @@ const WaterfallChart = React.forwardRef<HTMLDivElement, WaterfallChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, waterfallChart: waterfallChartMessages });
     const format = valueFormatter ?? defaultFormat;
     const segments = resolveSegments(steps);
 

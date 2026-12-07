@@ -12,7 +12,8 @@
 import * as React from "react";
 import { Check, ChevronsUpDown, Coins } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { currencySelectorMessages } from "@/lib/dict/currencySelector";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -111,7 +112,7 @@ const CurrencySelector = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ currencySelector: currencySelectorMessages });
     const placeholder = placeholderProp ?? m.currencySelector.placeholder;
     const searchPlaceholder = searchPlaceholderProp ?? m.currencySelector.searchPlaceholder;
     const emptyMessage = emptyMessageProp ?? m.currencySelector.empty;

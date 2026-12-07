@@ -11,7 +11,8 @@
 import * as React from "react";
 import { Star } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { ratingInputMessages } from "@/lib/dict/ratingInput";
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
 
 type RatingInputSize = "sm" | "md" | "lg";
@@ -70,7 +71,7 @@ export const RatingInput = React.forwardRef<HTMLDivElement, RatingInputProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ ratingInput: ratingInputMessages });
     const [hoverValue, setHoverValue] = React.useState<number | null>(null);
     const interactive = !readOnly && !disabled;
     const step = allowHalf ? 0.5 : 1;

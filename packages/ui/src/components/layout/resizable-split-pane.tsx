@@ -12,7 +12,8 @@
 import * as React from "react";
 import { GripHorizontal, GripVertical } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { resizableSplitPaneMessages } from "@/lib/dict/resizableSplitPane";
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
 
 type ResizableSplitPaneDirection = "horizontal" | "vertical";
@@ -75,7 +76,7 @@ const ResizableSplitPane = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ resizableSplitPane: resizableSplitPaneMessages });
     const handleLabel = handleLabelProp ?? m.resizableSplitPane.handle;
     const containerRef = React.useRef<HTMLDivElement>(null);
     const isControlled = ratio !== undefined;

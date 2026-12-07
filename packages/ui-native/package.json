@@ -69,6 +69,16 @@
       "types": "./dist/locales/ar.d.ts",
       "default": "./dist/locales/ar.js"
     },
+    "./locales/zh": {
+      "react-native": "./src/locales/zh.ts",
+      "types": "./dist/locales/zh.d.ts",
+      "default": "./dist/locales/zh.js"
+    },
+    "./locales/ja": {
+      "react-native": "./src/locales/ja.ts",
+      "types": "./dist/locales/ja.d.ts",
+      "default": "./dist/locales/ja.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

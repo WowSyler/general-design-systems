@@ -11,7 +11,8 @@
 import * as React from "react";
 import { AlertTriangle, Check, Plus, ShieldCheck, Sparkles } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { productMatchCardMessages } from "@/lib/dict/productMatchCard";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -125,7 +126,7 @@ const ProductMatchCard = React.forwardRef<HTMLDivElement, ProductMatchCardProps>
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ productMatchCard: productMatchCardMessages });
     const ctaLabel = ctaLabelProp === undefined ? m.productMatchCard.cta : ctaLabelProp;
     const percent = Math.max(0, Math.min(100, Math.round(matchPercent)));
     const matchTone = resolveMatchTone(percent);

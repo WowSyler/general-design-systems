@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusDot } from "@/components/ui-extras/status-dot";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { integrationCardMessages } from "@/lib/dict/integrationCard";
 import { cn } from "@/lib/utils";
 
 export interface IntegrationCardProps
@@ -62,7 +63,7 @@ const IntegrationCard = React.forwardRef<HTMLDivElement, IntegrationCardProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ integrationCard: integrationCardMessages });
     const connectedLabel = connectedLabelProp === undefined ? m.integrationCard.connected : connectedLabelProp;
     const disconnectedLabel = disconnectedLabelProp === undefined ? m.integrationCard.disconnected : disconnectedLabelProp;
     const connectLabel = connectLabelProp === undefined ? m.integrationCard.connect : connectLabelProp;

@@ -18,7 +18,8 @@ import * as React from "react";
 import { GripVertical, Plus } from "lucide-react";
 
 import { cn, logicalArrowKey } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { kanbanMessages } from "@/lib/dict/kanban";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -182,7 +183,7 @@ const Kanban = React.forwardRef<HTMLDivElement, KanbanProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ kanban: kanbanMessages });
     const uid = React.useId();
     const instructionsId = `${uid}-instructions`;
     const cardById = React.useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);

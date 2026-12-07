@@ -10,7 +10,8 @@ import * as React from "react";
 import { Lock } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { lockedOverlayMessages } from "@/lib/dict/lockedOverlay";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 
@@ -48,7 +49,7 @@ const LockedOverlay = React.forwardRef<HTMLDivElement, LockedOverlayProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ lockedOverlay: lockedOverlayMessages });
     const titleId = React.useId();
     const contentRef = React.useRef<HTMLDivElement>(null);
 

@@ -14,7 +14,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { authFormMessages } from "@/lib/dict/authForm";
 import {
   Card,
   CardContent,
@@ -124,7 +125,7 @@ export interface AuthFormProps
 }
 
 function AuthDivider() {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ authForm: authFormMessages });
   return (
     <div className="flex items-center gap-3" aria-hidden="true">
       <span className="h-px flex-1 bg-border" />
@@ -159,7 +160,7 @@ const AuthForm = React.forwardRef<HTMLFormElement, AuthFormProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ authForm: authFormMessages });
     const config = modeConfig[mode];
     const text = m.authForm.modes[mode];
     const baseId = React.useId();

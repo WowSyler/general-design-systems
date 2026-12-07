@@ -16,7 +16,8 @@ import { GitBranch, GitCommitHorizontal, ScrollText, Timer, Undo2 } from "lucide
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { deploymentRowMessages } from "@/lib/dict/deploymentRow";
 import { cn } from "@/lib/utils";
 
 export type DeploymentRowStatus =
@@ -82,7 +83,7 @@ function toInitials(name: string): string {
 
 /** Durum noktasi — "calisiyor" durumunda animate-ping ile nabiz atar. */
 function DeploymentRowStatusDot({ status }: { status: DeploymentRowStatus }) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ deploymentRow: deploymentRowMessages });
   const meta = statusMeta[status];
   return (
     <span className="relative flex size-2.5 shrink-0 items-center justify-center">
@@ -149,7 +150,7 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ deploymentRow: deploymentRowMessages });
     const env = envMeta[environment];
     const statusLabel = m.deploymentRow.status[status];
     const messageText = typeof message === "string" ? message : m.deploymentRow.fallback;

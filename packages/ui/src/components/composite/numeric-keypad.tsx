@@ -16,7 +16,8 @@ import * as React from "react";
 import { Delete } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { numericKeypadMessages } from "@/lib/dict/numericKeypad";
 import type { DsMessages } from "@/lib/messages";
 
 export type NumericKeypadKey =
@@ -151,7 +152,7 @@ const NumericKeypad = React.forwardRef<HTMLDivElement, NumericKeypadProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ numericKeypad: numericKeypadMessages });
     const label = labelProp ?? m.numericKeypad.label;
     const [internalValue, setInternalValue] = React.useState(defaultValue);
     const value = valueProp === undefined ? internalValue : valueProp;

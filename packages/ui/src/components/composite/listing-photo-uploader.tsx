@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { listingPhotoUploaderMessages } from "@/lib/dict/listingPhotoUploader";
 
 export interface ListingPhotoUploaderItem {
   /** Kararli benzersiz kimlik. */
@@ -83,7 +84,7 @@ const ListingPhotoUploader = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ listingPhotoUploader: listingPhotoUploaderMessages });
     const label = labelProp === undefined ? m.listingPhotoUploader.label : labelProp;
     const coverLabel = coverLabelProp === undefined ? m.listingPhotoUploader.cover : coverLabelProp;
     const hint = hintProp === undefined ? m.listingPhotoUploader.hint : hintProp;

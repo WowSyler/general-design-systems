@@ -13,7 +13,8 @@ import * as React from "react";
 import { Clock } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { timePickerMessages } from "@/lib/dict/timePicker";
 import {
   Select,
   SelectContent,
@@ -117,7 +118,7 @@ const TimePicker = React.forwardRef<HTMLDivElement, TimePickerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ timePicker: timePickerMessages });
     const isControlled = value !== undefined;
     const parsedControlled = React.useMemo(() => parseTime(value), [value]);
     const [internal, setInternal] = React.useState<ParsedTime>(() =>

@@ -12,7 +12,8 @@ import * as React from "react";
 import { Check, ChevronsUpDown, Plus, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { multiSelectMessages } from "@/lib/dict/multiSelect";
 import {
   Command,
   CommandGroup,
@@ -88,7 +89,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ multiSelect: multiSelectMessages });
     const placeholder = placeholderProp === undefined ? m.multiSelect.placeholder : placeholderProp;
     const searchPlaceholder = searchPlaceholderProp === undefined ? m.multiSelect.searchPlaceholder : searchPlaceholderProp;
     const emptyMessage = emptyMessageProp === undefined ? m.multiSelect.empty : emptyMessageProp;

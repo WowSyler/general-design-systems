@@ -9,7 +9,8 @@ import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { comboboxMessages } from "@/lib/dict/combobox";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -70,7 +71,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ combobox: comboboxMessages });
     const placeholder = placeholderProp === undefined ? m.combobox.placeholder : placeholderProp;
     const searchPlaceholder = searchPlaceholderProp === undefined ? m.combobox.searchPlaceholder : searchPlaceholderProp;
     const emptyMessage = emptyMessageProp === undefined ? m.combobox.empty : emptyMessageProp;

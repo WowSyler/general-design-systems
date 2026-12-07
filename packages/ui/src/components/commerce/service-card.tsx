@@ -10,7 +10,8 @@
 import * as React from "react";
 import { Calendar, Clock } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { serviceCardMessages } from "@/lib/dict/serviceCard";
 import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +88,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ serviceCard: serviceCardMessages });
     const reserveLabel =
       reserveLabelProp === undefined ? m.serviceCard.reserve : reserveLabelProp;
     const formattedPrice = formatPrice(price, currency);

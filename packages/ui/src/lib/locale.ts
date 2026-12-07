@@ -6,7 +6,7 @@
 import type { DsLocale } from "./messages";
 
 /** Yerleşik sözlüğü olan diller (tr ve en gömülü; diğerleri ayrı giriş noktası). */
-export const DS_LOCALES: readonly DsLocale[] = ["tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar"];
+export const DS_LOCALES: readonly DsLocale[] = ["tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar", "zh", "ja"];
 
 /** Sağdan sola yazılan diller. */
 export const DS_RTL_LOCALES: readonly DsLocale[] = ["ar"];
@@ -23,6 +23,8 @@ const INTL_TAGS: Record<DsLocale, string> = {
   nl: "nl-NL",
   pl: "pl-PL",
   ar: "ar",
+  zh: "zh-CN",
+  ja: "ja-JP",
 };
 
 function isDsLocale(value: string): value is DsLocale {
@@ -31,14 +33,33 @@ function isDsLocale(value: string): value is DsLocale {
 
 /**
  * Serbest dil kodunu yerleşik dile çevirir: "de-AT" → "de", "pt_BR" → "pt-BR",
- * "pt" / "pt-PT" → "pt", "ar-SA" → "ar". Bilinmeyen diller "en"e düşer; değer
- * verilmezse "tr" (sağlayıcısız varsayılan).
+ * "pt" / "pt-PT" → "pt", "ar-SA" → "ar", "zh-Hans-CN" / "zh-TW" → "zh", "ja-JP" → "ja".
+ * Bilinmeyen diller "en"e düşer; değer verilmezse "tr" (sağlayıcısız varsayılan).
+ * Intl biçimlendirmesi için istenen dili koruyan karşılığı: `resolveDsIntlLocale`.
  */
 export function resolveDsLocale(locale: string | undefined): DsLocale {
   if (locale === undefined || locale.length === 0) return "tr";
   const [base = "", region = ""] = locale.toLowerCase().split(/[-_]/);
   if (base === "pt" && region === "br") return "pt-BR";
   return isDsLocale(base) ? base : "en";
+}
+
+/**
+ * Intl biçimlendirme etiketi — sözlük düşse bile İSTENEN dil: "ko" → "ko", "zh-TW" → "zh-TW",
+ * "de-AT" → "de-AT", "pt_BR" → "pt-BR". Bölgesiz yerleşik dil varsayılan bölgesini alır
+ * ("de" → "de-DE", "zh" → "zh-CN"); geçersiz etiket yerleşik dilin etiketine düşer.
+ */
+export function resolveDsIntlLocale(locale: string | undefined): string {
+  const fallback = INTL_TAGS[resolveDsLocale(locale)];
+  if (locale === undefined || locale.length === 0) return fallback;
+  const tag = locale.replace(/_/g, "-");
+  if (isDsLocale(tag)) return INTL_TAGS[tag];
+  try {
+    const [canonical] = Intl.getCanonicalLocales(tag);
+    return canonical ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 /** DsLocale → Intl yerel ayarı (ör. "de" → "de-DE"); bilinmeyen kod olduğu gibi döner. */
@@ -73,6 +94,7 @@ function fallbackCategory(locale: string, n: number): PluralCategory {
   const i = Math.floor(Math.abs(n));
   const isInt = Number.isInteger(n);
   if (base === "fr" || base === "pt") return i <= 1 ? "one" : "other";
+  if (base === "zh" || base === "ja") return "other";
   if (base === "pl") {
     if (!isInt) return "other";
     if (i === 1) return "one";

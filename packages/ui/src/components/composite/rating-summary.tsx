@@ -11,7 +11,8 @@ import { Star } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { ratingSummaryMessages } from "@/lib/dict/ratingSummary";
 
 export interface RatingSummaryProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
@@ -90,7 +91,7 @@ const RatingSummary = React.forwardRef<HTMLDivElement, RatingSummaryProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ ratingSummary: ratingSummaryMessages });
     const reviewLabel = reviewLabelProp === undefined ? m.ratingSummary.reviews : reviewLabelProp;
     const sum = distribution.reduce((acc, n) => acc + Math.max(0, n), 0);
     const totalCount = total ?? sum;

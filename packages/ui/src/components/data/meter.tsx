@@ -22,7 +22,8 @@
 import * as React from "react";
 import { TriangleAlert } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { meterMessages } from "@/lib/dict/meter";
 import { cn } from "@/lib/utils";
 
 export type MeterTone = "neutral" | "primary" | "success" | "warning" | "destructive" | "info";
@@ -198,7 +199,7 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
   ) => {
     const gradientId = React.useId();
     const glowId = React.useId();
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ meter: meterMessages });
     const text: Required<MeterLabels> = {
       remaining: labels?.remaining ?? m.meter.remaining,
       over: labels?.over ?? m.meter.over,

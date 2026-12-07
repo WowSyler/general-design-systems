@@ -12,7 +12,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { pieChartMessages } from "@/lib/dict/pieChart";
 import {
   ChartDataTable,
   ChartInteractionArea,
@@ -88,7 +90,7 @@ const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, pieChart: pieChartMessages });
     const cx = size / 2;
     const cy = size / 2;
     const radius = size / 2;

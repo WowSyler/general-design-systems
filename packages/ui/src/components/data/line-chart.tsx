@@ -10,7 +10,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { lineChartMessages } from "@/lib/dict/lineChart";
 import {
   CHART_AXIS_COLOR,
   ChartDataTable,
@@ -61,7 +63,7 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, lineChart: lineChartMessages });
     const allValues = series.flatMap((s) => s.data);
     const min = allValues.length > 0 ? Math.min(...allValues) : 0;
     const max = allValues.length > 0 ? Math.max(...allValues) : 0;

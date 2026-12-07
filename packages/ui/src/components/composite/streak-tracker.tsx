@@ -11,7 +11,8 @@ import { Check, Flame, Trophy } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { streakTrackerMessages } from "@/lib/dict/streakTracker";
 import type { DsMessages } from "@/lib/messages";
 
 type StreakTrackerShape = "dot" | "square";
@@ -92,7 +93,7 @@ const StreakTracker = React.forwardRef<HTMLDivElement, StreakTrackerProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ streakTracker: streakTrackerMessages });
     const title = titleProp === undefined ? m.streakTracker.title : titleProp;
     const unit = unitProp ?? m.streakTracker.unit;
     const safeCurrent = Math.max(0, Math.round(currentStreak));

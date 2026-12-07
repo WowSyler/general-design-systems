@@ -10,7 +10,8 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { colorSwatchesMessages } from "@/lib/dict/colorSwatches";
 import { cn } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
@@ -75,7 +76,7 @@ const ColorSwatches = React.forwardRef<HTMLDivElement, ColorSwatchesProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ colorSwatches: colorSwatchesMessages });
     const [selected, setSelected] = useControllableState<string[]>({
       value: valueProp,
       defaultValue: defaultValue ?? [],

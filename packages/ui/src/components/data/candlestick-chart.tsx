@@ -13,7 +13,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { candlestickChartMessages } from "@/lib/dict/candlestickChart";
+import { chartMessages } from "@/lib/dict/chart";
 import {
   CHART_AXIS_COLOR,
   CHART_GRID_COLOR,
@@ -70,7 +72,7 @@ const CandlestickChart = React.forwardRef<HTMLDivElement, CandlestickChartProps>
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ candlestickChart: candlestickChartMessages, chart: chartMessages });
     const plotHeight = height - PAD_TOP - PAD_BOTTOM;
     const slots = bandScale(data.length, { start: PAD_LEFT, step: slotWidth });
     const chartWidth = PAD_LEFT + data.length * slotWidth + PAD_RIGHT;

@@ -68,16 +68,26 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
 )
 CardTitle.displayName = "CardTitle"
 
-const CardDescription = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
-    {...props}
-  />
-))
+/** CardDescription'ın render edebileceği öğeler (0.5.2). */
+export type CardDescriptionElement = "div" | "p"
+
+export interface CardDescriptionProps extends React.HTMLAttributes<HTMLDivElement> {
+  /**
+   * Render edilecek öğe (0.5.2). Varsayılan `div` (geriye uyumluluk); açıklama düz metinse
+   * `as="p"` paragraf semantiği verir. İçinde blok öğe (liste, `div`) varsa `div` bırakın.
+   */
+  as?: CardDescriptionElement
+}
+
+const CardDescription = React.forwardRef<HTMLDivElement, CardDescriptionProps>(
+  ({ className, as: Comp = "div", ...props }, ref) => (
+    <Comp
+      ref={ref}
+      className={cn("text-sm text-muted-foreground", className)}
+      {...props}
+    />
+  )
+)
 CardDescription.displayName = "CardDescription"
 
 const CardContent = React.forwardRef<

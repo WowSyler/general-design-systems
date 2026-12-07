@@ -28,7 +28,8 @@ import { Circle, MapPin, MousePointer2, PenLine, Square, Trash2 } from "lucide-r
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { imageAnnotatorMessages } from "@/lib/dict/imageAnnotator";
 import type { DsTone } from "@/lib/tone-classes";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/components/ui/button";
@@ -264,7 +265,7 @@ const ImageAnnotator = React.forwardRef<HTMLDivElement, ImageAnnotatorProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ imageAnnotator: imageAnnotatorMessages });
     const t = m.imageAnnotator;
     const baseId = React.useId();
     const hintId = `${baseId}-hint`;

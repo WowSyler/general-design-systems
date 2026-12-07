@@ -11,7 +11,8 @@ import * as React from "react";
 import { Check, PlusCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { facetedFilterMessages } from "@/lib/dict/facetedFilter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -77,7 +78,7 @@ const FacetedFilter = React.forwardRef<HTMLButtonElement, FacetedFilterProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ facetedFilter: facetedFilterMessages });
     const searchPlaceholder = searchPlaceholderProp === undefined ? m.facetedFilter.searchPlaceholder : searchPlaceholderProp;
     const emptyMessage = emptyMessageProp === undefined ? m.facetedFilter.empty : emptyMessageProp;
     const clearLabel = clearLabelProp === undefined ? m.facetedFilter.clear : clearLabelProp;

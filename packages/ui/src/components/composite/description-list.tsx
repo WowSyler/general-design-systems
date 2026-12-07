@@ -17,7 +17,8 @@ import { Check, Copy } from "lucide-react";
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { descriptionListMessages } from "@/lib/dict/descriptionList";
 
 export type DescriptionListOrientation = "horizontal" | "vertical" | "grid";
 
@@ -83,7 +84,7 @@ export interface DescriptionListProps
 
 /** Panoya kopyalayan kucuk ikon butonu; kopyalaninca gecici onay gosterir. */
 function DescriptionListCopyButton({ value }: { value: string }) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ descriptionList: descriptionListMessages });
   const [copied, setCopied] = React.useState(false);
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 

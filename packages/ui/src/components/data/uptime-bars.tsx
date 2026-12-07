@@ -10,7 +10,8 @@
  */
 import * as React from "react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { uptimeBarsMessages } from "@/lib/dict/uptimeBars";
 import { cn } from "@/lib/utils";
 
 export type UptimeBarsStatus = "operational" | "partial" | "outage";
@@ -66,7 +67,7 @@ const UptimeBars = React.forwardRef<HTMLDivElement, UptimeBarsProps>(
     { days, label, uptime, height = 40, hideLegend = false, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ uptimeBars: uptimeBarsMessages });
     const computedUptime =
       days.length > 0
         ? (days.reduce((sum, d) => sum + statusWeight[d.status], 0) /

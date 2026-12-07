@@ -17,7 +17,8 @@ import * as React from "react";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { confidenceHintMessages } from "@/lib/dict/confidenceHint";
 import { Icon } from "@/components/ui/icon";
 import { ringToneClasses, subtleToneClasses, type DsTone } from "@/lib/tone-classes";
 
@@ -90,7 +91,7 @@ const ConfidenceHint = React.forwardRef<HTMLDivElement, ConfidenceHintProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ confidenceHint: confidenceHintMessages });
     const hintId = React.useId();
     const level: ConfidenceLevel =
       levelProp ?? (confidence !== undefined ? confidenceLevel(confidence, thresholds) : "high");

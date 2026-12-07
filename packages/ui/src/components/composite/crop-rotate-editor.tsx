@@ -19,7 +19,8 @@ import * as React from "react";
 import { RotateCcw, RotateCcwSquare, RotateCwSquare } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { cropRotateEditorMessages } from "@/lib/dict/cropRotateEditor";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -163,7 +164,7 @@ const CropRotateEditor = React.forwardRef<HTMLDivElement, CropRotateEditorProps>
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ cropRotateEditor: cropRotateEditorMessages });
     const t = m.cropRotateEditor;
     const hintId = React.useId();
     const [value, setValue] = useControllableState<CropRotateValue>({

@@ -11,7 +11,8 @@ import * as React from "react";
 import { BadgeCheck, MessageCircle, Star, UserPlus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sellerProfileHeaderMessages } from "@/lib/dict/sellerProfileHeader";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -82,7 +83,7 @@ const SellerProfileHeader = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ sellerProfileHeader: sellerProfileHeaderMessages });
     const stats: SellerProfileHeaderStat[] = [
       {
         key: "followers",
@@ -221,7 +222,7 @@ function SellerProfileHeaderIdentity({
   handle,
   verified,
 }: SellerProfileHeaderIdentityProps) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ sellerProfileHeader: sellerProfileHeaderMessages });
   return (
     <>
       <div className="flex items-center gap-1.5">

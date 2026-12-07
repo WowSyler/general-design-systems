@@ -22,7 +22,8 @@ import { Copy, Plus, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
-import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { weeklyHoursMessages } from "@/lib/dict/weeklyHours";
 import {
   DEFAULT_WEEKLY_HOURS,
   WEEKDAY_KEYS,
@@ -84,9 +85,9 @@ export const WeeklyHoursEditor = React.forwardRef<HTMLDivElement, WeeklyHoursEdi
     },
     ref,
   ) => {
-    const m = useDsMessages();
-    const dsLocale = useDsLocale();
-    const loc = intlLocale(localeProp ?? dsLocale);
+    const m = useDsMessagesFor({ weeklyHours: weeklyHoursMessages });
+    const dsIntlLocale = useDsIntlLocale();
+    const loc = localeProp ? intlLocale(localeProp) : dsIntlLocale;
     const baseId = React.useId();
 
     const [value, setValue] = useControllableState<WeeklyHours>({

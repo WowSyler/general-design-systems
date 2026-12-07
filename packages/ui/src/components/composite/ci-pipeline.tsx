@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { ciPipelineMessages } from "@/lib/dict/ciPipeline";
 import { Badge } from "@/components/ui/badge";
 
 export type CiPipelineStageStatus =
@@ -142,7 +143,7 @@ const CiPipeline = React.forwardRef<HTMLDivElement, CiPipelineProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ ciPipeline: ciPipelineMessages });
     const t = m.ciPipeline;
     const title = titleProp ?? t.title;
     const overall = getOverallStatus(stages);

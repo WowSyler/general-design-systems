@@ -61,7 +61,7 @@ const config: StorybookConfig = {
       },
       // 0.4.2 dil girişleri: @wowsyler/ds-ui/locales/<dil> → src/locales/<dil>.ts
       {
-        find: /^@wowsyler\/ds-ui\/locales\/(de|fr|es|it|pt|pt-BR|nl|pl|ar)$/,
+        find: /^@wowsyler\/ds-ui\/locales\/(de|fr|es|it|pt|pt-BR|nl|pl|ar|zh|ja)$/,
         replacement: `${resolve(__dirname, "../../../packages/ui/src/locales")}/$1.ts`,
       },
       { find: /^@wowsyler\/ds-ui$/, replacement: resolve(__dirname, "../../../packages/ui/src/index.ts") },
@@ -69,7 +69,7 @@ const config: StorybookConfig = {
       // @wowsyler/ds-ui-native kaynaktan (RN → react-native-web)
       { find: /^@wowsyler\/ds-ui-native$/, replacement: join(uiNativeSrc, "index.ts") },
       { find: /^@wowsyler\/ds-ui-native\/charts$/, replacement: join(uiNativeSrc, "charts/index.ts") },
-      { find: /^@wowsyler\/ds-ui-native\/locales\/(de|fr|es|it|pt|pt-BR|nl|pl|ar)$/, replacement: `${join(uiNativeSrc, "locales")}/$1.ts` },
+      { find: /^@wowsyler\/ds-ui-native\/locales\/(de|fr|es|it|pt|pt-BR|nl|pl|ar|zh|ja)$/, replacement: `${join(uiNativeSrc, "locales")}/$1.ts` },
       { find: /^react-native$/, replacement: pkgDir("react-native-web") },
       // RN paketlerinin ESM (lib/module) girişleri — CJS girişi RN'in Flow kaynağını ister.
       {

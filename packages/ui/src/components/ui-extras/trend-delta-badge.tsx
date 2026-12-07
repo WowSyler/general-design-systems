@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import type { VariantProps } from "class-variance-authority";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { trendDeltaBadgeMessages } from "@/lib/dict/trendDeltaBadge";
 import { cn } from "@/lib/utils";
 import { trendDeltaBadgeVariants } from "./trend-delta-badge-variants";
 
@@ -77,7 +78,7 @@ const TrendDeltaBadge = React.forwardRef<HTMLSpanElement, TrendDeltaBadgeProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ trendDeltaBadge: trendDeltaBadgeMessages });
     const tone = (invertColors ? invertedToneByDirection : toneByDirection)[
       direction
     ];

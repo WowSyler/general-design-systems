@@ -35,7 +35,8 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { alertMessages } from "@/lib/dict/alert";
 
 export type AlertTone =
   | "neutral"
@@ -192,7 +193,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     ref
   ) => {
     const [open, setOpen] = React.useState(true)
-    const m = useDsMessages()
+    const m = useDsMessagesFor({ alert: alertMessages })
     const handleDismiss = React.useCallback(() => {
       setOpen(false)
       onDismiss?.()

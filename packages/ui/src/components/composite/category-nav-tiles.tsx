@@ -14,7 +14,8 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { categoryNavTilesMessages } from "@/lib/dict/categoryNavTiles";
 
 /** Tonlu ikon da'iresi icin grafik renk tonu (1-5). */
 export type CategoryNavTilesTone = 1 | 2 | 3 | 4 | 5;
@@ -146,7 +147,7 @@ export interface CategoryNavTilesProps
 
 const CategoryNavTiles = React.forwardRef<HTMLElement, CategoryNavTilesProps>(
   ({ items, columns = 4, variant = "default", label: labelProp, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ categoryNavTiles: categoryNavTilesMessages });
     const label = labelProp ?? m.categoryNavTiles.label;
     return (
       <nav ref={ref} aria-label={label} className={cn(className)} {...props}>
@@ -254,7 +255,7 @@ const CategoryNavTilesPillStrip = React.forwardRef<
   HTMLElement,
   CategoryNavTilesPillStripProps
 >(({ items, label: labelProp, className, ...props }, ref) => {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ categoryNavTiles: categoryNavTilesMessages });
   const label = labelProp ?? m.categoryNavTiles.label;
   return (
     <nav ref={ref} aria-label={label} className={cn("relative", className)} {...props}>

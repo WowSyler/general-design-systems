@@ -14,14 +14,15 @@
  * sekme veya hidrasyon degisince icerik yeniden mount edilmez (kontrolsuz
  * textarea'daki metin kaybolmaz). Bu yuzden ResizableSplitPane'i sarmalamak
  * yerine onun ayirac semantigini kendi sabit agacinda uygular.
- * Etiketler (`tabLabels`, `handleLabel`) verilmezse `useDsMessages().splitWorkspace`
+ * Etiketler (`tabLabels`, `handleLabel`) verilmezse `useDsMessagesFor({ splitWorkspace: splitWorkspaceMessages }).splitWorkspace`
  * sozlugunden gelir; stack modunda `tabLabels`, resizable={false} iken `handleLabel` verilemez.
  */
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { GripVertical } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { splitWorkspaceMessages } from "@/lib/dict/splitWorkspace";
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
 import { useMediaQuery } from "@/components/ui-extras/use-breakpoint";
 
@@ -103,7 +104,7 @@ const SplitWorkspace = React.forwardRef<HTMLDivElement, SplitWorkspaceAllProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ splitWorkspace: splitWorkspaceMessages });
     const tabLabels = tabLabelsProp ?? { first: m.splitWorkspace.first, second: m.splitWorkspace.second };
     const handleLabel = handleLabelProp ?? m.splitWorkspace.handle;
     const baseId = React.useId();

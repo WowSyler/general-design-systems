@@ -14,7 +14,8 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { noticeStackMessages } from "@/lib/dict/noticeStack";
 import { cn } from "@/lib/utils";
 import { SafeArea } from "@/components/layout/safe-area";
 
@@ -95,7 +96,7 @@ const stackVariants = cva(
 
 const NoticeStackProvider = React.forwardRef<HTMLDivElement, NoticeStackProviderProps>(
   ({ children, position = "bottom", label: labelProp, className }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ noticeStack: noticeStackMessages });
     const label = labelProp ?? m.noticeStack.label;
     const [entries, setEntries] = React.useState<Entry[]>([]);
     const [dismissed, setDismissed] = React.useState<string[]>([]);

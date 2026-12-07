@@ -10,7 +10,8 @@ import * as React from "react";
 import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { searchBarMessages } from "@/lib/dict/searchBar";
 import { Input } from "@/components/ui/input";
 
 import { Kbd } from "./kbd";
@@ -23,7 +24,7 @@ export interface SearchBarProps
 
 const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
   ({ shortcut, placeholder, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ searchBar: searchBarMessages });
     return (
     <div className={cn("relative w-full", className)}>
       <Search

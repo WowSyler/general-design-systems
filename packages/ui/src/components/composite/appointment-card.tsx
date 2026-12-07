@@ -22,7 +22,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { appointmentCardMessages } from "@/lib/dict/appointmentCard";
 
 /** Randevu durumu — rozet rengi ve ikonunu belirler. */
 export type AppointmentCardStatus = "confirmed" | "pending" | "cancelled";
@@ -130,7 +131,7 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ appointmentCard: appointmentCardMessages });
     const rescheduleLabel = rescheduleLabelProp ?? m.appointmentCard.reschedule;
     const cancelLabel = cancelLabelProp ?? m.appointmentCard.cancel;
     if (loading) {

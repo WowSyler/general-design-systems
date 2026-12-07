@@ -191,6 +191,46 @@ export default {
 @tailwind utilities;
 ```
 
+### Yalnız kullandığınız bileşenlerin sınıfları: `dsUiContentFor` (0.5.2)
+
+`dsUiContent` paketin **tüm** `dist` çıktısını tarar; Tailwind'iniz böylece kullanmadığınız ~330 modülün
+sınıflarını da üretir (Dolap'ta ana CSS 38 kB → 159 kB oldu). Hangi bileşenleri kullandığınızı biliyorsanız
+`dsUiContentFor` yalnız o modülleri ve paket içi bağımlılıklarını (ör. `alert-dialog` → `button`, her şey →
+`lib/utils`) döndürür:
+
+```ts
+// tailwind.config.ts
+import type { Config } from "tailwindcss";
+import dsUiPreset, { dsUiContentFor } from "@wowsyler/ds-ui/tailwind-preset";
+
+export default {
+  presets: [dsUiPreset],
+  content: [
+    "./index.html",
+    "./src/**/*.{ts,tsx}",
+    ...dsUiContentFor(["button", "card", "dialog", "dropdown-menu", "input", "badge"]),
+  ],
+} satisfies Config;
+```
+
+- Ad: dosya adı (`"dialog"`, `"dropdown-menu"`, `"data-table"`), klasörlü ad (`"ui/card"`, `"composite/filter-sheet"`)
+  ya da bileşen adı (`"DropdownMenu"` → `dropdown-menu`). Bir dosya birden çok bileşen dışa aktarır
+  (`dialog` → `Dialog`, `DialogContent`, `DialogFooter`…); listeye dosyayı bir kez yazın.
+- Bilinmeyen ya da birden çok modüle uyan ad config yüklenirken **hata fırlatır** (yazım hatası sessizce stilsiz
+  bileşen üretmez).
+- Ölçüm (boş bir uygulama + Button, Card, Dialog, DropdownMenu, Input, Badge; minify): `dsUiContent` 147 kB
+  (gzip 24 kB) → `dsUiContentFor` 20 kB (gzip 4,7 kB).
+- **Bakım bedeli:** yeni bir DS bileşeni kullanmaya başladığınızda listeye eklemeyi unutursanız bileşen stilsiz
+  görünür (sınıfları üretilmez). Listeyi kullanım yerlerine yakın tutun ya da CI'da bir görsel/smoke testi çalıştırın.
+- `dsUiContent` değişmedi (geriye uyum); "her şey çalışsın, boyut önemsiz" durumunda onu kullanın.
+
+**Alternatif — hazır `styles.css`:** Kendi Tailwind derlemeniz yoksa ya da liste tutmak istemiyorsanız
+`@wowsyler/ds-ui/styles.css` (Tailwind v4 / CSS katmanı gerekiyorsa `styles.layered.css`) import edin. Bu dosya
+**tüm** bileşenlerin sınıflarını ve tema değişkenlerini içerir (~200 kB minify, ~34 kB gzip) ama bir kez indirilir ve önbelleğe alınır;
+sizin Tailwind derlemenizle sınıfları paylaşmaz (aynı utility iki kez bulunabilir) ve preset'teki tema
+özelleştirmeleriniz (ör. `boxShadow` ezmesi, §5a) DS bileşenlerine yansımaz. Preset + `dsUiContentFor` en küçük
+CSS'i verir; `styles.css` en az bakımı. İkisini birlikte kullanmayın (preflight iki kez yüklenir).
+
 `dsUiPreset` şunları içerir: tüm semantik renkler (`bg-primary`,
 `text-muted-foreground`, `bg-chart-1` …), tema yarıçapları ve fontları,
 animasyonlar (`tailwindcss-animate` dahil), giriş cihazı variant'ları
@@ -493,12 +533,18 @@ import { DsLocaleProvider } from "@wowsyler/ds-ui"; // RN: "@wowsyler/ds-ui-nati
 <DsLocaleProvider locale="en" messages={{ dialog: { close: "Dismiss" } }}>{app}</DsLocaleProvider>
 ```
 
-- `locale`: `"tr"` (varsayılan) | `"en"`. `messages`: kısmi, derin birleşen override. Parametreli metinler fonksiyondur.
+- `locale`: `"tr"` (varsayılan) | `"en"` gömülü; diğer diller aşağıda. `messages`: kısmi, derin birleşen override. Parametreli metinler fonksiyondur.
 - Sağlayıcı olmadan bileşenler Türkçe varsayılanlarla çalışır.
 - Öncelik: açık prop (`aria-label`, `labels`, `closeLabel` …) → `messages` → yerleşik sözlük.
-- `useDsMessages()` etkin sözlüğü, `useDsLocale()` dil kodunu verir. Sözlükler `dsMessagesTr` / `dsMessagesEn`
-  olarak dışa aktarılır (başka dil için tam sözlük üretmekte kullanılabilir).
-- Tarih adları (`Calendar`, `MonthCalendar`, `Scheduler`) ve sayı biçimleri etkin dilden `Intl` ile üretilir.
+- Diğer diller ayrı giriş noktasıdır: `import { de } from "@wowsyler/ds-ui/locales/de"` →
+  `<DsLocaleProvider locale="de" messages={de}>`. Diller: de, fr, es, it, pt, pt-BR, nl, pl, ar, **zh**
+  (Basitleştirilmiş Çince) ve **ja** (0.5.2). `zh-Hans`, `zh-CN`, `zh-TW` … `zh` sözlüğüne; `ja-JP` `ja`'ya çözülür.
+- `useDsMessages()` etkin sözlüğü, `useDsLocale()` dil kodunu, `useDsIntlLocale()` (0.5.2) Intl etiketini verir.
+  Sözlükler `dsMessagesTr` / `dsMessagesEn` olarak dışa aktarılır (başka dil için tam sözlük üretmekte kullanılabilir).
+  Web'de `useDsMessages()` tüm tr + en sözlüğünü (~90 kB) paketinize taşır; DS bileşenleri bunu kullanmaz.
+- Tarih adları (`Calendar`, `MonthCalendar`, `Scheduler`) ve sayı biçimleri **istenen** dilden `Intl` ile üretilir
+  (0.5.2): sözlüğü olmayan `locale="ko"` metinde `en`e düşer ama ay adları/sayılar Korece biçimlenir; `zh-TW`
+  `zh` metinleriyle `zh-TW` biçimini kullanır.
 - 0.2–0.3 ile gelen bileşenler de aynı kurala bağlandı: `NoticeStack` (`label`), `TextWorkspace`
   (`labels`, `downloadFileName`), `SplitWorkspace` (`tabLabels`, `handleLabel`), `OptionForm` (`labels`),
   `LanguageSelector` (`label`, `triggerAriaLabel`), `DiffViewer` (`labels`), `UserAccountMenu` (`*Label`),

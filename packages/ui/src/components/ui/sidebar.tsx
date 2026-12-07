@@ -7,7 +7,8 @@ import { PanelLeft } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sidebarMessages } from "@/lib/dict/sidebar";
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -182,7 +183,7 @@ const Sidebar = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages()
+    const m = useDsMessagesFor({ sidebar: sidebarMessages })
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
     if (collapsible === "none") {
@@ -276,7 +277,7 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ sidebar: sidebarMessages })
 
   return (
     <Button
@@ -303,7 +304,7 @@ const SidebarRail = React.forwardRef<
   React.ComponentProps<"button">
 >(({ className, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ sidebar: sidebarMessages })
 
   return (
     <button

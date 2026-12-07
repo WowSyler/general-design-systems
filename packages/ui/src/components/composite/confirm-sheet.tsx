@@ -15,7 +15,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { confirmSheetMessages } from "@/lib/dict/confirmSheet";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -77,7 +78,7 @@ const ConfirmSheet = React.forwardRef<HTMLDivElement, ConfirmSheetProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ confirmSheet: confirmSheetMessages });
     const mobile = useSheetPresentation(presentation);
     const [open, setOpen] = useControllableState({
       value: openProp,

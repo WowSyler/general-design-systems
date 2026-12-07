@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { userAccountMenuMessages } from "@/lib/dict/userAccountMenu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -151,7 +152,7 @@ const UserAccountMenu = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ userAccountMenu: userAccountMenuMessages });
     const signOutLabel = signOutLabelProp ?? m.userAccountMenu.signOut;
     const [open, setOpen] = React.useState(defaultOpen);
     const initials = user.initials ?? deriveInitials(user.name);

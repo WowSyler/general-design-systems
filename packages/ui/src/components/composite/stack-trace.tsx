@@ -16,7 +16,8 @@ import * as React from "react";
 import { Bug, Check, ChevronRight, Copy, Eye, EyeOff, Package } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { stackTraceMessages } from "@/lib/dict/stackTrace";
 import { Button } from "@/components/ui/button";
 
 /** Kare acildiginda gosterilen tek bir kod baglami satiri. */
@@ -142,7 +143,7 @@ const StackTraceFrame = React.forwardRef<HTMLLIElement, StackTraceFrameProps>(
     { frame, index, expanded, defaultExpanded = false, onToggle, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ stackTrace: stackTraceMessages });
     const [selfOpen, setSelfOpen] = React.useState(defaultExpanded);
     const isControlled = expanded !== undefined;
     const open = isControlled ? expanded : selfOpen;
@@ -320,7 +321,7 @@ const StackTrace = React.forwardRef<HTMLDivElement, StackTraceProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ stackTrace: stackTraceMessages });
     const [expanded, setExpanded] = React.useState<Set<string>>(
       () => new Set(defaultExpandedIds ?? [])
     );

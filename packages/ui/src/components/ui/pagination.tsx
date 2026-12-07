@@ -4,11 +4,12 @@ import * as React from "react"
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { paginationMessages } from "@/lib/dict/pagination";
 import { ButtonProps, buttonVariants } from "@/components/ui/button"
 
 const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ pagination: paginationMessages })
   return (
     <nav
       role="navigation"
@@ -69,7 +70,7 @@ const PaginationPrevious = ({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ pagination: paginationMessages })
   return (
   <PaginationLink
     aria-label={m.pagination.previousLabel}
@@ -89,7 +90,7 @@ const PaginationNext = ({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ pagination: paginationMessages })
   return (
   <PaginationLink
     aria-label={m.pagination.nextLabel}
@@ -108,7 +109,7 @@ const PaginationEllipsis = ({
   className,
   ...props
 }: React.ComponentProps<"span">) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ pagination: paginationMessages })
   return (
     <span
       aria-hidden

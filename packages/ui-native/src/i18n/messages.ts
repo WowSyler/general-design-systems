@@ -364,7 +364,7 @@ export const tr = {
 };
 
 export type DsMessages = typeof tr;
-export type DsLocale = "tr" | "en" | "de" | "fr" | "es" | "it" | "pt" | "pt-BR" | "nl" | "pl" | "ar";
+export type DsLocale = "tr" | "en" | "de" | "fr" | "es" | "it" | "pt" | "pt-BR" | "nl" | "pl" | "ar" | "zh" | "ja";
 
 export const en: DsMessages = {
   banner: { close: "Close" },

@@ -12,7 +12,8 @@ import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui-extras/spinner";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { loadMoreMessages } from "@/lib/dict/loadMore";
 
 export interface LoadMoreProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onLoad"> {
@@ -73,7 +74,7 @@ const LoadMore = React.forwardRef<HTMLDivElement, LoadMoreProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ loadMore: loadMoreMessages });
     const label = labelProp === undefined ? m.loadMore.label : labelProp;
     const loadingLabel = loadingLabelProp === undefined ? m.loadMore.loading : loadingLabelProp;
     const allLoadedLabel = allLoadedLabelProp === undefined ? m.loadMore.allLoaded : allLoadedLabelProp;

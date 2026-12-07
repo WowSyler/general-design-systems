@@ -17,7 +17,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { filterSheetMessages } from "@/lib/dict/filterSheet";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -88,7 +89,7 @@ const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ filterSheet: filterSheetMessages });
     const mobile = useSheetPresentation(presentation);
     const [open, setOpen] = useControllableState({
       value: openProp,
@@ -174,7 +175,7 @@ const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
           <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4", bodyClassName)}>
             {children}
           </div>
-          <SheetFooter className="shrink-0 border-t border-border px-6 py-4 sm:space-x-0">
+          <SheetFooter className="shrink-0 border-t border-border px-6 py-4">
             {actions}
           </SheetFooter>
         </SheetContent>

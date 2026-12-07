@@ -16,7 +16,7 @@ import {
   type ViewProps,
 } from "react-native";
 
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { consumerLabel } from "../internal/a11y";
 import { formatNumber } from "../internal/format";
@@ -74,7 +74,7 @@ function ScoreBadgeImpl({
 }: ScoreBadgeProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const locale = useDsLocale();
+  const locale = useDsIntlLocale();
   const empty = value === null || value === undefined || !Number.isFinite(value);
   const display = empty ? "—" : format ? format(value) : formatNumber(value, 1, intlLocale(locale));
   const circle = shape === "circle";

@@ -9,7 +9,8 @@ import * as React from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { passwordInputMessages } from "@/lib/dict/passwordInput";
 import { Input } from "@/components/ui/input";
 
 export type PasswordInputProps = Omit<
@@ -24,7 +25,7 @@ export type PasswordInputProps = Omit<
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
   ({ className, disabled, showLabel, hideLabel, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ passwordInput: passwordInputMessages });
     const [visible, setVisible] = React.useState(false);
 
     return (

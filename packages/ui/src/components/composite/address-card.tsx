@@ -26,7 +26,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { addressCardMessages } from "@/lib/dict/addressCard";
 
 /** Adres turu — ikon ve varsayilan etiketi belirler. */
 export type AddressCardType = "home" | "work" | "other";
@@ -116,7 +117,7 @@ const AddressCard = React.forwardRef<HTMLDivElement, AddressCardProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ addressCard: addressCardMessages });
     const defaultLabel = defaultLabelProp ?? m.addressCard.default;
     const editLabel = editLabelProp ?? m.addressCard.edit;
     const deleteLabel = deleteLabelProp ?? m.addressCard.delete;

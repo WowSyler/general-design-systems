@@ -18,7 +18,8 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { otpVerificationMessages } from "@/lib/dict/otpVerification";
 
 export interface OtpVerificationProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "title"> {
@@ -71,7 +72,7 @@ const OtpVerification = React.forwardRef<HTMLDivElement, OtpVerificationProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ otpVerification: otpVerificationMessages });
     const title = titleProp === undefined ? m.otpVerification.title : titleProp;
     const verifyLabel = verifyLabelProp === undefined ? m.otpVerification.verify : verifyLabelProp;
     const [internalValue, setInternalValue] = React.useState("");

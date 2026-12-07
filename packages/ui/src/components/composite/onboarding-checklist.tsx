@@ -14,7 +14,8 @@ import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { onboardingChecklistMessages } from "@/lib/dict/onboardingChecklist";
 
 export interface OnboardingChecklistStep {
   /** Adim basligi. */
@@ -47,7 +48,7 @@ const OnboardingChecklist = React.forwardRef<
   HTMLDivElement,
   OnboardingChecklistProps
 >(({ title, description, steps, onClose, className, ...props }, ref) => {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ onboardingChecklist: onboardingChecklistMessages });
   const total = steps.length;
   const completed = steps.filter((step) => step.done).length;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;

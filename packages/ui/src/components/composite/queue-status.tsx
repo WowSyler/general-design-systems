@@ -11,7 +11,8 @@ import * as React from "react";
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { queueStatusMessages } from "@/lib/dict/queueStatus";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { subtleToneClasses } from "@/lib/tone-classes";
@@ -56,7 +57,7 @@ const QueueStatus = React.forwardRef<HTMLElement, QueueStatusProps>(
     { items, title, onRetry, onDiscard, onRetryAll, emptyLabel, className, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ queueStatus: queueStatusMessages });
     const baseId = React.useId();
     const counts = queueCounts(items);
     const heading = title === undefined ? m.queueStatus.title : title;

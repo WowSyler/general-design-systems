@@ -30,7 +30,8 @@ import { cva } from "class-variance-authority";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { stateViewMessages } from "@/lib/dict/stateView";
 
 export type StateViewTone =
   | "neutral"
@@ -242,7 +243,7 @@ const StateView = React.forwardRef<HTMLDivElement, StateViewProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ stateView: stateViewMessages });
     const config = preset ? stateViewPresets[preset] : undefined;
     const presetText: { code?: string; title: string; description?: string } | undefined =
       preset ? m.stateView.presets[preset] : undefined;

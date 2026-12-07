@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar, AvatarGroup, HStack, VStack } from "@wowsyler/ds-ui-native";
+import { Avatar, AvatarGroup, HStack, Text, VStack } from "@wowsyler/ds-ui-native";
 
 import { nativeMeta } from "./_support/meta";
 
@@ -22,6 +22,23 @@ export const BoyutVeDurum: Story = {
         max={4}
         items={[{ name: "Ali Veli" }, { name: "Ayşe Kaya" }, { name: "Can Er" }, { name: "Deniz Su" }, { name: "Ece Tan" }, { name: "Fatih Ak" }]}
       />
+    </VStack>
+  ),
+};
+
+/** 0.5.2: baş harf sayısı (`initialsCount` 1–3) ve dekoratif avatar (ad yanında yazılıyken ekran okuyucudan gizli). */
+export const BasHarfVeDekoratif: Story = {
+  render: () => (
+    <VStack gap="lg">
+      <HStack gap="md">
+        <Avatar name="Ayşe Nur Kaya" initialsCount={1} />
+        <Avatar name="Ayşe Nur Kaya" />
+        <Avatar name="Ayşe Nur Kaya" initialsCount={3} />
+      </HStack>
+      <HStack gap="sm">
+        <Avatar name="Ayşe Kaya" size="sm" decorative testID="yorum-avatar" />
+        <Text>Ayşe Kaya</Text>
+      </HStack>
     </VStack>
   ),
 };

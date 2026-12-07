@@ -6,7 +6,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sheetMessages } from "@/lib/dict/sheet";
 
 const Sheet = SheetPrimitive.Root
 
@@ -61,7 +62,7 @@ const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
 >(({ side = "right", className, children, closeLabel, ...props }, ref) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ sheet: sheetMessages })
   return (
   <SheetPortal>
     <SheetOverlay />
@@ -101,7 +102,7 @@ const SheetFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 rtl:sm:space-x-reverse",
+      "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
       className
     )}
     {...props}

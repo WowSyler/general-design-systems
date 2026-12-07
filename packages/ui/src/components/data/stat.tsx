@@ -17,7 +17,8 @@ import { ArrowDownRight, ArrowUpRight, Minus, TrendingDown, TrendingUp } from "l
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { statMessages } from "@/lib/dict/stat";
 import { cn } from "@/lib/utils";
 
 export type StatTrend = "up" | "down" | "neutral";
@@ -94,7 +95,7 @@ const Stat = React.forwardRef<HTMLDivElement, StatProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ stat: statMessages });
     const srTrend: Record<StatTrend, string> = { ...m.stat.trend, ...trendLabels };
 
     if (variant === "hero") {

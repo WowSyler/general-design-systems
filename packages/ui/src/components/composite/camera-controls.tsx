@@ -13,7 +13,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Images, SwitchCamera, Timer, Zap, ZapOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { cameraControlsMessages } from "@/lib/dict/cameraControls";
 
 export type CameraControlsFlashMode = "off" | "on" | "auto";
 
@@ -103,7 +104,7 @@ const CameraControls = React.forwardRef<HTMLDivElement, CameraControlsProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ cameraControls: cameraControlsMessages });
     const t = m.cameraControls;
     const captureLabel = captureLabelProp ?? t.capture;
     const galleryLabel = galleryLabelProp ?? t.gallery;

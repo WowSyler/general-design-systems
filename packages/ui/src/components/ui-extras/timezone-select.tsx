@@ -12,7 +12,8 @@
 import * as React from "react";
 import { Check, ChevronsUpDown, Globe } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { timezoneSelectMessages } from "@/lib/dict/timezoneSelect";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -184,7 +185,7 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ timezoneSelect: timezoneSelectMessages });
     const placeholder = placeholderProp ?? m.timezoneSelect.placeholder;
     const searchPlaceholder = searchPlaceholderProp ?? m.timezoneSelect.searchPlaceholder;
     const emptyMessage = emptyMessageProp ?? m.timezoneSelect.empty;

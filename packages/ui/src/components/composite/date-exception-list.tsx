@@ -18,7 +18,8 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useControllableState } from "@/hooks/use-controllable-state";
-import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { dateExceptionsMessages } from "@/lib/dict/dateExceptions";
 import { intlLocale, validateTimeRanges, type TimeRange } from "@/lib/schedule";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -85,9 +86,9 @@ export const DateExceptionList = React.forwardRef<HTMLDivElement, DateExceptionL
     },
     ref,
   ) => {
-    const m = useDsMessages();
-    const dsLocale = useDsLocale();
-    const loc = intlLocale(localeProp ?? dsLocale);
+    const m = useDsMessagesFor({ dateExceptions: dateExceptionsMessages });
+    const dsIntlLocale = useDsIntlLocale();
+    const loc = localeProp ? intlLocale(localeProp) : dsIntlLocale;
     const baseId = React.useId();
     const [value, setValue] = useControllableState<DateException[]>({
       value: valueProp,

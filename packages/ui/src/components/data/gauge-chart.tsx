@@ -11,7 +11,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { gaugeChartMessages } from "@/lib/dict/gaugeChart";
 import { ChartDataTable } from "./chart-primitives";
 
 type GaugeChartTone =
@@ -94,7 +96,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, gaugeChart: gaugeChartMessages });
     const sw = strokeWidth ?? Math.max(10, Math.round(size / 11));
     const pad = sw / 2 + 6;
     const r = size / 2 - pad;

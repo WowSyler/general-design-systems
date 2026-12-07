@@ -12,7 +12,8 @@
 import * as React from "react";
 import { Smartphone, Tablet, Monitor } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { devicePreviewMessages } from "@/lib/dict/devicePreview";
 import { cn } from "@/lib/utils";
 
 export type DevicePreviewDevice = "phone" | "tablet" | "desktop";
@@ -76,7 +77,7 @@ const DevicePreview = React.forwardRef<HTMLDivElement, DevicePreviewProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ devicePreview: devicePreviewMessages });
     const isControlled = device !== undefined;
     const [internalDevice, setInternalDevice] =
       React.useState<DevicePreviewDevice>(defaultDevice);

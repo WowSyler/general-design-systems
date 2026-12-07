@@ -9,7 +9,7 @@ import { Pressable, View, type AccessibilityActionEvent, type StyleProp, type Vi
 
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
-import { useDsLocale, useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { intlLocale } from "../i18n/locale";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -43,7 +43,7 @@ export function Rating({
 }: RatingProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const locale = useDsLocale();
+  const locale = useDsIntlLocale();
   const accessibilityLabel = accessibilityLabelProp ?? m.rating.label;
   const interactive = onChange !== undefined;
   const clamped = Math.max(0, Math.min(max, value));

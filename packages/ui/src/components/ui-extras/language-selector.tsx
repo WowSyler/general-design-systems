@@ -16,7 +16,8 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { languageSelectorMessages } from "@/lib/dict/languageSelector";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -134,7 +135,7 @@ const LanguageSelector = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ languageSelector: languageSelectorMessages });
     const label = labelProp ?? m.languageSelector.label;
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalValue, setInternalValue] = React.useState(

@@ -52,13 +52,13 @@ function rgb(hex: string): string {
 }
 
 describe("dil çözümleme ve çoğul", () => {
-  it("11 dil desteklenir; bölgeli kod ana dile, bilinmeyen dil en'e düşer", () => {
-    expect(DS_LOCALES).toEqual(["tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar"]);
+  it("13 dil desteklenir (0.5.2: +zh, ja); bölgeli kod ana dile, bilinmeyen dil en'e düşer", () => {
+    expect(DS_LOCALES).toEqual(["tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ar", "zh", "ja"]);
     expect(resolveDsLocale("pt-BR")).toBe("pt-BR");
     expect(resolveDsLocale("de-AT")).toBe("de");
     expect(resolveDsLocale("pt_BR")).toBe("pt-BR");
     expect(resolveDsLocale("pt-PT")).toBe("pt");
-    expect(resolveDsLocale("ja")).toBe("en");
+    expect(resolveDsLocale("ko")).toBe("en");
     expect(resolveDsLocale(undefined)).toBe("tr");
   });
 

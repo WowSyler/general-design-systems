@@ -10,7 +10,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { avatarStatusMessages } from "@/lib/dict/avatarStatus";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export type AvatarStatusPresence = "online" | "offline" | "away" | "busy";
@@ -90,7 +91,7 @@ const AvatarStatus = React.forwardRef<HTMLSpanElement, AvatarStatusProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ avatarStatus: avatarStatusMessages });
     const dims = sizeConfig[size];
     const presence = status ? presenceConfig[status] : null;
     const showDot = showStatus !== false;

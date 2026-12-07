@@ -14,7 +14,8 @@ import type { VariantProps } from "class-variance-authority";
 import { CreditCard, Landmark, Wallet } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { accountCardMessages } from "@/lib/dict/accountCard";
 import { cn } from "@/lib/utils";
 import { accountCardVariants } from "./account-card-variants";
 
@@ -86,7 +87,7 @@ const AccountCard = React.forwardRef<HTMLDivElement, AccountCardProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ accountCard: accountCardMessages });
     const balanceLabel = balanceLabelProp === undefined ? m.accountCard.balance : balanceLabelProp;
     if (loading) {
       return (

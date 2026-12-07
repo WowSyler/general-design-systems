@@ -15,7 +15,8 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { carouselMessages } from "@/lib/dict/carousel";
 import { Button } from "@/components/ui/button";
 
 /** Sabit sayi ya da kirilim bazli gorunur oge sayisi. */
@@ -43,7 +44,7 @@ export interface CarouselItemProps
 
 const CarouselItem = React.forwardRef<HTMLDivElement, CarouselItemProps>(
   ({ className, style, index, total, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ carousel: carouselMessages });
     const { perView, gap } = React.useContext(CarouselContext);
     const width = `calc((100% - ${(perView - 1) * gap}px) / ${perView})`;
     return (
@@ -133,7 +134,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ carousel: carouselMessages });
     const ariaLabel = ariaLabelProp === undefined ? m.carousel.label : ariaLabelProp;
     const prevLabel = prevLabelProp === undefined ? m.carousel.previous : prevLabelProp;
     const nextLabel = nextLabelProp === undefined ? m.carousel.next : nextLabelProp;

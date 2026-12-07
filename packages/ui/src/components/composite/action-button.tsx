@@ -12,7 +12,8 @@ import * as React from "react";
 import { Check, Loader2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { actionButtonMessages } from "@/lib/dict/actionButton";
 import { Button, type ButtonProps } from "@/components/ui/button";
 
 type ActionButtonSize = "sm" | "md" | "lg" | "xl";
@@ -76,7 +77,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ actionButton: actionButtonMessages });
     const [autoStatus, setAutoStatus] =
       React.useState<ActionButtonStatus>("idle");
     const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(

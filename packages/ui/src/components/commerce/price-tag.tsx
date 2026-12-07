@@ -12,7 +12,8 @@ import * as React from "react";
 import type { VariantProps } from "class-variance-authority";
 import { Handshake } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { priceTagMessages } from "@/lib/dict/priceTag";
 import { cn } from "@/lib/utils";
 import { priceTagVariants } from "./price-tag-variants";
 import { Badge } from "@/components/ui/badge";
@@ -93,7 +94,7 @@ const PriceTag = React.forwardRef<HTMLDivElement, PriceTagProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ priceTag: priceTagMessages });
     const sizeKey: PriceTagSize = size ?? "md";
     const s = sizeStyles[sizeKey];
 

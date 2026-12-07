@@ -14,7 +14,8 @@ import * as React from "react";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { linkMessages } from "@/lib/dict/link";
 import { Icon } from "@/components/ui/icon";
 
 export type LinkUnderline = "always" | "hover" | "none";
@@ -64,7 +65,7 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ link: linkMessages });
     const Comp = asChild ? Slot : "a";
     const relValue = external
       ? Array.from(new Set(["noopener", "noreferrer", ...(rel ? rel.split(/\s+/).filter(Boolean) : [])])).join(" ")

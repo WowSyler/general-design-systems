@@ -9,7 +9,8 @@
 import * as React from "react";
 import { ChevronsLeftRight } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { compareSliderMessages } from "@/lib/dict/compareSlider";
 import { cn } from "@/lib/utils";
 
 export interface CompareSliderProps
@@ -37,7 +38,7 @@ const CompareSlider = React.forwardRef<HTMLDivElement, CompareSliderProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ compareSlider: compareSliderMessages });
     const beforeLabel = beforeLabelProp ?? m.compareSlider.before;
     const afterLabel = afterLabelProp ?? m.compareSlider.after;
     const clamped = Math.min(100, Math.max(0, position));

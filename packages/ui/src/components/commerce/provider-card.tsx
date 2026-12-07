@@ -11,7 +11,8 @@
 import * as React from "react";
 import { BadgeCheck, CalendarClock, MapPin } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { providerCardMessages } from "@/lib/dict/providerCard";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +84,7 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ providerCard: providerCardMessages });
     const ctaLabel = ctaLabelProp === undefined ? m.providerCard.cta : ctaLabelProp;
 
     if (loading) {

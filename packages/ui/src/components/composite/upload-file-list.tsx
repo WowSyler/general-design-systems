@@ -26,7 +26,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { uploadFileListMessages } from "@/lib/dict/uploadFileList";
 
 export type UploadFileListStatus = "bekliyor" | "yukleniyor" | "tamam" | "hata";
 
@@ -153,7 +154,7 @@ const UploadFileList = React.forwardRef<HTMLDivElement, UploadFileListProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ uploadFileList: uploadFileListMessages });
     const label = labelProp === undefined ? m.uploadFileList.label : labelProp;
     const [items, setItems] = React.useState<InternalItem[]>([]);
     const inputRef = React.useRef<HTMLInputElement>(null);

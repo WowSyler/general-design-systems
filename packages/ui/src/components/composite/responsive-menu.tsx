@@ -22,7 +22,8 @@ import * as React from "react";
 import { MoreHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { responsiveMenuMessages } from "@/lib/dict/responsiveMenu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
@@ -154,7 +155,7 @@ const ResponsiveMenu = React.forwardRef<HTMLButtonElement, ResponsiveMenuProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ responsiveMenu: responsiveMenuMessages });
     const triggerLabel = triggerLabelProp ?? m.responsiveMenu.trigger;
     const isMobile = useIsMobile();
     const isControlled = open !== undefined;

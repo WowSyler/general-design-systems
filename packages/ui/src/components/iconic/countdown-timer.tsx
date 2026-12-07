@@ -15,7 +15,8 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Clock, Hourglass } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { countdownTimerMessages } from "@/lib/dict/countdownTimer";
 import { cn } from "@/lib/utils";
 
 type CountdownTimerUnitKey = "days" | "hours" | "minutes" | "seconds";
@@ -104,7 +105,7 @@ const CountdownTimer = React.forwardRef<HTMLDivElement, CountdownTimerProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ countdownTimer: countdownTimerMessages });
     const completedLabel =
       completedLabelProp === undefined ? m.countdownTimer.completed : completedLabelProp;
     const target = React.useMemo(() => toTimestamp(to), [to]);

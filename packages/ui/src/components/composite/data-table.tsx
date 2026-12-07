@@ -20,7 +20,8 @@ import * as React from "react";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { dataTableMessages } from "@/lib/dict/dataTable";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
@@ -257,7 +258,7 @@ function DataTableInner<T>(
   }: DataTableProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>
 ) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ dataTable: dataTableMessages });
   const { label: defaultTableLabel, ...dictLabels } = m.dataTable;
   const labels: Required<DataTableLabels> = { ...dictLabels, ...labelsProp } as Required<DataTableLabels>;
   const isAdvanced = variant === "advanced";

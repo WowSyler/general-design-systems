@@ -9,7 +9,8 @@ import * as React from "react";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { monthYearPickerMessages } from "@/lib/dict/monthYearPicker";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -80,7 +81,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ monthYearPicker: monthYearPickerMessages });
     const placeholder = placeholderProp === undefined ? m.monthYearPicker.placeholder : placeholderProp;
     const currentYear = new Date().getFullYear();
     const lowerYear = minYear ?? currentYear - 5;

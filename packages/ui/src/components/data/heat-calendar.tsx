@@ -10,7 +10,9 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
+import { heatCalendarMessages } from "@/lib/dict/heatCalendar";
 import { ChartDataTable } from "./chart-primitives";
 
 type HeatLevel = 0 | 1 | 2 | 3 | 4;
@@ -41,7 +43,7 @@ const clampLevel = (value: number): HeatLevel => {
 
 const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
   ({ values, weeks = 12, label, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages, heatCalendar: heatCalendarMessages });
     const cells = values.slice(0, weeks * 7).map(clampLevel);
     const columns: HeatLevel[][] = [];
     for (let week = 0; week < weeks; week += 1) {

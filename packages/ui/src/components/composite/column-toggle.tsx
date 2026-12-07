@@ -11,7 +11,8 @@
 import * as React from "react";
 import { Columns3 } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { columnToggleMessages } from "@/lib/dict/columnToggle";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -86,7 +87,7 @@ const ColumnToggle = React.forwardRef<HTMLButtonElement, ColumnToggleProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ columnToggle: columnToggleMessages });
     const label = labelProp ?? m.columnToggle.label;
     const showAllLabel = showAllLabelProp ?? m.columnToggle.showAll;
     const hideAllLabel = hideAllLabelProp ?? m.columnToggle.hideAll;

@@ -16,7 +16,8 @@ import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Steps } from "@/components/composite/stepper";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { formWizardMessages } from "@/lib/dict/formWizard";
 import { cn } from "@/lib/utils";
 
 export interface FormWizardStep {
@@ -77,7 +78,7 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ formWizard: formWizardMessages });
     const backLabel = backLabelProp === undefined ? m.formWizard.back : backLabelProp;
     const nextLabel = nextLabelProp === undefined ? m.formWizard.next : nextLabelProp;
     const completeLabel = completeLabelProp === undefined ? m.formWizard.complete : completeLabelProp;

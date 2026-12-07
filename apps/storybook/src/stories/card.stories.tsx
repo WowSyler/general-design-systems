@@ -98,3 +98,23 @@ export const SadeKart: Story = {
     </Card>
   ),
 };
+
+/**
+ * Erişilebilir başlık hiyerarşisi: `CardTitle` varsayılanı geriye uyum için `div`; sayfadaki düzeyi
+ * `as="h2"` / `as="h3"` ile verin. Düz metin açıklama için `CardDescription as="p"` (0.5.2).
+ */
+export const BaslikSemantigi: Story = {
+  name: "Başlık Semantiği (as)",
+  render: () => (
+    <section className="flex w-[360px] max-w-full flex-col gap-3">
+      <h2 className="text-lg font-semibold">Gardırop</h2>
+      <Card>
+        <CardHeader>
+          <CardTitle as="h3">Aylık özet</CardTitle>
+          <CardDescription as="p">Son 30 günde 12 parça eklendi.</CardDescription>
+        </CardHeader>
+        <CardContent className="text-sm">6 aydır giyilmeyen 14 parça var.</CardContent>
+      </Card>
+    </section>
+  ),
+};

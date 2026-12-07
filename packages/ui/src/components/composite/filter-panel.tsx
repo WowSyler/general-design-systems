@@ -14,7 +14,8 @@ import * as React from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { filterPanelMessages } from "@/lib/dict/filterPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -191,7 +192,7 @@ const FilterPanel = React.forwardRef<HTMLDivElement, FilterPanelProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ filterPanel: filterPanelMessages });
     const title = titleProp ?? m.filterPanel.title;
     const applyLabel = applyLabelProp === undefined ? m.filterPanel.apply : applyLabelProp;
     const clearLabel = clearLabelProp === undefined ? m.filterPanel.clear : clearLabelProp;

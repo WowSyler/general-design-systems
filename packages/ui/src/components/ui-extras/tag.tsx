@@ -9,7 +9,8 @@ import * as React from "react";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { tagMessages } from "@/lib/dict/tag";
 
 type TagVariant = "default" | "primary" | "outline";
 
@@ -33,7 +34,7 @@ const variantClasses: Record<TagVariant, string> = {
 
 const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
   ({ label, onRemove, icon, variant = "default", removeLabel, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ tag: tagMessages });
     return (
     <span
       ref={ref}

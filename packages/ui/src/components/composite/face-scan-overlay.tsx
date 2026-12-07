@@ -19,7 +19,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { faceScanOverlayMessages } from "@/lib/dict/faceScanOverlay";
 import { cn } from "@/lib/utils";
 
 export type FaceScanOverlayStatus =
@@ -86,7 +87,7 @@ const FaceScanOverlay = React.forwardRef<HTMLDivElement, FaceScanOverlayProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ faceScanOverlay: faceScanOverlayMessages });
     const Icon = statusIcons[status];
     const animated = status === "scanning";
     const text = statusText ?? m.faceScanOverlay.status[status];

@@ -354,6 +354,7 @@ export {
   DsLocaleProvider,
   useDsMessages,
   useDsLocale,
+  useDsIntlLocale,
   type DsLocaleProviderProps,
 } from "./lib/i18n";
 export {
@@ -366,8 +367,16 @@ export {
   type DsLocale,
   type DsBuiltinLocale,
 } from "./lib/messages";
-// 0.4.2 — çok dilli: de/fr/es/it/pt/pt-BR/nl/pl/ar sözlükleri ayrı giriş noktasıdır (…/locales/de), kökte YOKTUR.
-export { DS_LOCALES, DS_RTL_LOCALES, isRtlLocale, resolveDsLocale, plural, type PluralForms } from "./lib/locale";
+// 0.4.2 — çok dilli: de/fr/es/it/pt/pt-BR/nl/pl/ar (+0.5.2 zh/ja) sözlükleri ayrı giriş noktasıdır (…/locales/de), kökte YOKTUR.
+export {
+  DS_LOCALES,
+  DS_RTL_LOCALES,
+  isRtlLocale,
+  resolveDsLocale,
+  resolveDsIntlLocale,
+  plural,
+  type PluralForms,
+} from "./lib/locale";
 
 // Faz 5b — çekim ve görsel araçları (genel; kök barrel)
 export * from "./components/composite/image";

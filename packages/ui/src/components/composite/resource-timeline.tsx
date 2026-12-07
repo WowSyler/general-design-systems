@@ -16,7 +16,9 @@ import { addDays, differenceInCalendarDays, isSameDay, isWeekend, startOfDay } f
 
 import { cn, isRtl, logicalArrowKey } from "@/lib/utils";
 import { useGridNavigation } from "@/hooks/use-grid-navigation";
-import { useDsLocale, useDsMessages } from "@/lib/i18n";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { resourceTimelineMessages } from "@/lib/dict/resourceTimeline";
+import { schedulerMessages } from "@/lib/dict/scheduler";
 import { intlLocale, layoutOverlaps } from "@/lib/schedule";
 import { ContextMenu, type ContextMenuEntry } from "@/components/ui/context-menu";
 import { schedulerEventTone, schedulerToneClasses, type SchedulerTone } from "./scheduler";
@@ -115,9 +117,9 @@ export const ResourceTimeline = React.forwardRef<HTMLDivElement, ResourceTimelin
     },
     ref,
   ) => {
-    const m = useDsMessages();
-    const dsLocale = useDsLocale();
-    const loc = intlLocale(localeProp ?? dsLocale);
+    const m = useDsMessagesFor({ resourceTimeline: resourceTimelineMessages, scheduler: schedulerMessages });
+    const dsIntlLocale = useDsIntlLocale();
+    const loc = localeProp ? intlLocale(localeProp) : dsIntlLocale;
     const instructionsId = React.useId();
     const now = nowProp ?? new Date();
     const rangeStart = startOfDay(startDate ?? now);

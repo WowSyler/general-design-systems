@@ -14,7 +14,8 @@ import { Check, Circle, CircleCheck, CircleDot } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getStepState, type StepState } from "./stepper-state";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { stepsMessages } from "@/lib/dict/steps";
 
 export interface StepItem {
   label: React.ReactNode;
@@ -94,7 +95,7 @@ export const Steps = React.forwardRef<HTMLOListElement, StepsProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ steps: stepsMessages });
     const optionalLabel = optionalLabelProp === undefined ? m.steps.optional : optionalLabelProp;
     if (variant === "chips") {
       return (

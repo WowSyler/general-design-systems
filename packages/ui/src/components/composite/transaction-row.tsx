@@ -11,7 +11,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { transactionRowMessages } from "@/lib/dict/transactionRow";
 
 export type TransactionRowType = "income" | "expense";
 
@@ -81,7 +82,7 @@ const TransactionRow = React.forwardRef<HTMLDivElement, TransactionRowProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ transactionRow: transactionRowMessages });
     const clickable = Boolean(onClick);
     const resolvedType: TransactionRowType = type ?? (amount < 0 ? "expense" : "income");
     const magnitude = Math.abs(amount);

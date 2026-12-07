@@ -5,7 +5,8 @@ import { Slot } from "@radix-ui/react-slot"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { breadcrumbMessages } from "@/lib/dict/breadcrumb";
 
 const Breadcrumb = React.forwardRef<
   HTMLElement,
@@ -13,7 +14,7 @@ const Breadcrumb = React.forwardRef<
     separator?: React.ReactNode
   }
 >(({ ...props }, ref) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ breadcrumb: breadcrumbMessages })
   return <nav ref={ref} aria-label={m.breadcrumb.nav} {...props} />
 })
 Breadcrumb.displayName = "Breadcrumb"
@@ -98,7 +99,7 @@ const BreadcrumbEllipsis = ({
   className,
   ...props
 }: React.ComponentProps<"span">) => {
-  const m = useDsMessages()
+  const m = useDsMessagesFor({ breadcrumb: breadcrumbMessages })
   return (
   <span
     role="presentation"

@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { filterToolbarMessages } from "@/lib/dict/filterToolbar";
+import { searchBarMessages } from "@/lib/dict/searchBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +81,7 @@ const FilterToolbar = React.forwardRef<HTMLDivElement, FilterToolbarProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ filterToolbar: filterToolbarMessages, searchBar: searchBarMessages });
     const searchPlaceholder = searchPlaceholderProp === undefined ? m.searchBar.placeholder : searchPlaceholderProp;
     const filterLabel = filterLabelProp === undefined ? m.filterToolbar.filter : filterLabelProp;
     const sortLabel = sortLabelProp === undefined ? m.filterToolbar.sort : sortLabelProp;

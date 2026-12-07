@@ -14,7 +14,8 @@
 import * as React from "react";
 import { Crosshair, MapPin, Navigation, Search } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { locationPickerMessages } from "@/lib/dict/locationPicker";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,7 +103,7 @@ const LocationPicker = React.forwardRef<HTMLDivElement, LocationPickerProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ locationPicker: locationPickerMessages });
     const t = m.locationPicker;
     const searchPlaceholder = searchPlaceholderProp ?? t.searchPlaceholder;
     const confirmLabel = confirmLabelProp ?? t.confirm;

@@ -18,7 +18,8 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Rating } from "@/components/commerce/rating";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { reviewCardMessages } from "@/lib/dict/reviewCard";
 
 /** Yorum galerisindeki tek bir foto kucukresmi. */
 export interface ReviewCardPhoto {
@@ -106,7 +107,7 @@ const ReviewCard = React.forwardRef<HTMLDivElement, ReviewCardProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ reviewCard: reviewCardMessages });
     const verifiedLabel = verifiedLabelProp ?? m.reviewCard.verified;
     const helpfulLabel = helpfulLabelProp ?? m.reviewCard.helpful;
     if (loading) {

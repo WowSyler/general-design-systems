@@ -20,7 +20,8 @@ import {
   type TrendDeltaBadgeProps,
 } from "@/components/ui-extras/trend-delta-badge";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { skinMetricCardMessages } from "@/lib/dict/skinMetricCard";
 
 type SkinMetricCardStatus = "good" | "fair" | "attention";
 type SkinMetricCardVisual = "ring" | "bar";
@@ -98,7 +99,7 @@ const SkinMetricCard = React.forwardRef<HTMLDivElement, SkinMetricCardProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ skinMetricCard: skinMetricCardMessages });
     const deltaCaption = deltaCaptionProp === undefined ? m.skinMetricCard.deltaCaption : deltaCaptionProp;
     if (loading) {
       return (

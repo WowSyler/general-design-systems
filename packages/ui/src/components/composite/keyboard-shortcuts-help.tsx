@@ -15,7 +15,9 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { useDsMessages } from "@/lib/i18n"
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { keyboardShortcutsMessages } from "@/lib/dict/keyboardShortcuts";
+import type { DsMessages } from "@/lib/messages";
 import { useControllableState } from "@/hooks/use-controllable-state"
 import {
   detectHotkeyPlatform,
@@ -53,7 +55,7 @@ export function useHotkeyPlatform(override?: HotkeyPlatform): HotkeyPlatform {
   return override ?? detected
 }
 
-type KeyNames = ReturnType<typeof useDsMessages>["keyboardShortcuts"]["keyNames"]
+type KeyNames = DsMessages["keyboardShortcuts"]["keyNames"]
 
 /** Tuş adını görsel kapak + ekran okuyucu adına çevirir. */
 function describeKey(
@@ -112,7 +114,7 @@ export interface ShortcutKeysProps extends React.HTMLAttributes<HTMLSpanElement>
 /** Bir kısayolun tuş kapakları (⌘ K / Ctrl K). */
 const ShortcutKeys = React.forwardRef<HTMLSpanElement, ShortcutKeysProps>(
   ({ keys, platform: platformProp, className, ...props }, ref) => {
-    const m = useDsMessages()
+    const m = useDsMessagesFor({ keyboardShortcuts: keyboardShortcutsMessages })
     const platform = useHotkeyPlatform(platformProp)
     return (
       <KbdGroup ref={ref} className={cn("shrink-0", className)} {...props}>
@@ -203,7 +205,7 @@ const KeyboardShortcutsHelp = React.forwardRef<HTMLDivElement, KeyboardShortcuts
     },
     ref
   ) => {
-    const m = useDsMessages()
+    const m = useDsMessagesFor({ keyboardShortcuts: keyboardShortcutsMessages })
     const platform = useHotkeyPlatform(platformProp)
     const [open, setOpen] = useControllableState({
       value: openProp,

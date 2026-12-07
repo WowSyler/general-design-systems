@@ -19,7 +19,8 @@ import * as React from "react";
 import { Bookmark, Check, Pencil, Plus, Star, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { savedFilterMenuMessages } from "@/lib/dict/savedFilterMenu";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -74,7 +75,7 @@ interface NameFormProps {
 }
 
 function NameForm({ initial, existing, ignoreId, onSubmit, onCancel }: NameFormProps) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ savedFilterMenu: savedFilterMenuMessages });
   const uid = React.useId();
   const [name, setName] = React.useState(initial);
   const [error, setError] = React.useState<string | null>(null);
@@ -159,7 +160,7 @@ const SavedFilterMenu = React.forwardRef<HTMLButtonElement, SavedFilterMenuProps
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ savedFilterMenu: savedFilterMenuMessages });
     const [isOpen, setOpen] = useControllableState<boolean>({
       value: open,
       defaultValue: defaultOpen ?? false,

@@ -8,7 +8,8 @@
 import * as React from "react";
 import { Star } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { ratingMessages } from "@/lib/dict/rating";
 import { cn } from "@/lib/utils";
 
 export interface RatingProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -34,7 +35,7 @@ const valueClasses: Record<"sm" | "md", string> = {
 
 export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
   ({ value, max = 5, size = "md", showValue = false, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ rating: ratingMessages });
     const filled = Math.round(Math.min(Math.max(value, 0), max));
 
     return (

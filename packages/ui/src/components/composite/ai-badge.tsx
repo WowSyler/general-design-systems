@@ -12,7 +12,8 @@ import * as React from "react";
 import { Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { aiBadgeMessages } from "@/lib/dict/aiBadge";
 import { Icon } from "@/components/ui/icon";
 
 export type AiBadgeVariant = "subtle" | "solid";
@@ -34,7 +35,7 @@ const AiBadge = React.forwardRef<HTMLSpanElement, AiBadgeProps>(
     { variant = "subtle", size = "sm", label, description, hideIcon = false, className, title, ...props },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ aiBadge: aiBadgeMessages });
     const text = description ?? m.aiBadge.description;
     return (
       <span

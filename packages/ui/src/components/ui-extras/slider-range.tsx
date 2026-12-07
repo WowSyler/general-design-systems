@@ -14,7 +14,8 @@
 import * as React from "react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sliderRangeMessages } from "@/lib/dict/sliderRange";
 import { cn } from "@/lib/utils";
 
 /** [alt sinir, ust sinir] demeti. */
@@ -61,7 +62,7 @@ const SliderRange = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ sliderRange: sliderRangeMessages });
     const thumbLabels: readonly [string, string] = [m.sliderRange.min, m.sliderRange.max];
     const format = React.useCallback(
       (v: number) =>

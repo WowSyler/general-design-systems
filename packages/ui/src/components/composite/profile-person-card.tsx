@@ -30,7 +30,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { profilePersonCardMessages } from "@/lib/dict/profilePersonCard";
 
 const profilePersonCardVariants = cva(
   "rounded-2xl border border-border bg-card bg-sheen text-card-foreground shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5",
@@ -169,7 +170,7 @@ function PersonAvatar({
   statusLabel,
   className,
 }: PersonAvatarProps) {
-  const m = useDsMessages();
+  const m = useDsMessagesFor({ profilePersonCard: profilePersonCardMessages });
   const statusMeta = status
     ? { dot: statusConfig[status].dot, label: m.profilePersonCard.status[status] }
     : null;
@@ -234,7 +235,7 @@ const ProfilePersonCard = React.forwardRef<
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ profilePersonCard: profilePersonCardMessages });
     const verifiedLabel = verifiedLabelProp ?? m.profilePersonCard.verified;
     const followLabel = followLabelProp ?? m.profilePersonCard.follow;
     const followingLabel = followingLabelProp ?? m.profilePersonCard.following;

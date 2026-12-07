@@ -21,7 +21,8 @@ import * as React from "react";
 import { Check, Loader2, Pencil, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { inlineEditMessages } from "@/lib/dict/inlineEdit";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -86,7 +87,7 @@ const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ inlineEdit: inlineEditMessages });
     const [value, setValue] = useControllableState({ value: valueProp, defaultValue, onValueChange });
     const [editing, setEditing] = useControllableState({
       value: editingProp,

@@ -23,7 +23,8 @@ import * as React from "react";
 import { GripVertical } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { sortableMessages } from "@/lib/dict/sortable";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Icon } from "@/components/ui/icon";
 
@@ -184,7 +185,7 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ sortable: sortableMessages });
     const uid = React.useId();
     const instructionsId = `${uid}-instructions`;
     const ids = React.useMemo(() => items.map((item) => item.id), [items]);

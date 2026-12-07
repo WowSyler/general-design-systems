@@ -8,7 +8,7 @@
  *
  * Sözleşme:
  *  - Durum rozeti ikonla gösterilir; yanında `sr-only` durum metni bulunur
- *    (`labels.status[status]` → `useDsMessages().pipelineStep.status`). Renkler semantik
+ *    (`labels.status[status]` → `useDsMessagesFor({ pipelineStep: pipelineStepMessages }).pipelineStep.status`). Renkler semantik
  *    token'lardır. `pending` dönen ikon gösterir (`motion-safe`); satırda canlı bölge
  *    (role="status") yoktur, `animate-pulse` kullanılmaz.
  *  - Başlık düğmesi `aria-expanded` ve açılan bölgenin id'sini gösteren `aria-controls`
@@ -29,7 +29,8 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { pipelineStepMessages } from "@/lib/dict/pipelineStep";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Icon } from "@/components/ui/icon";
 
@@ -44,7 +45,7 @@ export interface PipelineStepLabels {
   collapse: string;
 }
 
-/** Kısmi metin ezmeleri; verilmeyen anahtarlar `useDsMessages().pipelineStep`'ten gelir. */
+/** Kısmi metin ezmeleri; verilmeyen anahtarlar `useDsMessagesFor({ pipelineStep: pipelineStepMessages }).pipelineStep`'ten gelir. */
 export type PipelineStepLabelsOverride = Partial<Omit<PipelineStepLabels, "status">> & {
   status?: Partial<PipelineStepLabels["status"]>;
 };
@@ -73,7 +74,7 @@ export interface PipelineStepProps extends Omit<React.HTMLAttributes<HTMLDivElem
   /** Açılan bölge (ayarlar); yalnızca açıkken render edilir. */
   children?: React.ReactNode;
   /**
-   * Metin ezmeleri; verilmeyen anahtarlar `useDsMessages().pipelineStep` sözlüğünden gelir
+   * Metin ezmeleri; verilmeyen anahtarlar `useDsMessagesFor({ pipelineStep: pipelineStepMessages }).pipelineStep` sözlüğünden gelir
    * (öncelik: `labels` → `DsLocaleProvider` → yerleşik `tr`).
    */
   labels?: PipelineStepLabelsOverride;
@@ -153,7 +154,7 @@ const PipelineStep = React.forwardRef<HTMLDivElement, PipelineStepProps>(
     },
     ref
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ pipelineStep: pipelineStepMessages });
     const [open, setOpen] = useControllableState<boolean>({
       value: openProp,
       defaultValue: defaultOpen,

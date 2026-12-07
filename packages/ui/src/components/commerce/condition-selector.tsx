@@ -13,7 +13,8 @@
 import * as React from "react";
 import { Info } from "lucide-react";
 
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { conditionSelectorMessages } from "@/lib/dict/conditionSelector";
 import { cn, logicalArrowKey } from "@/lib/utils";
 import {
   Tooltip,
@@ -139,7 +140,7 @@ export const ConditionSelector = React.forwardRef<
     },
     ref,
   ) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ conditionSelector: conditionSelectorMessages });
     const reactId = React.useId();
     const labelId = label ? `${id ?? reactId}-label` : undefined;
     const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);

@@ -21,7 +21,8 @@
 import * as React from "react";
 
 import { cn, isRtl } from "@/lib/utils";
-import { useDsMessages } from "@/lib/i18n";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chartMessages } from "@/lib/dict/chart";
 
 export {
   linearScale,
@@ -550,7 +551,7 @@ export interface ChartInteractionAreaProps extends React.HTMLAttributes<HTMLDivE
  */
 const ChartInteractionArea = React.forwardRef<HTMLDivElement, ChartInteractionAreaProps>(
   ({ interaction, announcement, className, children, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages });
     if (!interaction.enabled) {
       return (
         <div ref={ref} className={cn("relative", className)} {...props}>
@@ -606,7 +607,7 @@ export interface ChartDataTableProps extends React.TableHTMLAttributes<HTMLTable
 /** Grafiğin veri tablosu alternatifi; varsayılan olarak yalnız ekran okuyuculara görünür. */
 const ChartDataTable = React.forwardRef<HTMLTableElement, ChartDataTableProps>(
   ({ caption, rowHeader, columns, rows, visible = false, className, ...props }, ref) => {
-    const m = useDsMessages();
+    const m = useDsMessagesFor({ chart: chartMessages });
     const table = (
       <table ref={ref} className={cn(visible && "w-full text-start text-xs", className)} {...props}>
         <caption>{caption ?? m.chart.dataTable}</caption>
