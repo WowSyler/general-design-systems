@@ -18,7 +18,7 @@
     "smoke:consumer": "node scripts/smoke-consumer.mjs",
     "changeset": "changeset",
     "version-packages": "node scripts/version-packages.mjs",
-    "release": "pnpm build && changeset publish",
+    "release": "pnpm build && node scripts/publish-npm.mjs",
     "format": "prettier --write ."
   },
   "devDependencies": {

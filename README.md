@@ -8,7 +8,7 @@
 > **284 web bileşeni**, **76 React Native bileşeni** (+4 grafik) ve ~990
 > story'lik canlı Storybook kataloğu. Web · tablet · mobil için mobil-öncelikli,
 > erişilebilir (WCAG AA), sağdan sola (RTL) destekli, tema-agnostik bileşenler.
-> **GitHub Packages** üzerinden `@wowsyler/ds-*` paketleri olarak dağıtılır.
+> **npmjs.com**'da herkese açık `@wowsyler/ds-*` paketleri olarak dağıtılır (token gerekmez).
 
 <p>
   <img alt="Bileşen" src="https://img.shields.io/badge/web%20bile%C5%9Fen-284-0B5CFF">
@@ -132,12 +132,6 @@ içermez.
 ## Hızlı başlangıç
 
 **Bir projede kullanmak için** (ayrıntılar: [`docs/kurulum.md`](docs/kurulum.md)):
-
-```ini
-# .npmrc — NPM_TOKEN: read:packages yetkili GitHub PAT (klasik)
-@wowsyler:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-```
 
 ```bash
 pnpm add @wowsyler/ds-ui @wowsyler/ds-tokens        # web
@@ -469,7 +463,7 @@ pnpm test               # tokens (tema/kontrast), ui, ui-native, story render + 
 pnpm build:storybook    # statik storybook
 pnpm audit:responsive   # 320–1280px, LTR/RTL, dokunma hedefi denetimi (derlenmiş storybook üzerinde)
 pnpm smoke:consumer     # paketleri pack'leyip Vite, Next.js ve RN tüketici projelerinde doğrular
-pnpm changeset          # sürüm notu ekle (yayın: main'e merge → Version Packages PR → GitHub Packages)
+pnpm changeset          # sürüm notu ekle (yayın: main'e push → changeset-release/main ff-merge → npmjs.com)
 ```
 
 ## Proje yapısı

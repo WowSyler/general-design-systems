@@ -1,7 +1,7 @@
 # Kurulum ve kullanım
 
-Tasarım sistemi üç paket olarak **GitHub Packages** üzerinden dağıtılır. Üçü
-her zaman **aynı sürümle** yayınlanır.
+Tasarım sistemi üç paket olarak **npmjs.com**'da herkese açık yayınlanır; kurulum için
+token ya da `.npmrc` gerekmez. Üçü her zaman **aynı sürümle** yayınlanır.
 
 | Paket | İçerik | Kimler kullanır |
 |---|---|---|
@@ -14,8 +14,8 @@ Hangi bileşenin ne zaman kullanılacağı: [`kullanim-kurallari.md`](kullanim-k
 
 İçindekiler:
 
-- [1. Registry erişimi (.npmrc + token)](#1-registry-erişimi-npmrc--token)
-- [2. CI / Coolify / EAS'te token](#2-ci--coolify--eas-te-token)
+- [1. Kurulum](#1-kurulum)
+- [2. GitHub Packages'tan geçiş](#2-github-packagestan-geçiş)
 - [3. Next.js (App Router)](#3-nextjs-app-router)
 - [4. Vite + React](#4-vite--react)
 - [4a. Alt girişler ve isteğe bağlı bağımlılıklar](#4a-alt-girişler-ve-isteğe-bağlı-bağımlılıklar)
@@ -29,70 +29,30 @@ Hangi bileşenin ne zaman kullanılacağı: [`kullanim-kurallari.md`](kullanim-k
 
 ---
 
-## 1. Registry erişimi (.npmrc + token)
+## 1. Kurulum
 
-GitHub Packages'taki npm paketleri, repo herkese açık olsa bile **kimlik
-doğrulamalı** kurulur.
+Paketler npmjs.com'da herkese açıktır; ek ayar gerekmez:
 
-1. GitHub → **Settings → Developer settings → Personal access tokens →
-   Tokens (classic)** → yeni token, yalnızca **`read:packages`** yetkisi.
-   (GitHub Packages npm registry'si fine-grained token'ları desteklemez.)
-2. Token'ı ortam değişkeni olarak tanımlayın — dosyaya **yazmayın**:
+```bash
+pnpm add @wowsyler/ds-ui @wowsyler/ds-tokens        # web
+pnpm add @wowsyler/ds-ui-native @wowsyler/ds-tokens # Expo / React Native
+```
 
-   ```bash
-   # ~/.zshrc veya ~/.bashrc
-   export NPM_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
-   ```
+npm ve yarn ile de aynıdır. CI, Docker, Coolify ve EAS'te token tanımlamak gerekmez.
 
-3. Tüketen projenin köküne `.npmrc` ekleyin (bu dosya commit'lenebilir, token
-   içermez):
+## 2. GitHub Packages'tan geçiş
 
-   ```ini
-   @wowsyler:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-   ```
+0.4.1 ve öncesi GitHub Packages'tan (`npm.pkg.github.com`) token'la kuruluyordu.
+0.4.2'den itibaren paketler yalnızca npmjs.com'da yayınlanır. Geçerken:
 
-4. Kurulum:
-
-   ```bash
-   pnpm add @wowsyler/ds-ui @wowsyler/ds-tokens          # web
-   pnpm add @wowsyler/ds-ui-native @wowsyler/ds-tokens   # React Native
-   ```
-
-   npm ve yarn da aynı `.npmrc` ile çalışır.
-
-## 2. CI / Coolify / EAS'te token
-
-Kurulumun yapıldığı her ortamda `NPM_TOKEN` tanımlı olmalıdır.
-
-- **GitHub Actions:** `read:packages` yetkili PAT'ı repo secret'ı (`NPM_TOKEN`)
-  olarak ekleyin. Alternatif: paket sayfasında *Package settings → Manage
-  Actions access* bölümüne tüketen repoyu ekleyip `secrets.GITHUB_TOKEN`
-  kullanmak.
-
-  ```yaml
-  - run: pnpm install --frozen-lockfile
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-  ```
-
-- **Coolify:** uygulamanın *Environment Variables* bölümüne `NPM_TOKEN` ekleyin
-  ve **"Build Variable"** olarak işaretleyin (kurulum build sırasında yapılır).
-  Dockerfile ile derleniyorsa token'ı build argümanı olarak alın ve imaja
-  sızdırmayın:
-
-  ```dockerfile
-  FROM node:22-alpine AS deps
-  ARG NPM_TOKEN
-  WORKDIR /app
-  COPY package.json pnpm-lock.yaml .npmrc ./
-  RUN corepack enable && NPM_TOKEN=$NPM_TOKEN pnpm install --frozen-lockfile
-  # Sonraki aşamalara yalnızca node_modules kopyalanır; .npmrc zaten token içermez.
-  ```
-
-- **EAS Build (Expo):** `eas env:create --name NPM_TOKEN --value ghp_… --visibility secret`
-  (veya EAS panelinde *Environment variables*). `.npmrc` repoda olduğu sürece
-  EAS kurulumda otomatik kullanır.
+1. `.npmrc`'den `@wowsyler:registry=https://npm.pkg.github.com` ve
+   `//npm.pkg.github.com/:_authToken=…` satırlarını silin (dosyada başka satır
+   yoksa dosyayı da silin).
+2. Sürümü yükseltin (`pnpm up "@wowsyler/ds-*" --latest`) ve lockfile'ı yeniden
+   üretin; eski lockfile `npm.pkg.github.com` adreslerini içerir.
+3. CI/Coolify/EAS/Docker'daki `NPM_TOKEN` / `GH_PACKAGES_TOKEN` değişkenlerini,
+   Dockerfile'daki `ARG NPM_TOKEN` / secret mount'unu ve iş akışlarındaki
+   `packages: read` iznini kaldırabilirsiniz.
 
 ## 3. Next.js (App Router)
 
@@ -570,9 +530,12 @@ Sürümler [Changesets](https://github.com/changesets/changesets) ile yönetilir
 1. Değişikliği yapın, ardından `pnpm changeset` → paketleri ve sürüm tipini
    seçin (`patch` hata düzeltme, `minor` yeni özellik, `major` kırıcı
    değişiklik), açıklama yazın. Oluşan `.changeset/*.md` dosyasını PR'a ekleyin.
-2. PR `main`'e birleşince **Release** iş akışı bir *"chore(release): paket
-   sürümleri"* PR'ı açar (sürüm numaraları + CHANGELOG).
-3. O PR birleştirildiğinde paketler derlenip GitHub Packages'a yayınlanır.
+2. `main`'e push edilince **Release** iş akışı `changeset-release/main` dalını
+   günceller (sürüm numaraları + CHANGELOG). Actions PR açamadığı için bu dal
+   `git merge --ff-only origin/changeset-release/main` ile `main`'e alınıp push edilir.
+3. Bir sonraki Release çalışması paketleri derleyip npmjs.com'a yayınlar
+   (`scripts/publish-npm.mjs`). Kimlik doğrulama npm Trusted Publishing (OIDC)
+   ile yapılır; token ya da secret gerekmez, provenance otomatik eklenir.
 
 **Tüketiciler için:**
 
@@ -587,7 +550,7 @@ CHANGELOG'daki geçiş notlarını okuyun.
 
 | Belirti | Neden / çözüm |
 |---|---|
-| `401 Unauthorized` / `404 Not Found` (kurulumda) | `NPM_TOKEN` tanımlı değil ya da `read:packages` yetkisi yok; `.npmrc`'deki `@wowsyler:registry` satırını kontrol edin. |
+| `401 Unauthorized` / `404 Not Found` (kurulumda) | `.npmrc`'de eski `@wowsyler:registry=https://npm.pkg.github.com` satırı kalmış ya da lockfile eski registry'yi gösteriyor; satırı silip lockfile'ı yeniden üretin (bkz. [§ 2](#2-github-packagestan-geçiş)). |
 | Butonlar beyaz, renkler yok | Tema CSS'i yüklenmemiş: `styles.css` (veya `css/themes.css`) import edilmeli ve `<html>`/sarmalayıcıda `theme-<ad>` sınıfı olmalı. |
 | Menü/diyalog içeriği serif fontla ya da temasız görünüyor | `DsThemeProvider`'ı `applyTo="root"` ile kullanın; portal içerikleri tema değişkenlerini `<html>`'den alır. |
 | Kendi Tailwind derlemenizde bileşenler stilsiz | `content` dizisine `dsUiContent` eklenmemiş. |

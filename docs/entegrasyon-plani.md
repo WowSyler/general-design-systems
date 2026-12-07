@@ -21,6 +21,8 @@ Efor: **S** ≤ 1 gün · **M** 2–4 gün · **L** 1–2 hafta.
 
 ## 0. Ön koşul: 0.2.0 henüz yayımlanmadı
 
+> **Güncel durum (2026-12-07):** Bu bölüm tarihseldir. Paketler npmjs.com'da herkese açık yayında; registry/token adımları için §6.2'ye bakın.
+
 - Üç paketin `package.json` sürümü hâlâ `0.1.0`. Repoda etiket yok. `.changeset/` altında bekleyen 8 changeset var.
   Faz 6 (kalite + yayın) tamamlanmadı. Yani **registry'de 0.2.0 yok**. Hiçbir proje adımı Faz 6 yayını bitmeden başlamaz.
 - `packages/ui-native/package.json` içinde **`publishConfig` yok**. `ds-tokens` ve `ds-ui`'de
@@ -795,15 +797,11 @@ RN projeleri (2–3) ile web projeleri (4) birbirinden bağımsızdır, paralel 
 
 ### 6.2 Ortak ön koşullar
 
-- **Registry erişimi:**
-  - `.npmrc`:
-    ```ini
-    @wowsyler:registry=https://npm.pkg.github.com
-    //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-    ```
-  - Greetside `GH_PACKAGES_TOKEN` adını kullanıyor; ad proje başına serbest, `.npmrc` hangi değişkeni referanslıyorsa o tanımlanır.
-  - Token: `read:packages` (classic PAT ya da CI'da `GITHUB_TOKEN` + paket erişimi). Yerelde `export NPM_TOKEN="$(gh auth token)"`.
-  - Ortamlar: GitHub Actions (`packages: read`), Coolify (Build Variable), Docker (`--mount=type=secret`; token imaja girmez), EAS (`eas env:create --visibility secret`).
+- **Registry erişimi (2026-12-07 kararı):** 0.4.2'den itibaren paketler **npmjs.com'da herkese açık**.
+  `.npmrc` satırı, `NPM_TOKEN`/`GH_PACKAGES_TOKEN`, Coolify build değişkeni, EAS secret, Docker secret mount
+  ve paket erişim izni **gerekmez**. Önceki adımlarda bu maddelere yapılan atıflar geçersizdir; projeler
+  `.npmrc`'deki `npm.pkg.github.com` satırlarını silip lockfile'ı yeniden üretir (bkz. `kurulum.md` §2).
+  DS yayını CI'da npm Trusted Publishing (OIDC) ile yapılır.
 - **Sürüm politikası:** Üç paket sabit grup ve aynı sürüm. Projelerde **tam sürüm pinlenir** (`0.2.0`, `^` yok). Greetside zaten böyle; diğerleri de aynı yolu izlemeli. 0.x'te minor kırıcı olabilir.
 - **Peer'lar:**
   - Web: React 18/19.

@@ -2,7 +2,8 @@ name: Release
 
 # main'e gelen changeset'ler için "Version Packages" PR'ı açar/günceller;
 # o PR birleştirildiğinde paketleri npmjs.com'a (@wowsyler, public) yayınlar.
-# Gerekli secret: NPM_TOKEN (npmjs granular token, @wowsyler scope'una read-write).
+# Kimlik doğrulama: npm Trusted Publishing (OIDC) — token/secret gerekmez. npmjs'te her
+# paket için güvenilir yayıncı = bu repo + release.yml tanımlı olmalı (npm trust github).
 on:
   push:
     branches: [main]
@@ -26,9 +27,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://registry.npmjs.org
-          scope: "@wowsyler"
       - run: pnpm install --frozen-lockfile
+      # OIDC ile yayın npm ≥ 11.5.1 ister; Node 22 npm 10 ile gelir.
+      - run: npm install -g npm@^11.5.1
       - name: Sürüm PR'ı veya yayın
         uses: changesets/action@v1
         with:
@@ -38,5 +39,4 @@ jobs:
           commit: "chore(release): paket sürümleri"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+
