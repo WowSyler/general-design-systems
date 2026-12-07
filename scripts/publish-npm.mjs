@@ -50,6 +50,12 @@ for (const dir of PACKAGES) {
     execFileSync("npm", ["publish", join(out, tgz), "--access", "public", "--registry", REGISTRY], {
       stdio: "inherit",
     });
+    // changesets/action "New tag:" satırındaki etiketi push eder; etiketi burada oluştur.
+    try {
+      execFileSync("git", ["tag", id], { cwd: ROOT, stdio: "pipe" });
+    } catch {
+      /* etiket zaten varsa sorun değil */
+    }
     console.log(`🦋  New tag: ${id}`);
   } catch {
     console.error(`✗ ${id} yayınlanamadı`);
