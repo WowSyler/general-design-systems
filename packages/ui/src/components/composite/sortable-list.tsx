@@ -6,8 +6,14 @@
  * - İşaretçi: fare/kalemle satırdan ya da tutamaçtan, dokunmada yalnız tutamaçtan sürükleyin; 4 px eşiği
  *   aşılınca sürükleme başlar, diğer satırların orta noktalarına göre yer değiştirir.
  *   Satır içindeki diğer etkileşimli öğeler (düğme, bağlantı, giriş) sürüklemeyi başlatmaz.
+ *   Sürükleme sırasında en yakın kaydırma kapsayıcısının (yoksa pencerenin) kenarına 48 px
+ *   kalınca, kenara yakınlıkla orantılı hızda otomatik kaydırılır. Gerçek bir sürüklemenin
+ *   ardından gelen tek `click` yutulur (satır içeriğindeki tıklama işleyicileri tetiklenmez).
  * - Klavye (WAI-ARIA / dnd-kit deseni): tutamaçta Boşluk/Enter tutar, Yukarı/Aşağı
  *   (ve Home/End) taşır, Boşluk/Enter bırakır, Escape iptal eder; Tab bırakır.
+ *   Ctrl/Alt/Meta ile basılan Boşluk/Enter tutmaz (tarayıcı/ekran okuyucu kısayolları).
+ *   Tutulmuşken Escape pencere yakalama (capture) aşamasında işlenir: üstteki Radix
+ *   Sheet/Dialog/Drawer önce kapanmaz. İptalde sıra geri yüklenir, odak tutamaçta kalır.
  *   Her adım `role="status"` canlı bölgesinden duyurulur.
  * - `value` (kimlik sırası) + `defaultValue` + `onValueChange(yeniSıra)`; değişiklik
  *   yalnız bırakışta ve sıra gerçekten değiştiyse bildirilir.
@@ -70,6 +76,50 @@ export function isFromNestedInteractive(target: EventTarget | null, handle: Elem
 }
 
 const DRAG_THRESHOLD = 4;
+const AUTO_SCROLL_EDGE = 48;
+const AUTO_SCROLL_MAX_SPEED = 20;
+const CLICK_GUARD_MS = 400;
+
+type Scroller = HTMLElement | Window;
+
+const isWindow = (scroller: Scroller): scroller is Window => (scroller as Window).window === scroller;
+
+/** En yakın dikey kaydırılabilir ata; yoksa pencere. */
+function getScrollParent(start: Element | null): Scroller {
+  const doc = start?.ownerDocument ?? document;
+  let node = start?.parentElement ?? null;
+  while (node && node !== doc.body && node !== doc.documentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (/(auto|scroll|overlay)/.test(overflowY) && node.scrollHeight > node.clientHeight) return node;
+    node = node.parentElement;
+  }
+  return doc.defaultView ?? window;
+}
+
+/** Kenara `AUTO_SCROLL_EDGE` px kala, kenara yakınlıkla orantılı hız (px/kare); negatif = yukarı. */
+function autoScrollSpeed(scroller: Scroller, y: number): number {
+  const view = isWindow(scroller) ? scroller : (scroller.ownerDocument.defaultView ?? window);
+  let top = 0;
+  let bottom = view.innerHeight;
+  if (!isWindow(scroller)) {
+    const rect = scroller.getBoundingClientRect();
+    top = Math.max(rect.top, 0);
+    bottom = Math.min(rect.bottom, view.innerHeight);
+  }
+  if (bottom - top <= AUTO_SCROLL_EDGE * 2) return 0;
+  if (y < top + AUTO_SCROLL_EDGE) {
+    return -AUTO_SCROLL_MAX_SPEED * Math.min(1, (top + AUTO_SCROLL_EDGE - y) / AUTO_SCROLL_EDGE);
+  }
+  if (y > bottom - AUTO_SCROLL_EDGE) {
+    return AUTO_SCROLL_MAX_SPEED * Math.min(1, (y - (bottom - AUTO_SCROLL_EDGE)) / AUTO_SCROLL_EDGE);
+  }
+  return 0;
+}
+
+function scrollByAmount(scroller: Scroller, amount: number) {
+  if (isWindow(scroller)) scroller.scrollBy(0, amount);
+  else scroller.scrollTop += amount;
+}
 
 /* ----------------------------------------------------------------------------
  * Bileşen
@@ -219,10 +269,44 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
       if (el && document.activeElement !== el) el.focus();
     }, [drag, display]);
 
+    // Pencere dinleyicileri her zaman güncel iptal işlevini çağırsın
+    const cancelRef = React.useRef(cancel);
+    cancelRef.current = cancel;
+    /** Etkin işaretçi oturumunun ve sürükleme sonrası tıklama korumasının söküm işlevleri. */
+    const pointerCleanupRef = React.useRef<(() => void) | null>(null);
+    const clickGuardRef = React.useRef<(() => void) | null>(null);
+
+    // Klavyeyle tutulmuşken Escape pencere yakalama aşamasında işlenir: Radix
+    // DismissableLayer `document` capture'da dinlediği için tutamacın keydown'una
+    // inen olay üstteki Sheet/Dialog/Drawer'ı önce kapatırdı. Tutuş bitince sökülür.
+    const keyboardActive = drag?.mode === "keyboard";
+    React.useLayoutEffect(() => {
+      if (!keyboardActive) return;
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || dragRef.current?.mode !== "keyboard") return;
+        event.preventDefault();
+        event.stopPropagation();
+        cancelRef.current();
+      };
+      window.addEventListener("keydown", onKey, true);
+      return () => window.removeEventListener("keydown", onKey, true);
+    }, [keyboardActive]);
+
+    // Unmount: sürüklemenin pencere dinleyicileri, animasyon karesi ve tıklama koruması sökülür
+    React.useEffect(
+      () => () => {
+        pointerCleanupRef.current?.();
+        clickGuardRef.current?.();
+      },
+      []
+    );
+
     const onHandleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, id: string) => {
       if (event.nativeEvent.isComposing) return;
       const session = dragRef.current;
       if (!session) {
+        // Ctrl/Alt/Meta + Boşluk/Enter tarayıcı ve ekran okuyucu kısayollarına bırakılır
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.key === " " || event.key === "Enter") {
           event.preventDefault();
           start(id, "keyboard");
@@ -273,37 +357,87 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
       if (isFromNestedInteractive(event.target, handleEl)) return;
       // Dokunmada sayfa kaydırması bozulmasın: yalnız tutamaçtan sürüklenir
       if (event.pointerType === "touch" && !(event.target instanceof Node && handleEl?.contains(event.target))) return;
+      const list = event.currentTarget.parentElement;
       const startY = event.clientY;
+      let lastY = startY;
       let started = false;
+      let ended = false;
+      let frame: number | null = null;
+      const scroller = getScrollParent(list);
 
-      const onMove = (e: PointerEvent) => {
-        if (!started) {
-          if (Math.abs(e.clientY - startY) < DRAG_THRESHOLD) return;
-          started = true;
-          start(id, "pointer");
-        }
-        e.preventDefault();
+      const followPointer = () => {
         const mids = displayRef.current
           .filter((other) => other !== id)
           .map((other) => {
             const rect = rows.current.get(other)?.getBoundingClientRect();
             return rect ? rect.top + rect.height / 2 : 0;
           });
-        moveTo(dropIndexFromMidpoints(mids, e.clientY));
+        moveTo(dropIndexFromMidpoints(mids, lastY));
+      };
+      // Kenara yakınken her karede kaydır; kayan satırlara göre hedefi yeniden hesapla
+      const tick = () => {
+        frame = null;
+        if (ended) return;
+        const speed = autoScrollSpeed(scroller, lastY);
+        if (speed !== 0) {
+          scrollByAmount(scroller, speed);
+          followPointer();
+        }
+        frame = requestAnimationFrame(tick);
+      };
+
+      const onMove = (e: PointerEvent) => {
+        lastY = e.clientY;
+        if (!started) {
+          if (Math.abs(e.clientY - startY) < DRAG_THRESHOLD) return;
+          started = true;
+          start(id, "pointer");
+          frame = requestAnimationFrame(tick);
+        }
+        e.preventDefault();
+        followPointer();
       };
       const cleanup = () => {
+        ended = true;
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("pointercancel", onCancel);
+        if (pointerCleanupRef.current === cleanup) pointerCleanupRef.current = null;
+      };
+      // Sürüklemenin bitişinde tarayıcının ürettiği tek `click` satır içeriğini tetiklemesin
+      const guardNextClick = () => {
+        clickGuardRef.current?.();
+        const onClick = (e: MouseEvent) => {
+          if (list && e.target instanceof Node && list.contains(e.target)) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          release();
+        };
+        const timer = window.setTimeout(() => release(), CLICK_GUARD_MS);
+        const release = () => {
+          window.removeEventListener("click", onClick, true);
+          window.clearTimeout(timer);
+          if (clickGuardRef.current === release) clickGuardRef.current = null;
+        };
+        window.addEventListener("click", onClick, true);
+        clickGuardRef.current = release;
       };
       const onUp = () => {
         cleanup();
-        if (started) drop();
+        if (started) {
+          guardNextClick();
+          drop();
+        }
       };
       const onCancel = () => {
         cleanup();
         if (started) cancel();
       };
+      pointerCleanupRef.current?.();
+      pointerCleanupRef.current = cleanup;
       window.addEventListener("pointermove", onMove, { passive: false });
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onCancel);
