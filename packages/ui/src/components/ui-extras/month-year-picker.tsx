@@ -9,8 +9,22 @@ import * as React from "react";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { monthYearPickerMessages } from "@/lib/dict/monthYearPicker";
+
+/**
+ * Sözlük `en`e düştüyse (yerleşik sözlüğü olmayan dil, ör. "ko") ay adları Intl'den istenen
+ * dilde üretilir (0.5.2); yerleşik/verilen sözlükte sözlük adları aynen kullanılır.
+ * Not: `monthsShort` override'ı da tam ad listesiyle birlikte verilmelidir (kontrol `months` üzerinden).
+ */
+function intlMonthNames(tag: string, month: "long" | "short"): string[] | null {
+  try {
+    const fmt = new Intl.DateTimeFormat(tag, { month });
+    return Array.from({ length: 12 }, (_, i) => fmt.format(new Date(2024, i, 1)));
+  } catch {
+    return null;
+  }
+}
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -105,6 +119,22 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
 
+    const dsLocale = useDsLocale();
+    const intlTag = useDsIntlLocale();
+    // Tüketici `messages` ile kendi ay adlarını verdiyse onlara dokunulmaz (yalnız yerleşik `en` adları değişir).
+    const fellBack =
+      dsLocale === "en" &&
+      intlTag.split("-")[0]?.toLowerCase() !== "en" &&
+      m.monthYearPicker.months === monthYearPickerMessages.en.months;
+    const { months, monthsShort } = React.useMemo(() => {
+      const dict = { months: m.monthYearPicker.months, monthsShort: m.monthYearPicker.monthsShort };
+      if (!fellBack) return dict;
+      return {
+        months: intlMonthNames(intlTag, "long") ?? dict.months,
+        monthsShort: intlMonthNames(intlTag, "short") ?? dict.monthsShort,
+      };
+    }, [fellBack, intlTag, m.monthYearPicker.months, m.monthYearPicker.monthsShort]);
+
     const canGoPrev = displayYear > lowerYear;
     const canGoNext = displayYear < upperYear;
 
@@ -134,7 +164,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
             )}
           >
             <span className="truncate">
-              {selected ? formatValue(selected, m.monthYearPicker.months) : placeholder}
+              {selected ? formatValue(selected, months) : placeholder}
             </span>
             <CalendarRange
               className="ms-2 size-4 shrink-0 opacity-60"
@@ -182,7 +212,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
             aria-label={m.monthYearPicker.yearMonths(displayYear)}
             className="grid grid-cols-3 gap-1.5"
           >
-            {m.monthYearPicker.monthsShort.map((label, index) => {
+            {monthsShort.map((label, index) => {
               const isSelected =
                 selected?.year === displayYear && selected?.month === index;
               return (
@@ -190,7 +220,7 @@ const MonthYearPicker = React.forwardRef<HTMLButtonElement, MonthYearPickerProps
                   key={label}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`${m.monthYearPicker.months[index] ?? ""} ${displayYear}`}
+                  aria-label={`${months[index] ?? ""} ${displayYear}`}
                   onClick={() => handleSelectMonth(index)}
                   className={cn(
                     "flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all duration-200",

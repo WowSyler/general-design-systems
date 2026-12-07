@@ -1563,7 +1563,8 @@ kaldırın — `sm:gap-0` artık yatay aralığı da sıfırlar.
   `resolveDsIntlLocale()` → `"ko"`, `"zh-TW"`, `"de-AT"`, bölgesiz yerleşik dilde varsayılan bölge (`"de"` →
   `"de-DE"`, `"zh"` → `"zh-CN"`, `"ja"` → `"ja-JP"`). Geçersiz etiket yerleşik dilin etiketine düşer.
 - Etkilenen bileşenler (web): `MonthCalendar`, `Scheduler`, `ResourceTimeline`, `WeeklyHoursEditor`,
-  `DateExceptionList`, `QuotaBadge`, `InsightCard`. RN: `Calendar`, `WeekCalendar`, `DatePicker` (ay/gün adları),
+  `DateExceptionList`, `QuotaBadge`, `InsightCard`, `MonthYearPicker` (ay adları sözlükte; sözlük `en`e düştüyse ve
+  tüketici kendi adlarını vermediyse Intl'den istenen dilde üretilir). RN: `Calendar`, `WeekCalendar`, `DatePicker` (ay/gün adları),
   `ProgressBar`, `ProgressRing`, `DonutChart`, `HorizontalBarChart`, `MetricBar`, `BudgetBar`, `PriceTag`,
   `ScoreBadge`, `Rating`, `TransactionRow`, `CategoryPicker`.
 - Bölgeli yerleşik dil artık bölgesini korur: `locale="de-AT"` önceden `de-DE` biçimliyordu, şimdi `de-AT`
@@ -1571,7 +1572,8 @@ kaldırın — `sm:gap-0` artık yatay aralığı da sıfırlar.
 - `useDsLocale()` sözlük dilini döndürmeye devam eder (`"ko"` → `"en"`); Intl için `useDsIntlLocale()` kullanın.
 - Kapsam dışı (değişmedi): bazı web bileşenleri Intl etiketini sabit `"tr-TR"` ile yazar (Rating, FavoriteButton,
   ProviderCard, AppointmentCard, LogViewer, ActiveFilterChips) ya da `locale` prop'u alır (MakeOfferPanel) —
-  bunlar sağlayıcı dilinden bağımsızdır.
+  bunlar sağlayıcı dilinden bağımsızdır. Web `Calendar` (react-day-picker) ay başlığını `toLocaleString("default")`
+  ile tarayıcı dilinden üretir.
 
 ### Avatar (ui-native)
 
@@ -1580,7 +1582,8 @@ kaldırın — `sm:gap-0` artık yatay aralığı da sıfırlar.
   yazılıyken iki kez okunmasın).
 - `initialsCount` (1–3, varsayılan 2 — önceki davranış): "Ayşe Nur Kaya" → 1: `A`, 2: `AK`, 3: `ANK`; tek kelimede
   ilk N harf.
-- Tüketicinin `role`, `aria-label`, `accessibilityLabel`'ı varsayılanı ezer (`consumerLabel` sırası).
+- Tüketicinin `role`, `aria-label`, `accessibilityLabel`'ı varsayılanı ezer (`consumerLabel` sırası). Yalnız
+  `accessibilityRole` verilirse varsayılan `role="img"` yazılmaz (RN ≥ 0.71'de `role` onu ezerdi).
 
 ### OfflineBanner / Banner (ui-native)
 

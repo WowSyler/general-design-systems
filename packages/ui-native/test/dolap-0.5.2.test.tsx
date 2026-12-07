@@ -225,8 +225,12 @@ describe("7 · Avatar", () => {
     const r3 = renderWithTheme(<Avatar name="Ayşe Kaya" accessibilityLabel="Satıcı" />);
     expect(screen.getByRole("img", { name: "Satıcı" })).toBeTruthy();
     r3.unmount();
-    renderWithTheme(<Avatar name="Ayşe Kaya" role="button" />);
+    const r4 = renderWithTheme(<Avatar name="Ayşe Kaya" role="button" />);
     expect(screen.getByRole("button", { name: "Ayşe Kaya" })).toBeTruthy();
+    r4.unmount();
+    // Yalnız accessibilityRole: varsayılan role="img" onu ezmesin
+    renderWithTheme(<Avatar name="Ayşe Kaya" accessibilityRole="button" />);
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
   it("decorative rol ve etiketi kaldırır, alt ağacı gizler", () => {

@@ -11,7 +11,7 @@ Dolap entegrasyonu geri bildirimi (0.5.2) + Fisly modal erişilebilirliği. Kır
 - **ui — Tailwind**: `dsUiContentFor([...])` yalnız kullanılan modüllerin ve paket içi bağımlılıklarının content dosyalarını döndürür (örnek 6 bileşen: 147 → 20 kB CSS). `dsUiContent` değişmedi.
 - **ui**: `CardDescription as` (`div` varsayılan · `p`). `CardTitle` varsayılanı `div` kalır; `as="h2/h3"` kullanımı belgelerde zorunlu tutuldu.
 - **ui**: `DialogFooter`, `AlertDialogFooter`, `SheetFooter` `space-x-2` yerine `gap-2` — mobil dikey yerleşimde düğmeler arası 8 px, RTL'de doğru; `sm:` yatay yerleşim aynı.
-- **ui + ui-native — dil**: `zh` (Basitleştirilmiş Çince) ve `ja` sözlükleri (`…/locales/zh`, `…/locales/ja`); `zh*` / `ja*` kodları bunlara çözülür. Intl biçimlendirmesi artık istenen dilde: sözlüğü olmayan dil metinde `en`e düşer ama sayı/tarih/ay adları kendi dilinde (`"ko"`, `"zh-TW"`, `"de-AT"`). Yeni: `useDsIntlLocale()`, `resolveDsIntlLocale()`.
+- **ui + ui-native — dil**: `zh` (Basitleştirilmiş Çince) ve `ja` sözlükleri (`…/locales/zh`, `…/locales/ja`); `zh*` / `ja*` kodları bunlara çözülür. Intl biçimlendirmesi artık istenen dilde: sözlüğü olmayan dil metinde `en`e düşer ama sayı/tarih/ay adları kendi dilinde (`"ko"`, `"zh-TW"`, `"de-AT"`). Yeni: `useDsIntlLocale()`, `resolveDsIntlLocale()`. Web `MonthYearPicker` sözlük düştüğünde ay adlarını Intl ile istenen dilde üretir.
 - **ui-native**:
   - Avatar: `testID` → `${testID}-image` / `${testID}-fallback`; `decorative`; `initialsCount` (1–3); tüketicinin `role` / `aria-label` / `accessibilityLabel`'ı varsayılanı ezer.
   - OfflineBanner: `title` ezme (`null` gizler) ve `variant="slim"` (tek satır, başlıksız). Banner'a da `variant="slim"` eklendi.

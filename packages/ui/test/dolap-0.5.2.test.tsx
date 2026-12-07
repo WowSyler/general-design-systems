@@ -30,6 +30,7 @@ import {
   DialogTitle,
   DS_LOCALES,
   DsLocaleProvider,
+  MonthYearPicker,
   QuotaBadge,
   resolveDsIntlLocale,
   resolveDsLocale,
@@ -249,6 +250,36 @@ describe("5 · zh / ja ve Intl dili", () => {
     const expected = (1234).toLocaleString("fa-IR", { maximumFractionDigits: 0 });
     expect(expected).not.toBe("1,234");
     expect(screen.getByTestId("q").textContent).toContain(expected);
+  });
+
+  it("MonthYearPicker: sözlük en'e düşünce ay adları Intl'den istenen dilde; yerleşik dillerde sözlükten", () => {
+    const value = { year: 2026, month: 0 };
+    const koJan = new Intl.DateTimeFormat("ko", { month: "long" }).format(new Date(2024, 0, 1));
+    const { unmount } = render(
+      <DsLocaleProvider locale="ko">
+        <MonthYearPicker value={value} />
+      </DsLocaleProvider>,
+    );
+    expect(screen.getByRole("button")).toHaveTextContent(koJan);
+    unmount();
+    const r2 = render(
+      <DsLocaleProvider locale="en">
+        <MonthYearPicker value={value} />
+      </DsLocaleProvider>,
+    );
+    expect(screen.getByRole("button")).toHaveTextContent("January");
+    r2.unmount();
+    const r3 = render(<MonthYearPicker value={value} />);
+    expect(screen.getByRole("button")).toHaveTextContent("Ocak");
+    r3.unmount();
+    // Tüketicinin verdiği ay adları korunur
+    const custom = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12"];
+    render(
+      <DsLocaleProvider locale="ko" messages={{ monthYearPicker: { months: custom, monthsShort: custom } }}>
+        <MonthYearPicker value={value} />
+      </DsLocaleProvider>,
+    );
+    expect(screen.getByRole("button")).toHaveTextContent("M1");
   });
 
   it("zh sözlüğü + zh-TW Intl", () => {

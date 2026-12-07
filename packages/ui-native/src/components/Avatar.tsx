@@ -141,7 +141,7 @@ function AvatarImpl({
   );
   const a11yProps = decorative
     ? ({ "aria-hidden": true, importantForAccessibility: "no-hide-descendants", accessibilityElementsHidden: true } as const)
-    : { role: role ?? "img", "aria-label": a11yLabel };
+    : { role: role ?? (rest.accessibilityRole !== undefined ? undefined : "img"), "aria-label": a11yLabel };
 
   return (
     <View

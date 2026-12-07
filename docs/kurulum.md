@@ -542,9 +542,10 @@ import { DsLocaleProvider } from "@wowsyler/ds-ui"; // RN: "@wowsyler/ds-ui-nati
 - `useDsMessages()` etkin sözlüğü, `useDsLocale()` dil kodunu, `useDsIntlLocale()` (0.5.2) Intl etiketini verir.
   Sözlükler `dsMessagesTr` / `dsMessagesEn` olarak dışa aktarılır (başka dil için tam sözlük üretmekte kullanılabilir).
   Web'de `useDsMessages()` tüm tr + en sözlüğünü (~90 kB) paketinize taşır; DS bileşenleri bunu kullanmaz.
-- Tarih adları (`Calendar`, `MonthCalendar`, `Scheduler`) ve sayı biçimleri **istenen** dilden `Intl` ile üretilir
-  (0.5.2): sözlüğü olmayan `locale="ko"` metinde `en`e düşer ama ay adları/sayılar Korece biçimlenir; `zh-TW`
-  `zh` metinleriyle `zh-TW` biçimini kullanır.
+- Tarih adları (`MonthCalendar`, `Scheduler`, `MonthYearPicker`; RN `Calendar`, `WeekCalendar`, `DatePicker`) ve sayı
+  biçimleri **istenen** dilden `Intl` ile üretilir (0.5.2): sözlüğü olmayan `locale="ko"` metinde `en`e düşer ama ay
+  adları/sayılar Korece biçimlenir; `zh-TW` `zh` metinleriyle `zh-TW` biçimini kullanır. Web `Calendar`
+  (react-day-picker) ay başlığını tarayıcı dilinden alır (sağlayıcıdan bağımsız; değişmedi).
 - 0.2–0.3 ile gelen bileşenler de aynı kurala bağlandı: `NoticeStack` (`label`), `TextWorkspace`
   (`labels`, `downloadFileName`), `SplitWorkspace` (`tabLabels`, `handleLabel`), `OptionForm` (`labels`),
   `LanguageSelector` (`label`, `triggerAriaLabel`), `DiffViewer` (`labels`), `UserAccountMenu` (`*Label`),
