@@ -1,6 +1,6 @@
 {
   "name": "@wowsyler/ds-tokens",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Çok temalı tasarım tokenları: CSS custom property'leri, Tailwind v3 preset'i, Tailwind v4 köprüsü ve React Native tema objeleri.",
   "license": "MIT",
   "repository": {
