@@ -1721,7 +1721,7 @@ export const pt: DsMessages = {
   },
   splitWorkspace: { first: "Entrada", second: "Saída", handle: "Redimensionar painéis" },
   pipelineStep: {
-    status: { ok: "Concluído", warning: "Com avisos", error: "Com erros", disabled: "Desativado", pending: "A processar" },
+    status: { ok: "Bem-sucedido", warning: "Com avisos", error: "Com erros", disabled: "Desativado", pending: "A processar" },
     expand: "Mostrar detalhes",
     collapse: "Ocultar detalhes",
   },

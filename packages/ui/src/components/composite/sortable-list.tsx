@@ -363,7 +363,8 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
       let started = false;
       let ended = false;
       let frame: number | null = null;
-      const scroller = getScrollParent(list);
+      /** Sürükleme başlayınca bulunur (düz tıklamada ata zinciri gezilmez). */
+      let scroller: Scroller | null = null;
 
       const followPointer = () => {
         const mids = displayRef.current
@@ -377,7 +378,7 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
       // Kenara yakınken her karede kaydır; kayan satırlara göre hedefi yeniden hesapla
       const tick = () => {
         frame = null;
-        if (ended) return;
+        if (ended || !scroller) return;
         const speed = autoScrollSpeed(scroller, lastY);
         if (speed !== 0) {
           scrollByAmount(scroller, speed);
@@ -392,6 +393,7 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
           if (Math.abs(e.clientY - startY) < DRAG_THRESHOLD) return;
           started = true;
           start(id, "pointer");
+          scroller = getScrollParent(list);
           frame = requestAnimationFrame(tick);
         }
         e.preventDefault();
@@ -406,7 +408,9 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
         window.removeEventListener("pointercancel", onCancel);
         if (pointerCleanupRef.current === cleanup) pointerCleanupRef.current = null;
       };
-      // Sürüklemenin bitişinde tarayıcının ürettiği tek `click` satır içeriğini tetiklemesin
+      // Sürüklemenin bitişinde tarayıcının ürettiği tek `click` satır içeriğini tetiklemesin.
+      // Tarayıcı click üretmezse (dokunmatik sürükleme) koruma, sonraki pointerdown/keydown'da
+      // ya da süre dolunca kalkar; meşru bir sonraki dokunuş veya Enter tıklaması yutulmaz.
       const guardNextClick = () => {
         clickGuardRef.current?.();
         const onClick = (e: MouseEvent) => {
@@ -419,10 +423,14 @@ const SortableList = React.forwardRef<HTMLDivElement, SortableListProps>(
         const timer = window.setTimeout(() => release(), CLICK_GUARD_MS);
         const release = () => {
           window.removeEventListener("click", onClick, true);
+          window.removeEventListener("pointerdown", release, true);
+          window.removeEventListener("keydown", release, true);
           window.clearTimeout(timer);
           if (clickGuardRef.current === release) clickGuardRef.current = null;
         };
         window.addEventListener("click", onClick, true);
+        window.addEventListener("pointerdown", release, true);
+        window.addEventListener("keydown", release, true);
         clickGuardRef.current = release;
       };
       const onUp = () => {

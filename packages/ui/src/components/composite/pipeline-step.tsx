@@ -23,11 +23,10 @@
  *  - Devre dışı satır `opacity-60` ve üstü çizili başlıkla gösterilir.
  *  - Metinler: açık `labels` (kısmi) → `DsLocaleProvider messages` → yerleşik sözlük.
  *  - İkonlar `<Icon>` sistemindendir (`IconProvider` ile değiştirilebilir:
- *    `check-circle`, `alert-triangle`, `loader`, `chevron-down`).
+ *    `check-circle`, `alert-triangle`, `x-circle`, `pause-circle`, `loader`, `chevron-down`).
  */
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { PauseCircle, XCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useDsMessages } from "@/lib/i18n";
@@ -122,9 +121,9 @@ function StatusIcon({ status }: { status: PipelineStepStatus }) {
     case "warning":
       return <Icon name="alert-triangle" size="sm" />;
     case "error":
-      return <Icon as={XCircle} size="sm" />;
+      return <Icon name="x-circle" size="sm" />;
     case "disabled":
-      return <Icon as={PauseCircle} size="sm" />;
+      return <Icon name="pause-circle" size="sm" />;
     case "pending":
       // Spinner yerine dekoratif dönen ikon: satır canlı bölge olmamalı,
       // durum metni rozetin yanındaki sr-only metinden gelir.

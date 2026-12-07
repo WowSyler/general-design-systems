@@ -34,9 +34,11 @@ import {
   Loader2,
   Minus,
   MoreHorizontal,
+  PauseCircle,
   Plus,
   Search,
   X,
+  XCircle,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -71,6 +73,8 @@ export type IconName =
   | "alert-triangle"
   | "alert-circle"
   | "check-circle"
+  | "x-circle"
+  | "pause-circle"
   | "loader"
   | "more-horizontal"
   | "calendar"
@@ -99,6 +103,8 @@ export const defaultIcons: Record<IconName, IconComponent> = {
   "alert-triangle": AlertTriangle,
   "alert-circle": AlertCircle,
   "check-circle": CheckCircle2,
+  "x-circle": XCircle,
+  "pause-circle": PauseCircle,
   loader: Loader2,
   "more-horizontal": MoreHorizontal,
   calendar: Calendar,

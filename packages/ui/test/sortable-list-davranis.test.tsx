@@ -155,6 +155,46 @@ describe("SortableList — (b) sürükleme sonrası tıklama", () => {
   });
 });
 
+describe("SortableList — (b) koruma, click gelmezse sonraki etkileşimde kalkar", () => {
+  function renderClickable() {
+    mockRowRects();
+    const onRowClick = vi.fn();
+    render(
+      <SortableList
+        aria-label="Sıra"
+        items={items}
+        renderItem={(item) => (
+          <span data-testid={`row-${item.id}`} onClick={onRowClick}>
+            {item.label}
+          </span>
+        )}
+      />,
+    );
+    // Dokunmatik sürüklemeyi taklit eder: bırakıştan sonra tarayıcı click üretmez.
+    pointer(screen.getByTestId("row-ceket"), "pointerdown", 220);
+    pointer(window, "pointermove", 300);
+    pointer(window, "pointerup", 300);
+    return onRowClick;
+  }
+
+  it("sonraki pointerdown korumayı kaldırır: meşru dokunuşun click'i geçer", () => {
+    const onRowClick = renderClickable();
+    const row = screen.getByTestId("row-elbise");
+    pointer(row, "pointerdown", 240);
+    pointer(window, "pointerup", 240);
+    fireEvent.click(row);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("sonraki keydown korumayı kaldırır: Enter ile üretilen click geçer", () => {
+    const onRowClick = renderClickable();
+    const row = screen.getByTestId("row-elbise");
+    fireEvent.keyDown(row, { key: "Enter" });
+    fireEvent.click(row);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("SortableList — (c) otomatik kaydırma", () => {
   function captureFrames() {
     const frames: FrameRequestCallback[] = [];
@@ -213,6 +253,26 @@ describe("SortableList — (c) otomatik kaydırma", () => {
     frames.run();
     expect(scrollTop).toBe(after);
     expect(frames.pending()).toBe(0);
+  });
+
+  it("düz tıklamada kaydırma kapsayıcısı aranmaz (yalnız sürükleme başlayınca)", () => {
+    mockRowRects();
+    render(
+      <div data-testid="ata" style={{ overflowY: "auto" }}>
+        <SortableList aria-label="Sıra" items={items} />
+      </div>,
+    );
+    // Yalnız getScrollParent kapsayıcının scrollHeight'ını okur.
+    const scrollHeight = vi.fn(() => 2000);
+    Object.defineProperty(screen.getByTestId("ata"), "scrollHeight", { configurable: true, get: scrollHeight });
+    const ancestorLookups = () => scrollHeight.mock.calls.length;
+    pointer(screen.getAllByRole("listitem")[0]!, "pointerdown", 220);
+    pointer(window, "pointerup", 220);
+    expect(ancestorLookups()).toBe(0);
+    pointer(screen.getAllByRole("listitem")[0]!, "pointerdown", 220);
+    pointer(window, "pointermove", 300);
+    expect(ancestorLookups()).toBeGreaterThan(0);
+    pointer(window, "pointerup", 300);
   });
 
   it("kaydırma kapsayıcısı yoksa pencere kayar (üst kenar yukarı)", () => {

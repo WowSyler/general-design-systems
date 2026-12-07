@@ -382,13 +382,20 @@ describe("PipelineStep — API sözleşmesi v2", () => {
     expect(screen.queryByText("Ayar formu")).toBeNull();
   });
 
-  it("ikonlar Icon sisteminden: IconProvider ile değiştirilebilir", () => {
-    const Custom = (props: React.SVGProps<SVGSVGElement>) => <svg data-testid="custom-check" {...props} />;
+  it.each([
+    ["ok", "check-circle"],
+    ["warning", "alert-triangle"],
+    ["error", "x-circle"],
+    ["disabled", "pause-circle"],
+    ["pending", "loader"],
+  ] as const)("ikonlar Icon sisteminden: %s → %s IconProvider ile değiştirilebilir", (status, name) => {
+    const custom = (id: string) => (props: React.SVGProps<SVGSVGElement>) => <svg data-testid={id} {...props} />;
     render(
-      <IconProvider icons={{ "check-circle": Custom }}>
-        <PipelineStep index={1} title="Büyük harf" status="ok" />
+      <IconProvider icons={{ [name]: custom(`custom-${name}`), "chevron-down": custom("custom-chevron") }}>
+        <PipelineStep index={1} title="Büyük harf" status={status} />
       </IconProvider>,
     );
-    expect(screen.getByTestId("custom-check")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId(`custom-${name}`)).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("custom-chevron")).toBeInTheDocument();
   });
 });

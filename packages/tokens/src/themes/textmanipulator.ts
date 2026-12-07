@@ -75,7 +75,7 @@ export const textmanipulator: ThemeDefinition = {
       mutedForeground: "#A1A1AA",
       accent: "#201537",
       accentForeground: "#CCB6FB",
-      destructive: "#EF4444",
+      destructive: "#F87171",
       destructiveForeground: "#0B0B12",
       success: "#22C55E",
       successForeground: "#052E16",

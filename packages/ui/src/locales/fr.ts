@@ -1773,7 +1773,7 @@ export const fr: DsMessages = {
   },
   splitWorkspace: { first: "Entrée", second: "Sortie", handle: "Redimensionner les panneaux" },
   pipelineStep: {
-    status: { ok: "Réussi", warning: "Avertissements", error: "Erreurs", disabled: "Désactivé", pending: "Traitement en cours" },
+    status: { ok: "Réussi", warning: "Avec avertissements", error: "Avec erreurs", disabled: "Désactivé", pending: "Traitement en cours" },
     expand: "Afficher les détails",
     collapse: "Masquer les détails",
   },

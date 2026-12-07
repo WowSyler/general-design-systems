@@ -1859,7 +1859,7 @@ export const pl: DsMessages = {
   },
   splitWorkspace: { first: "Wejście", second: "Wynik", handle: "Zmień rozmiar paneli" },
   pipelineStep: {
-    status: { ok: "Zakończono", warning: "Z ostrzeżeniami", error: "Z błędami", disabled: "Wyłączono", pending: "Przetwarzanie" },
+    status: { ok: "Zakończono pomyślnie", warning: "Z ostrzeżeniami", error: "Z błędami", disabled: "Wyłączony", pending: "Przetwarzanie" },
     expand: "Pokaż szczegóły",
     collapse: "Ukryj szczegóły",
   },

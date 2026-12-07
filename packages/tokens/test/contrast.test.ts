@@ -70,12 +70,36 @@ describe("WCAG AA kontrastı", () => {
  * textmanipulator: `text-destructive` hata metni olarak kart üzerinde kullanılır
  * (FormMessage, PipelineStep mesajı), bu yüzden bu temada metin eşiği (4.5)
  * aranır. Diğer temalar şimdilik yalnızca metin dışı eşiğe (3) tabidir.
+ * (`destructiveForeground / destructive` dinlenme çifti genel TEXT_PAIRS'te.)
  */
 const TEXTMANIPULATOR_TEXT_PAIRS: Pair[] = [
   ["destructive", "card"],
   ["destructive", "background"],
-  ["destructiveForeground", "destructive"],
 ];
+
+/**
+ * Hover yüzeyleri: Button `hover:bg-destructive/90`, Badge `hover:bg-destructive/80`.
+ * Yarı saydam destructive, altındaki zemine (sayfa ya da kart) karışır; üstündeki
+ * `destructiveForeground` metni bu karışım üzerinde de ≥ 4.5 olmalı.
+ */
+const HOVER_ALPHAS = [
+  ["Button /90", 0.9],
+  ["Badge /80", 0.8],
+] as const;
+const SURFACES = ["background", "card"] as const;
+/**
+ * Yalnız koyu mod: açık modda beyaz metin, beyaz zemine karışan #DC2626 üzerinde
+ * /90'da 4.30, /80'de 3.78 (origin/main'den beri, bu düzeltmenin kapsamı dışında).
+ */
+const HOVER_MODES = ["dark"] as const;
+
+/** sRGB'de alfa karışımı: `fg`, `alpha` opaklıkla `bg` üzerine. */
+function blend(fg: string, alpha: number, bg: string): string {
+  const ch = (hex: string, shift: number) => (parseInt(hex.replace("#", ""), 16) >> shift) & 255;
+  return `#${[16, 8, 0]
+    .map((s) => Math.round(alpha * ch(fg, s) + (1 - alpha) * ch(bg, s)).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
 
 describe("textmanipulator — okunur destructive", () => {
   const theme = themes.find((t) => t.name === "textmanipulator");
@@ -85,12 +109,33 @@ describe("textmanipulator — okunur destructive", () => {
       theme ? contrastRatio(theme.colors[mode][fg], theme.colors[mode][bg]) : 0,
     ] as const),
   );
+  const hoverRows = HOVER_MODES.flatMap((mode) =>
+    HOVER_ALPHAS.flatMap(([name, alpha]) =>
+      SURFACES.map((surface) => {
+        const c = theme?.colors[mode];
+        return [
+          `${mode}: destructiveForeground / ${name} üzerinde ${surface}`,
+          c ? contrastRatio(c.destructiveForeground, blend(c.destructive, alpha, c[surface])) : 0,
+        ] as const;
+      }),
+    ),
+  );
 
   it("tema mevcut", () => {
     expect(theme).toBeDefined();
   });
 
+  it("blend: alfa karışımı uçlarda renkleri korur", () => {
+    expect(blend("#FF0000", 1, "#000000")).toBe("#ff0000");
+    expect(blend("#FF0000", 0, "#0000FF")).toBe("#0000ff");
+    expect(blend("#FFFFFF", 0.5, "#000000")).toBe("#808080");
+  });
+
   it.each(rows)("metin ≥ 4.5 — %s", (_id, ratio) => {
+    expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(hoverRows)("hover metni ≥ 4.5 — %s", (_id, ratio) => {
     expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
   });
 });
