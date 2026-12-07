@@ -65,3 +65,32 @@ describe("WCAG AA kontrastı", () => {
     expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(3);
   });
 });
+
+/**
+ * textmanipulator: `text-destructive` hata metni olarak kart üzerinde kullanılır
+ * (FormMessage, PipelineStep mesajı), bu yüzden bu temada metin eşiği (4.5)
+ * aranır. Diğer temalar şimdilik yalnızca metin dışı eşiğe (3) tabidir.
+ */
+const TEXTMANIPULATOR_TEXT_PAIRS: Pair[] = [
+  ["destructive", "card"],
+  ["destructive", "background"],
+  ["destructiveForeground", "destructive"],
+];
+
+describe("textmanipulator — okunur destructive", () => {
+  const theme = themes.find((t) => t.name === "textmanipulator");
+  const rows = MODES.flatMap((mode) =>
+    TEXTMANIPULATOR_TEXT_PAIRS.map(([fg, bg]) => [
+      `${mode}: ${fg} / ${bg}`,
+      theme ? contrastRatio(theme.colors[mode][fg], theme.colors[mode][bg]) : 0,
+    ] as const),
+  );
+
+  it("tema mevcut", () => {
+    expect(theme).toBeDefined();
+  });
+
+  it.each(rows)("metin ≥ 4.5 — %s", (_id, ratio) => {
+    expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
+  });
+});
