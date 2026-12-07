@@ -221,7 +221,44 @@ export default {
 - Ölçüm (boş bir uygulama + Button, Card, Dialog, DropdownMenu, Input, Badge; minify): `dsUiContent` 147 kB
   (gzip 24 kB) → `dsUiContentFor` 20 kB (gzip 4,7 kB).
 - **Bakım bedeli:** yeni bir DS bileşeni kullanmaya başladığınızda listeye eklemeyi unutursanız bileşen stilsiz
-  görünür (sınıfları üretilmez). Listeyi kullanım yerlerine yakın tutun ya da CI'da bir görsel/smoke testi çalıştırın.
+  görünür (sınıfları üretilmez). Listeyi tek bir dosyada tutup bir koruma testiyle doğrulayın; Dolap ve
+  InspectRelease bu kalıbı kullanıyor:
+
+  ```ts
+  // ds-content.ts — tailwind.config.ts bu listeyi kullanır: ...dsUiContentFor(DS_MODULES)
+  export const DS_MODULES = ["button", "card", "dialog"];
+
+  // ds-content.test.ts — kaynakta import edilen her DS bileşeni listede mi?
+  import { readFileSync } from "node:fs";
+  import { globSync } from "glob";
+  import { dsUiContentFor } from "@wowsyler/ds-ui/tailwind-preset";
+  import { DS_MODULES } from "./ds-content";
+
+  const modOf = (name: string) => {
+    try {
+      return dsUiContentFor([name])[0].match(/([\w-]+)\.js$/)?.[1];
+    } catch {
+      return undefined; // alt bileşen (DialogContent), hook, tip ya da sağlayıcı: ana bileşeni kontrol edilir
+    }
+  };
+
+  test("kullanılan DS bileşenleri dsUiContentFor listesinde", () => {
+    const allowed = new Set(dsUiContentFor(DS_MODULES).map((f) => f.match(/([\w-]+)\.js$/)?.[1]));
+    for (const file of globSync("src/**/*.{ts,tsx}")) {
+      const src = readFileSync(file, "utf8");
+      for (const [, names] of src.matchAll(/import\s*{([^}]+)}\s*from\s*["']@wowsyler\/ds-ui["']/g)) {
+        for (const name of names.split(",").map((n) => n.trim().split(/\s/)[0]).filter(Boolean)) {
+          const mod = modOf(name);
+          if (mod) expect(allowed.has(mod), `${name} (${file}) DS_MODULES listesinde yok`).toBe(true);
+        }
+      }
+    }
+  });
+  ```
+
+  `dsUiContentFor` yalnız modülün ana bileşen adını çözer (`Dialog` → `dialog`); `DialogContent` gibi alt
+  bileşenler, hook'lar ve sağlayıcılar test tarafından atlanır. Yalnız alt bileşen import eden dosyalar
+  (ör. sadece `CardTitle`) bu testten kaçar; ana bileşenin listede olduğunu başka bir dosyadaki import'u doğrular.
 - `dsUiContent` değişmedi (geriye uyum); "her şey çalışsın, boyut önemsiz" durumunda onu kullanın.
 
 **Alternatif — hazır `styles.css`:** Kendi Tailwind derlemeniz yoksa ya da liste tutmak istemiyorsanız
