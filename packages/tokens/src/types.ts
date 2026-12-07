@@ -59,6 +59,14 @@ export interface ColorTokens {
 
   /** Gölge boyama rengi — tema kimliğine göre tonlanmış derinlik (gri değil) */
   shadowColor: string;
+
+  /**
+   * İsteğe bağlı (0.5.1): vurgu CTA'sı (Button `variant="cta"`). Verilmezse
+   * `resolveColors` `accent` / `accentForeground` çiftine düşer; tüm çıktılarda
+   * (CSS `--cta`, native `colors.cta`) her tema için değer bulunur.
+   */
+  cta?: string;
+  ctaForeground?: string;
 }
 
 type ToneName = "primary" | "success" | "warning" | "destructive" | "info";

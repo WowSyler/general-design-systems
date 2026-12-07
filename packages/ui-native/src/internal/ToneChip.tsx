@@ -14,18 +14,32 @@ export interface ToneChipProps {
   size?: "sm" | "md";
   /** Erişilebilir ad (görünen metinden farklıysa). */
   accessibilityLabel?: string;
+  /**
+   * Çip kendi erişilebilir öğesi mi; varsayılan true. Basılabilir bir kabın
+   * içindeyken (QuotaBadge `onPress`) false verilir: ad kapta olur, çift durak oluşmaz.
+   */
+  accessible?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-export function ToneChip({ tone, label, leading, size = "sm", accessibilityLabel, style, testID }: ToneChipProps): React.JSX.Element {
+export function ToneChip({
+  tone,
+  label,
+  leading,
+  size = "sm",
+  accessibilityLabel,
+  accessible = true,
+  style,
+  testID,
+}: ToneChipProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const p = tonePalette(theme, tone);
   return (
     <View
       testID={testID}
-      accessible
-      aria-label={accessibilityLabel ?? label}
+      accessible={accessible}
+      aria-label={accessible ? (accessibilityLabel ?? label) : undefined}
       style={[
         {
           flexDirection: "row",

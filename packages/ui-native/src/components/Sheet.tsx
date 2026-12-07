@@ -9,6 +9,10 @@
  * `onSnapPointChange` (indeks) ile denetlenir, aşağı sürükleyince kapanır
  * (`dragToDismiss`), klavye açılınca yukarı itilir (`avoidKeyboard`).
  * `snapPoints` verilmezse davranış eskisiyle birebir aynıdır.
+ *
+ * Erişilebilirlik (0.5.1): scrim ekran okuyucuda "Kapat" düğmesi olarak erişilebilir
+ * (`closeLabel` ile ezilir); iOS kaçış hareketi `onClose`'u çağırır. `dismissable=false`
+ * iken ikisi de etkisizdir.
  */
 import * as React from "react";
 import type { StyleProp, ViewStyle } from "react-native";
@@ -55,6 +59,8 @@ export interface SheetProps {
   flush?: boolean;
   /** Kök öğenin test kimliği. */
   testID?: string;
+  /** Scrim (kapatma) düğmesinin erişilebilir adı; varsayılan sözlükten ("Kapat"). */
+  closeLabel?: string;
 }
 
 export function Sheet({
@@ -75,6 +81,7 @@ export function Sheet({
   headerRight,
   flush,
   testID,
+  closeLabel,
 }: SheetProps): React.JSX.Element {
   return (
     <AdaptiveModal testID={testID}
@@ -93,6 +100,7 @@ export function Sheet({
       avoidKeyboard={avoidKeyboard}
       headerRight={headerRight}
       flush={flush}
+      closeLabel={closeLabel}
     >
       {children}
     </AdaptiveModal>

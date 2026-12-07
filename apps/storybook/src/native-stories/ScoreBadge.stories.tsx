@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DsLocaleProvider, HStack, ScoreBadge } from "@wowsyler/ds-ui-native";
+import { DsLocaleProvider, HStack, ScoreBadge, VStack } from "@wowsyler/ds-ui-native";
 
 import { nativeMeta } from "./_support/meta";
 
@@ -18,5 +18,24 @@ export const DilVeBosDurum: StoryObj<typeof meta> = {
       <ScoreBadge value={null} />
       <ScoreBadge value={72} max={100} format={(v) => String(Math.round(v))} />
     </HStack>
+  ),
+};
+
+/** 0.5.1 — `size` (sm · md · lg; md varsayılan) ve hero skorlar için `shape="circle"` (40 · 56 · 72 pt). */
+export const BoyutVeDaire: StoryObj<typeof meta> = {
+  render: () => (
+    <VStack gap="md">
+      <HStack gap="md" align="center">
+        <ScoreBadge value={8.4} size="sm" />
+        <ScoreBadge value={8.4} />
+        <ScoreBadge value={8.4} size="lg" />
+      </HStack>
+      <HStack gap="md" align="center">
+        <ScoreBadge value={8.4} shape="circle" size="sm" />
+        <ScoreBadge value={8.4} shape="circle" size="md" />
+        <ScoreBadge value={86} max={100} format={(v) => String(Math.round(v))} shape="circle" size="lg" />
+      </HStack>
+      <ScoreBadge value={8.4} accessibilityLabel="Cilt skoru 8,4 / 10, iyi" />
+    </VStack>
   ),
 };

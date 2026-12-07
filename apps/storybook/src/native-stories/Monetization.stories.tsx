@@ -86,6 +86,21 @@ export const DenemeVeKota: StoryObj<typeof meta> = {
   ),
 };
 
+/**
+ * 0.5.1 — QuotaBadge: `mode="remaining"` (kalan, sözlükten), `valueLabel` (görünen metni ezer;
+ * `label` öneki korunur) ve `onPress` (role=button, ≥ 44pt dokunma kutusu).
+ */
+export const KotaKalanVeBasilabilir: StoryObj<typeof meta> = {
+  render: () => (
+    <VStack gap="md">
+      <QuotaBadge used={3} limit={5} mode="remaining" />
+      <QuotaBadge used={5} limit={5} mode="remaining" label="AI" />
+      <QuotaBadge used={3} limit={5} label="AI" valueLabel="Pro" />
+      <QuotaBadge used={4} limit={5} mode="remaining" onPress={() => undefined} accessibilityHint="Planları gösterir" />
+    </VStack>
+  ),
+};
+
 export const KilitliIcerik: StoryObj<typeof meta> = {
   render: () => (
     <LockedOverlay title="Pro rapor" description="Detaylı analiz NovaDermIQ Pro ile açılır." onUnlock={() => undefined}>

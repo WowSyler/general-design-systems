@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { themes, getTheme, type ColorTokens } from "../src/index.js";
+import { themes, getTheme, resolveColors, type ColorTokens } from "../src/index.js";
 
 /** types.ts'teki ColorTokens sözleşmesinin çalışma zamanı kopyası — yeni token eklenince burası da güncellenmeli */
 const REQUIRED_COLOR_TOKENS: (keyof ColorTokens)[] = [
@@ -14,6 +14,9 @@ const REQUIRED_COLOR_TOKENS: (keyof ColorTokens)[] = [
   "sidebar", "sidebarForeground", "sidebarPrimary", "sidebarPrimaryForeground", "sidebarAccent",
   "sidebarAccentForeground", "sidebarBorder", "sidebarRing", "gradientFrom", "gradientTo", "shadowColor",
 ];
+
+/** İsteğe bağlı çekirdek token'lar (verilmezse resolveColors geri düşer). */
+const OPTIONAL_COLOR_TOKENS: (keyof ColorTokens)[] = ["cta", "ctaForeground"];
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -46,9 +49,14 @@ describe("tema kayıt defteri", () => {
 describe.each(themes.map((t) => [t.name, t] as const))("%s teması", (_name, theme) => {
   it.each(["light", "dark"] as const)("%s modunda tüm semantik renk tokenları geçerli hex", (mode) => {
     const colors = theme.colors[mode];
-    const keys = Object.keys(colors).sort();
+    const keys = Object.keys(colors)
+      .filter((k) => !OPTIONAL_COLOR_TOKENS.includes(k as keyof ColorTokens))
+      .sort();
     expect(keys).toEqual([...REQUIRED_COLOR_TOKENS].sort());
     for (const k of REQUIRED_COLOR_TOKENS) expect(colors[k], `${mode}.${k}`).toMatch(HEX);
+    for (const k of OPTIONAL_COLOR_TOKENS) {
+      if (colors[k] !== undefined) expect(colors[k], `${mode}.${k}`).toMatch(HEX);
+    }
   });
 
   it("light ve dark modları gerçekten farklı (dark modu kopyalanmamış)", () => {
@@ -62,5 +70,34 @@ describe.each(themes.map((t) => [t.name, t] as const))("%s teması", (_name, the
     }
     expect(theme.radius.base).toBeGreaterThanOrEqual(0);
     expect(theme.radius.base).toBeLessThanOrEqual(32);
+  });
+});
+
+describe("cta token'ı (0.5.1)", () => {
+  it("yalnız glowscan tanımlar; diğer temalar accent çiftine düşer", () => {
+    for (const t of themes) {
+      for (const mode of ["light", "dark"] as const) {
+        const core = t.colors[mode];
+        const resolved = resolveColors(t, mode);
+        if (t.name === "glowscan") continue;
+        expect(core.cta, `${t.name}/${mode}`).toBeUndefined();
+        expect(resolved.cta).toBe(core.accent);
+        expect(resolved.ctaForeground).toBe(core.accentForeground);
+      }
+    }
+  });
+
+  it("glowscan: açık mod mevcut accent çifti, koyu mod NovaDermIQ CTA'sı", () => {
+    const g = getTheme("glowscan");
+    expect(g.colors.light.cta).toBe(g.colors.light.accent);
+    expect(g.colors.light.ctaForeground).toBe(g.colors.light.accentForeground);
+    expect(g.colors.dark.cta).toBe("#E39A8C");
+    expect(g.colors.dark.ctaForeground).toBe("#241012");
+  });
+
+  it("extended ezmesi cta'yı da ezebilir", () => {
+    const g = getTheme("dolap");
+    const r = resolveColors({ ...g, extended: { light: { cta: "#123456" } as never } }, "light");
+    expect(r.cta).toBe("#123456");
   });
 });

@@ -51,6 +51,20 @@ describe("Button", () => {
     expect(link.className).toMatch(/border/);
   });
 
+  it("cta varyantı 0.5.1 cta token'ını kullanır (tanımsız temada accent'e düşer)", () => {
+    render(
+      <Button variant="cta" size="sm">
+        Başla
+      </Button>,
+    );
+    const cls = screen.getByRole("button", { name: "Başla" }).className;
+    expect(cls).toMatch(/\bbg-cta\b/);
+    expect(cls).toMatch(/\bbg-sheen\b/);
+    expect(cls).toMatch(/\btext-cta-foreground\b/);
+    expect(cls).toMatch(/\btext-xs\b/);
+    expect(cls).not.toMatch(/\bbg-accent\b/);
+  });
+
   it("ref iletir ve klavye ile odaklanabilir", async () => {
     const ref = React.createRef<HTMLButtonElement>();
     render(<Button ref={ref}>Odak</Button>);

@@ -37,6 +37,9 @@ export {
   type ButtonProps,
   type ButtonVariant,
   type ButtonSize,
+  type ButtonTone,
+  type ButtonLayout,
+  BUTTON_PRESS_SCALE,
 } from "./components/Button";
 export {
   Card,
@@ -54,7 +57,13 @@ export {
   type MetricBarProps,
   type MetricTone,
 } from "./components/MetricBar";
-export { ScoreBadge, type ScoreBadgeProps } from "./components/ScoreBadge";
+export {
+  ScoreBadge,
+  SCORE_BADGE_CIRCLE_SIZE,
+  type ScoreBadgeProps,
+  type ScoreBadgeSize,
+  type ScoreBadgeShape,
+} from "./components/ScoreBadge";
 export {
   StatCard,
   type StatCardProps,

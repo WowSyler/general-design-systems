@@ -85,6 +85,8 @@ export const dsPreset = {
         secondary: { DEFAULT: v("secondary"), foreground: v("secondary-foreground") },
         muted: { DEFAULT: v("muted"), foreground: v("muted-foreground") },
         accent: { DEFAULT: v("accent"), foreground: v("accent-foreground") },
+        // 0.5.1: isteğe bağlı CTA çifti; eski themes.css ile de çalışsın diye accent'e düşer.
+        cta: { DEFAULT: "hsl(var(--cta, var(--accent)))", foreground: "hsl(var(--cta-foreground, var(--accent-foreground)))" },
         destructive: { DEFAULT: v("destructive"), foreground: v("destructive-foreground") },
         success: { DEFAULT: v("success"), foreground: v("success-foreground") },
         warning: { DEFAULT: v("warning"), foreground: v("warning-foreground") },

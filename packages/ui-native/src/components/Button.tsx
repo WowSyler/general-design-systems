@@ -7,10 +7,25 @@
  * Pressable dokunma kutusudur ve en az MIN_TOUCH_TARGET (44pt) yüksekliktedir;
  * görsel yüzey (zemin, kenarlık) içte boyut yüksekliğinde çizilir — sm (36)
  * görünümü değişmeden 44pt hedef sağlar. `style` dış kutuya uygulanır.
+ *
+ * Yerleşim: dış kutu varsayılan olarak `alignSelf: "flex-start"` alır (içerik
+ * genişliğinde, üst kabın `alignItems`'ından bağımsız). `layout="auto"` bu
+ * ayarı kaldırır ve üst kabı izler (ör. `alignItems: "stretch"` kapta tam
+ * genişlik, `width: "100%"` olmadan); `fullWidth` her ikisini de ezer.
+ *
+ * 0.5.1 (hepsi isteğe bağlı, varsayılan görünüm değişmez):
+ * - `numberOfLines` (varsayılan 1): 1 dışındaki değerde (0 = sınırsız) yüzey sabit
+ *   `height` yerine `minHeight` + dikey boşluk kullanır; uzun çeviriler sarar.
+ * - `tone` (ghost): `"primary"` metni `colors.link` ile (zemine ≥ 4.5) çizer.
+ * - `pressScale`: basılıyken yüzey hafifçe küçülür (Animated, native driver);
+ *   hareketi azalt açıkken uygulanmaz.
+ * - `cta` varyantı temanın isteğe bağlı `cta` / `ctaForeground` çiftini kullanır,
+ *   tanımlamayan temada `accent` / `accentForeground`'a düşer.
  */
 import * as React from "react";
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   StyleSheet,
   View,
@@ -23,7 +38,8 @@ import { MIN_TOUCH_TARGET, type NativeTheme } from "@wowsyler/ds-tokens/native";
 
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { ariaState } from "../internal/a11y";
+import { ariaState, consumerLabel } from "../internal/a11y";
+import { USE_NATIVE_DRIVER, useReducedMotion } from "../internal/useReducedMotion";
 
 export type ButtonVariant =
   | "primary"
@@ -34,6 +50,15 @@ export type ButtonVariant =
   | "cta";
 
 export type ButtonSize = "sm" | "md" | "lg";
+
+/** Zeminsiz (ghost) varyantın metin tonu. */
+export type ButtonTone = "neutral" | "primary";
+
+/** Dış kutunun yerleşimi: "start" (varsayılan, alignSelf flex-start) ya da "auto" (üst kabı izler). */
+export type ButtonLayout = "start" | "auto";
+
+/** `pressScale={true}` iken basılı ölçek. */
+export const BUTTON_PRESS_SCALE = 0.97;
 
 export interface ButtonProps
   extends Omit<PressableProps, "children" | "style"> {
@@ -53,6 +78,20 @@ export interface ButtonProps
   fullWidth?: boolean;
   /** Hap (pill) köşe yarıçapı kullanır; aksi halde radius.md. */
   pill?: boolean;
+  /**
+   * Metin satır sınırı; varsayılan 1 (tek satır, sabit yükseklik). 0 sınırsızdır.
+   * 1 dışındaki değerde yüzey `minHeight` kullanır ve metin sarar.
+   */
+  numberOfLines?: number;
+  /** `variant="ghost"` metin tonu; varsayılan "neutral" (foreground). Diğer varyantlarda yok sayılır. */
+  tone?: ButtonTone;
+  /** Yerleşim; varsayılan "start" (`alignSelf: "flex-start"`). "auto" üst kabı izler. */
+  layout?: ButtonLayout;
+  /**
+   * Basılıyken ölçek geri bildirimi; varsayılan kapalı. `true` → 0.97, sayı → o ölçek.
+   * Hareketi azalt açıkken uygulanmaz.
+   */
+  pressScale?: boolean | number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -71,6 +110,7 @@ interface VariantColors {
 function variantColors(
   theme: NativeTheme,
   variant: ButtonVariant,
+  tone: ButtonTone = "neutral",
 ): VariantColors {
   const { colors } = theme;
   switch (variant) {
@@ -83,14 +123,14 @@ function variantColors(
         borderColor: colors.input,
       };
     case "ghost":
-      return { background: "transparent", text: colors.foreground };
+      return { background: "transparent", text: tone === "primary" ? colors.link : colors.foreground };
     case "destructive":
       return {
         background: colors.destructive,
         text: colors.destructiveForeground,
       };
     case "cta":
-      return { background: colors.accent, text: colors.accentForeground };
+      return { background: colors.cta ?? colors.accent, text: colors.ctaForeground ?? colors.accentForeground };
     case "primary":
     default:
       return { background: colors.primary, text: colors.primaryForeground };
@@ -107,14 +147,57 @@ export function Button({
   rightIcon,
   fullWidth = false,
   pill = false,
+  numberOfLines = 1,
+  tone,
+  layout = "start",
+  pressScale = false,
   style,
   accessibilityLabel,
+  "aria-label": ariaLabel,
+  onPressIn,
+  onPressOut,
   ...rest
 }: ButtonProps): React.JSX.Element {
   const { theme } = useNativeTheme();
-  const palette = variantColors(theme, variant);
+  const palette = variantColors(theme, variant, tone);
   const height = SIZE_HEIGHT[size];
   const isDisabled = disabled === true || loading;
+  const wraps = numberOfLines !== 1;
+  const reducedMotion = useReducedMotion();
+  const pressedScale = pressScale === false ? 1 : pressScale === true ? BUTTON_PRESS_SCALE : pressScale;
+  const scaleOn = pressedScale !== 1 && !reducedMotion;
+  const scale = React.useRef(new Animated.Value(1)).current;
+
+  const animateScale = React.useCallback(
+    (to: number) => {
+      Animated.timing(scale, {
+        toValue: to,
+        duration: theme.motion.duration.fast,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start();
+    },
+    [scale, theme.motion.duration.fast],
+  );
+
+  const handlePressIn = React.useCallback<NonNullable<PressableProps["onPressIn"]>>(
+    (event) => {
+      if (scaleOn) animateScale(pressedScale);
+      onPressIn?.(event);
+    },
+    [scaleOn, animateScale, pressedScale, onPressIn],
+  );
+  const handlePressOut = React.useCallback<NonNullable<PressableProps["onPressOut"]>>(
+    (event) => {
+      if (scaleOn) animateScale(1);
+      onPressOut?.(event);
+    },
+    [scaleOn, animateScale, onPressOut],
+  );
+
+  // Hareketi azalt sonradan açılırsa ölçeği sıfırla.
+  React.useEffect(() => {
+    if (!scaleOn) scale.setValue(1);
+  }, [scaleOn, scale]);
 
   const fontSize =
     size === "sm"
@@ -124,18 +207,28 @@ export function Button({
   return (
     <Pressable
       role="button"
-      aria-label={accessibilityLabel ?? title}
+      aria-label={consumerLabel(ariaLabel, accessibilityLabel, title)}
       {...ariaState({ disabled: isDisabled, busy: loading })}
       disabled={isDisabled}
+      onPressIn={scaleOn || onPressIn !== undefined ? handlePressIn : undefined}
+      onPressOut={scaleOn || onPressOut !== undefined ? handlePressOut : undefined}
       {...rest}
-      style={[styles.target, fullWidth ? styles.fullWidth : null, style]}
+      style={[
+        styles.target,
+        layout === "auto" ? styles.layoutAuto : null,
+        fullWidth ? styles.fullWidth : null,
+        style,
+      ]}
     >
-      {({ pressed }) => (
+      {({ pressed }) => {
+        const face = (
         <View
           style={[
             styles.face,
             {
-              height,
+              ...(wraps
+                ? { minHeight: height, paddingVertical: size === "sm" ? theme.space.xs : theme.space.sm }
+                : { height }),
               paddingHorizontal: size === "sm" ? theme.space.md : theme.space.lg,
               borderRadius: pill ? theme.radius.pill : theme.radius.md,
               backgroundColor: palette.background,
@@ -162,8 +255,12 @@ export function Button({
                 <View>{leftIcon}</View>
               ) : null}
               <RNText
-                style={{ color: palette.text, fontSize, fontWeight: "600" }}
-                numberOfLines={1}
+                style={
+                  wraps
+                    ? { color: palette.text, fontSize, fontWeight: "600", flexShrink: 1, textAlign: "center" }
+                    : { color: palette.text, fontSize, fontWeight: "600" }
+                }
+                numberOfLines={numberOfLines}
               >
                 {title}
               </RNText>
@@ -173,7 +270,13 @@ export function Button({
             </>
           )}
         </View>
-      )}
+        );
+        return scaleOn ? (
+          <Animated.View testID="ds-button-scale" style={{ transform: [{ scale }] }}>{face}</Animated.View>
+        ) : (
+          face
+        );
+      }}
     </Pressable>
   );
 }
@@ -189,6 +292,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+  },
+  // layout="auto": üst kabın alignItems'ını izler (alignSelf yok).
+  layoutAuto: {
+    alignSelf: "auto",
   },
   fullWidth: {
     alignSelf: "stretch",

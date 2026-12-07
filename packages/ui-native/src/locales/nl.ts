@@ -226,6 +226,8 @@ export const nl: DsMessages = {
   quotaBadge: {
     usage: (used, limit) => `${used} van ${limit} gebruikt`,
     exhausted: "Limiet bereikt",
+    remaining: (n) => `nog ${n} over`,
+    remainingUsage: (remaining, limit) => `nog ${remaining} van ${limit} over`,
   },
   lockedOverlay: { title: "Deze functie is vergrendeld", unlock: "Ontgrendelen" },
   offlineBanner: {

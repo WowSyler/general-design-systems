@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { themes, type ColorTokens } from "../src/index.js";
+import { resolveColors, themes, type ColorTokens } from "../src/index.js";
 import { contrastRatio } from "./contrast.js";
 
-type Pair = readonly [fg: keyof ColorTokens, bg: keyof ColorTokens];
+/** Zorunlu çekirdek token adları (isteğe bağlı cta/ctaForeground ayrı denetlenir). */
+type CoreKey = Exclude<keyof ColorTokens, "cta" | "ctaForeground">;
+type Pair = readonly [fg: CoreKey, bg: CoreKey];
 
 /**
  * WCAG 2.1 AA — normal boyutlu metin (1.4.3): ≥ 4.5:1.
@@ -63,6 +65,24 @@ describe("WCAG AA kontrastı", () => {
 
   it.each(cases(NON_TEXT_PAIRS))("metin dışı ≥ 3 — %s", (_id, ratio) => {
     expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/**
+ * 0.5.1 — isteğe bağlı CTA çifti (Button `variant="cta"`). Çekirdekte yalnız glowscan
+ * tanımlar; diğer temalarda çözümlenmiş değer accent çiftidir. Çözümlenmiş renklerle
+ * denetlenir: metin ≥ 4.5, CTA yüzeyi zemine karşı ≥ 3 değil (accent gibi dolgu yüzeyi,
+ * ayırt edicilik metinden gelir) — yalnız metin çifti zorunludur.
+ */
+describe("CTA çifti (çözümlenmiş)", () => {
+  const rows = themes.flatMap((t) =>
+    MODES.map((mode) => {
+      const c = resolveColors(t, mode);
+      return [`${t.name}/${mode}: ctaForeground / cta`, contrastRatio(c.ctaForeground!, c.cta!)] as const;
+    }),
+  );
+  it.each(rows)("metin ≥ 4.5 — %s", (_id, ratio) => {
+    expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
   });
 });
 

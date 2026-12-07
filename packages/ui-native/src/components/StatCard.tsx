@@ -10,6 +10,7 @@ import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
 import { Card, type CardProps } from "./Card";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { consumerLabel } from "../internal/a11y";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -57,6 +58,8 @@ function StatCardImpl({
   delta,
   icon,
   style,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
   ...rest
 }: StatCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -66,13 +69,11 @@ function StatCardImpl({
     <Card
       accessible
       role="summary"
-      aria-label={[
-        label,
-        value,
-        delta !== undefined ? m.statCard.change(delta.value) : null,
-      ]
-        .filter(Boolean)
-        .join(", ")}
+      aria-label={consumerLabel(
+        ariaLabel,
+        accessibilityLabel,
+        [label, value, delta !== undefined ? m.statCard.change(delta.value) : null].filter(Boolean).join(", "),
+      )}
       {...rest}
       style={[{ rowGap: theme.space.xs }, style]}
     >

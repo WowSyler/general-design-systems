@@ -8,6 +8,8 @@
  * `scroll={false}`: kendi ScrollView/FlatList'i olan ekranlar için yalnızca
  * KeyboardAvoidingView (flex: 1) çizilir — iç içe kaydırma olmaz; Screen'e özgü
  * prop'lar (padded, edges, maxContentWidth, scrollViewProps…) bu kipte yok sayılır.
+ * Bu kipte kap tema zeminini (`colors.background`) uygular; altındaki zemin
+ * (gradyan, görsel) görünsün isteniyorsa `transparent` verin (0.5.1).
  */
 import * as React from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
@@ -25,12 +27,18 @@ export interface KeyboardAwareScreenProps extends ScreenProps {
   footer?: React.ReactNode;
   /** Üst çubuk yüksekliği kadar ofset; varsayılan 0. */
   keyboardVerticalOffset?: number;
+  /**
+   * `scroll={false}` kipinde kabın tema zeminini (`colors.background`) kaldırır;
+   * varsayılan false. `scroll` kipinde etkisizdir (zemin Screen'den gelir).
+   */
+  transparent?: boolean;
 }
 
 export function KeyboardAwareScreen({
   scroll = true,
   footer,
   keyboardVerticalOffset = 0,
+  transparent = false,
   children,
   testID,
   ...screenProps
@@ -53,7 +61,11 @@ export function KeyboardAwareScreen({
   return (
     <KeyboardAvoidingView
       testID={testID}
-      style={scroll ? styles.flex : [styles.flex, { backgroundColor: theme.colors.background }, screenProps.style]}
+      style={
+        scroll
+          ? styles.flex
+          : [styles.flex, transparent ? null : { backgroundColor: theme.colors.background }, screenProps.style]
+      }
       behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
       keyboardVerticalOffset={keyboardVerticalOffset}
     >

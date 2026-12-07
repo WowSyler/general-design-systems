@@ -1375,3 +1375,99 @@ import { de } from "@wowsyler/ds-ui-native/locales/de";
 - **Skeleton erişilebilirliği ve hareket:** `Skeleton` artık `forwardRef` kullanır. Parıltı animasyonu `motion-safe:animate-shimmer` oldu; azaltılmış harekette düz zemin görünür. **Davranış değişikliği:** etiketsiz `Skeleton` varsayılan olarak `aria-hidden="true"` alır. `aria-label` verilirse `role="status"` ve `aria-busy="true"` ile duyurulur. Testlerinizde `.animate-shimmer` seçicisini kullanıyorsanız `[class*="animate-shimmer"]` ile değiştirin. `LoadMore` ve `TimeSlotGrid` yükleme animasyonları da `motion-safe:` altına alındı.
 - **Geçersiz alan görünümü (onaylı görsel düzeltme):** `aria-invalid="true"` olan şu bileşenler artık destructive çerçeve ve destructive odak halkası gösterir: `Input`, `Textarea`, `SelectTrigger`, `InputOTP`, `NumberField`, `PhoneInput`, `TimePicker`, `Combobox`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimezoneSelect`, `CurrencySelector`, `MonthYearPicker`. Bunlardan açık prop listesi olanlara yeni bir `aria-invalid` prop'u eklendi. `FormControl`'ün verdiği hata durumu önceden bu bileşenlerde sessizce düşüyordu, artık gerçek denetime ulaşır. Sınıflar önceden derlenmiş `styles.css` ve `styles.layered.css` içinde de bulunur.
 - **Belgeler:** `docs/kurulum.md` § 5a, preset mevcut bir Tailwind uygulamasına eklenirken görülen gölge (`boxShadow`) ve katman (`zIndex`) farklarını anlatır; Tailwind varsayılan gölgelerini korumanın yolunu da gösterir. `docs/entegrasyon-plani.md` §2.2'de Card, Input, Switch, Tabs, Tooltip, Table ve overlay grubu "uyarlama gerekir" olarak işaretlendi. Karar şu: InspectRelease görseli farklı olan yerlerde kendi shadcn primitive'lerini korur. DS'den yalnızca Label'ı ve yeni/alan bileşenlerini alır. Overlay'leri daha sonra tek grup olarak taşır.
+
+## 0.5.1 — tüketici uygulama geri bildirimi (çoğunlukla RN)
+
+Kırıcı değişiklik yok, varsayılan görünüm değişmedi. Eklemelerin hepsi isteğe bağlı prop'lardır;
+erişilebilirlik düzeltmeleri dışında davranış aynı kalır. Tek görsel fark, GlowScan koyu modunda
+`Button variant="cta"` renginin değişmesidir (aşağıda).
+
+### Tüketici etiketi sözlüğü ezer (RN)
+
+RN ≥ 0.71'de `aria-label`, `accessibilityLabel`'ı ezer. Adını sözlükten ya da veriden üreten bileşenler
+`aria-label`'ı kendileri yazdığı için tüketicinin verdiği `accessibilityLabel` okunmuyordu. Artık sıra şöyle:
+tüketicinin `aria-label`'ı, sonra `accessibilityLabel`'ı, en son bileşenin ürettiği ad.
+
+- Düzeltilen bileşenler (`...rest` yayıyordu ama `accessibilityLabel` kaybediliyordu): `ScoreBadge`, `StatusChip`,
+  `MetricBar`, `Badge`, `StatCard`.
+- Prop'u hiç almayan bileşenlere `accessibilityLabel` ve `aria-label` eklendi: `BudgetBar`, `QuotaBadge`,
+  `SkinMetricCard`, `MoneyText`.
+- `Button` zaten `accessibilityLabel ?? title` kullanıyordu. Artık `aria-label` da açıkça önceliklidir.
+- Denetlenip değişmeyenler: `Avatar`, `Chip`, `Input`, `ProgressBar`, `Spinner`, `SearchBar`, `TextArea`, `TextButton`
+  zaten `accessibilityLabel ?? …` kullanıyor ve `aria-label` `...rest` ile sonradan yayılıyor. Alt öğe adları
+  (karusel noktaları, satır içi yeniden dene düğmeleri) kapsam dışıdır.
+- Yeni dahili yardımcı: `consumerLabel(ariaLabel, accessibilityLabel, fallback)` (`src/internal/a11y.ts`).
+
+### ScoreBadge `size` ve `shape` (RN)
+
+- `size`: `sm` · `md` · `lg`. Varsayılan `md`, önceki görünümün aynısıdır (dolgu 12/4, değer 18, "/max" 12).
+- `shape="circle"`: hero skorlar için daire. Çap `sm` 40, `md` 56, `lg` 72 pt (`SCORE_BADGE_CIRCLE_SIZE`).
+  "/max" değerin altında durur.
+- Yeni dışa aktarımlar: `SCORE_BADGE_CIRCLE_SIZE`, `ScoreBadgeSize`, `ScoreBadgeShape`.
+
+### Button (RN)
+
+- **`numberOfLines`** (varsayılan 1, değişmedi): 1 dışındaki değerde (0 = sınırsız) yüzey sabit `height` yerine
+  `minHeight` ve dikey boşluk kullanır, metin sarar. Uzun çeviriler için.
+- **`tone`** (`"neutral"` varsayılan · `"primary"`): yalnız `variant="ghost"`'ta geçerlidir. `primary` metni
+  `colors.link` ile çizer, bu renk zemine karşı ≥ 4.5:1 garantilidir. Native'de `link` varyantı yoktur; bağlantı
+  görünümü için `TextButton` / `Link` kullanın.
+- **`layout`** (`"start"` varsayılan · `"auto"`): Dış kutu varsayılan olarak `alignSelf: "flex-start"` alır.
+  Bu yüzden `alignItems: "stretch"` kaptaki buton içerik genişliğinde kalıyordu. Bu davranış artık belgelendi.
+  `layout="auto"` `alignSelf`'i kaldırır ve buton üst kabı izler; `width: "100%"` gerekmez. `fullWidth` ikisini de ezer.
+- **`pressScale`** (varsayılan kapalı): `true` ya da 0–1 arası bir sayı verilirse basılıyken yüzey küçülür
+  (`BUTTON_PRESS_SCALE` = 0.97). Yalnız `Animated` kullanılır (reanimated yok, native driver). Hareketi azalt
+  açıkken uygulanmaz. Tüketicinin `onPressIn` / `onPressOut`'u yine çağrılır. Kapalıyken render ağacı değişmez.
+- Yeni dışa aktarımlar: `ButtonTone`, `ButtonLayout`, `BUTTON_PRESS_SCALE`.
+
+### `cta` / `ctaForeground` token'ı (tokens, web, RN)
+
+- `ColorTokens`'a **isteğe bağlı** `cta` ve `ctaForeground` eklendi. Tema tanımlamazsa `resolveColors` bunları
+  `accent` / `accentForeground` ile doldurur. Bu yüzden her temanın CSS'inde `--cta` / `--cta-foreground`,
+  v4 köprüsünde `--color-cta`, native'de `colors.cta` bulunur. Tipte isteğe bağlı kaldıkları için elle kurulan
+  `NativeTheme` nesneleri derlenmeye devam eder. Bileşenler `colors.cta ?? colors.accent` ile okur.
+- Tailwind v3 preset: `bg-cta` / `text-cta-foreground`, `hsl(var(--cta, var(--accent)))` değerini kullanır.
+  Böylece eski bir `themes.css` ile de çalışır.
+- `Button variant="cta"` (web ve RN) artık bu çifti kullanır. Web sınıfları `bg-cta text-cta-foreground` oldu.
+- **Yalnız `glowscan`** tanımlar. Açık modda değerler mevcut accent çiftidir (`#EEB4AA` / `#573746`), görünüm
+  değişmez. Koyu modda NovaDermIQ CTA'sı kullanılır: `#E39A8C` / `#241012`, kontrast ≈ 8:1. **Görsel değişiklik:**
+  GlowScan koyu modda cta butonu biraz daha açık ve sıcak bir şeftali olur, metni koyu kahve olur
+  (önceden `#CD958B` / `#120506`).
+- Kontrast: `ctaForeground / cta` her tema ve modda ≥ 4.5 olarak test edilir (çözümlenmiş renklerle).
+- **Tema köprüsü notu:** GlowScan açık modda artık açık bir `cta` değeri var. `createThemeBridge` / `overrides`
+  ile `accent`'i değiştiren uygulamada cta eski değerde kalır. `accent`'i köprülüyorsanız `cta` /
+  `ctaForeground`'u da eşleyin. `cta` tanımlamayan temalarda cta yeni accent'i izler.
+- `ThemeDefinition.extended` ile `cta` ezilebilir. `NativeThemeProvider overrides={{ colors: { cta } }}` de çalışır.
+
+### QuotaBadge (RN)
+
+- **`mode="remaining"`**: görünen metin kalan haktır (`quotaBadge.remaining`: tr "2 kaldı", en "2 left").
+  Okunan cümle `quotaBadge.remainingUsage` ile gelir ("5 hakkın 2 tanesi kaldı"). Kalan 0'ın altına inmez. Ton
+  yine kullanıma göre yükselir; doluysa "Kota doldu" eklenir. İki yeni anahtar 11 sözlüğün hepsinde var
+  (fr/es/it/pt/pt-BR'de `plural` ile).
+- **`valueLabel`**: görünen değer metnini ("3/5" ya da "2 kaldı") doğrudan verir. `label` önek olarak kalır.
+  Erişilebilir cümle sözlükten gelmeye devam eder. **Not:** Mevcut `label` prop'u zaten görünen önekti
+  ("AI 3/5"). Anlamını değiştirmemek için özel görünen metin ayrı bir prop olarak eklendi (`MetricBar`'daki
+  `valueLabel` ile aynı ad).
+- **`onPress`** (+ `disabled`, `accessibilityHint`): kök `role="button"` olan bir `Pressable` olur. Dokunma kutusu
+  ≥ 44 × 44 pt'dir. Dikeydeki negatif margin sayesinde yerleşim çip yüksekliğinde kalır. Ad kaptadır; iç çip ayrı
+  erişilebilir öğe değildir, bu yüzden çift durak oluşmaz. Dahili `ToneChip`'e `accessible` prop'u eklendi.
+
+### Sheet erişilebilirliği (RN)
+
+- **`closeLabel`**: scrim (kapatma) düğmesinin adı. Varsayılan sözlükten gelir (`adaptiveModal.close`, "Kapat").
+  `AdaptiveModal`'a da eklendi.
+- **Kaçış hareketi**: dialog kapları `onAccessibilityEscape` taşır. iOS'ta iki parmakla Z hareketi `onClose`'u
+  çağırır. Snap modu da buna dahildir.
+- **Scrim erişilebilir**: `accessibilityViewIsModal` eskiden paneldeydi ve iOS'ta kardeş scrim'i gizliyordu.
+  VoiceOver kullanıcısının kapatma düğmesi yoktu. Artık bu prop scrim ile paneli saran kaptadır, scrim
+  "Kapat, düğme" olarak okunur. `role="dialog"` ve `aria-modal` panelde kaldı. `dismissable={false}` iken scrim
+  native erişilebilirlik ağacından gizlenir ve kaçış hareketi etkisizdir. Bu değişiklik `Sheet`, `Select`,
+  `DatePicker`, `ConfirmDialog` / `ConfirmSheet` gibi `AdaptiveModal` kullanan her katmanı kapsar.
+- Web eşdeğeri: `Sheet`, `Drawer` ve `Dialog` `closeLabel`'ı zaten alıyordu. Değişiklik gerekmedi.
+
+### KeyboardAwareScreen (RN)
+
+- `scroll={false}` kipi kapta tema zeminini (`colors.background`) uygular. Bu davranış artık belgelendi.
+- **`transparent`** (varsayılan false): bu kipte zemini kaldırır, böylece alttaki gradyan ya da görsel görünür.
+  `scroll` kipinde etkisizdir, çünkü zemin `Screen`'den gelir.

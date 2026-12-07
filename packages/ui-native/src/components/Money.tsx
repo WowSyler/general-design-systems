@@ -10,6 +10,7 @@ import * as React from "react";
 import { TextInput, type StyleProp, type TextStyle } from "react-native";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { consumerLabel } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
 import { currencySymbol, formatMoney, formatNumber, parseAmount, DEFAULT_CURRENCY, DEFAULT_LOCALE } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -32,6 +33,9 @@ export interface MoneyTextProps {
   style?: StyleProp<TextStyle>;
   /** Kök öğenin test kimliği. */
   testID?: string;
+  /** Erişilebilir adı ezer (işaretli tutar metninin yerine). `aria-label` önceliklidir. */
+  accessibilityLabel?: string;
+  "aria-label"?: string;
 }
 
 const SIZE: Record<MoneySize, { fontSize: number; lineHeight: number; weight: TextStyle["fontWeight"] }> = {
@@ -52,6 +56,8 @@ export function MoneyText({
   tone = "default",
   style,
   testID,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
 }: MoneyTextProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -69,7 +75,11 @@ export function MoneyText({
   const s = SIZE[size];
   return (
     <DsText testID={testID}
-      aria-label={`${amount < 0 ? m.money.minus : signed && amount > 0 ? m.money.plus : ""}${abs}`}
+      aria-label={consumerLabel(
+        ariaLabel,
+        accessibilityLabel,
+        `${amount < 0 ? m.money.minus : signed && amount > 0 ? m.money.plus : ""}${abs}`,
+      )}
       style={[
         { color, fontSize: s.fontSize, lineHeight: s.lineHeight, fontWeight: s.weight, fontVariant: ["tabular-nums"] },
         style,

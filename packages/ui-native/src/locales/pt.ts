@@ -235,6 +235,9 @@ export const pt: DsMessages = {
   quotaBadge: {
     usage: (used, limit) => `${used} de ${limit} utilizados`,
     exhausted: "Quota atingida",
+    remaining: (n) => plural("pt", n, { one: `${n} restante`, other: `${n} restantes` }),
+    remainingUsage: (remaining, limit) =>
+      plural("pt", remaining, { one: `${remaining} de ${limit} restante`, other: `${remaining} de ${limit} restantes` }),
   },
   lockedOverlay: { title: "Esta funcionalidade está bloqueada", unlock: "Desbloquear" },
   offlineBanner: {

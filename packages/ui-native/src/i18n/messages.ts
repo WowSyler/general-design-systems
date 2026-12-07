@@ -224,6 +224,8 @@ export const tr = {
   quotaBadge: {
     usage: (used: string, limit: string) => `${limit} hakkın ${used} tanesi kullanıldı`,
     exhausted: "Kota doldu",
+    remaining: (n: string): string => `${n} kaldı`,
+    remainingUsage: (remaining: string, limit: string): string => `${limit} hakkın ${remaining} tanesi kaldı`,
   },
   lockedOverlay: { title: "Bu özellik kilitli", unlock: "Kilidi aç" },
   offlineBanner: {
@@ -585,6 +587,8 @@ export const en: DsMessages = {
   quotaBadge: {
     usage: (used, limit) => `${used} of ${limit} used`,
     exhausted: "Quota reached",
+    remaining: (n) => `${n} left`,
+    remainingUsage: (remaining, limit) => `${remaining} of ${limit} left`,
   },
   lockedOverlay: { title: "This feature is locked", unlock: "Unlock" },
   offlineBanner: {

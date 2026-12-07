@@ -10,6 +10,11 @@
  * kayar. Tutamaç + başlık alanı sürüklenir (içerik kaydırması çakışmaz);
  * aşağı fırlatma/sürükleme `dragToDismiss` ile kapatır. Tutamaç erişilebilir bir
  * düğmedir: basınca sıradaki snap'e geçer.
+ *
+ * Erişilebilirlik (0.5.1): `accessibilityViewIsModal` scrim + paneli saran kaptadır;
+ * böylece VoiceOver scrim'i ("Kapat" düğmesi, `closeLabel`) okur ve kapatma yolu
+ * bulunur. iOS kaçış hareketi (iki parmak Z) `onAccessibilityEscape` ile kapatır.
+ * `dismissable=false` iken scrim erişilebilirlik ağacından gizlenir ve kaçış etkisizdir.
  */
 import * as React from "react";
 import {
@@ -97,6 +102,8 @@ export interface AdaptiveModalProps {
   avoidKeyboard?: boolean;
   /** Kök öğenin test kimliği. */
   testID?: string;
+  /** Scrim (kapatma) düğmesinin erişilebilir adı; varsayılan sözlükten (`adaptiveModal.close`). */
+  closeLabel?: string;
 }
 
 export function useResolvedPresentation(
@@ -126,6 +133,7 @@ export function AdaptiveModal({
   dragToDismiss = true,
   avoidKeyboard,
   testID,
+  closeLabel,
 }: AdaptiveModalProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -200,9 +208,13 @@ export function AdaptiveModal({
   const content = (
     <>
       <Pressable
+        testID="ds-modal-scrim"
         role="button"
-        aria-label={m.adaptiveModal.close}
+        aria-label={closeLabel ?? m.adaptiveModal.close}
         disabled={!dismissable}
+        // Kapatamayan scrim ekran okuyucuya sunulmaz (işlevsiz düğme).
+        accessibilityElementsHidden={!dismissable}
+        importantForAccessibility={dismissable ? "auto" : "no-hide-descendants"}
         style={styles.backdrop}
         onPress={handleDismiss}
       />
@@ -220,6 +232,7 @@ export function AdaptiveModal({
           onSnapPointChange={onSnapPointChange}
           dragToDismiss={dragToDismiss && dismissable}
           onDismiss={onClose}
+          onEscape={handleDismiss}
           showHandle={showHandle}
           header={header}
         >
@@ -229,8 +242,8 @@ export function AdaptiveModal({
         <View
           role="dialog"
           aria-modal
-          accessibilityViewIsModal
           aria-label={title}
+          onAccessibilityEscape={handleDismiss}
           style={[
             ...panelBase,
             isSheet
@@ -278,11 +291,19 @@ export function AdaptiveModal({
       supportedOrientations={["portrait", "landscape"]}
     >
       {keyboard ? (
-        <KeyboardAvoidingView testID={testID} behavior={Platform.OS === "ios" ? "padding" : undefined} style={containerStyle}>
+        <KeyboardAvoidingView
+          testID={testID}
+          accessibilityViewIsModal
+          onAccessibilityEscape={handleDismiss}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          style={containerStyle}
+        >
           {content}
         </KeyboardAvoidingView>
       ) : (
-        <View testID={testID} style={containerStyle}>{content}</View>
+        <View testID={testID} accessibilityViewIsModal onAccessibilityEscape={handleDismiss} style={containerStyle}>
+          {content}
+        </View>
       )}
     </Modal>
   );
@@ -301,6 +322,8 @@ interface SnapPanelProps {
   onSnapPointChange?: (index: number) => void;
   dragToDismiss: boolean;
   onDismiss: () => void;
+  /** Erişilebilirlik kaçışı (dismissable'a saygılı). */
+  onEscape: () => void;
   showHandle: boolean;
   header: React.ReactNode;
   children?: React.ReactNode;
@@ -319,6 +342,7 @@ function SnapPanel({
   onSnapPointChange,
   dragToDismiss,
   onDismiss,
+  onEscape,
   showHandle,
   header,
   children,
@@ -443,8 +467,8 @@ function SnapPanel({
     <Animated.View
       role="dialog"
       aria-modal
-      accessibilityViewIsModal
       aria-label={title}
+      onAccessibilityEscape={onEscape}
       style={[
         ...panelBase,
         {

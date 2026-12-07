@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Input, KeyboardAwareScreen, Screen, Stack, TextArea } from "@wowsyler/ds-ui-native";
+import { Button, Input, KeyboardAwareScreen, Screen, Stack, TextArea, useNativeTheme } from "@wowsyler/ds-ui-native";
 
 import { nativeMeta } from "./_support/meta";
 
@@ -32,3 +32,24 @@ export const KendiListesiyle: StoryObj<typeof meta> = {
     </Stack>
   ),
 };
+
+/**
+ * 0.5.1 — `scroll={false}` kipi kapta tema zeminini uygular; `transparent` ile altındaki
+ * zemin (gradyan, görsel) görünür. Burada dış kabın ikincil zemini görünüyor.
+ */
+export const SaydamZemin: StoryObj<typeof meta> = {
+  render: () => <SaydamOrnek />,
+};
+
+function SaydamOrnek() {
+  const { theme } = useNativeTheme();
+  return (
+    <Stack gap="none" style={{ height: 320, backgroundColor: theme.colors.secondary }}>
+      <KeyboardAwareScreen scroll={false} transparent footer={<Button title="Gönder" fullWidth />}>
+        <Stack gap="md" style={{ padding: theme.space.xl }}>
+          <Input label="Konu" placeholder="Kısa başlık" />
+        </Stack>
+      </KeyboardAwareScreen>
+    </Stack>
+  );
+}

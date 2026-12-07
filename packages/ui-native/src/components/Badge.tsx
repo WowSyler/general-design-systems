@@ -12,6 +12,7 @@ import {
 
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
+import { consumerLabel } from "../internal/a11y";
 import { withAlpha } from "../internal/color";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -69,6 +70,8 @@ export function Badge({
   soft = false,
   icon,
   style,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
   ...rest
 }: BadgeProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -80,8 +83,7 @@ export function Badge({
   return (
     <View
       accessible
-      
-      aria-label={label}
+      aria-label={consumerLabel(ariaLabel, accessibilityLabel, label)}
       {...rest}
       style={[
         styles.base,

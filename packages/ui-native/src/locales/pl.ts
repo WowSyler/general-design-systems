@@ -246,6 +246,8 @@ export const pl: DsMessages = {
   quotaBadge: {
     usage: (used, limit) => `Wykorzystano ${used} z ${limit}`,
     exhausted: "Limit wyczerpany",
+    remaining: (n) => `Pozostało: ${n}`,
+    remainingUsage: (remaining, limit) => `Pozostało ${remaining} z ${limit}`,
   },
   lockedOverlay: { title: "Ta funkcja jest zablokowana", unlock: "Odblokuj" },
   offlineBanner: {

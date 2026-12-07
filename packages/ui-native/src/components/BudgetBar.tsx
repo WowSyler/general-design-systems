@@ -12,7 +12,7 @@ import { intlLocale } from "../i18n/locale";
 import { DsText } from "../internal/DsText";
 import { formatMoney, formatPercent } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { ariaValue } from "../internal/a11y";
+import { ariaValue, consumerLabel } from "../internal/a11y";
 
 export interface BudgetBarProps {
   label: string;
@@ -27,6 +27,9 @@ export interface BudgetBarProps {
   style?: StyleProp<ViewStyle>;
   /** Kök öğenin test kimliği. */
   testID?: string;
+  /** Erişilebilir adı ezer (sözlükten üretilen özetin yerine). `aria-label` önceliklidir. */
+  accessibilityLabel?: string;
+  "aria-label"?: string;
 }
 
 function BudgetBarImpl({
@@ -39,6 +42,8 @@ function BudgetBarImpl({
   warnAt = 0.8,
   style,
   testID,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
 }: BudgetBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
@@ -58,7 +63,11 @@ function BudgetBarImpl({
     <View testID={testID}
       accessible
       role="progressbar"
-      aria-label={`${label}: ${formatMoney(spent, currency, locale)} / ${formatMoney(limit, currency, locale)}, ${pctText}, ${status}`}
+      aria-label={consumerLabel(
+        ariaLabel,
+        accessibilityLabel,
+        `${label}: ${formatMoney(spent, currency, locale)} / ${formatMoney(limit, currency, locale)}, ${pctText}, ${status}`,
+      )}
       {...ariaValue({ min: 0, max: 100, now: Math.min(100, pct) })}
       style={[{ rowGap: theme.space.xs }, style]}
     >

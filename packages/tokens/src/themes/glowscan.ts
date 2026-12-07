@@ -53,6 +53,9 @@ export const glowscan: ThemeDefinition = {
       gradientFrom: "#B34F82",
       gradientTo: "#C66897",
       shadowColor: "#4A2A33",
+      // CTA (0.5.1): açık modda mevcut accent çifti (görünüm değişmez).
+      cta: "#EEB4AA",
+      ctaForeground: "#573746",
     },
     dark: {
       background: "#120506",
@@ -96,6 +99,9 @@ export const glowscan: ThemeDefinition = {
       gradientFrom: "#E89DC0",
       gradientTo: "#C66897",
       shadowColor: "#000000",
+      // CTA (0.5.1, NovaDermIQ): koyu modda daha canlı şeftali; ctaForeground / cta ≈ 8:1.
+      cta: "#E39A8C",
+      ctaForeground: "#241012",
     },
   },
   typography: {

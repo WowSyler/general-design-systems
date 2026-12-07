@@ -62,6 +62,10 @@ gibi alan değerleri olduğu gibi kalır.
 - Öncelik: **açık prop** (`aria-label`, `labels`, `placeholder`, `closeLabel`…) → `DsLocaleProvider messages` →
   yerleşik sözlük (`locale`, varsayılan `tr`). Varsayılan değeri olan metin prop'ları parametre varsayılanı
   yerine `prop ?? m.x.y` ile çözülür. Hook, erken `return`'lerden önce çağrılır.
+- RN (0.5.1): sözlükten ya da veriden erişilebilir ad üreten bileşen, tüketicinin `aria-label`'ını ve
+  `accessibilityLabel`'ını bu sırayla kendi adından önce alır: `consumerLabel(ariaLabel, accessibilityLabel, dictLabel)`
+  (`src/internal/a11y.ts`). RN ≥ 0.71'de `aria-label` `accessibilityLabel`'ı ezdiği için bileşen
+  `aria-label={dictLabel}` yazıp `{...rest}` yaymakla yetinmez.
 
 ## İkonlar
 

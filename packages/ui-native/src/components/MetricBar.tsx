@@ -20,7 +20,7 @@ import { intlLocale } from "../i18n/locale";
 import { DsText as RNText } from "../internal/DsText";
 import { formatPercent } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { ariaValue } from "../internal/a11y";
+import { ariaValue, consumerLabel } from "../internal/a11y";
 
 export type MetricTone = "primary" | "success" | "warning" | "destructive";
 
@@ -61,6 +61,8 @@ function MetricBarImpl({
   valueLabel,
   format,
   style,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
   ...rest
 }: MetricBarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
@@ -73,7 +75,7 @@ function MetricBarImpl({
   return (
     <View
       role="progressbar"
-      aria-label={label}
+      aria-label={consumerLabel(ariaLabel, accessibilityLabel, label)}
       {...ariaValue({ min: 0, max: 100, now: clamped, text: valueText })}
       {...rest}
       style={[{ rowGap: theme.space.xs }, style]}

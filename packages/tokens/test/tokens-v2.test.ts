@@ -19,7 +19,7 @@ import { resolveNativeTheme } from "../src/native/index.js";
 const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const MODES = ["light", "dark"] as const;
 const TONES = ["primary", "success", "warning", "destructive", "info"] as const;
-type K = keyof ResolvedColorTokens;
+type K = Exclude<keyof ResolvedColorTokens, "cta" | "ctaForeground">;
 
 function each(fn: (id: string, c: ResolvedColorTokens) => void) {
   for (const t of themes) for (const m of MODES) fn(`${t.name}/${m}`, resolveColors(t, m));

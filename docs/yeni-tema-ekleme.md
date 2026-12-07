@@ -54,6 +54,10 @@ alfa kabul edilmez). Fazla anahtar da test hatasıdır.
 | Kenar çubuğu | `sidebar`, `sidebarForeground`, `sidebarPrimary`, `sidebarPrimaryForeground`, `sidebarAccent`, `sidebarAccentForeground`, `sidebarBorder`, `sidebarRing` |
 | Marka | `gradientFrom`, `gradientTo`, `shadowColor` (gölge boyası: gri değil, tema tonunda koyu renk) |
 
+İsteğe bağlı (0.5.1): `cta`, `ctaForeground`. Bunlar Button `variant="cta"` vurgu çiftidir. Verilmezse
+`resolveColors` `accent` / `accentForeground` değerini kullanır. Verilirse ikisini birlikte verin;
+`ctaForeground / cta` ≥ 4.5:1 olmalıdır (`test/contrast.test.ts`). Şu an yalnız `glowscan` tanımlar.
+
 ## 2. Adımlar
 
 1. **Tema dosyası:** `packages/tokens/src/themes/<ad>.ts`. Dosya adı `name` ile **birebir aynı** olmalı

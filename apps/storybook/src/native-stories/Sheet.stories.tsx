@@ -29,3 +29,21 @@ export const Filtreler: StoryObj<typeof meta> = {
     );
   },
 };
+
+/**
+ * 0.5.1 — `closeLabel` scrim'in (kapatma düğmesi) erişilebilir adını ezer. VoiceOver scrim'e
+ * ulaşır (modal kapsamı scrim + paneli sarar); iOS kaçış hareketi (iki parmak Z) `onClose`'u çağırır.
+ */
+export const KapatmaEtiketi: StoryObj<typeof meta> = {
+  render: () => {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <>
+        <Button title="Paneli aç" onPress={() => setOpen(true)} />
+        <Sheet visible={open} onClose={() => setOpen(false)} title="Sıralama" closeLabel="Sıralama panelini kapat">
+          <Text>Scrim'e dokunmak ya da kaçış hareketi paneli kapatır.</Text>
+        </Sheet>
+      </>
+    );
+  },
+};

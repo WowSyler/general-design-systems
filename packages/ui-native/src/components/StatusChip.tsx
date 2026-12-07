@@ -14,6 +14,7 @@ import { Animated, View, type StyleProp, type ViewProps, type ViewStyle } from "
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { consumerLabel } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
 import { USE_NATIVE_DRIVER, useReducedMotion } from "../internal/useReducedMotion";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -67,7 +68,16 @@ export function statusChipColors(theme: NativeTheme, tone: StatusTone): { backgr
   }
 }
 
-function StatusChipImpl({ label, tone = "neutral", pulse = false, size = "md", style, ...rest }: StatusChipProps): React.JSX.Element {
+function StatusChipImpl({
+  label,
+  tone = "neutral",
+  pulse = false,
+  size = "md",
+  style,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
+  ...rest
+}: StatusChipProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
   const reducedMotion = useReducedMotion();
@@ -94,8 +104,7 @@ function StatusChipImpl({ label, tone = "neutral", pulse = false, size = "md", s
   return (
     <View
       accessible
-      
-      aria-label={m.statusChip.label(label)}
+      aria-label={consumerLabel(ariaLabel, accessibilityLabel, m.statusChip.label(label))}
       {...rest}
       style={[
         {

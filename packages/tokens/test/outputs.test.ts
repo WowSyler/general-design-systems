@@ -120,3 +120,21 @@ describe("React Native teması", () => {
     expect(scales.breakpoints).toMatchObject({ sm: 640, md: 768, lg: 1024, xl: 1280 });
   });
 });
+
+describe("cta çıktıları (0.5.1)", () => {
+  it("her temanın CSS'i iki modda da --cta ve --cta-foreground tanımlar", () => {
+    for (const t of themes) {
+      const css = themeToCss(t);
+      expect(css.split("--cta:").length - 1, t.name).toBe(2);
+      expect(css.split("--cta-foreground:").length - 1, t.name).toBe(2);
+    }
+  });
+
+  it("v3 preset cta rengi eski themes.css için accent'e düşer", () => {
+    const colors = dsPreset.theme.extend.colors as Record<string, unknown>;
+    expect(colors.cta).toEqual({
+      DEFAULT: "hsl(var(--cta, var(--accent)))",
+      foreground: "hsl(var(--cta-foreground, var(--accent-foreground)))",
+    });
+  });
+});

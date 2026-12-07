@@ -2,15 +2,30 @@
  * QuotaBadge — kompakt kullanım çipi ("3/5"). Ton web Meter eşik mantığıyla
  * yükselir (`quotaLevel`: oran > 0.8 warning, >= 1 destructive). Ekran okuyucu
  * tam cümleyi okur ("5 hakkın 3 tanesi kullanıldı", doluysa "Kota doldu").
+ *
+ * 0.5.1 (hepsi isteğe bağlı, varsayılan görünüm değişmez):
+ * - `mode="remaining"`: kalan hakkı sözlükten gösterir ("2 kaldı"; okunan:
+ *   "5 hakkın 2 tanesi kaldı"). Kalan 0'ın altına inmez; ton yine kullanıma göre.
+ * - `valueLabel`: görünen değer metnini ("3/5" ya da "2 kaldı") doğrudan verir;
+ *   `label` öneki korunur. Erişilebilir cümle sözlükten gelmeye devam eder.
+ * - `onPress`: kök `role="button"` Pressable olur; dokunma kutusu ≥ 44pt
+ *   (dikeyde negatif margin, yerleşim çip yüksekliğinde kalır).
+ * - `accessibilityLabel` / `aria-label` sözlük cümlesini ezer.
  */
 import * as React from "react";
-import type { StyleProp, ViewStyle } from "react-native";
+import { Pressable, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
 
+import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
+
+import { consumerLabel } from "../internal/a11y";
 import { quotaLevel, USAGE_THRESHOLDS, type DsTone, type UsageThresholds } from "../internal/levels";
 import { ToneChip } from "../internal/ToneChip";
+import { touchOverhang } from "../internal/touch";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 
 export { quotaLevel, USAGE_THRESHOLDS, type UsageLevel, type UsageThresholds } from "../internal/levels";
+
+export type QuotaBadgeMode = "used" | "remaining";
 
 export interface QuotaBadgeProps {
   used: number;
@@ -18,13 +33,27 @@ export interface QuotaBadgeProps {
   thresholds?: UsageThresholds;
   /** Eşik geçilmediğinde ton; varsayılan "neutral". */
   tone?: DsTone;
-  /** Kısa ad (ör. "AI"). */
+  /** Kısa ad (ör. "AI"); görünen metnin önüne eklenir. */
   label?: string;
   size?: "sm" | "md";
   format?: (value: number) => string;
+  /** "used" (varsayılan, "3/5") ya da "remaining" (kalan, sözlükten: "2 kaldı"). */
+  mode?: QuotaBadgeMode;
+  /** Görünen değer metnini ezer ("3/5" yerine); `label` öneki korunur. */
+  valueLabel?: string;
+  /** Verilirse çip basılabilir olur (`role="button"`, ≥ 44pt dokunma kutusu). */
+  onPress?: (event: GestureResponderEvent) => void;
+  /** Basılabilir çipte ek ipucu (ör. "Planları gösterir"). */
+  accessibilityHint?: string;
+  disabled?: boolean;
+  /** Erişilebilir adı ezer (sözlük cümlesinin yerine). `aria-label` önceliklidir. */
+  accessibilityLabel?: string;
+  "aria-label"?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
+
+const CHIP_HEIGHT = { sm: 24, md: 28 } as const;
 
 export function QuotaBadge({
   used,
@@ -34,21 +63,61 @@ export function QuotaBadge({
   label,
   size = "sm",
   format = (v) => String(Math.round(v)),
+  mode = "used",
+  valueLabel,
+  onPress,
+  accessibilityHint,
+  disabled,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
   style,
   testID,
 }: QuotaBadgeProps): React.JSX.Element {
   const m = useDsMessages();
   const level = quotaLevel(used, limit, thresholds);
   const activeTone: DsTone = level === "over" ? "destructive" : level === "warning" ? "warning" : tone;
-  const a11y = `${label ? `${label}: ` : ""}${m.quotaBadge.usage(format(used), format(limit))}${level === "over" ? `, ${m.quotaBadge.exhausted}` : ""}`;
+  const remaining = Math.max(0, limit - used);
+  const sentence =
+    mode === "remaining"
+      ? m.quotaBadge.remainingUsage(format(remaining), format(limit))
+      : m.quotaBadge.usage(format(used), format(limit));
+  const a11y = consumerLabel(
+    ariaLabel,
+    accessibilityLabel,
+    `${label ? `${label}: ` : ""}${sentence}${level === "over" ? `, ${m.quotaBadge.exhausted}` : ""}`,
+  );
+  const value =
+    valueLabel ?? (mode === "remaining" ? m.quotaBadge.remaining(format(remaining)) : `${format(used)}/${format(limit)}`);
+  const text = `${label ? `${label} ` : ""}${value}`;
+
+  if (onPress === undefined) {
+    return <ToneChip testID={testID} tone={activeTone} size={size} label={text} accessibilityLabel={a11y} style={style} />;
+  }
+
+  const overhang = touchOverhang(CHIP_HEIGHT[size]);
   return (
-    <ToneChip
+    <Pressable
       testID={testID}
-      tone={activeTone}
-      size={size}
-      label={`${label ? `${label} ` : ""}${format(used)}/${format(limit)}`}
-      accessibilityLabel={a11y}
-      style={style}
-    />
+      role="button"
+      aria-label={a11y}
+      aria-disabled={disabled === true ? true : undefined}
+      accessibilityHint={accessibilityHint}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        {
+          alignSelf: "flex-start",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: MIN_TOUCH_TARGET,
+          minWidth: MIN_TOUCH_TARGET,
+          marginVertical: -overhang,
+          opacity: disabled === true ? 0.5 : pressed ? 0.85 : 1,
+        },
+        style,
+      ]}
+    >
+      <ToneChip tone={activeTone} size={size} label={text} accessible={false} />
+    </Pressable>
   );
 }

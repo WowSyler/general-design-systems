@@ -81,5 +81,12 @@ export function deriveExtendedColors(c: ColorTokens): ExtendedColorTokens {
 /** Çekirdek + türetilmiş (+ tema ezmeleri) — tüm çıktılar (CSS/native/DTCG) bunu kullanır */
 export function resolveColors(theme: ThemeDefinition, mode: "light" | "dark"): ResolvedColorTokens {
   const core = theme.colors[mode];
-  return { ...core, ...deriveExtendedColors(core), ...(theme.extended?.[mode] ?? {}) };
+  return {
+    ...core,
+    // cta isteğe bağlıdır: tanımlamayan temada accent çiftine düşer (her çıktıda anahtar bulunur).
+    cta: core.cta ?? core.accent,
+    ctaForeground: core.ctaForeground ?? core.accentForeground,
+    ...deriveExtendedColors(core),
+    ...(theme.extended?.[mode] ?? {}),
+  };
 }

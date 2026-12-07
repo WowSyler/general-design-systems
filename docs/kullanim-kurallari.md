@@ -51,6 +51,9 @@ Kurallar:
 - İç içe katman açmayın (dialog içinde dialog). Gerekiyorsa ilk katmanı kapatıp ikincisini açın.
   RN'de aynı anda tek `Modal` açık olmalıdır.
 - ❌ `z-[999]` ya da elle z-index yazmayın. Katmanlar token'dan gelir (`z-modal` < `z-popover` < `z-toast` < `z-tooltip`).
+- RN `Sheet`: scrim ekran okuyucuda "Kapat" düğmesidir, adını `closeLabel` ile verin. iOS kaçış hareketi
+  (iki parmak Z) `onClose`'u çağırır. `dismissable={false}` iken ikisi de etkisizdir ve scrim gizlenir.
+  Web `Sheet` / `Drawer` / `Dialog` kapat düğmesi için aynı ad (`closeLabel`) zaten vardır.
 
 ### 1.2 Geri bildirim: Toast · Alert · Banner · TrialBanner · OfflineBanner
 
@@ -94,6 +97,11 @@ Kurallar:
 - Kota/bütçe renklendirmesi için `USAGE_THRESHOLDS` (oran > 0,8 → warning, ≥ 1 → destructive) kullanın.
   Ton hesaplamasını uygulamada tekrar yazmayın.
 - Halka çapı `diameter`, çubuk kalınlığı `size` ile verilir.
+- RN `QuotaBadge` (0.5.1): kalan hak göstermek için `mode="remaining"` ("2 kaldı", sözlükten). Metni kendiniz
+  birleştirmeyin. Görünen değeri değiştirmek için `valueLabel` verin; `label` önek olarak kalır. Çipe basılınca
+  plan ekranı açılacaksa `onPress` verin (`role="button"`, ≥ 44 pt dokunma kutusu). Çipi `Pressable` ile sarmayın,
+  yoksa ekran okuyucuda iki durak oluşur.
+- RN hero skor (tek, büyük puan): `ScoreBadge shape="circle" size="lg"` (72 pt). Liste içinde varsayılan hap.
 
 ### 1.4 Metrik: Stat · Stat hero (eski KpiTile)
 
@@ -267,6 +275,18 @@ Kurallar:
 
 **`variant`** bileşene özgü görünüm eksenidir (ör. Button `default · secondary · outline · ghost · link · destructive`).
 Ekranda tek bir `default` (dolu) birincil eylem olsun, diğerleri `secondary` / `outline` / `ghost` olsun.
+
+RN `Button` yerleşimi ve metni (0.5.1):
+
+- Dış kutu varsayılan olarak `alignSelf: "flex-start"` alır: buton içerik genişliğindedir, üst kabın
+  `alignItems: "stretch"`'i onu genişletmez. Üst kabı izlemesi için `layout="auto"`, her zaman tam genişlik
+  için `fullWidth` verin. `style={{ width: "100%" }}` yazmayın.
+- Uzun çeviriler (de, fr, pt) tek satırda kırpılır. Sarması gereken yerde `numberOfLines={0}` (ya da 2) verin;
+  yüzey sabit yükseklik yerine `minHeight` kullanır.
+- Metin rengi birincil olan zeminsiz eylem: `variant="ghost" tone="primary"` (ya da `TextButton`).
+- Basma geri bildirimi isteğe bağlıdır: `pressScale`. Hareketi azalt açıkken uygulanmaz.
+- Erişilebilir ad: `accessibilityLabel` ya da `aria-label` verirseniz bileşenin sözlük adını ezer (ScoreBadge,
+  StatusChip, MetricBar, Badge, StatCard, BudgetBar, QuotaBadge, SkinMetricCard, MoneyText ve Button).
 
 ## 4. Metinler (i18n) ve ikonlar
 

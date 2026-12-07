@@ -8,6 +8,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 
 import { withAlpha } from "../internal/color";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { consumerLabel } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Card } from "./Card";
@@ -26,6 +27,9 @@ export interface SkinMetricCardProps {
   style?: StyleProp<ViewStyle>;
   /** Kök öğenin test kimliği. */
   testID?: string;
+  /** Erişilebilir adı ezer (sözlükten üretilen özetin yerine). `aria-label` önceliklidir. */
+  accessibilityLabel?: string;
+  "aria-label"?: string;
 }
 
 function level(score: number): { key: "good" | "fair" | "attention"; tone: "success" | "warning" | "destructive" } {
@@ -34,7 +38,18 @@ function level(score: number): { key: "good" | "fair" | "attention"; tone: "succ
   return { key: "attention", tone: "destructive" };
 }
 
-function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style, testID }: SkinMetricCardProps): React.JSX.Element {
+function SkinMetricCardImpl({
+  label,
+  score,
+  delta,
+  levelLabel,
+  icon,
+  hint,
+  style,
+  testID,
+  accessibilityLabel,
+  "aria-label": ariaLabel,
+}: SkinMetricCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
@@ -49,7 +64,11 @@ function SkinMetricCardImpl({ label, score, delta, levelLabel, icon, hint, style
       testID={testID}
       accessible
       role="summary"
-      aria-label={`${label}: ${m.skinMetricCard.score(clamped)}, ${levelLabel ?? lvLabel}${delta !== undefined ? `, ${m.skinMetricCard.delta(delta)}` : ""}`}
+      aria-label={consumerLabel(
+        ariaLabel,
+        accessibilityLabel,
+        `${label}: ${m.skinMetricCard.score(clamped)}, ${levelLabel ?? lvLabel}${delta !== undefined ? `, ${m.skinMetricCard.delta(delta)}` : ""}`,
+      )}
       style={[{ rowGap: theme.space.sm }, style]}
     >
       <View style={{ flexDirection: "row", alignItems: "center", columnGap: theme.space.sm }}>

@@ -67,3 +67,23 @@ export function pressedState(selected: boolean | undefined): { accessibilityStat
     ? ({ "aria-pressed": selected } as { accessibilityState?: { selected?: boolean } })
     : { accessibilityState: { selected } };
 }
+
+/** Tüketicinin verebileceği erişilebilir ad prop'ları. */
+export interface ConsumerLabelProps {
+  accessibilityLabel?: string;
+  "aria-label"?: string;
+}
+
+/**
+ * Erişilebilir adı çözer (0.5.1): tüketicinin `aria-label`'ı → `accessibilityLabel`'ı →
+ * bileşenin sözlükten/veriden ürettiği ad. RN ≥ 0.71'de `aria-label`
+ * `accessibilityLabel`'ı ezdiği için bileşen kendi `aria-label`'ını yazarken
+ * tüketicinin değerini önce almalıdır (sözleşme: açık prop → sözlük).
+ */
+export function consumerLabel(
+  ariaLabel: string | undefined,
+  accessibilityLabel: string | undefined,
+  fallback: string | undefined,
+): string | undefined {
+  return ariaLabel ?? accessibilityLabel ?? fallback;
+}

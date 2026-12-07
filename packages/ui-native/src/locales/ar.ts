@@ -263,6 +263,8 @@ export const ar: DsMessages = {
   quotaBadge: {
     usage: (used, limit) => `تم استخدام ${used} من ${limit}`,
     exhausted: "تم بلوغ الحد",
+    remaining: (n) => `المتبقي: ${n}`,
+    remainingUsage: (remaining, limit) => `المتبقي ${remaining} من ${limit}`,
   },
   lockedOverlay: { title: "هذه الميزة مقفلة", unlock: "فتح القفل" },
   offlineBanner: {
