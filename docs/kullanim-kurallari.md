@@ -80,6 +80,8 @@ Kurallar:
 - `OfflineBanner` `status` prop'u ile yönetilir. Kendi "çevrimdışısınız" metninizi yazmayın.
   RN (0.5.2): başlığı `title` ile değiştirin ya da `title={null}` ile gizleyin; dar alanlarda (sekme çubuğu üstü,
   liste başı) `variant="slim"` tek satırlık, başlıksız şerit verir (aksiyon satır sonunda).
+  RN (0.5.3): çevrimdışı durumu uyarı değil bilgi olan ekranlarda `tone="neutral"` (varsayılan `warning`,
+  `slim` ile de çalışır); bağlanıyor/geri-çevrimiçi tonları sabittir.
 - `SyncBadge` `status` bir durum enum'udur (`synced · syncing · pending · error`), ton değildir.
 - Birden çok kalıcı alt bildirim aynı anda yarışabiliyorsa her birini ayrı `fixed` banner olarak değil,
   `useNotice({ id, priority, render })` ile `NoticeStack`'e kaydedin. Tek yuva görünür (`z-sticky`, modal
@@ -98,6 +100,8 @@ Kurallar:
   "ilerleme" ile "ölçüm"ü farklı okur.
 - Kota/bütçe renklendirmesi için `USAGE_THRESHOLDS` (oran > 0,8 → warning, ≥ 1 → destructive) kullanın.
   Ton hesaplamasını uygulamada tekrar yazmayın.
+- `QuotaBadge escalate={false}` (0.5.3, web + RN): kota bir uyarı değil bilgi ise (ücretsiz plan sayacı) ton
+  yükselmez, her zaman `tone`. Seviye yine hesaplanır; doluysa ekran okuyucu "Kota doldu" eki korunur.
 - Halka çapı `diameter`, çubuk kalınlığı `size` ile verilir.
 - RN `QuotaBadge` (0.5.1): kalan hak göstermek için `mode="remaining"` ("2 kaldı", sözlükten). Metni kendiniz
   birleştirmeyin. Görünen değeri değiştirmek için `valueLabel` verin; `label` önek olarak kalır. Çipe basılınca
@@ -190,6 +194,9 @@ Kurallar:
 
 - **Badge · StatusBadge · Tag · Chip:** `Badge` sayı/etiket rozetidir. `StatusBadge` (RN: `StatusChip`) nokta + durum metnidir.
   `Tag` kaldırılabilir etikettir (RN'de ek olarak seçilebilir). `Chip` (RN) seçilebilir haptır.
+  `Badge` bir `<span>`'dir: `Label`, düğme ya da adı içerikten hesaplanan bir öğede başka metinle yan yana
+  koyarken araya açık boşluk yazın (`<Badge>İş 1</Badge>{" "}<span>Metin</span>`); yoksa ad "İş 1Metin" okunur
+  (`gap-*` yalnız görseldir). Ayrıntı: [migration-0.2.md § 0.5.3](migration-0.2.md#053--contents-automation-geri-bildirimi-katmanlı-css-düzeltmesi).
 - **Tooltip · Popover · HoverCard:** Tooltip yalnızca kısa, etkileşimsiz açıklama içindir; içinde düğme/bağlantı olmaz.
   Etkileşim gerekiyorsa `Popover`. Dokunmatikte hover olmadığı için kritik bilgiyi tooltip'e koymayın.
   RN `Tooltip` dokunma ile açılır.
@@ -344,6 +351,7 @@ Her ekran / PR için:
 
 - [ ] Her etkileşimli öğenin erişilebilir adı var (görünür `<label>`, `aria-label` ya da `aria-labelledby`).
       `Combobox`, `Toolbar`, `VirtualList`, grafikler ad ister.
+- [ ] İçerikten hesaplanan adda satır içi öğeler (`Badge`, `<span>`) arasında açık boşluk var (`{" "}`).
 - [ ] Form alanları `LabeledField` / `FormField` / `Fieldset` ile bağlı. Hata `aria-invalid` ve `aria-describedby` ile okunuyor.
 - [ ] Klavye: Tab sırası mantıklı. Özel widget'larda ok tuşları ve Home/End çalışıyor (RTL'de yön ters).
       Esc katmanı kapatıyor, odak tetiğe dönüyor.

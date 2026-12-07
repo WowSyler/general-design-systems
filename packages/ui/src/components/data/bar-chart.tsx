@@ -9,7 +9,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { chartMessages } from "@/lib/dict/chart";
 import {
   ChartDataTable,
@@ -34,16 +34,21 @@ export interface BarChartProps
   showValues?: boolean;
   /** Fare/klavye ile cubuk ipucu (tek sekme duragi, ok tuslari). Varsayilan true. */
   tooltip?: boolean;
+  /**
+   * Değer biçimlendirici (0.5.3): `showValues` etiketi, özet adı ve ipucu duyurusu bununla yazılır.
+   * Varsayılan etkin dile göre `Intl.NumberFormat` (`12.5` → tr "12,5").
+   */
+  formatValue?: (value: number) => string;
 }
 
 const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
-  ({ data, height = 160, showValues = false, tooltip = true, className, ...props }, ref) => {
+  ({ data, height = 160, showValues = false, tooltip = true, formatValue, className, ...props }, ref) => {
     const m = useDsMessagesFor({ chart: chartMessages });
+    const intlLocale = useDsIntlLocale();
+    const fmt = formatValue ?? ((v: number) => new Intl.NumberFormat(intlLocale).format(v));
     const max = Math.max(...data.map((d) => d.value), 0);
     const valueReserve = showValues ? 20 : 0;
-    const summary = `Cubuk grafik: ${data
-      .map((d) => `${d.label} ${d.value}`)
-      .join(", ")}`;
+    const summary = m.chart.barSummary(data.map((d) => `${d.label} ${fmt(d.value)}`).join(", "));
 
     const interaction = useChartInteraction({
       count: data.length,
@@ -67,7 +72,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       >
         <ChartInteractionArea
           interaction={interaction}
-          announcement={activeItem ? `${activeItem.label}: ${activeItem.value}` : undefined}
+          announcement={activeItem ? `${activeItem.label}: ${fmt(activeItem.value)}` : undefined}
         >
           <div className="flex items-end gap-2" style={{ height }}>
             {data.map((item, index) => {
@@ -81,7 +86,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                 >
                   {showValues ? (
                     <span className="truncate text-center text-xs tabular-nums text-muted-foreground">
-                      {item.value}
+                      {fmt(item.value)}
                     </span>
                   ) : null}
                   <div

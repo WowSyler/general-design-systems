@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const pl: DsMessages = {
   spinner: { label: "Ładowanie" },
-  commandPalette: { placeholder: "Szukaj lub wpisz polecenie…", empty: "Brak wyników." },
+  commandPalette: { placeholder: "Szukaj lub wpisz polecenie…", empty: "Brak wyników.", suggestions: "Sugestie" },
   facetedFilter: {
     searchPlaceholder: "Szukaj…",
     empty: "Brak wyników.",
@@ -58,6 +58,7 @@ export const pl: DsMessages = {
   alert: {
     close: "Zamknij",
     dismiss: "Odrzuć alert",
+    announcement: "Ogłoszenie",
     tones: {
       info: "Informacja",
       success: "Sukces",
@@ -431,6 +432,7 @@ export const pl: DsMessages = {
       }),
   },
   image: { error: "Nie udało się wczytać obrazu", loading: "Wczytywanie obrazu" },
+  chatBubble: { speaker: { user: "Użytkownik", assistant: "Asystent" } },
   chart: {
     dataTable: "Dane wykresu",
     points: "Punkty danych. Użyj strzałek, aby się poruszać.",
@@ -460,6 +462,7 @@ export const pl: DsMessages = {
     day: "Dzień",
     level: "Intensywność",
     step: "Krok",
+    barSummary: (items) => `Wykres słupkowy: ${items}`,
   },
   actionSheet: { title: "Akcje", cancel: "Anuluj" },
   filterSheet: {
@@ -854,6 +857,7 @@ export const pl: DsMessages = {
   },
   authForm: {
     or: "lub",
+    continueWith: (provider) => `Kontynuuj z ${provider}`,
     forgotPassword: "Nie pamiętasz hasła?",
     passwordMismatch: "Hasła nie są zgodne.",
     errorTitle: "Coś poszło nie tak",
@@ -1298,7 +1302,7 @@ export const pl: DsMessages = {
     resend: "Wyślij kod ponownie",
     resendIn: (countdown) => `Wyślij ponownie (${countdown})`,
   },
-  planCard: { highlight: "Najpopularniejszy", current: "Obecny plan" },
+  planCard: { highlight: "Najpopularniejszy", current: "Obecny plan", notIncluded: "Brak w zestawie" },
   productTourCoachmark: {
     back: "Wstecz",
     next: "Dalej",

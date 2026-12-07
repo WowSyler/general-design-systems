@@ -12,7 +12,7 @@ import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui-extras/spinner";
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { loadMoreMessages } from "@/lib/dict/loadMore";
 
 export interface LoadMoreProps
@@ -45,14 +45,15 @@ export interface LoadMoreProps
 const defaultFormatCount = (
   loaded: number,
   total: number,
-  showing: string
+  showing: string,
+  locale: string
 ): React.ReactNode => (
   <>
     <span className="font-semibold text-foreground">
-      {loaded.toLocaleString("tr-TR")}
+      {loaded.toLocaleString(locale)}
     </span>
     {" / "}
-    {total.toLocaleString("tr-TR")} {showing}
+    {total.toLocaleString(locale)} {showing}
   </>
 );
 
@@ -75,12 +76,13 @@ const LoadMore = React.forwardRef<HTMLDivElement, LoadMoreProps>(
     ref
   ) => {
     const m = useDsMessagesFor({ loadMore: loadMoreMessages });
+    const intlLocale = useDsIntlLocale();
     const label = labelProp === undefined ? m.loadMore.label : labelProp;
     const loadingLabel = loadingLabelProp === undefined ? m.loadMore.loading : loadingLabelProp;
     const allLoadedLabel = allLoadedLabelProp === undefined ? m.loadMore.allLoaded : allLoadedLabelProp;
     const formatCount =
       formatCountProp ??
-      ((l: number, t: number) => defaultFormatCount(l, t, m.loadMore.showing));
+      ((l: number, t: number) => defaultFormatCount(l, t, m.loadMore.showing, intlLocale));
     const canLoadMore = hasMore ?? loaded < total;
     const percent =
       total > 0 ? Math.min(100, Math.max(0, (loaded / total) * 100)) : 0;

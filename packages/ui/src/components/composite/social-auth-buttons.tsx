@@ -9,6 +9,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { authFormMessages } from "@/lib/dict/authForm";
 
 type SocialProvider = "google" | "apple";
 type SocialAuthLayout = "stack" | "row";
@@ -18,6 +20,8 @@ export interface SocialAuthButtonsProps
   providers: SocialProvider[];
   onProvider?: (provider: SocialProvider) => void;
   layout?: SocialAuthLayout;
+  /** Sağlayıcı başına düğme metni (0.5.3); verilmezse sözlükten "Google ile devam et" / "Continue with Google". */
+  labels?: Partial<Record<SocialProvider, string>>;
 }
 
 const layoutClasses: Record<SocialAuthLayout, string> = {
@@ -26,9 +30,9 @@ const layoutClasses: Record<SocialAuthLayout, string> = {
   row: "flex flex-row flex-wrap gap-2 [&>*]:min-w-fit [&>*]:flex-1",
 };
 
-const providerLabels: Record<SocialProvider, string> = {
-  google: "Google ile devam et",
-  apple: "Apple ile devam et",
+const providerNames: Record<SocialProvider, string> = {
+  google: "Google",
+  apple: "Apple",
 };
 
 function GoogleLogo() {
@@ -71,7 +75,9 @@ const providerLogos: Record<SocialProvider, React.ReactNode> = {
 };
 
 const SocialAuthButtons = React.forwardRef<HTMLDivElement, SocialAuthButtonsProps>(
-  ({ providers, onProvider, layout = "stack", className, ...props }, ref) => (
+  ({ providers, onProvider, layout = "stack", labels, className, ...props }, ref) => {
+    const m = useDsMessagesFor({ authForm: authFormMessages });
+    return (
     <div ref={ref} className={cn(layoutClasses[layout], className)} {...props}>
       {providers.map((provider) => (
         <button
@@ -81,11 +87,12 @@ const SocialAuthButtons = React.forwardRef<HTMLDivElement, SocialAuthButtonsProp
           className="inline-flex h-10 w-full items-center justify-center pointer-coarse:h-11 gap-2 whitespace-nowrap rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground shadow-sm transition-all duration-200 hover:bg-accent hover:text-accent-foreground hover:border-ring/60 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:pointer-events-none disabled:opacity-50"
         >
           {providerLogos[provider]}
-          {providerLabels[provider]}
+          {labels?.[provider] ?? m.authForm.continueWith(providerNames[provider])}
         </button>
       ))}
     </div>
-  )
+    );
+  }
 );
 SocialAuthButtons.displayName = "SocialAuthButtons";
 

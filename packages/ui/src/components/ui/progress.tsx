@@ -17,6 +17,8 @@ const Progress = React.forwardRef<
     ref={ref}
     // Erişilebilir ad verilmediyse varsayılan (aria-label/aria-labelledby ile ezilir)
     aria-label={props["aria-labelledby"] ? undefined : m.progress.label}
+    // 0.5.3: değer köke iletilir → role="progressbar" aria-valuenow/aria-valuetext (önceden hep belirsiz okunuyordu)
+    value={value}
     className={cn(
       "relative h-2 w-full overflow-hidden rounded-full bg-primary/20",
       className

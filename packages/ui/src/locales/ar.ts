@@ -8,7 +8,7 @@ import { plural } from "../lib/locale";
 
 export const ar: DsMessages = {
   spinner: { label: "جارٍ التحميل" },
-  commandPalette: { placeholder: "ابحث أو اكتب أمرًا…", empty: "لم يتم العثور على نتائج." },
+  commandPalette: { placeholder: "ابحث أو اكتب أمرًا…", empty: "لم يتم العثور على نتائج.", suggestions: "اقتراحات" },
   facetedFilter: {
     searchPlaceholder: "بحث…",
     empty: "لم يتم العثور على نتائج.",
@@ -67,6 +67,7 @@ export const ar: DsMessages = {
   alert: {
     close: "إغلاق",
     dismiss: "تجاهل التنبيه",
+    announcement: "إعلان",
     tones: {
       info: "معلومات",
       success: "نجاح",
@@ -426,6 +427,7 @@ export const ar: DsMessages = {
       }),
   },
   image: { error: "تعذّر تحميل الصورة", loading: "جارٍ تحميل الصورة" },
+  chatBubble: { speaker: { user: "المستخدم", assistant: "المساعد" } },
   chart: {
     dataTable: "بيانات المخطط",
     points: "نقاط البيانات. استخدم مفاتيح الأسهم للتنقل.",
@@ -455,6 +457,7 @@ export const ar: DsMessages = {
     day: "اليوم",
     level: "الشدة",
     step: "الخطوة",
+    barSummary: (items) => `مخطط شريطي: ${items}`,
   },
   actionSheet: { title: "الإجراءات", cancel: "إلغاء" },
   filterSheet: {
@@ -876,6 +879,7 @@ export const ar: DsMessages = {
   },
   authForm: {
     or: "أو",
+    continueWith: (provider) => `المتابعة باستخدام ${provider}`,
     forgotPassword: "نسيت كلمة المرور",
     passwordMismatch: "كلمتا المرور غير متطابقتين.",
     errorTitle: "حدث خطأ ما",
@@ -1331,7 +1335,7 @@ export const ar: DsMessages = {
     resend: "إعادة إرسال الرمز",
     resendIn: (countdown) => `إعادة الإرسال (${countdown})`,
   },
-  planCard: { highlight: "الأكثر شيوعًا", current: "الخطة الحالية" },
+  planCard: { highlight: "الأكثر شيوعًا", current: "الخطة الحالية", notIncluded: "غير مضمّن" },
   productTourCoachmark: {
     back: "رجوع",
     next: "التالي",

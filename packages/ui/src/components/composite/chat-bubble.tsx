@@ -3,9 +3,13 @@
  * Kullanici mesajlari sagda birincil renkte, asistan mesajlari solda
  * muted arka planla gosterilir. ChatList mesajlari dikey listeler.
  */
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useDsMessagesFor } from "@/lib/i18n-core";
+import { chatBubbleMessages } from "@/lib/dict/chatBubble";
 
 type ChatRole = "user" | "assistant";
 
@@ -14,6 +18,11 @@ export interface ChatBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
   avatar?: React.ReactNode;
   timestamp?: React.ReactNode;
   children: React.ReactNode;
+  /**
+   * Ekran okuyucuda balonun önüne okunan konuşan adı (0.5.3). Verilmezse sözlükten ("Kullanıcı"/"User",
+   * "Asistan"/"Assistant"); `null` okutmaz (ör. konuşan zaten görünür bir başlıkta yazılıysa).
+   */
+  speakerLabel?: string | null;
 }
 
 const bubbleClasses: Record<ChatRole, string> = {
@@ -31,13 +40,11 @@ const timestampAlignClasses: Record<ChatRole, string> = {
   assistant: "text-start",
 };
 
-const roleText: Record<ChatRole, string> = {
-  user: "Kullanici",
-  assistant: "Asistan",
-};
-
 const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
-  ({ role, avatar, timestamp, children, className, ...props }, ref) => (
+  ({ role, avatar, timestamp, children, speakerLabel, className, ...props }, ref) => {
+    const m = useDsMessagesFor({ chatBubble: chatBubbleMessages });
+    const speaker = speakerLabel === undefined ? m.chatBubble.speaker[role] : speakerLabel;
+    return (
     <div
       ref={ref}
       className={cn("flex max-w-[80%] items-end gap-2", wrapperClasses[role], className)}
@@ -45,7 +52,7 @@ const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
     >
       {avatar ? <div className="shrink-0" aria-hidden="true">{avatar}</div> : null}
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="sr-only">{roleText[role]}:</span>
+        {speaker ? <span className="sr-only">{speaker}:</span> : null}
         <div className={cn("px-4 py-2.5 text-sm", bubbleClasses[role])}>{children}</div>
         {timestamp ? (
           <div className={cn("text-xs text-muted-foreground", timestampAlignClasses[role])}>
@@ -54,7 +61,8 @@ const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
         ) : null}
       </div>
     </div>
-  )
+    );
+  }
 );
 ChatBubble.displayName = "ChatBubble";
 

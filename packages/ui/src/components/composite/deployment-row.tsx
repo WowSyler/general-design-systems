@@ -16,7 +16,8 @@ import { GitBranch, GitCommitHorizontal, ScrollText, Timer, Undo2 } from "lucide
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { initialsFromWords } from "@/lib/initials";
 import { deploymentRowMessages } from "@/lib/dict/deploymentRow";
 import { cn } from "@/lib/utils";
 
@@ -72,13 +73,8 @@ const envMeta: Record<DeploymentRowEnvironment, EnvMeta> = {
   },
 };
 
-function toInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  return parts
-    .slice(0, 2)
-    .map((part) => part[0]?.toLocaleUpperCase("tr-TR") ?? "")
-    .join("");
+function toInitials(name: string, locale: string): string {
+  return initialsFromWords(name, locale) || "?";
 }
 
 /** Durum noktasi — "calisiyor" durumunda animate-ping ile nabiz atar. */
@@ -151,6 +147,7 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
     ref
   ) => {
     const m = useDsMessagesFor({ deploymentRow: deploymentRowMessages });
+    const intlLocale = useDsIntlLocale();
     const env = envMeta[environment];
     const statusLabel = m.deploymentRow.status[status];
     const messageText = typeof message === "string" ? message : m.deploymentRow.fallback;
@@ -220,7 +217,7 @@ const DeploymentRow = React.forwardRef<HTMLDivElement, DeploymentRowProps>(
                   <AvatarImage src={authorAvatarUrl} alt="" />
                 ) : null}
                 <AvatarFallback className="text-[9px] font-semibold">
-                  {toInitials(authorName)}
+                  {toInitials(authorName, intlLocale)}
                 </AvatarFallback>
               </Avatar>
               <span className="truncate font-medium text-foreground/80">

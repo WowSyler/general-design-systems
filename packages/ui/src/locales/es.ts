@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const es: DsMessages = {
   spinner: { label: "Cargando" },
-  commandPalette: { placeholder: "Busca o escribe un comando...", empty: "No se han encontrado resultados." },
+  commandPalette: { placeholder: "Busca o escribe un comando...", empty: "No se han encontrado resultados.", suggestions: "Sugerencias" },
   facetedFilter: {
     searchPlaceholder: "Buscar…",
     empty: "No se han encontrado resultados.",
@@ -59,6 +59,7 @@ export const es: DsMessages = {
   alert: {
     close: "Cerrar",
     dismiss: "Descartar alerta",
+    announcement: "Anuncio",
     tones: {
       info: "Información",
       success: "Correcto",
@@ -404,6 +405,7 @@ export const es: DsMessages = {
       plural("es", max, { one: `Puedes añadir ${max} foto como máximo`, other: `Puedes añadir hasta ${max} fotos` }),
   },
   image: { error: "No se ha podido cargar la imagen", loading: "Cargando imagen" },
+  chatBubble: { speaker: { user: "Usuario", assistant: "Asistente" } },
   chart: {
     dataTable: "Datos del gráfico",
     points: "Puntos de datos. Usa las flechas para navegar.",
@@ -433,6 +435,7 @@ export const es: DsMessages = {
     day: "Día",
     level: "Intensidad",
     step: "Paso",
+    barSummary: (items) => `Gráfico de barras: ${items}`,
   },
   actionSheet: { title: "Acciones", cancel: "Cancelar" },
   filterSheet: {
@@ -786,6 +789,7 @@ export const es: DsMessages = {
   },
   authForm: {
     or: "o",
+    continueWith: (provider) => `Continuar con ${provider}`,
     forgotPassword: "¿Has olvidado la contraseña?",
     passwordMismatch: "Las contraseñas no coinciden.",
     errorTitle: "Algo ha salido mal",
@@ -1178,7 +1182,7 @@ export const es: DsMessages = {
     resend: "Reenviar código",
     resendIn: (countdown) => `Reenviar (${countdown})`,
   },
-  planCard: { highlight: "Más popular", current: "Plan actual" },
+  planCard: { highlight: "Más popular", current: "Plan actual", notIncluded: "No incluido" },
   productTourCoachmark: {
     back: "Atrás",
     next: "Siguiente",

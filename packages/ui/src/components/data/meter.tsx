@@ -22,7 +22,7 @@
 import * as React from "react";
 import { TriangleAlert } from "lucide-react";
 
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { meterMessages } from "@/lib/dict/meter";
 import { cn } from "@/lib/utils";
 
@@ -79,7 +79,7 @@ export interface MeterProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   label?: React.ReactNode;
   /** Gösterilen değer metni (çubuk başlığında sağda / halka merkezinde). */
   valueLabel?: React.ReactNode;
-  /** Sayı biçimlendirici (card/row/summary tutarları). Varsayılan tr-TR, en çok 2 ondalık. */
+  /** Sayı biçimlendirici (card/row/summary tutarları). Varsayılan etkin dil (0.5.3; sağlayıcısız tr-TR), en çok 2 ondalık. */
   format?: (value: number) => string;
   /** Birim (card varyantında tutarların yanında). */
   unit?: React.ReactNode;
@@ -98,8 +98,8 @@ export interface MeterProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
 /** row varyantında limit çizgisinin, limit aşılmadan önceki sabit konumu. */
 const LIMIT_ANCHOR = 0.85;
 
-function defaultFormat(value: number): string {
-  return value.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+function localeFormat(locale: string): (value: number) => string {
+  return (value) => value.toLocaleString(locale, { maximumFractionDigits: 2 });
 }
 
 const fillToneClasses: Record<MeterTone, string> = {
@@ -182,7 +182,7 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
       strokeWidth,
       label,
       valueLabel,
-      format = defaultFormat,
+      format: formatProp,
       unit,
       icon,
       action,
@@ -200,6 +200,9 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
     const gradientId = React.useId();
     const glowId = React.useId();
     const m = useDsMessagesFor({ meter: meterMessages });
+    // 0.5.3: varsayılan sayı biçimi etkin dilde (önceden sabit "tr-TR")
+    const intlLocale = useDsIntlLocale();
+    const format = formatProp ?? localeFormat(intlLocale);
     const text: Required<MeterLabels> = {
       remaining: labels?.remaining ?? m.meter.remaining,
       over: labels?.over ?? m.meter.over,

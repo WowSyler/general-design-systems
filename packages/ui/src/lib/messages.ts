@@ -54,6 +54,7 @@ import { cropRotateEditorMessages } from "./dict/cropRotateEditor";
 import { photoStripMessages } from "./dict/photoStrip";
 import { imageMessages } from "./dict/image";
 import { chartMessages } from "./dict/chart";
+import { chatBubbleMessages } from "./dict/chatBubble";
 import { actionSheetMessages } from "./dict/actionSheet";
 import { filterSheetMessages } from "./dict/filterSheet";
 import { confirmSheetMessages } from "./dict/confirmSheet";
@@ -270,6 +271,7 @@ export const tr = {
   photoStrip: photoStripMessages.tr,
   image: imageMessages.tr,
   chart: chartMessages.tr,
+  chatBubble: chatBubbleMessages.tr,
   actionSheet: actionSheetMessages.tr,
   filterSheet: filterSheetMessages.tr,
   confirmSheet: confirmSheetMessages.tr,
@@ -492,6 +494,7 @@ export const en: DsMessages = {
   photoStrip: photoStripMessages.en,
   image: imageMessages.en,
   chart: chartMessages.en,
+  chatBubble: chatBubbleMessages.en,
   actionSheet: actionSheetMessages.en,
   filterSheet: filterSheetMessages.en,
   confirmSheet: confirmSheetMessages.en,

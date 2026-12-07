@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const ja: DsMessages = {
   spinner: { label: "読み込み中" },
-  commandPalette: { placeholder: "検索またはコマンドを入力…", empty: "結果が見つかりません。" },
+  commandPalette: { placeholder: "検索またはコマンドを入力…", empty: "結果が見つかりません。", suggestions: "候補" },
   facetedFilter: {
     searchPlaceholder: "検索…",
     empty: "結果が見つかりません。",
@@ -58,6 +58,7 @@ export const ja: DsMessages = {
   alert: {
     close: "閉じる",
     dismiss: "通知を閉じる",
+    announcement: "お知らせ",
     tones: {
       info: "情報",
       success: "成功",
@@ -389,6 +390,7 @@ export const ja: DsMessages = {
       }),
   },
   image: { error: "画像を読み込めませんでした", loading: "画像を読み込み中" },
+  chatBubble: { speaker: { user: "ユーザー", assistant: "アシスタント" } },
   chart: {
     dataTable: "グラフデータ",
     points: "データポイント。矢印キーで移動できます。",
@@ -418,6 +420,7 @@ export const ja: DsMessages = {
     day: "日",
     level: "強度",
     step: "ステップ",
+    barSummary: (items) => `棒グラフ: ${items}`,
   },
   actionSheet: { title: "アクション", cancel: "キャンセル" },
   filterSheet: {
@@ -774,6 +777,7 @@ export const ja: DsMessages = {
   },
   authForm: {
     or: "または",
+    continueWith: (provider) => `${provider} で続ける`,
     forgotPassword: "パスワードをお忘れの方",
     passwordMismatch: "パスワードが一致しません。",
     errorTitle: "問題が発生しました",
@@ -1158,7 +1162,7 @@ export const ja: DsMessages = {
     resend: "コードを再送信",
     resendIn: (countdown) => `再送信(${countdown})`,
   },
-  planCard: { highlight: "一番人気", current: "現在のプラン" },
+  planCard: { highlight: "一番人気", current: "現在のプラン", notIncluded: "含まれない" },
   productTourCoachmark: {
     back: "戻る",
     next: "次へ",

@@ -22,7 +22,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { initialsFromWords } from "@/lib/initials";
 import { appointmentCardMessages } from "@/lib/dict/appointmentCard";
 
 /** Randevu durumu — rozet rengi ve ikonunu belirler. */
@@ -69,14 +70,9 @@ const dateBlockVariants = cva(
   }
 );
 
-/** "Ayşe Yılmaz" -> "AY" bas harflerini uretir. */
-function getInitials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toLocaleUpperCase("tr-TR"))
-    .join("");
+/** "Ayşe Yılmaz" -> "AY" bas harflerini uretir (grafem + etkin dil, 0.5.3). */
+function getInitials(name: string, locale: string): string {
+  return initialsFromWords(name, locale);
 }
 
 export interface AppointmentCardProps
@@ -132,6 +128,7 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
     ref
   ) => {
     const m = useDsMessagesFor({ appointmentCard: appointmentCardMessages });
+    const intlLocale = useDsIntlLocale();
     const rescheduleLabel = rescheduleLabelProp ?? m.appointmentCard.reschedule;
     const cancelLabel = cancelLabelProp ?? m.appointmentCard.cancel;
     if (loading) {
@@ -220,7 +217,7 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
                 <AvatarImage src={staffAvatarSrc} alt={staffName} />
               ) : null}
               <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
-                {getInitials(staffName)}
+                {getInitials(staffName, intlLocale)}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 leading-tight">

@@ -136,7 +136,8 @@ const IntegrationCard = React.forwardRef<HTMLDivElement, IntegrationCardProps>(
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-2">
-            <StatusDot variant={connected ? "online" : "offline"} size="sm" />
+            {/* 0.5.3: dekoratif — durum rozette yazılı; StatusDot role="status" her kartta "Çevrimiçi" okutuyordu */}
+            <StatusDot variant={connected ? "online" : "offline"} size="sm" aria-hidden="true" />
             <Badge variant={connected ? "success-soft" : "outline"}>
               {connected ? connectedLabel : disconnectedLabel}
             </Badge>

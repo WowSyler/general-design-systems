@@ -7,6 +7,7 @@ import {
   Controller,
   FormProvider,
   useFormContext,
+  useFormState,
   type ControllerProps,
   type FieldPath,
   type FieldValues,
@@ -42,7 +43,10 @@ const FormField = <
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext)
   const itemContext = React.useContext(FormItemContext)
-  const { getFieldState, formState } = useFormContext()
+  const { getFieldState } = useFormContext()
+  // 0.5.3: alan durumuna `useFormState({ name })` ile abone olunur — React Compiler `<Form {...form}>`'u
+  // önbelleğe aldığında da `setError` sonrası FormMessage / aria-invalid güncellenir.
+  const formState = useFormState({ name: fieldContext?.name })
 
   if (!fieldContext) {
     throw new Error("useFormField should be used within <FormField>")
@@ -171,6 +175,7 @@ FormMessage.displayName = "FormMessage"
 export {
   useForm,
   useFormContext,
+  useFormState,
   useWatch,
   useFieldArray,
   Controller,

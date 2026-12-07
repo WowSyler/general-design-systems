@@ -31,8 +31,14 @@ export interface QuotaBadgeProps {
   used: number;
   limit: number;
   thresholds?: UsageThresholds;
-  /** Eşik geçilmediğinde ton; varsayılan "neutral". */
+  /** Eşik geçilmediğinde (ya da `escalate={false}` iken her zaman) ton; varsayılan "neutral". */
   tone?: DsTone;
+  /**
+   * Kullanıma göre ton yükseltme (0.5.3); varsayılan `true` (oran > 0,8 → warning, ≥ 1 → destructive).
+   * `false`: ton her zaman `tone` olur — kotanın uyarı değil bilgi olduğu yerler (ör. ücretsiz plan sayacı, nötr
+   * "3/5" etiketi). Seviye yine hesaplanır: doluysa ekran okuyucu "kota doldu" eki korunur.
+   */
+  escalate?: boolean;
   /** Kısa ad (ör. "AI"); görünen metnin önüne eklenir. */
   label?: string;
   size?: "sm" | "md";
@@ -60,6 +66,7 @@ export function QuotaBadge({
   limit,
   thresholds = USAGE_THRESHOLDS,
   tone = "neutral",
+  escalate = true,
   label,
   size = "sm",
   format = (v) => String(Math.round(v)),
@@ -75,7 +82,9 @@ export function QuotaBadge({
 }: QuotaBadgeProps): React.JSX.Element {
   const m = useDsMessages();
   const level = quotaLevel(used, limit, thresholds);
-  const activeTone: DsTone = level === "over" ? "destructive" : level === "warning" ? "warning" : tone;
+  const activeTone: DsTone = !escalate
+    ? tone
+    : level === "over" ? "destructive" : level === "warning" ? "warning" : tone;
   const remaining = Math.max(0, limit - used);
   const sentence =
     mode === "remaining"

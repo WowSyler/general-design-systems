@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const pt: DsMessages = {
   spinner: { label: "A carregar" },
-  commandPalette: { placeholder: "Pesquisar ou escrever um comando...", empty: "Nenhum resultado encontrado." },
+  commandPalette: { placeholder: "Pesquisar ou escrever um comando...", empty: "Nenhum resultado encontrado.", suggestions: "Sugestões" },
   facetedFilter: {
     searchPlaceholder: "Pesquisar…",
     empty: "Nenhum resultado encontrado.",
@@ -59,6 +59,7 @@ export const pt: DsMessages = {
   alert: {
     close: "Fechar",
     dismiss: "Dispensar alerta",
+    announcement: "Anúncio",
     tones: {
       info: "Informação",
       success: "Sucesso",
@@ -407,6 +408,7 @@ export const pt: DsMessages = {
       }),
   },
   image: { error: "Não foi possível carregar a imagem", loading: "A carregar imagem" },
+  chatBubble: { speaker: { user: "Utilizador", assistant: "Assistente" } },
   chart: {
     dataTable: "Dados do gráfico",
     points: "Pontos de dados. Utilize as teclas de seta para navegar.",
@@ -436,6 +438,7 @@ export const pt: DsMessages = {
     day: "Dia",
     level: "Intensidade",
     step: "Passo",
+    barSummary: (items) => `Gráfico de barras: ${items}`,
   },
   actionSheet: { title: "Ações", cancel: "Cancelar" },
   filterSheet: {
@@ -799,6 +802,7 @@ export const pt: DsMessages = {
   },
   authForm: {
     or: "ou",
+    continueWith: (provider) => `Continuar com ${provider}`,
     forgotPassword: "Esqueceu-se da palavra-passe?",
     passwordMismatch: "As palavras-passe não coincidem.",
     errorTitle: "Ocorreu um erro",
@@ -1188,7 +1192,7 @@ export const pt: DsMessages = {
     resend: "Reenviar código",
     resendIn: (countdown) => `Reenviar (${countdown})`,
   },
-  planCard: { highlight: "Mais popular", current: "Plano atual" },
+  planCard: { highlight: "Mais popular", current: "Plano atual", notIncluded: "Não incluído" },
   productTourCoachmark: {
     back: "Voltar",
     next: "Seguinte",

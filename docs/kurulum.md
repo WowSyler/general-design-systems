@@ -218,6 +218,10 @@ export default {
   (`dialog` → `Dialog`, `DialogContent`, `DialogFooter`…); listeye dosyayı bir kez yazın.
 - Bilinmeyen ya da birden çok modüle uyan ad config yüklenirken **hata fırlatır** (yazım hatası sessizce stilsiz
   bileşen üretmez).
+- **Yalnız bileşen modülleri** kısa adla kabul edilir. `"i18n"`, `"utils"`, `"i18n-core"` gibi `lib`/`hooks`
+  modülleri **bilerek reddedilir** (hata fırlatır): sınıf üretmezler, listeye yazmak gerekmez. `lib/utils` her
+  bileşenin iç bağımlılığı olarak zaten eklenir. (Klasörlü tam yol `"lib/i18n"` çözülür ama yalnız o modülün
+  bağımlılıklarını — tüm sözlük ad alanlarını — ekler; content listesine katkısı yoktur, yazmayın.)
 - Ölçüm (boş bir uygulama + Button, Card, Dialog, DropdownMenu, Input, Badge; minify): `dsUiContent` 147 kB
   (gzip 24 kB) → `dsUiContentFor` 20 kB (gzip 4,7 kB).
 - **Bakım bedeli:** yeni bir DS bileşeni kullanmaya başladığınızda listeye eklemeyi unutursanız bileşen stilsiz
@@ -361,22 +365,93 @@ Bileşen stilleri Tailwind v3 ile önceden derlenmiştir. v4 projelerinde **katm
 
 ```css
 /* app/globals.css */
-@layer theme, base, ds, components, utilities;   /* EN BAŞTA: ds katmanının sırası */
+@layer theme, base, ds, components, utilities, ds-variants;   /* EN BAŞTA: katman sırası (0.5.3) */
 @import "tailwindcss";
 @import "@wowsyler/ds-tokens/css/v4-bridge.css";  /* bg-primary vb. v4 utility'lerini DS değişkenlerine bağlar */
 @import "@wowsyler/ds-tokens/fonts.css";
-@import "@wowsyler/ds-ui/styles.layered.css";     /* DS bileşen stilleri + temalar, @layer ds içinde */
+@import "@wowsyler/ds-ui/styles.layered.css";     /* DS stilleri: @layer ds + @layer ds-variants */
 ```
 
 | Dosya | İçerik | Ne zaman |
 |---|---|---|
 | `@wowsyler/ds-ui/styles.css` | derlenmiş stiller + temalar (katmansız) | Tailwind'siz uygulama, DS stilleri tek kaynak |
-| `@wowsyler/ds-ui/styles.layered.css` | aynısı, `@layer ds { … }` içinde | **Tailwind v4** ya da kendi CSS'i DS'i ezmesi gereken uygulama |
+| `@wowsyler/ds-ui/styles.layered.css` | aynısı, iki katmana bölünmüş: `@layer ds` + `@layer ds-variants` | **Tailwind v4** ya da kendi CSS'i DS'i ezmesi gereken uygulama |
 
-- `ds` katmanı Tailwind preflight'ının (base) üstünde, uygulamanın `utilities` katmanının ve katmansız
-  CSS'inin altındadır: `<Button className="bg-destructive">` gibi uygulama sınıfları her zaman kazanır.
-- `@layer …;` satırı **ilk satır** olmalı. Tailwind'in katmanları önce bildirilirse `ds` sona eklenir ve
-  utility'lerin üstüne çıkar. (`styles.layered.css` aynı satırı kendi başında da taşır.)
+### Katmanlar (0.5.3)
+
+DS stilleri ile uygulamanızın Tailwind v4 çıktısı **iki ayrı derlemedir** ve aynı sınıf adlarını üretir (`hidden`,
+`flex-col`, `md:block` …). Tailwind'in kendi kuralı "varyantsız sınıf < varyantlı sınıf"tır (`hidden md:block`
+masaüstünde görünür). `styles.layered.css` bu kuralı iki derleme arasında da korumak için DS çıktısını ikiye böler:
+
+| Katman | İçerik | Konum | Sonuç |
+|---|---|---|---|
+| `ds` | tema değişkenleri, preflight, DS base, `@keyframes`, **varyantsız** utility'ler (`hidden`, `flex-col`, `bg-primary`, `max-w-none`) | `base`'in üstü, `components`/`utilities`'in altı | Uygulamanın base'i ve tüm utility'leri DS'in varyantsız sınıflarını ezer |
+| `ds-variants` | **varyantlı** utility'ler (`md:block`, `sm:max-w-lg`, `hover:bg-accent`, `data-[state=on]:bg-accent`, `group-data-[…]:`, `[&>button]:hidden`) | `utilities`'in üstü | DS'in duyarlı/durum sınıfları uygulamanın varyantsız sınıflarına yenilmez |
+
+Böylece iki yön de doğru çalışır (`pnpm smoke:consumer` v4 tüketicisinde Chromium'da 375/1024 px ölçülür):
+
+- DS `Sidebar` kökü `hidden md:block`: uygulama da `hidden` kullansa masaüstünde görünür (0.5.2'de kayboluyordu).
+- DS `Toggle` `bg-transparent data-[state=on]:bg-accent`: uygulama `bg-transparent` kullansa basılı durumda dolu görünür.
+- Uygulamanın kendi öğeleri `flex-col lg:flex-row`, `w-full lg:w-[78%]`, `max-w-none sm:max-w-xl`: DS aynı varyantsız
+  sınıfları üretse de duyarlı sınıf kazanır (katmansız `styles.css` ile bozuluyordu).
+- DS bileşenine `className` ile verdiğiniz sınıf kazanır: bileşenler `cn()` (tailwind-merge) ile birleştirir, çakışan
+  DS sınıfı (aynı varyantla) **silinir** — `<Button className="bg-destructive h-12">`, `<Card className="rounded-none">`,
+  `<Sidebar className="w-72">`, `<Button variant="outline" className="hover:bg-destructive">`
+  (`packages/ui/test/layered-css.test.tsx`).
+
+Kurallar:
+
+- `@layer …;` satırı **ilk satır** olmalı (Tailwind'in katmanları önce bildirilirse `ds` sona eklenir ve utility'lerin
+  üstüne çıkar). `styles.layered.css` aynı satırı kendi başında da taşır.
+- **0.5.2'nin beş katmanlı satırı** (`@layer theme, base, ds, components, utilities;`) değiştirilmeden de çalışır:
+  `ds-variants` ilk kez DS dosyasında görüldüğü için sona (utilities'in üstüne) eklenir. Yeni satırı yazmak sırayı
+  açıkça belgeler; önerilen budur.
+- **Eski davranış (0.5.2):** tüm DS stillerini utilities'in altında tutmak isterseniz ilk satırı
+  `@layer theme, base, ds, ds-variants, components, utilities;` yapın. Bu, Sidebar hatasını geri getirir; yalnız
+  geçiş için.
+- Uygulamanın kendi CSS'inden DS öğelerini hedefleyen kurallar: varyantsız bildirimleriniz DS'in varyantsız
+  sınıflarını yine ezer; DS'in **varyantlı** sınıflarını (`hover:`, `md:` …) ezmek için kuralı katmansız yazın.
+- `@import "…/styles.layered.css" layer(ds)` **yazmayın**: `ds.ds` / `ds.ds-variants` iç içe katmanları oluşur ve
+  `ds-variants` utilities'in altında kalır.
+
+**Bilinen kalıntı.** İki derleme tek sıralamaya birleşmediği için bir durum kalır: aynı öğede, aynı özellik için
+**DS'in de ürettiği** bir varyantlı sınıf ile **DS'in üretmediği** daha geniş bir varyant. DS'in kopyası
+`ds-variants`'ta olduğu için daha geniş varyant kaybeder:
+
+| Durum | Sonuç | Çözüm |
+|---|---|---|
+| Uygulama öğesi `sm:p-6 lg:p-8` (DS `sm:p-6` üretir, `lg:p-8` üretmez) | 1024 px'te 24 px kalır | Aralık varyantı: `sm:max-lg:p-6 lg:p-8` (ya da `lg:!p-8`) |
+| Uygulama öğesi `sm:grid-cols-2 xl:grid-cols-4` | xl'de 2 sütun kalır | `sm:max-xl:grid-cols-2 xl:grid-cols-4` |
+| DS bileşenine `className="lg:hidden"`, DS `md:flex` taşıyor (farklı kırılım, tailwind-merge birleştirmez) | lg'de görünür kalır | Aynı kırılımı ezin (`md:hidden`) ya da `lg:!hidden` |
+
+Hangi varyantlı sınıfları DS'in ürettiğini görmek için: `@layer ds-variants` bloğu (`dist/styles.layered.css`).
+Smoke testi bu kalıntıyı ve çözümünü de ölçer; doküman yanlışlaşırsa test kırılır.
+
+### Mevcut kurulumlardan geçiş (0.5.3)
+
+- **0.5.2 `styles.layered.css` kullanan (Greetside web-admin / web-public / `site-ds.css`):** değişiklik gerekmez;
+  ilk satır beş katmanlı kalabilir (ya da yeni satıra çevrilebilir). `public/ds/ds-ui.css`'e kopyalayıp `<link>` ile
+  yükleyen düzen de çalışır: katman sırası sayfadaki ilk bildirimden gelir ve `ds-variants` sona eklenir. Yukarıdaki
+  kalıntı Greetside web-admin'de beş yerde görülür; 0.5.3'e geçerken düzeltin:
+
+  | Dosya | Şimdi | Olmalı |
+  |---|---|---|
+  | `components/layout/admin-shell.tsx` | `sm:p-6 lg:p-8` | `sm:max-lg:p-6 lg:p-8` |
+  | `components/orders/KitchenBoard.tsx` | `md:grid-cols-2 xl:grid-cols-3` | `md:max-xl:grid-cols-2 xl:grid-cols-3` |
+  | `components/orders/OrderBoard.tsx` | `md:grid-cols-2 xl:grid-cols-4` | `md:max-xl:grid-cols-2 xl:grid-cols-4` |
+  | `components/reservations/AreaBoard.tsx` | `sm:grid-cols-2 xl:grid-cols-3` | `sm:max-xl:grid-cols-2 xl:grid-cols-3` |
+  | `components/reservations/SessionBoard.tsx` | `sm:grid-cols-2 xl:grid-cols-3` | `sm:max-xl:grid-cols-2 xl:grid-cols-3` |
+
+- **Katmansız `styles.css` kullanan v4 uygulaması (contents-automation):** `@import "@wowsyler/ds-ui/styles.css";`
+  satırını `@import "@wowsyler/ds-ui/styles.layered.css";` yapın ve dosyanın **en başına**
+  `@layer theme, base, ds, components, utilities, ds-variants;` ekleyin. Uygulamanın kendi katmansız kuralları
+  (ör. metin rengi düzeltmeleri) her iki DS katmanını da ezmeye devam eder. Ardından `flex-col lg:flex-row`,
+  `max-w-none sm:max-w-xl` gibi birleşimlerden kaçınmak için yazılan geçici çözümler kaldırılabilir; yukarıdaki
+  kalıntı tablosundaki birleşimler (contents-automation'da üç yer: `system-health-view.tsx`, `kpi-grid.tsx`,
+  `projects-page.tsx` — `sm:grid-cols-2 xl:grid-cols-*`) aralık varyantına çevrilmelidir.
+
+### Diğer notlar
+
 - Kendi yazdığınız utility'ler (`bg-primary`, `rounded-lg`, `font-sans`, `bg-primary-subtle`, `z-modal` …)
   v4 köprüsüyle DS temasına bağlanır. DS bileşenlerinin sınıflarını v4'ün yeniden üretmesi gerekmez, v3
   preset'i ve `content` taraması da gerekmez.
@@ -642,6 +717,8 @@ CHANGELOG'daki geçiş notlarını okuyun.
 | RN'de `./charts` import hatası | `react-native-svg` kurulu değil (`npx expo install react-native-svg`). |
 | `Form`/`useForm` `@wowsyler/ds-ui`'de bulunamıyor | 0.2'de `@wowsyler/ds-ui/form` alt girişine taşındı. |
 | `Cannot find module 'react-hook-form'` (ya da `zod`, `@hookform/resolvers`) | `/form` girişi isteğe bağlı peer'lar ister: `pnpm add react-hook-form @hookform/resolvers zod`. |
-| Tailwind v4'te uygulama sınıfları DS stillerini ezemiyor | `styles.css` yerine `styles.layered.css` kullanın ve `@layer theme, base, ds, components, utilities;` satırını dosyanın en başına koyun. |
+| Tailwind v4'te uygulama sınıfları DS stillerini ezemiyor | `styles.css` yerine `styles.layered.css` kullanın ve `@layer theme, base, ds, components, utilities, ds-variants;` satırını dosyanın en başına koyun. |
+| Tailwind v4'te DS `Sidebar` masaüstünde görünmüyor / DS'in `md:`, `hover:` sınıfları çalışmıyor | 0.5.2 `styles.layered.css` tüm DS stillerini utilities'in altına koyuyordu; uygulamanın `.hidden`'ı DS `md:block`'u eziyordu. 0.5.3'e yükseltin ([§ 6](#6-tailwind-v4-projeleri)). |
+| Tailwind v4'te uygulamanın `sm:p-6 lg:p-8` gibi iki kırılımlı sınıfı geniş ekranda küçük değerde kalıyor | DS de `sm:p-6` üretiyor (bilinen kalıntı, [§ 6](#6-tailwind-v4-projeleri)): `sm:max-lg:p-6 lg:p-8`. |
 | RN'de `Icon` görünmüyor | `IconProvider render={…}` bağlanmamış. |
 | RN'de haptik yok | Adaptör bağlanmamış: `HapticsProvider adapter` ya da `setHapticsAdapter`. |

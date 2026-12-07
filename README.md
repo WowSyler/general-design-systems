@@ -181,24 +181,29 @@ export function App() {
 | Dosya | İçerik | Ne zaman |
 |---|---|---|
 | `@wowsyler/ds-ui/styles.css` | derlenmiş stiller + 5 tema (katmansız) | Tailwind'siz uygulama, DS stilleri tek kaynak |
-| `@wowsyler/ds-ui/styles.layered.css` | aynısı, `@layer ds { … }` içinde | **Tailwind v4** veya kendi CSS'i DS'i ezmesi gereken uygulama |
+| `@wowsyler/ds-ui/styles.layered.css` | aynısı, `@layer ds` + `@layer ds-variants` içinde | **Tailwind v4** veya kendi CSS'i DS'i ezmesi gereken uygulama |
 
-Katmanlı dosyada DS stilleri `ds` katmanında durur: Tailwind v4 preflight'ının (base) üstünde,
-uygulamanın kendi utility'lerinin (`utilities`) ve katmansız CSS'inin altında — yani
-`<Button className="bg-red-500">` gibi uygulama sınıfları her zaman kazanır. Tailwind v3 preset'i
-ve `content` taraması gerekmez; v4 uygulamasında `tailwindcss` peer'i v4 olabilir.
+Katmanlı dosyada (0.5.3) DS'in tema, preflight ve **varyantsız** sınıfları `ds` katmanında (base'in üstü,
+uygulama utility'lerinin altı), **varyantlı** sınıfları (`md:block`, `hover:…`, `data-[…]:…`) `ds-variants`
+katmanında (uygulama utility'lerinin üstü) durur. Böylece Tailwind'in "varyantsız < varyantlı" kuralı iki ayrı
+derleme arasında da korunur: uygulamanın `.hidden`'ı DS `Sidebar`'ın `md:block`'unu ezmez, DS'in `.flex-col`'u
+uygulamanın `lg:flex-row`'unu ezmez. `<Button className="bg-red-500">` gibi `className` ile verilen sınıflar
+tailwind-merge ile çakışan DS sınıfını sildiği için kazanır. Ayrıntı, bilinen kalıntı ve eski sıra:
+[`docs/kurulum.md` §6](docs/kurulum.md#6-tailwind-v4-projeleri). Tailwind v3 preset'i ve `content` taraması
+gerekmez; v4 uygulamasında `tailwindcss` peer'i v4 olabilir.
 
 ```css
 /* app/globals.css — Tailwind v4 */
-@layer theme, base, ds, components, utilities;   /* EN BAŞTA: ds katmanının sırası */
+@layer theme, base, ds, components, utilities, ds-variants;   /* EN BAŞTA: katman sırası */
 @import "tailwindcss";
 @import "@wowsyler/ds-tokens/css/v4-bridge.css";  /* bg-primary, text-muted-foreground… v4 utility'leri */
-@import "@wowsyler/ds-ui/styles.layered.css";     /* DS bileşen stilleri + temalar, @layer ds */
+@import "@wowsyler/ds-ui/styles.layered.css";     /* DS stilleri + temalar: @layer ds + @layer ds-variants */
 @import "@wowsyler/ds-tokens/css/randevu.css";    /* isteğe bağlı: tek tema token'ları (katmansız) */
 ```
 
 - `@layer …;` satırı ilk satır olmalı: Tailwind'in katmanları önce bildirilirse `ds` sona eklenir ve
-  utility'lerin üstüne çıkar. (`styles.layered.css` aynı satırı kendi başında da taşır.)
+  utility'lerin üstüne çıkar. (`styles.layered.css` aynı satırı kendi başında da taşır; 0.5.2'nin beş katmanlı
+  satırı da çalışır, `ds-variants` sona eklenir.)
 - Tailwind'siz uygulama: `import "@wowsyler/ds-ui/styles.layered.css";` (veya `styles.css`) yeterli.
 - Next.js'te CSS'i yalnızca bazı rotalara yüklemek için dosya `<link rel="stylesheet" precedence>` ile de
   verilebilir (Greetside `DsStylesheet` deseni); artık ayrı bir sarmalama betiği gerekmez.

@@ -18,12 +18,18 @@
  *      Next tüketicisi react-hook-form/zod KURMAZ: kök barrel'ın isteğe bağlı peer'lar olmadan çalıştığını kanıtlar.
  *      c) React Native (Expo tarzı tsconfig) — `tsc --noEmit` ile ui-native tipleri,
  *         hem `types` hem `react-native` export koşuluyla.
+ *      d) (0.5.3) Tailwind v4 + `styles.layered.css` katman sırası — kurulum §6'daki CSS birebir derlenir
+ *         (`@tailwindcss/cli`), DS `Sidebar`/`Button`/`Card`/`Toggle` `react-dom/server` ile çizilir ve
+ *         tüketicinin kendi `hidden`, `flex-col lg:flex-row` … öğeleriyle aynı sayfada Chromium'da (playwright-core,
+ *         apps/storybook'tan) 375 px ve 1024 px genişlikte hesaplanan stiller doğrulanır. Negatif kontroller:
+ *         0.5.2 katman sırası Sidebar'ı gizlemeli, katmansız `styles.css` tüketicinin duyarlı sınıflarını bozmalı.
  *
  * Kullanım:
- *   node scripts/smoke-consumer.mjs [--only vite,next,native] [--skip-build] [--keep]
+ *   node scripts/smoke-consumer.mjs [--only vite,next,v4,native] [--skip-build] [--keep]
  *   SMOKE_DIR=/tmp/ds-smoke node scripts/smoke-consumer.mjs
  */
 import { execSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -35,7 +41,7 @@ const flag = (name) => args.includes(`--${name}`);
 const onlyArg = args.find((a) => a.startsWith("--only"));
 const only = onlyArg
   ? (onlyArg.includes("=") ? onlyArg.split("=")[1] : args[args.indexOf(onlyArg) + 1]).split(",")
-  : ["vite", "next", "native"];
+  : ["vite", "next", "v4", "native"];
 const WORK = resolve(process.env.SMOKE_DIR ?? join(process.env.RUNNER_TEMP ?? tmpdir(), "ds-smoke-consumer"));
 
 const log = (msg) => console.log(`\n\x1b[36m▶ ${msg}\x1b[0m`);
@@ -99,13 +105,13 @@ for (const key of ["tokens", "ui", ...(wantNative ? ["native"] : [])]) {
     const indexJs = execSync(`tar -xzOf "${tgz[key]}" package/dist/index.js`).toString();
     if (/(?:from|import)\s*\(?\s*["'][^"']*locales\//.test(indexJs)) throw new Error("ui kök barrel dil sözlüklerini import ediyor");
     const layered = execSync(`tar -xzOf "${tgz[key]}" package/dist/styles.layered.css`).toString();
-    if (!/^\/\*[^]*?\*\/\s*@layer theme, base, ds, components, utilities;\s*@layer ds \{/.test(layered)) {
-      throw new Error("styles.layered.css @layer ds sarmalı ile başlamıyor");
+    if (!/^\/\*[^]*?\*\/\s*@layer theme, base, ds, components, utilities, ds-variants;\s*@layer ds \{[^]*\}\s*@layer ds-variants \{/.test(layered)) {
+      throw new Error("styles.layered.css `@layer …, ds-variants;` + @layer ds + @layer ds-variants biçiminde değil");
     }
     for (const dep of ["react-hook-form", "@hookform/resolvers", "zod", "next-themes"]) {
       if (packed.dependencies?.[dep]) throw new Error(`${dep} hâlâ dependency (isteğe bağlı peer olmalı)`);
     }
-    console.log(`  ✓ ui: ${Object.keys(packed.exports).length} export hedefi tarball'da; styles.layered.css @layer ds`);
+    console.log(`  ✓ ui: ${Object.keys(packed.exports).length} export hedefi tarball'da; styles.layered.css @layer ds + ds-variants`);
   }
 }
 
@@ -440,6 +446,168 @@ export function Counter() {
   const sub = Number(/(\d+)(?:<!-- -->)? alt giriş export/.exec(all)?.[1] ?? 0);
   if (sub < 50) throw new Error(`/tum-exportlar alt giriş export sayısı beklenenden az: ${sub}`);
   console.log(`  ✓ Prerender HTML bileşenleri içeriyor; server'da ${count} export değerlendirildi`);
+}
+
+// ─── 2d. Tailwind v4 + styles.layered.css (katman sırası, gerçek tarayıcı) ───
+if (only.includes("v4")) {
+  const app = join(WORK, "v4-app");
+  // Üretilen HTML/CSS uygulama dizininin DIŞINDA: v4'ün otomatik kaynak taraması SSR çıktısındaki DS sınıflarını
+  // görüp tüketici derlemesine katmasın (gerçek uygulamada DS sınıfları node_modules'tadır, taranmaz).
+  const out = join(WORK, "v4-out");
+  log("Tüketici (d): Tailwind v4 + styles.layered.css katman sırası (Chromium)");
+  write(join(app, "package.json"), {
+    name: "ds-smoke-v4",
+    private: true,
+    type: "module",
+    dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", ...localDeps(["tokens", "ui"]) },
+    devDependencies: { tailwindcss: "^4.1.0", "@tailwindcss/cli": "^4.1.0" },
+    overrides: localDeps(["tokens"]),
+  });
+  // Kurulum §6 — birebir (docs/kurulum.md). Diğer girişler yalnız ilk satırda / DS dosyasında ayrılır.
+  const KURULUM_V4 = `@layer theme, base, ds, components, utilities, ds-variants;   /* EN BAŞTA */
+@import "tailwindcss";
+@import "${T}/css/v4-bridge.css";
+@import "${T}/fonts.css";
+@import "${U}/styles.layered.css";
+`;
+  const cssEntries = {
+    // 0.5.3 önerilen sıra
+    current: KURULUM_V4,
+    // Greetside (web-admin / web-public / site-ds.css): 0.5.2'nin beş katmanlı satırı — değiştirmeden çalışmalı
+    greetside: KURULUM_V4.replace(/^@layer [^;]+;/, "@layer theme, base, ds, components, utilities;"),
+    // 0.5.2 davranışı (eski sıra): ds-variants utilities'in altında → negatif kontrol, Sidebar gizlenmeli
+    legacy: KURULUM_V4.replace(/^@layer [^;]+;/, "@layer theme, base, ds, ds-variants, components, utilities;"),
+    // contents-automation'ın bugünkü kurulumu: katmansız styles.css → negatif kontrol, tüketici duyarlı sınıfları bozulmalı
+    unlayered: `@import "tailwindcss";\n@import "${T}/css/v4-bridge.css";\n@import "${T}/fonts.css";\n@import "${U}/styles.css";\n`,
+  };
+  for (const [name, css] of Object.entries(cssEntries)) write(join(app, `src/${name}.css`), css);
+  // Tüketicinin kendi işaretlemesi (v4 bu dosyayı tarar → hidden, flex, flex-col, bg-transparent … utilities'te)
+  write(
+    join(app, "src/render.mjs"),
+    `import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { writeFileSync } from "node:fs";
+import {
+  Button, Card, CardContent, Sidebar, SidebarContent, SidebarInset, SidebarProvider, Toggle,
+} from "${U}";
+
+const consumer = [
+  h("div", { id: "c-hidden-mdflex", className: "hidden md:flex" }, "yalnız masaüstü"),
+  h("div", { id: "c-col-row", className: "flex flex-col lg:flex-row" }, h("span", null, "a"), h("span", null, "b")),
+  h("div", { className: "w-[1000px]" }, h("div", { id: "c-w", className: "w-full lg:w-[78%]" }, "genişlik")),
+  h("div", { id: "c-maxw", className: "max-w-none sm:max-w-xl" }, "en fazla genişlik"),
+  h("div", { id: "ref-destructive", className: "bg-destructive" }, "ref"),
+  h("div", { className: "bg-transparent" }, "tüketici de bg-transparent üretir"),
+  // Bilinen kalıntı (kurulum §6): DS'in de ürettiği varyant (sm:p-6) + DS'in üretmediği daha geniş varyant (lg:p-8)
+  h("div", { id: "c-resid", className: "sm:p-6 lg:p-8" }, "kalıntı"),
+  h("div", { id: "c-resid-fix", className: "sm:max-lg:p-6 lg:p-8" }, "kalıntı çözümü"),
+];
+
+const html = renderToStaticMarkup(
+  h(SidebarProvider, null,
+    h(Sidebar, null, h(SidebarContent, null, "Menü")),
+    h(SidebarInset, null,
+      h(Button, { id: "ds-button", className: "bg-destructive" }, "Sil"),
+      h(Card, { id: "ds-card", className: "rounded-none" }, h(CardContent, null, "Kart")),
+      h(Toggle, { id: "ds-toggle", defaultPressed: true, "aria-label": "Kalın" }, "B"),
+      ...consumer,
+    ),
+  ),
+);
+writeFileSync(process.argv[2], html);
+`,
+  );
+  npmInstall(app);
+  mkdirSync(out, { recursive: true });
+  run(`node src/render.mjs "${join(out, "body.html")}"`, app);
+  for (const name of Object.keys(cssEntries)) {
+    run(`./node_modules/.bin/tailwindcss -i src/${name}.css -o "${join(out, `${name}.css`)}"`, app);
+  }
+  const body = readFileSync(join(out, "body.html"), "utf8");
+  const ds = body.match(/class="([^"]*)"[^>]*id="ds-button"|id="ds-button"[^>]*class="([^"]*)"/);
+  const buttonClass = ds?.[1] ?? ds?.[2] ?? "";
+  if (/\bbg-primary\b/.test(buttonClass) || !/\bbg-destructive\b/.test(buttonClass)) {
+    throw new Error(`Button className birleşmedi (tailwind-merge): ${buttonClass}`);
+  }
+
+  // playwright-core ve tarayıcı seçimi storybook'un audit:responsive'iyle aynı: kurulu Chrome kanalı ya da
+  // PLAYWRIGHT_CHROMIUM_PATH (CI'da indirilmiş Chromium).
+  const { chromium } = createRequire(join(ROOT, "apps/storybook/package.json"))("playwright-core");
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : { channel: "chrome" }),
+  });
+  const probe = () => {
+    const cs = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) throw new Error(`öğe yok: ${sel}`);
+      return getComputedStyle(el);
+    };
+    return {
+      sidebar: cs(".peer[data-side]").display,
+      toggleBg: cs("#ds-toggle").backgroundColor,
+      buttonBg: cs("#ds-button").backgroundColor,
+      destructiveBg: cs("#ref-destructive").backgroundColor,
+      cardRadius: cs("#ds-card").borderTopLeftRadius,
+      hiddenMdFlex: cs("#c-hidden-mdflex").display,
+      colRow: cs("#c-col-row").flexDirection,
+      width: cs("#c-w").width,
+      maxWidth: cs("#c-maxw").maxWidth,
+      resid: cs("#c-resid").paddingTop,
+      residFix: cs("#c-resid-fix").paddingTop,
+    };
+  };
+  const results = {};
+  try {
+    for (const name of Object.keys(cssEntries)) {
+      const css = readFileSync(join(out, `${name}.css`), "utf8");
+      results[name] = {};
+      for (const width of [375, 1024]) {
+        const page = await browser.newPage({ viewport: { width, height: 800 } });
+        await page.setContent(
+          `<!doctype html><html lang="tr" class="theme-randevu"><head><style>${css}</style></head><body>${body}</body></html>`,
+        );
+        results[name][width] = await page.evaluate(probe);
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  const transparent = "rgba(0, 0, 0, 0)";
+  const checks = (r) => ({
+    "Sidebar masaüstünde görünür (hidden md:block, tüketici de hidden kullanıyor)": r[1024].sidebar === "block",
+    "Sidebar mobilde gizli": r[375].sidebar === "none",
+    "Toggle data-[state=on]:bg-accent tüketicinin bg-transparent'ını yener": r[1024].toggleBg !== transparent,
+    "Button className=bg-destructive kazanır": r[1024].buttonBg === r[1024].destructiveBg && r[1024].buttonBg !== transparent,
+    "Card className=rounded-none kazanır": r[1024].cardRadius === "0px",
+    "tüketici hidden md:flex → mobil none": r[375].hiddenMdFlex === "none",
+    "tüketici hidden md:flex → masaüstü flex": r[1024].hiddenMdFlex === "flex",
+    "tüketici flex-col lg:flex-row → 1024'te row": r[1024].colRow === "row" && r[375].colRow === "column",
+    "tüketici w-full lg:w-[78%] → 780px": r[1024].width === "780px",
+    "tüketici max-w-none sm:max-w-xl → 576px": r[1024].maxWidth === "576px",
+  });
+  for (const name of ["current", "greetside"]) {
+    const failed = Object.entries(checks(results[name])).filter(([, ok]) => !ok);
+    if (failed.length) {
+      throw new Error(`v4 katman sırası (${name}) başarısız:\n  ${failed.map(([k]) => k).join("\n  ")}\n${JSON.stringify(results[name], null, 2)}`);
+    }
+    console.log(`  ✓ ${name}: ${Object.keys(checks(results[name])).length} hesaplanan stil denetimi geçti`);
+  }
+  // Belgelenen kalıntı ve çözümü (docs/kurulum.md §6): doküman doğru kalsın
+  if (results.current[1024].resid !== "24px" || results.current[1024].residFix !== "32px") {
+    throw new Error(`Kalıntı/çözüm beklentisi değişti: ${results.current[1024].resid} / ${results.current[1024].residFix} (kurulum §6'yı güncelleyin)`);
+  }
+  console.log("  ✓ belgelenen kalıntı: sm:p-6 lg:p-8 → 1024'te 24px; çözüm sm:max-lg:p-6 lg:p-8 → 32px");
+  // Negatif kontroller: test gerçekten hatayı yakalıyor mu?
+  if (results.legacy[1024].sidebar !== "none") {
+    throw new Error(`Negatif kontrol başarısız: eski katman sırasında Sidebar masaüstünde gizlenmeliydi (${results.legacy[1024].sidebar})`);
+  }
+  console.log("  ✓ negatif kontrol (0.5.2 sırası): tüketicinin .hidden'ı Sidebar md:block'u eziyor — hata yeniden üretildi");
+  if (results.unlayered[1024].colRow !== "column") {
+    throw new Error(`Negatif kontrol başarısız: katmansız styles.css'te flex-col lg:flex-row bozulmalıydı (${results.unlayered[1024].colRow})`);
+  }
+  console.log("  ✓ negatif kontrol (katmansız styles.css): DS .flex-col tüketicinin lg:flex-row'unu eziyor — hata yeniden üretildi");
 }
 
 // ─── 2c. React Native (tip kontrolü) ────────────────────────────────────────

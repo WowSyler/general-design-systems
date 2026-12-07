@@ -12,7 +12,8 @@
 import * as React from "react";
 import { MoreHorizontal, RefreshCw, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
 
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { initialsFromWords } from "@/lib/initials";
 import { memberRoleRowMessages } from "@/lib/dict/memberRoleRow";
 import type { DsMessages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
@@ -62,13 +63,8 @@ const STATUS_META: Record<
   invited: { variant: "warning-soft" },
 };
 
-function deriveInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  return parts
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toLocaleUpperCase("tr-TR"))
-    .join("");
+function deriveInitials(name: string, locale: string): string {
+  return initialsFromWords(name, locale) || "?";
 }
 
 export interface MemberRoleRowProps
@@ -123,6 +119,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
     ref
   ) => {
     const m = useDsMessagesFor({ memberRoleRow: memberRoleRowMessages });
+    const intlLocale = useDsIntlLocale();
     const t = m.memberRoleRow;
     const roles = rolesProp ?? defaultRoles(t.roles);
     const isControlled = role !== undefined;
@@ -151,7 +148,7 @@ const MemberRoleRow = React.forwardRef<HTMLDivElement, MemberRoleRowProps>(
         <Avatar className="size-9">
           {avatarSrc ? <AvatarImage src={avatarSrc} alt="" /> : null}
           <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-            {avatarFallback ?? deriveInitials(name)}
+            {avatarFallback ?? deriveInitials(name, intlLocale)}
           </AvatarFallback>
         </Avatar>
 

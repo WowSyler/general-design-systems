@@ -1605,3 +1605,101 @@ VoiceOver'dan gizler. Düzeltme:
   `dismissable={false}` iken gizlidir (`test/dolap-0.5.2.test.tsx`; paket testleri react-native-web üzerinde
   koştuğu için RNTL'nin `isHiddenFromAccessibility` kuralı — kardeş modal kapsam gizler — testte uygulanır;
   eski yapıda testler düşer).
+
+## 0.5.3 — contents-automation geri bildirimi, katmanlı CSS düzeltmesi
+
+Kırıcı API değişikliği yok; tüm yeni prop'lar isteğe bağlıdır. Görsel farklar yalnız hata/erişilebilirlik
+düzeltmelerindedir (aşağıda "Görsel" satırları). Kaynak: [`geri-bildirim-contents-automation.md`](geri-bildirim-contents-automation.md).
+
+### `styles.layered.css`: iki katman (ui) — Tailwind v4 kullananlar okusun
+
+0.5.2'de tüm DS stilleri tek `@layer ds` katmanındaydı (utilities'in altında). Uygulama da `hidden` kullanınca
+uygulamanın `.hidden`'ı DS `Sidebar`'ın `md:block`'unu eziyor, masaüstü kenar çubuğu kayboluyordu; aynı durum DS'in
+her `X md:Y` / `X hover:Y` / `X data-[state=on]:Y` çiftinde vardı. Katmansız `styles.css` ise tersini bozuyordu
+(DS'in `.flex-col`'u uygulamanın `lg:flex-row`'unu eziyordu).
+
+- Dosya artık `@layer ds` (tema, preflight, base, varyantsız utility'ler) + `@layer ds-variants` (varyantlı
+  utility'ler) içerir. Önerilen ilk satır: `@layer theme, base, ds, components, utilities, ds-variants;`.
+- 0.5.2'nin beş katmanlı satırı değiştirilmeden de çalışır (`ds-variants` sona eklenir).
+- Eski davranış: `@layer theme, base, ds, ds-variants, components, utilities;`.
+- Bilinen kalıntı ve Greetside / contents-automation için tam geçiş adımları: [kurulum §6](kurulum.md#6-tailwind-v4-projeleri).
+- Kanıt: `pnpm smoke:consumer` v4 tüketicisi (Chromium, 375/1024 px; 0.5.2 sırası ve katmansız `styles.css`
+  negatif kontrolleri), `packages/ui/test/layered-css.test.tsx`.
+
+### Erişilebilirlik ve görsel düzeltmeler
+
+- **Alert `appearance="callout"` / `"banner"` (ton zemini):** açıklama `text-muted-foreground` → `text-foreground`
+  (ton zemininde 4,1–4,4:1 ölçülüyordu; AA 4,5:1). Kapatma ikonu `text-muted-foreground/70` → `text-muted-foreground`
+  (2,5:1 → ≥ 3:1, WCAG 1.4.11). Test: 7 tema × light/dark × 6 ton × sayfa/kart zemini
+  (`packages/ui/test/alert-callout-contrast.test.tsx`). **Görsel:** açıklama biraz koyulaşır.
+- **RN Banner:** başlık varken mesaj `mutedForeground` yerine `foreground` (aynı tint kontrastı). **Görsel.**
+- **Progress:** `value` artık köke iletilir → `aria-valuenow` (önceden hep "belirsiz" okunuyordu).
+- **Slider:** yalnız `aria-labelledby` verildiğinde tutamaç (`role="slider"`) adsız kalıyordu; artık bağlanır.
+  Yeni `getAriaValueText(value, index)` → `aria-valuetext`.
+- **IntegrationCard:** durum noktası dekoratif (`aria-hidden`); her kartta "Çevrimiçi" okunan `role="status"` kalktı.
+- **BulkActionBar:** Escape başka bir katman (Dialog, Popover…) tarafından işlendiyse seçim silinmez.
+- **Form:** `useFormField` alan durumuna `useFormState({ name })` ile abone olur (React Compiler önbelleğinde
+  `setError` sonrası `FormMessage` görünmüyordu); `useFormState` `@wowsyler/ds-ui/form`'dan dışa aktarılır.
+
+### Metinler (13 sözlük)
+
+| Bileşen | Önce | Şimdi |
+|---|---|---|
+| `CommandList` | cmdk'nin İngilizce "Suggestions" adı (Combobox, TimezoneSelect, AccountSwitcher, MultiSelect, FacetedFilter) | `m.commandPalette.suggestions`; `label` ezer |
+| `BarChart` | sabit "Cubuk grafik: …", ham sayı | `m.chart.barSummary`, değerler `Intl.NumberFormat`; yeni `formatValue` |
+| `ChatBubble` | sabit sr-only "Kullanici:"/"Asistan:" | `m.chatBubble.speaker`; yeni `speakerLabel` (`null` gizler) |
+| `SocialAuthButtons` | sabit "Google ile devam et" | `m.authForm.continueWith(provider)`; yeni `labels` |
+| `Alert appearance="banner" tone="primary"` | sabit `aria-label="Duyuru"` | `m.alert.announcement` |
+| `Sidebar` (tr) | tr sözlükte İngilizce "Sidebar" / "Displays the mobile sidebar." | "Kenar çubuğu" / "Mobil kenar çubuğunu gösterir." |
+| `PlanCard` | — | `m.planCard.notIncluded` (yeni `included: false`) |
+
+Dil varsayılanları sağlayıcıdan: `NumberField` `locale` (önceden sabit "tr-TR"; `currency` varsayılanı "TRY" kalır),
+`Meter` ve `LoadMore` sayı biçimi. Sağlayıcısız kullanımda sonuç aynıdır (tr-TR).
+
+### Yeni isteğe bağlı prop'lar
+
+- `QuotaBadge` (web + RN) `escalate={false}`: kullanıma göre ton yükseltmeyi kapatır, ton her zaman `tone`.
+  Seviye yine hesaplanır (`data-level`, doluysa "Kota doldu" eki).
+- RN `OfflineBanner` `tone` (varsayılan `warning`; `slim` dahil): `tone="neutral"` sakin çevrimdışı şeridi.
+  `reconnecting` (info) ve geri-çevrimiçi (success) tonları değişmez. (RN `Banner` zaten `tone` alıyordu.)
+- `PlanCard features`: öğe `{ label, included?: boolean }` olabilir; `included: false` onay yerine soluk çizgi +
+  ekran okuyucuda "(Dahil değil)". Düz `ReactNode` öğeler aynen çalışır.
+- `ResponsiveDialogContent`: `onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`,
+  `onInteractOutside`, `forceMount` tipte de var (çalışma zamanında zaten iletiliyordu).
+
+### Avatar baş harfleri (web + RN)
+
+- RN `deriveInitials(name, count, locale?)`: "harf" artık grafem (`Intl.Segmenter` varsa) ya da kod noktasıdır
+  (`Array.from`; Hermes) — "😀 Ali" → "😀A", "𝒜lice" bölünmez. `locale` verilirse `toLocaleUpperCase(locale)`;
+  `Avatar` dili `useDsIntlLocale()`'den verir ("ilker" → tr "İ", en "I"). Üçüncü argümansız çağrı eskisi gibi
+  `toUpperCase()`. **Davranış:** sağlayıcısız Avatar varsayılan dil tr olduğu için "i" ile başlayan adlarda "İ" gösterir.
+- Web'de `Avatar` baş harf türetmez (`AvatarFallback` çocuk alır); aynı hata avatar yedeği türeten bileşenlerdeydi
+  (`ProviderCard`, `AccountSwitcher`, `AppointmentCard`, `DeploymentRow`, `MemberRoleRow`: `p[0]` vekil çifti bölüyor,
+  dil sabit "tr-TR" ya da yok). Hepsi `src/lib/initials.ts` + `useDsIntlLocale()` kullanır.
+
+### Test ortamında RN uyarısı
+
+`useNativeTheme` sağlayıcı dışında süreç başına bir kez `console.warn` basar; `NODE_ENV === "test"` (Jest, Vitest)
+iken artık hiç basmaz (`__DEV__` Jest'te de true olduğu için ayrıca denetlenir). Paketlerde başka `console.*` çağrısı yok.
+
+### Badge erişilebilir adı: kardeşler arasında boşluk
+
+`Badge` bir `<span>`'dir (satır içi). Bir `Label`'ın, düğmenin ya da erişilebilir adı içerikten hesaplanan bir
+öğenin içinde başka metinle yan yana koyduğunuzda, aralarına **açık boşluk** yazın. JSX satır sonundaki boşluğu
+yutar ve ad bitişik okunur ("İş 1Metin"):
+
+```tsx
+// ❌ ad: "İş 1Metin"
+<Label htmlFor="t">
+  <Badge>İş 1</Badge>
+  <span>Metin</span>
+</Label>
+
+// ✅ ad: "İş 1 Metin"
+<Label htmlFor="t">
+  <Badge>İş 1</Badge>{" "}
+  <span>Metin</span>
+</Label>
+```
+
+`gap-*` / `flex` yalnız görsel boşluktur; erişilebilir ada boşluk eklemez.

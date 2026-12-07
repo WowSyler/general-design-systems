@@ -28,6 +28,8 @@ const tr = {
   day: "Gün",
   level: "Yoğunluk",
   step: "Adım",
+  /** BarChart özet adı (0.5.3; önceden bileşende sabit "Cubuk grafik: …"). */
+  barSummary: (items: string) => `Çubuk grafik: ${items}`,
 };
 
 const en: typeof tr = {
@@ -59,6 +61,7 @@ const en: typeof tr = {
   day: "Day",
   level: "Intensity",
   step: "Step",
+  barSummary: (items) => `Bar chart: ${items}`,
 };
 
 export const chartMessages = { tr, en };

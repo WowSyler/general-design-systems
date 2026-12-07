@@ -200,11 +200,17 @@ export function NativeThemeProvider({
 let fallbackValue: NativeThemeContextValue | null = null;
 let fallbackWarned = false;
 
-/** RN'de `__DEV__`, web/test ortamında NODE_ENV !== "production". */
-function isDev(): boolean {
+/**
+ * Geliştirme uyarısı basılsın mı? RN'de `__DEV__`, web'de NODE_ENV !== "production". 0.5.3: test koşucularında
+ * (`NODE_ENV === "test"`: Jest, Vitest) hiç basılmaz — `__DEV__` Jest'te de true olduğu için ayrıca denetlenir.
+ * Uyarı süreç başına en çok bir kez basılır (`fallbackWarned`).
+ */
+function shouldWarn(): boolean {
   const g = globalThis as { __DEV__?: boolean; process?: { env?: { NODE_ENV?: string } } };
+  const env = typeof g.process !== "undefined" ? g.process?.env?.NODE_ENV : undefined;
+  if (env === "test") return false;
   if (typeof g.__DEV__ === "boolean") return g.__DEV__;
-  return g.process?.env?.NODE_ENV !== "production";
+  return env !== "production";
 }
 
 /** Sağlayıcısız kullanımda dönen varsayılan bağlam: ilk tema (deploylens), açık mod. */
@@ -227,13 +233,14 @@ function defaultThemeContext(): NativeThemeContextValue {
 /**
  * Tema bağlamını okur. NativeThemeProvider dışında çağrılırsa (ör. sağlayıcısız
  * birim testi, kök dışı portal) hata FIRLATMAZ: varsayılan temaya (ilk kayıtlı tema,
- * açık mod) düşer ve geliştirmede bir kez `console.warn` basar. `setMode`/`toggle`
+ * açık mod) düşer ve geliştirmede süreç başına bir kez `console.warn` basar (testte — `NODE_ENV=test` — basmaz,
+ * 0.5.3). `setMode`/`toggle`
  * bu durumda etkisizdir.
  */
 export function useNativeTheme(): NativeThemeContextValue {
   const ctx = React.useContext(NativeThemeContext);
   if (ctx === null) {
-    if (!fallbackWarned && isDev()) {
+    if (!fallbackWarned && shouldWarn()) {
       fallbackWarned = true;
       console.warn(
         "[ds-ui-native] useNativeTheme <NativeThemeProvider> dışında çağrıldı; varsayılan tema (açık mod) kullanılıyor.",

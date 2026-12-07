@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const ptBR: DsMessages = {
   spinner: { label: "Carregando" },
-  commandPalette: { placeholder: "Buscar ou digitar um comando...", empty: "Nenhum resultado encontrado." },
+  commandPalette: { placeholder: "Buscar ou digitar um comando...", empty: "Nenhum resultado encontrado.", suggestions: "Sugestões" },
   facetedFilter: {
     searchPlaceholder: "Buscar…",
     empty: "Nenhum resultado encontrado.",
@@ -59,6 +59,7 @@ export const ptBR: DsMessages = {
   alert: {
     close: "Fechar",
     dismiss: "Dispensar alerta",
+    announcement: "Anúncio",
     tones: {
       info: "Informação",
       success: "Sucesso",
@@ -407,6 +408,7 @@ export const ptBR: DsMessages = {
       }),
   },
   image: { error: "Não foi possível carregar a imagem", loading: "Carregando imagem" },
+  chatBubble: { speaker: { user: "Usuário", assistant: "Assistente" } },
   chart: {
     dataTable: "Dados do gráfico",
     points: "Pontos de dados. Use as teclas de seta para navegar.",
@@ -436,6 +438,7 @@ export const ptBR: DsMessages = {
     day: "Dia",
     level: "Intensidade",
     step: "Passo",
+    barSummary: (items) => `Gráfico de barras: ${items}`,
   },
   actionSheet: { title: "Ações", cancel: "Cancelar" },
   filterSheet: {
@@ -799,6 +802,7 @@ export const ptBR: DsMessages = {
   },
   authForm: {
     or: "ou",
+    continueWith: (provider) => `Continuar com ${provider}`,
     forgotPassword: "Esqueceu a senha?",
     passwordMismatch: "As senhas não coincidem.",
     errorTitle: "Ocorreu um erro",
@@ -1188,7 +1192,7 @@ export const ptBR: DsMessages = {
     resend: "Reenviar código",
     resendIn: (countdown) => `Reenviar (${countdown})`,
   },
-  planCard: { highlight: "Mais popular", current: "Plano atual" },
+  planCard: { highlight: "Mais popular", current: "Plano atual", notIncluded: "Não incluído" },
   productTourCoachmark: {
     back: "Voltar",
     next: "Próximo",

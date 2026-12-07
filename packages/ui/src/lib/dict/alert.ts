@@ -2,6 +2,8 @@
 const tr = {
   close: "Kapat",
   dismiss: "Uyarıyı kapat",
+  /** Gradyan duyuru bandının (`appearance="banner"`, `tone="primary"`) bölge adı (0.5.3). */
+  announcement: "Duyuru",
   tones: {
     info: "Bilgi",
     success: "Başarılı",
@@ -15,6 +17,7 @@ const tr = {
 const en: typeof tr = {
   close: "Close",
   dismiss: "Dismiss alert",
+  announcement: "Announcement",
   tones: {
     info: "Info",
     success: "Success",

@@ -37,6 +37,16 @@ export const CevrimdisiBandi: StoryObj<typeof meta> = {
   },
 };
 
+/** 0.5.3: `tone="neutral"` — sakin çevrimdışı şeridi (varsayılan warning); slim ile sekme çubuğu üstü. */
+export const NotrCevrimdisiSeridi: StoryObj<typeof meta> = {
+  render: () => (
+    <VStack gap="md">
+      <OfflineBanner status="offline" tone="neutral" />
+      <OfflineBanner status="offline" tone="neutral" variant="slim" onRetry={() => undefined} />
+    </VStack>
+  ),
+};
+
 export const EsitlemeRozeti: StoryObj<typeof meta> = {
   render: () => (
     <VStack gap="sm">

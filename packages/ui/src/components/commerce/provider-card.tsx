@@ -11,7 +11,8 @@
 import * as React from "react";
 import { BadgeCheck, CalendarClock, MapPin } from "lucide-react";
 
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { initialsFromWords } from "@/lib/initials";
 import { providerCardMessages } from "@/lib/dict/providerCard";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -20,13 +21,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Rating } from "@/components/commerce/rating";
 
-/** Isimden en fazla iki harfli bas harf uretir (avatar yedegi icin). */
-function initialsFrom(name: React.ReactNode): string {
+/** Isimden en fazla iki harfli bas harf uretir (avatar yedegi icin; grafem + etkin dil, 0.5.3). */
+function initialsFrom(name: React.ReactNode, locale: string): string {
   if (typeof name !== "string") return "?";
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  const letters = parts.slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "");
-  return letters.join("");
+  return initialsFromWords(name, locale) || "?";
 }
 
 export interface ProviderCardProps
@@ -85,6 +83,7 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
     ref,
   ) => {
     const m = useDsMessagesFor({ providerCard: providerCardMessages });
+    const intlLocale = useDsIntlLocale();
     const ctaLabel = ctaLabelProp === undefined ? m.providerCard.cta : ctaLabelProp;
 
     if (loading) {
@@ -130,7 +129,7 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
               />
             ) : null}
             <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
-              {initialsFrom(name)}
+              {initialsFrom(name, intlLocale)}
             </AvatarFallback>
           </Avatar>
 

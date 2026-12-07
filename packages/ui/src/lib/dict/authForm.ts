@@ -1,6 +1,8 @@
 /** `authForm` — yerleşik tr/en metinleri (bileşen başına sözlük parçası; `lib/messages.ts` birleştirir). */
 const tr = {
   or: "veya",
+  /** SocialAuthButtons düğme metni (0.5.3; önceden bileşende sabit Türkçe). */
+  continueWith: (provider: string) => `${provider} ile devam et`,
   forgotPassword: "Şifremi unuttum",
   passwordMismatch: "Şifreler eşleşmiyor.",
   errorTitle: "Bir sorun oluştu",
@@ -46,6 +48,7 @@ const tr = {
 
 const en: typeof tr = {
   or: "or",
+  continueWith: (provider) => `Continue with ${provider}`,
   forgotPassword: "Forgot password",
   passwordMismatch: "Passwords do not match.",
   errorTitle: "Something went wrong",

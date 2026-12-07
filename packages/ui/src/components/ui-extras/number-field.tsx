@@ -15,7 +15,7 @@ import { Minus, Plus } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { quantityMessages } from "@/lib/dict/quantity";
 
 const numberFieldVariants = cva(
@@ -57,7 +57,7 @@ export interface NumberFieldProps
   format?: NumberFieldFormat;
   /** currency biciminde para birimi kodu. Varsayilan "TRY". */
   currency?: string;
-  /** Intl yerel ayari. Varsayilan "tr-TR". */
+  /** Intl yerel ayari. Varsayilan: DsLocaleProvider dili (`useDsIntlLocale()`; saglayicisiz "tr-TR"). 0.5.3 */
   locale?: string;
   /** Bicimlenmis degerin basina eklenir. */
   prefix?: string;
@@ -123,7 +123,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       precision,
       format = "plain",
       currency = "TRY",
-      locale = "tr-TR",
+      locale: localeProp,
       prefix,
       suffix,
       align = "center",
@@ -145,6 +145,9 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     ref
   ) => {
     const m = useDsMessagesFor({ quantity: quantityMessages });
+    // 0.5.3: varsayılan dil DsLocaleProvider'dan (sağlayıcısız "tr-TR", önceki varsayılanla aynı)
+    const intlLocale = useDsIntlLocale();
+    const locale = localeProp ?? intlLocale;
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = React.useState<number | null>(
       value ?? defaultValue

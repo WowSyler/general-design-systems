@@ -132,7 +132,9 @@ export function Banner({
             {title}
           </DsText>
         ) : null}
-        <DsText style={{ color: title !== undefined ? theme.colors.mutedForeground : theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, lineHeight: 20 }}>
+        {/* 0.5.3: başlık olsa da mesaj foreground — mutedForeground ton zemininde (%10) AA'nın altına iniyordu
+            (web Alert callout ile aynı düzeltme; hiyerarşi başlığın kalın yazısında). */}
+        <DsText style={{ color: theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, lineHeight: 20 }}>
           {message}
         </DsText>
         {action !== undefined ? <View style={{ marginTop: theme.space.xs }}>{action}</View> : null}
@@ -154,6 +156,13 @@ export function Banner({
 export type NetworkStatus = "online" | "offline" | "reconnecting";
 
 export interface OfflineBannerProps extends Omit<BannerProps, "tone" | "message" | "title"> {
+  /**
+   * Çevrimdışı durumunun tonu (0.5.3); varsayılan `warning`. Sakin, nötr bir çevrimdışı şeridi için
+   * `tone="neutral"` (ör. `variant="slim"` ile sekme çubuğu üstünde). `reconnecting` (info) ve geri-çevrimiçi
+   * (success) durumlarının tonu değişmez. Ekran okuyucu rolü tondan gelir: warning/destructive `alert`, diğerleri
+   * `summary` (kibar canlı bölge).
+   */
+  tone?: BannerTone;
   /**
    * Çevrimdışı başlığı (0.5.2): verilmezse sözlükteki "Çevrimdışısınız"; `null` başlığı gizler
    * (yalnız mesaj). `variant="slim"` her zaman başlıksızdır.
@@ -180,11 +189,12 @@ export interface OfflineBannerProps extends Omit<BannerProps, "tone" | "message"
 }
 
 /**
- * Çevrimdışı uyarısı — uyarı tonunda şerit; bağlantı gelince gizlenir.
+ * Çevrimdışı uyarısı — uyarı tonunda (ya da `tone`) şerit; bağlantı gelince gizlenir.
  * `variant="slim"` (0.5.2): tek satırlık, başlıksız ince şerit (aksiyon satır sonunda).
  */
 export function OfflineBanner({
   visible = true,
+  tone = "warning",
   title,
   message,
   variant = "strip",
@@ -226,7 +236,7 @@ export function OfflineBanner({
     if (!visible) return null;
     return (
       <Banner
-        tone="warning"
+        tone={tone}
         title={offlineTitle}
         message={message ?? m.offlineBanner.offlineMessage}
         variant={variant}
@@ -240,7 +250,7 @@ export function OfflineBanner({
   if (status === "offline") {
     content = (
       <Banner
-        tone="warning"
+        tone={tone}
         title={offlineTitle}
         message={message ?? m.offlineBanner.offlineMessage}
         variant={variant}

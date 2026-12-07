@@ -6,6 +6,8 @@ import { Command as CommandPrimitive, useCommandState } from "cmdk"
 import { Search } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useDsMessagesFor } from "@/lib/i18n-core"
+import { commandPaletteMessages } from "@/lib/dict/commandPalette"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 
 const Command = React.forwardRef<
@@ -57,13 +59,18 @@ CommandInput.displayName = CommandPrimitive.Input.displayName
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
->(({ className, ...props }, ref) => (
-  <CommandPrimitive.List
-    ref={ref}
-    className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
-    {...props}
-  />
-))
+>(({ className, label, ...props }, ref) => {
+  // 0.5.3: cmdk `label` verilmezse liste kutusuna İngilizce "Suggestions" adını verir; varsayılan sözlükten
+  const m = useDsMessagesFor({ commandPalette: commandPaletteMessages })
+  return (
+    <CommandPrimitive.List
+      ref={ref}
+      label={label ?? m.commandPalette.suggestions}
+      className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
+      {...props}
+    />
+  )
+})
 
 CommandList.displayName = CommandPrimitive.List.displayName
 

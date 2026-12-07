@@ -156,7 +156,8 @@ export interface AlertProps
 }
 
 const calloutDismissClassName = cn(
-  "inline-flex size-7 touch-hitbox shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-all duration-200",
+  // 0.5.3: tam muted-foreground — /70 ton zemininde ikon için 2,5:1'e iniyordu (WCAG 1.4.11 metin dışı ≥ 3:1)
+  "inline-flex size-7 touch-hitbox shrink-0 items-center justify-center rounded-md text-muted-foreground transition-all duration-200",
   "hover:bg-foreground/5 hover:text-foreground active:scale-[0.95]",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ring-offset-background"
 )
@@ -219,7 +220,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           role={resolvedRole}
           aria-label={
             resolvedRole === "region"
-              ? (props["aria-label"] ?? "Duyuru")
+              ? (props["aria-label"] ?? m.alert.announcement)
               : props["aria-label"]
           }
           className={cn(
@@ -315,7 +316,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
               </p>
             ) : null}
             {description ? (
-              <div className="text-sm leading-relaxed text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+              // 0.5.3: text-foreground — muted-foreground ton zemininde (bg-*/10) 4,1–4,4:1 ölçülüyordu (AA 4,5:1).
+              // Hiyerarşi başlığın font-semibold'unda kalır. Kontrast testi: test/alert-callout-contrast.test.tsx
+              <div data-slot="description" className="text-sm leading-relaxed text-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
                 {description}
               </div>
             ) : null}

@@ -21,7 +21,7 @@ import {
 
 import type { NativeTheme } from "@wowsyler/ds-tokens/native";
 
-import { useDsMessages } from "../i18n/DsLocaleProvider";
+import { useDsIntlLocale, useDsMessages } from "../i18n/DsLocaleProvider";
 import { consumerLabel } from "../internal/a11y";
 import { DsText as RNText } from "../internal/DsText";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -76,23 +76,52 @@ function presenceColor(theme: NativeTheme, presence: AvatarPresence): string {
   }
 }
 
+type SegmenterLike = { segment(input: string): Iterable<{ segment: string }> };
+type SegmenterCtor = new (locale?: string, options?: { granularity: "grapheme" }) => SegmenterLike;
+let graphemeSegmenter: SegmenterLike | null | undefined;
+
+/**
+ * Bir kelimenin ilk `count` "harfi" (0.5.3): `Intl.Segmenter` varsa grafem kümesi (👍🏽, 🇹🇷 tek parça), yoksa
+ * (Hermes) `Array.from` ile kod noktası — vekil çiftler ("😀", "𝒜") hiçbir durumda ikiye bölünmez.
+ */
+function leadingGraphemes(word: string, count: number): string {
+  if (graphemeSegmenter === undefined) {
+    const Ctor = (Intl as unknown as { Segmenter?: SegmenterCtor }).Segmenter;
+    graphemeSegmenter = Ctor ? new Ctor(undefined, { granularity: "grapheme" }) : null;
+  }
+  if (graphemeSegmenter) {
+    const out: string[] = [];
+    for (const { segment } of graphemeSegmenter.segment(word)) {
+      out.push(segment);
+      if (out.length >= count) break;
+    }
+    return out.join("");
+  }
+  return Array.from(word).slice(0, count).join("");
+}
+
 /**
  * İsimden baş harfleri türetir (varsayılan 2): tek kelimede ilk `count` harf; çok kelimede
  * ilk `count - 1` kelimenin baş harfi + son kelimenin baş harfi ("Ayşe Nur Kaya" → 2: "AK", 3: "ANK";
  * 1 → yalnız ilk kelime).
+ *
+ * 0.5.3: "harf" grafem/kod noktasıdır (emoji ve vekil çiftler bölünmez); `locale` verilirse büyük harf o dilde
+ * yapılır (`toLocaleUpperCase`: "ilker" → tr "İ", en "I"). `Avatar` dili `DsLocaleProvider`'dan
+ * (`useDsIntlLocale()`) verir; `locale` verilmeyen eski çağrılar `toUpperCase()` ile aynı kalır.
  */
-export function deriveInitials(name?: string, count: number = 2): string {
+export function deriveInitials(name?: string, count: number = 2, locale?: string): string {
   const n = Math.min(3, Math.max(1, Math.round(count)));
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) {
     return "?";
   }
+  const upper = (s: string) => (locale ? s.toLocaleUpperCase(locale) : s.toUpperCase());
   if (parts.length === 1 || n === 1) {
-    return parts[0]!.slice(0, parts.length === 1 ? n : 1).toUpperCase();
+    return upper(leadingGraphemes(parts[0]!, parts.length === 1 ? n : 1));
   }
-  const head = parts.slice(0, Math.min(n - 1, parts.length - 1)).map((p) => p[0] ?? "");
-  const last = parts[parts.length - 1]![0] ?? "";
-  return (head.join("") + last).toUpperCase();
+  const head = parts.slice(0, Math.min(n - 1, parts.length - 1)).map((p) => leadingGraphemes(p, 1));
+  const last = leadingGraphemes(parts[parts.length - 1]!, 1);
+  return upper(head.join("") + last);
 }
 
 function AvatarImpl({
@@ -113,6 +142,7 @@ function AvatarImpl({
 }: AvatarProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
+  const intlLocale = useDsIntlLocale();
   const [failed, setFailed] = React.useState(false);
 
   // Kaynak değiştiğinde hata bayrağını sıfırla.
@@ -125,7 +155,7 @@ function AvatarImpl({
     shape === "circle" ? dimension / 2 : theme.radius.lg;
 
   const showImage = uri !== undefined && uri.length > 0 && !failed;
-  const label = initials ?? deriveInitials(name, initialsCount);
+  const label = initials ?? deriveInitials(name, initialsCount, intlLocale);
   const initialsFontSize = Math.max(11, Math.round(dimension * 0.4));
 
   // Presence noktası ve onu zeminden ayıran halka.

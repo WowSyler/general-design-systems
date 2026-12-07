@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const de: DsMessages = {
   spinner: { label: "Wird geladen" },
-  commandPalette: { placeholder: "Suchen oder Befehl eingeben…", empty: "Keine Ergebnisse gefunden." },
+  commandPalette: { placeholder: "Suchen oder Befehl eingeben…", empty: "Keine Ergebnisse gefunden.", suggestions: "Vorschläge" },
   facetedFilter: {
     searchPlaceholder: "Suchen…",
     empty: "Keine Ergebnisse gefunden.",
@@ -58,6 +58,7 @@ export const de: DsMessages = {
   alert: {
     close: "Schließen",
     dismiss: "Hinweis schließen",
+    announcement: "Ankündigung",
     tones: {
       info: "Info",
       success: "Erfolg",
@@ -406,6 +407,7 @@ export const de: DsMessages = {
       }),
   },
   image: { error: "Bild konnte nicht geladen werden", loading: "Bild wird geladen" },
+  chatBubble: { speaker: { user: "Nutzer", assistant: "Assistent" } },
   chart: {
     dataTable: "Diagrammdaten",
     points: "Datenpunkte. Navigieren Sie mit den Pfeiltasten.",
@@ -435,6 +437,7 @@ export const de: DsMessages = {
     day: "Tag",
     level: "Intensität",
     step: "Schritt",
+    barSummary: (items) => `Balkendiagramm: ${items}`,
   },
   actionSheet: { title: "Aktionen", cancel: "Abbrechen" },
   filterSheet: {
@@ -798,6 +801,7 @@ export const de: DsMessages = {
   },
   authForm: {
     or: "oder",
+    continueWith: (provider) => `Weiter mit ${provider}`,
     forgotPassword: "Passwort vergessen",
     passwordMismatch: "Die Passwörter stimmen nicht überein.",
     errorTitle: "Etwas ist schiefgelaufen",
@@ -1186,7 +1190,7 @@ export const de: DsMessages = {
     resend: "Code erneut senden",
     resendIn: (countdown) => `Erneut senden (${countdown})`,
   },
-  planCard: { highlight: "Am beliebtesten", current: "Aktueller Tarif" },
+  planCard: { highlight: "Am beliebtesten", current: "Aktueller Tarif", notIncluded: "Nicht enthalten" },
   productTourCoachmark: {
     back: "Zurück",
     next: "Weiter",

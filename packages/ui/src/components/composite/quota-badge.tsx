@@ -25,8 +25,14 @@ export interface QuotaBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   limit: number;
   /** Varsayılan `USAGE_THRESHOLDS`. */
   thresholds?: MeterThresholds;
-  /** Eşik geçilmediğinde ton. Varsayılan "neutral". */
+  /** Eşik geçilmediğinde (ya da `escalate={false}` iken her zaman) ton. Varsayılan "neutral". */
   tone?: DsTone;
+  /**
+   * Kullanıma göre ton yükseltme (0.5.3); varsayılan `true` (oran > 0,8 → warning, ≥ 1 → destructive).
+   * `false`: ton her zaman `tone` olur — kotanın uyarı değil bilgi olduğu yerler (ör. ücretsiz plan sayacı, nötr
+   * "3/5" etiketi). Seviye yine hesaplanır: `data-level` ve doluysa ekran okuyucu "kota doldu" eki korunur.
+   */
+  escalate?: boolean;
   /** Kısa ad (ör. "AI analizi"). */
   label?: React.ReactNode;
   icon?: React.ReactNode;
@@ -53,6 +59,7 @@ const QuotaBadge = React.forwardRef<HTMLSpanElement, QuotaBadgeProps>(
       limit,
       thresholds = USAGE_THRESHOLDS,
       tone = "neutral",
+      escalate = true,
       label,
       icon,
       size = "sm",
@@ -66,7 +73,9 @@ const QuotaBadge = React.forwardRef<HTMLSpanElement, QuotaBadgeProps>(
     const locale = useDsIntlLocale();
     const format = formatProp ?? localeFormat(locale);
     const level = quotaLevel(used, limit, thresholds);
-    const activeTone: DsTone = level === "over" ? "destructive" : level === "warning" ? "warning" : tone;
+    const activeTone: DsTone = !escalate
+      ? tone
+      : level === "over" ? "destructive" : level === "warning" ? "warning" : tone;
     return (
       <span
         ref={ref}

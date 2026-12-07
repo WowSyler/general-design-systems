@@ -26,3 +26,14 @@ export const Esikler: Story = {
     </div>
   ),
 };
+
+/** 0.5.3: `escalate={false}` — kullanım dolsa da verilen ton (bilgi amaçlı sayaç); "doldu" eki okunmaya devam eder. */
+export const SabitTon: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <QuotaBadge used={9} limit={10} label="Taslak" escalate={false} />
+      <QuotaBadge used={10} limit={10} label="Taslak" escalate={false} tone="info" />
+      <QuotaBadge used={10} limit={10} label="Taslak" />
+    </div>
+  ),
+};

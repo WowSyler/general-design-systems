@@ -154,7 +154,16 @@ ResponsiveDialogClose.displayName = "ResponsiveDialogClose";
 /* -------------------------------------------------------------------------- */
 
 export interface ResponsiveDialogContentProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+  extends React.HTMLAttributes<HTMLDivElement>,
+    /**
+     * 0.5.3: Radix içerik olayları tipte de var (çalışma zamanında zaten iletiliyordu): masaüstünde Dialog'a,
+     * mobilde Drawer'a gider — `onOpenAutoFocus={(e) => { e.preventDefault(); ref.current?.focus() }}`,
+     * `onCloseAutoFocus` ile odağı açan öğeye geri verin.
+     */
+    Pick<
+      React.ComponentPropsWithoutRef<typeof DialogContent>,
+      "onOpenAutoFocus" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onPointerDownOutside" | "onInteractOutside" | "forceMount"
+    > {
   /**
    * Masaustu (Dialog) kapat dugmesinin ekran okuyucu metni. Varsayilan "Close".
    * Mobil Drawer'da kapat dugmesi yoktur; DOM'a aktarilmaz.

@@ -102,3 +102,24 @@ export const UcluGrid: Story = {
     </Grid>
   ),
 };
+
+/** 0.5.3: planda olmayan özellik `{ label, included: false }` — onay yerine soluk çizgi, ekran okuyucuda "Dahil değil". */
+export const DahilOlmayanOzellik: Story = {
+  args: {
+    name: "Ücretsiz",
+    price: "₺0",
+    period: "/ay",
+    features: [
+      "3 proje",
+      "Temel raporlar",
+      { label: "Özel alan adı", included: false },
+      { label: "Öncelikli destek", included: false },
+    ],
+    current: true,
+    action: (
+      <Button variant="outline" className="w-full">
+        Planı yönet
+      </Button>
+    ),
+  },
+};

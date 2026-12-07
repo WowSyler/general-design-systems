@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const zh: DsMessages = {
   spinner: { label: "加载中" },
-  commandPalette: { placeholder: "搜索或输入命令…", empty: "未找到结果。" },
+  commandPalette: { placeholder: "搜索或输入命令…", empty: "未找到结果。", suggestions: "建议" },
   facetedFilter: {
     searchPlaceholder: "搜索…",
     empty: "未找到结果。",
@@ -58,6 +58,7 @@ export const zh: DsMessages = {
   alert: {
     close: "关闭",
     dismiss: "关闭提示",
+    announcement: "公告",
     tones: {
       info: "信息",
       success: "成功",
@@ -406,6 +407,7 @@ export const zh: DsMessages = {
       }),
   },
   image: { error: "图片加载失败", loading: "图片加载中" },
+  chatBubble: { speaker: { user: "用户", assistant: "助手" } },
   chart: {
     dataTable: "图表数据",
     points: "数据点。使用方向键导航。",
@@ -435,6 +437,7 @@ export const zh: DsMessages = {
     day: "天",
     level: "强度",
     step: "步骤",
+    barSummary: (items) => `柱状图：${items}`,
   },
   actionSheet: { title: "操作", cancel: "取消" },
   filterSheet: {
@@ -798,6 +801,7 @@ export const zh: DsMessages = {
   },
   authForm: {
     or: "或",
+    continueWith: (provider) => `使用 ${provider} 继续`,
     forgotPassword: "忘记密码",
     passwordMismatch: "两次输入的密码不一致。",
     errorTitle: "出了点问题",
@@ -1186,7 +1190,7 @@ export const zh: DsMessages = {
     resend: "重新发送验证码",
     resendIn: (countdown) => `重新发送（${countdown}）`,
   },
-  planCard: { highlight: "最受欢迎", current: "当前套餐" },
+  planCard: { highlight: "最受欢迎", current: "当前套餐", notIncluded: "不包含" },
   productTourCoachmark: {
     back: "上一步",
     next: "下一步",

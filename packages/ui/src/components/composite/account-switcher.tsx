@@ -13,7 +13,8 @@ import * as React from "react";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
+import { initialsFromWords } from "@/lib/initials";
 import { accountSwitcherMessages } from "@/lib/dict/accountSwitcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -70,11 +71,9 @@ export interface AccountSwitcherProps {
   className?: string;
 }
 
-function deriveInitials(account: AccountSwitcherAccount): string {
+function deriveInitials(account: AccountSwitcherAccount, locale: string): string {
   if (account.initials) return account.initials;
-  const parts = account.name.trim().split(/\s+/).filter(Boolean);
-  const letters = parts.slice(0, 2).map((word) => word[0]);
-  return (letters.join("") || account.name.slice(0, 2)).toUpperCase();
+  return initialsFromWords(account.name, locale) || "?";
 }
 
 function AccountAvatar({
@@ -84,13 +83,14 @@ function AccountAvatar({
   account: AccountSwitcherAccount;
   className?: string;
 }) {
+  const intlLocale = useDsIntlLocale();
   return (
     <Avatar className={cn("size-9 shrink-0", className)}>
       {account.avatarUrl ? (
         <AvatarImage src={account.avatarUrl} alt="" />
       ) : null}
       <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-        {deriveInitials(account)}
+        {deriveInitials(account, intlLocale)}
       </AvatarFallback>
     </Avatar>
   );

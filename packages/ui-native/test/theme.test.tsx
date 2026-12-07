@@ -62,21 +62,44 @@ describe("NativeThemeProvider", () => {
     expect(String(ctx.fonts.heading)).toContain("Fraunces");
   });
 
-  it("provider dışında useNativeTheme varsayılan temaya düşer ve bir kez uyarır (0.4.2)", () => {
+  it("provider dışında useNativeTheme varsayılan temaya düşer ve geliştirmede bir kez uyarır (0.4.2)", () => {
     __resetThemeFallbackWarning();
+    vi.stubEnv("NODE_ENV", "development");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    let ctx!: NativeThemeContextValue;
-    render(<Probe onValue={(v) => (ctx = v)} />);
-    render(<Probe onValue={() => undefined} />);
-    expect(ctx.theme.name).toBe(themes[0]?.name);
-    expect(ctx.theme.mode).toBe("light");
-    expect(() => ctx.toggle()).not.toThrow();
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0]?.[0])).toMatch(/NativeThemeProvider/);
-    // Bileşen de sağlayıcısız çizilir
-    render(<Text>sağlayıcısız</Text>);
-    expect(screen.getByText("sağlayıcısız")).toBeTruthy();
-    warn.mockRestore();
+    try {
+      let ctx!: NativeThemeContextValue;
+      render(<Probe onValue={(v) => (ctx = v)} />);
+      render(<Probe onValue={() => undefined} />);
+      expect(ctx.theme.name).toBe(themes[0]?.name);
+      expect(ctx.theme.mode).toBe("light");
+      expect(() => ctx.toggle()).not.toThrow();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toMatch(/NativeThemeProvider/);
+      // Bileşen de sağlayıcısız çizilir
+      render(<Text>sağlayıcısız</Text>);
+      expect(screen.getByText("sağlayıcısız")).toBeTruthy();
+    } finally {
+      warn.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("NODE_ENV=test iken (Jest/Vitest, __DEV__ true olsa da) uyarı basılmaz (0.5.3)", () => {
+    __resetThemeFallbackWarning();
+    vi.stubEnv("NODE_ENV", "test");
+    const g = globalThis as { __DEV__?: boolean };
+    const prevDev = g.__DEV__;
+    g.__DEV__ = true;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      render(<Probe onValue={() => undefined} />);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+      g.__DEV__ = prevDev;
+      vi.unstubAllEnvs();
+      __resetThemeFallbackWarning();
+    }
   });
 
   it("useIsRTL provider yönünü okur", () => {

@@ -88,7 +88,9 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
     React.useEffect(() => {
       if (!visible || !onClearSelection) return;
       const handleKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") onClearSelection();
+        // 0.5.3: başka bir katman (Dialog, Popover, Select…) Escape'i zaten işlediyse seçim silinmez —
+        // Radix katmanları kapanırken olayı `preventDefault()` eder (yakalama aşamasında, bu dinleyiciden önce).
+        if (event.key === "Escape" && !event.defaultPrevented) onClearSelection();
       };
       document.addEventListener("keydown", handleKeyDown);
       return () => document.removeEventListener("keydown", handleKeyDown);

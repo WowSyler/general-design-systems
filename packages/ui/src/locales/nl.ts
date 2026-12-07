@@ -7,7 +7,7 @@ import { plural } from "../lib/locale";
 
 export const nl: DsMessages = {
   spinner: { label: "Laden" },
-  commandPalette: { placeholder: "Zoek of typ een opdracht...", empty: "Geen resultaten gevonden." },
+  commandPalette: { placeholder: "Zoek of typ een opdracht...", empty: "Geen resultaten gevonden.", suggestions: "Suggesties" },
   facetedFilter: {
     searchPlaceholder: "Zoeken…",
     empty: "Geen resultaten gevonden.",
@@ -58,6 +58,7 @@ export const nl: DsMessages = {
   alert: {
     close: "Sluiten",
     dismiss: "Melding sluiten",
+    announcement: "Aankondiging",
     tones: {
       info: "Info",
       success: "Gelukt",
@@ -406,6 +407,7 @@ export const nl: DsMessages = {
       }),
   },
   image: { error: "Afbeelding kan niet worden geladen", loading: "Afbeelding laden" },
+  chatBubble: { speaker: { user: "Gebruiker", assistant: "Assistent" } },
   chart: {
     dataTable: "Diagramgegevens",
     points: "Datapunten. Gebruik de pijltoetsen om te navigeren.",
@@ -435,6 +437,7 @@ export const nl: DsMessages = {
     day: "Dag",
     level: "Intensiteit",
     step: "Stap",
+    barSummary: (items) => `Staafdiagram: ${items}`,
   },
   actionSheet: { title: "Acties", cancel: "Annuleren" },
   filterSheet: {
@@ -803,6 +806,7 @@ export const nl: DsMessages = {
   },
   authForm: {
     or: "of",
+    continueWith: (provider) => `Doorgaan met ${provider}`,
     forgotPassword: "Wachtwoord vergeten",
     passwordMismatch: "De wachtwoorden komen niet overeen.",
     errorTitle: "Er is iets misgegaan",
@@ -1191,7 +1195,7 @@ export const nl: DsMessages = {
     resend: "Code opnieuw versturen",
     resendIn: (countdown) => `Opnieuw versturen (${countdown})`,
   },
-  planCard: { highlight: "Populairst", current: "Huidig abonnement" },
+  planCard: { highlight: "Populairst", current: "Huidig abonnement", notIncluded: "Niet inbegrepen" },
   productTourCoachmark: {
     back: "Terug",
     next: "Volgende",

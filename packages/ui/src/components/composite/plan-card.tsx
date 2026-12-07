@@ -6,11 +6,22 @@
  * one cikan plan icin ring + banner, mevcut plan icin rozet destekler.
  */
 import * as React from "react";
-import { Check } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useDsMessagesFor } from "@/lib/i18n-core";
 import { planCardMessages } from "@/lib/dict/planCard";
+
+/** Özellik satırı (0.5.3): `included: false` → onay yerine soluk çizgi + ekran okuyucuda "Dahil değil". */
+export interface PlanCardFeature {
+  label: React.ReactNode;
+  /** Varsayılan true. */
+  included?: boolean;
+}
+
+function isPlanCardFeature(value: unknown): value is PlanCardFeature {
+  return typeof value === "object" && value !== null && !React.isValidElement(value) && "label" in value;
+}
 
 export interface PlanCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Plan adi. */
@@ -21,8 +32,11 @@ export interface PlanCardProps extends React.HTMLAttributes<HTMLDivElement> {
   period?: React.ReactNode;
   /** Kisa plan aciklamasi. */
   description?: React.ReactNode;
-  /** Ozellik satirlari (Check ikonu ile listelenir). */
-  features?: React.ReactNode[];
+  /**
+   * Ozellik satirlari (Check ikonu ile listelenir). 0.5.3: öğe `{ label, included: false }` olabilir —
+   * planda olmayan özellik onay işaretiyle değil, soluk çizgi ve "Dahil değil" ekiyle çizilir.
+   */
+  features?: Array<React.ReactNode | PlanCardFeature>;
   /** One cikan plan (ring + ust banner). */
   highlighted?: boolean;
   /** One cikan plan banner metni. */
@@ -87,15 +101,27 @@ export const PlanCard = React.forwardRef<HTMLDivElement, PlanCardProps>(
           ) : null}
           {features && features.length > 0 ? (
             <ul className="flex flex-col gap-2">
-              {features.map((feature, index) => (
-                <li key={index} className="flex items-start gap-2 text-sm">
-                  <Check
-                    className="mt-0.5 size-4 shrink-0 text-success"
-                    aria-hidden="true"
-                  />
-                  <span>{feature}</span>
-                </li>
-              ))}
+              {features.map((feature, index) => {
+                const item = isPlanCardFeature(feature) ? feature : { label: feature };
+                const included = item.included !== false;
+                return (
+                  <li
+                    key={index}
+                    data-included={included ? undefined : "false"}
+                    className={cn("flex items-start gap-2 text-sm", !included && "text-muted-foreground")}
+                  >
+                    {included ? (
+                      <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                    ) : (
+                      <Minus className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>
+                      {item.label}
+                      {included ? null : <span className="sr-only"> ({m.planCard.notIncluded})</span>}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           ) : null}
           {action ? <div className="mt-auto w-full pt-2">{action}</div> : null}
