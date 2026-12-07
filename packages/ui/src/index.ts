@@ -465,3 +465,4 @@ export * from "./components/composite/notice-stack";
 export * from "./components/composite/text-workspace";
 export * from "./components/layout/split-workspace";
 export * from "./components/composite/option-form";
+export * from "./components/composite/pipeline-step";

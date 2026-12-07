@@ -1722,6 +1722,11 @@ export const nl: DsMessages = {
     downloadFileName: "uitvoer.txt",
   },
   splitWorkspace: { first: "Invoer", second: "Uitvoer", handle: "Panelen vergroten of verkleinen" },
+  pipelineStep: {
+    status: { ok: "Geslaagd", warning: "Met waarschuwingen", error: "Met fouten", disabled: "Uitgeschakeld", pending: "Wordt verwerkt" },
+    expand: "Details tonen",
+    collapse: "Details verbergen",
+  },
   imageAnnotator: {
     label: "Afbeeldingsannotator",
     toolbar: "Annotatiegereedschap",

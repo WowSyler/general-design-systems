@@ -1720,6 +1720,11 @@ export const ptBR: DsMessages = {
     downloadFileName: "resultado.txt",
   },
   splitWorkspace: { first: "Entrada", second: "Saída", handle: "Redimensionar painéis" },
+  pipelineStep: {
+    status: { ok: "Concluído", warning: "Com avisos", error: "Com erros", disabled: "Desativado", pending: "Processando" },
+    expand: "Mostrar detalhes",
+    collapse: "Ocultar detalhes",
+  },
   imageAnnotator: {
     label: "Anotador de imagens",
     toolbar: "Ferramentas de anotação",

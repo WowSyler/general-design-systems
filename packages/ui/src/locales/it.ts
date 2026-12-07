@@ -1738,6 +1738,11 @@ export const it: DsMessages = {
     downloadFileName: "output.txt",
   },
   splitWorkspace: { first: "Input", second: "Output", handle: "Ridimensiona i pannelli" },
+  pipelineStep: {
+    status: { ok: "Riuscito", warning: "Con avvisi", error: "Con errori", disabled: "Disattivato", pending: "Elaborazione in corso" },
+    expand: "Mostra dettagli",
+    collapse: "Nascondi dettagli",
+  },
   imageAnnotator: {
     label: "Annotatore di immagini",
     toolbar: "Strumenti di annotazione",

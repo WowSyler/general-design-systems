@@ -789,6 +789,18 @@ const OPEN_CASES: OpenCase[] = [
     escape: false,
   },
   {
+    name: "PipelineStep",
+    file: "composite/pipeline-step.tsx",
+    el: (p) => (
+      <UI.PipelineStep index={1} title="Büyük harf" status="ok" {...p}>
+        Adım ayarları
+      </UI.PipelineStep>
+    ),
+    content: () => screen.queryByText("Adım ayarları"),
+    // Açılır bölge (disclosure): Escape ile kapanmaz
+    escape: false,
+  },
+  {
     name: "ResponsiveDialog",
     file: "composite/responsive-dialog.tsx",
     el: (p) => (

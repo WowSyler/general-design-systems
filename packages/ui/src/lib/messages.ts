@@ -1736,6 +1736,11 @@ export const tr = {
     downloadFileName: "cikti.txt",
   },
   splitWorkspace: { first: "Girdi", second: "Çıktı", handle: "Panelleri yeniden boyutlandır" },
+  pipelineStep: {
+    status: { ok: "Başarılı", warning: "Uyarı var", error: "Hata var", disabled: "Devre dışı", pending: "İşleniyor" },
+    expand: "Ayrıntıları göster",
+    collapse: "Ayrıntıları gizle",
+  },
   imageAnnotator: {
     label: "Görsel işaretleyici",
     toolbar: "İşaretleme araçları",
@@ -3465,6 +3470,11 @@ export const en: DsMessages = {
     downloadFileName: "output.txt",
   },
   splitWorkspace: { first: "Input", second: "Output", handle: "Resize panels" },
+  pipelineStep: {
+    status: { ok: "Succeeded", warning: "Has warnings", error: "Has errors", disabled: "Disabled", pending: "Processing" },
+    expand: "Show details",
+    collapse: "Hide details",
+  },
   imageAnnotator: {
     label: "Image annotator",
     toolbar: "Annotation tools",

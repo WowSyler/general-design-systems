@@ -2034,6 +2034,11 @@ export const ar: DsMessages = {
     downloadFileName: "output.txt",
   },
   splitWorkspace: { first: "الإدخال", second: "الإخراج", handle: "تغيير حجم اللوحات" },
+  pipelineStep: {
+    status: { ok: "ناجح", warning: "توجد تحذيرات", error: "توجد أخطاء", disabled: "معطّل", pending: "قيد المعالجة" },
+    expand: "إظهار التفاصيل",
+    collapse: "إخفاء التفاصيل",
+  },
   imageAnnotator: {
     label: "أداة التعليق على الصور",
     toolbar: "أدوات التعليق",

@@ -1728,6 +1728,11 @@ export const de: DsMessages = {
     downloadFileName: "ausgabe.txt",
   },
   splitWorkspace: { first: "Eingabe", second: "Ausgabe", handle: "Bereichsgröße ändern" },
+  pipelineStep: {
+    status: { ok: "Erfolgreich", warning: "Mit Warnungen", error: "Mit Fehlern", disabled: "Deaktiviert", pending: "Wird verarbeitet" },
+    expand: "Details anzeigen",
+    collapse: "Details ausblenden",
+  },
   imageAnnotator: {
     label: "Bildannotation",
     toolbar: "Annotationswerkzeuge",
