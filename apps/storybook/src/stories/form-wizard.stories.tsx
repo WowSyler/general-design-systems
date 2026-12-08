@@ -308,3 +308,21 @@ export const GlowScanCiltProfili: Story = {
     ],
   },
 };
+
+/**
+ * 0.7 — örnek başına grup adı (`label`), adlı adım listesi (`stepListLabel`; geçerli adım
+ * `aria-current="step"`) ve adım değişince odak adım başlığında (varsayılan).
+ */
+export const OdakVeAdimListesi: Story = {
+  render: () => (
+    <FormWizard
+      label="Proje oluşturma"
+      stepListLabel="Proje oluşturma adımları"
+      steps={[
+        { title: "Kaynak", description: "Depo ve dal", content: <p className="text-sm">Depo seçimi.</p> },
+        { title: "Ortam", description: "Bölge ve değişkenler", content: <p className="text-sm">Ortam ayarları.</p> },
+        { title: "Onay", content: <p className="text-sm">Özet ve oluşturma.</p> },
+      ]}
+    />
+  ),
+};

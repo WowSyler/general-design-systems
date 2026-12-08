@@ -157,6 +157,8 @@ export const de: DsMessages = {
     thumbnails: "Miniaturansichten",
     enlarge: (alt) => `Vergrößern: ${alt}`,
     thumbnail: (n, alt) => `Bild ${n}: ${alt}`,
+    openVideo: (alt) => `Video öffnen: ${alt}`,
+    videoThumbnail: (n, alt) => `Video ${n}: ${alt}`,
   },
   passwordInput: { show: "Passwort anzeigen", hide: "Passwort verbergen" },
   copyButton: {
@@ -275,6 +277,7 @@ export const de: DsMessages = {
     toLight: "Zum hellen Modus wechseln",
     toRtl: "Zu rechts-nach-links wechseln",
     toLtr: "Zu links-nach-rechts wechseln",
+    toggle: "Dunklen Modus umschalten",
   },
   onboardingChecklist: {
     close: "Schließen",
@@ -462,6 +465,7 @@ export const de: DsMessages = {
         other: `Sie können bis zu ${n} Tags hinzufügen`,
       }),
     invalid: "Ungültiger Tag",
+    addButton: "Hinzufügen",
   },
   savedFilterMenu: {
     trigger: "Gespeicherte Filter",
@@ -1502,6 +1506,7 @@ export const de: DsMessages = {
     },
     remaining: (days, hours, minutes, seconds) =>
       `Verbleibende Zeit: ${days === undefined ? "" : `${days} Tage `}${hours} Stunden ${minutes} Minuten ${seconds} Sekunden`,
+    daysShort: (n) => `${n} T`,
   },
   dock: { label: "App-Dock" },
   segmentedControl: { label: "Segmentierte Auswahl" },

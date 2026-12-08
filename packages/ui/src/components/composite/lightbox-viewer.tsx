@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ImageOff,
+  Play,
   X,
   ZoomIn,
   ZoomOut,
@@ -24,16 +25,28 @@ import { useDsMessagesFor } from "@/lib/i18n-core";
 import { lightboxMessages } from "@/lib/dict/lightbox";
 import { ImageViewer } from "@/components/composite/image-viewer";
 
-/** Galerideki tek bir gorsel. */
+/** Galerideki tek bir oge: gorsel (varsayilan) ya da video (0.7). */
 export interface LightboxViewerImage {
-  /** Buyuk gorsel kaynagi; yoksa fallback (ImageOff) gosterilir. */
+  /**
+   * Oge turu (0.7). "video": yerel `<video controls>` (oynat/duraklat, ses, tam ekran tarayicinin
+   * kendi denetimleri; odaktayken oklar/Home/End videoda kalir, Escape yine kapatir). Zoom yoktur.
+   */
+  type?: "image" | "video";
+  /** Buyuk gorsel ya da video kaynagi; yoksa fallback (ImageOff) gosterilir. */
   src?: string;
-  /** Erisilebilirlik icin zorunlu alternatif metin. */
+  /**
+   * Erisilebilirlik icin zorunlu alternatif metin. Videoda `<video>`'nun erisilebilir adidir;
+   * altyazi/transkript icin `caption` ya da `tracks` kullanin.
+   */
   alt: string;
   /** Gorsel altinda gosterilecek opsiyonel aciklama. */
   caption?: React.ReactNode;
-  /** Serit/kucuk resim icin ayri kaynak; verilmezse src kullanilir. */
+  /** Serit/kucuk resim icin ayri kaynak; verilmezse src (videoda `poster`) kullanilir. */
   thumbnail?: string;
+  /** Video kapak gorseli (0.7; `type: "video"`). Kucuk resim verilmezse onu da saglar. */
+  poster?: string;
+  /** Video altyazi/aciklama izleri (0.7; `<track>`). */
+  tracks?: Array<{ src: string; kind?: "subtitles" | "captions" | "descriptions" | "chapters"; srcLang?: string; label?: string; default?: boolean }>;
 }
 
 export interface LightboxViewerProps
@@ -103,6 +116,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
     const activeIndex = count > 0 ? Math.min(Math.max(rawIndex, 0), count - 1) : 0;
 
     const [zoomed, setZoomed] = React.useState(false);
+    const activeIsVideo = images[activeIndex] !== undefined && isVideo(images[activeIndex]!);
     // viewer modunda kademeli zoom duzeyi (1 = sigdir).
     const [viewerZoom, setViewerZoom] = React.useState(1);
 
@@ -168,6 +182,10 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
     React.useEffect(() => {
       if (!actualOpen || typeof window === "undefined") return;
       const onKeyDown = (event: KeyboardEvent) => {
+        // 0.7: odak videodaysa oklar/Home/End/Space/+/- yerel denetimlerin (sarma, ses); Escape kapatir.
+        const inVideo =
+          event.target instanceof HTMLElement && event.target.closest("video") !== null;
+        if (inVideo && event.key !== "Escape") return;
         switch (logicalArrowKey(event.key, overlayRef.current)) {
           case "Escape":
             event.preventDefault();
@@ -191,11 +209,13 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
             break;
           case "+":
           case "=":
+            if (activeIsVideo) break;
             event.preventDefault();
             if (viewer) setViewerZoom((z) => Math.min(4, z + 0.5));
             else setZoomed(true);
             break;
           case "-":
+            if (activeIsVideo) break;
             event.preventDefault();
             if (viewer) setViewerZoom((z) => Math.max(1, z - 0.5));
             else setZoomed(false);
@@ -204,13 +224,13 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
       };
       window.addEventListener("keydown", onKeyDown);
       return () => window.removeEventListener("keydown", onKeyDown);
-    }, [actualOpen, count, goNext, goPrev, setIndex, setOpen, viewer]);
+    }, [actualOpen, activeIsVideo, count, goNext, goPrev, setIndex, setOpen, viewer]);
 
     // Basit odak tuzagi: Tab overlay icinde kalsin.
     const handleTrap = React.useCallback((event: React.KeyboardEvent) => {
       if (event.key !== "Tab" || !overlayRef.current) return;
       const focusable = overlayRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+        'button:not([disabled]), [href], video[controls], [tabindex]:not([tabindex="-1"])',
       );
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -241,7 +261,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                 key={i}
                 type="button"
                 onClick={() => openAt(i)}
-                aria-label={m.lightbox.enlarge(image.alt)}
+                aria-label={isVideo(image) ? m.lightbox.openVideo(image.alt) : m.lightbox.enlarge(image.alt)}
                 aria-haspopup="dialog"
                 className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted text-muted-foreground transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
@@ -261,11 +281,20 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                   </span>
                 )}
                 <span className="absolute inset-0 bg-foreground/0 transition-colors duration-300 group-hover:bg-foreground/10" />
-                <span className="pointer-events-none absolute inset-0 grid place-content-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <span className="rounded-full bg-background/80 p-2 text-foreground shadow-md backdrop-blur-sm">
-                    <ZoomIn className="size-4" aria-hidden="true" />
+                {isVideo(image) ? (
+                  // Video: oynat isareti her zaman gorunur (gorselden ayirt edilsin).
+                  <span className="pointer-events-none absolute inset-0 grid place-content-center">
+                    <span className="rounded-full bg-background/80 p-2 text-foreground shadow-md backdrop-blur-sm">
+                      <Play className="size-4" aria-hidden="true" />
+                    </span>
                   </span>
-                </span>
+                ) : (
+                  <span className="pointer-events-none absolute inset-0 grid place-content-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="rounded-full bg-background/80 p-2 text-foreground shadow-md backdrop-blur-sm">
+                      <ZoomIn className="size-4" aria-hidden="true" />
+                    </span>
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -293,6 +322,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                 {activeIndex + 1} / {count}
               </span>
               <div className="flex items-center gap-2">
+                {activeIsVideo ? null : (
                 <button
                   type="button"
                   onClick={() =>
@@ -315,6 +345,7 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                     <ZoomIn className="size-4" aria-hidden="true" />
                   )}
                 </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
@@ -346,7 +377,30 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                     zoomed ? "relative overflow-auto" : "overflow-hidden",
                   )}
                 >
-                  {activeImage.src && viewer ? (
+                  {activeImage.src && isVideo(activeImage) ? (
+                    // key: oge degisince onceki video durur (yeni oge yeni oynatici).
+                    <video
+                      key={`${activeIndex}-${activeImage.src}`}
+                      src={activeImage.src}
+                      poster={activeImage.poster}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label={activeImage.alt}
+                      className="max-h-[70vh] max-w-full rounded-lg bg-black shadow-2xl"
+                    >
+                      {activeImage.tracks?.map((track) => (
+                        <track
+                          key={track.src}
+                          src={track.src}
+                          kind={track.kind ?? "subtitles"}
+                          srcLang={track.srcLang}
+                          label={track.label}
+                          default={track.default}
+                        />
+                      ))}
+                    </video>
+                  ) : activeImage.src && viewer ? (
                     <ImageViewer
                       src={activeImage.src}
                       alt={activeImage.alt}
@@ -412,7 +466,11 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      aria-label={m.lightbox.thumbnail(i + 1, image.alt)}
+                      aria-label={
+                        isVideo(image)
+                          ? m.lightbox.videoThumbnail(i + 1, image.alt)
+                          : m.lightbox.thumbnail(i + 1, image.alt)
+                      }
                       onClick={() => setIndex(i)}
                       className={cn(
                         "relative size-14 shrink-0 overflow-hidden rounded-md ring-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-white",
@@ -445,8 +503,13 @@ const LightboxViewer = React.forwardRef<HTMLDivElement, LightboxViewerProps>(
 );
 LightboxViewer.displayName = "LightboxViewer";
 
+function isVideo(image: LightboxViewerImage): boolean {
+  return image.type === "video";
+}
+
 function thumbSrc(image: LightboxViewerImage): string | undefined {
-  return image.thumbnail ?? image.src;
+  // Video dosyasi <img> olamaz: kucuk resim → kapak → (yoksa) yedek ikon.
+  return isVideo(image) ? (image.thumbnail ?? image.poster) : (image.thumbnail ?? image.src);
 }
 
 export { LightboxViewer };

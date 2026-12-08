@@ -20,6 +20,7 @@ import { useDsMessagesFor } from "@/lib/i18n-core";
 import { tagInputMessages } from "@/lib/dict/tagInput";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Tag } from "@/components/ui-extras/tag";
+import { Button } from "@/components/ui/button";
 
 /**
  * Tekrar karşılaştırma anahtarı: Türkçe küçük harf + noktasız ı → i katlaması; böylece
@@ -69,6 +70,18 @@ export interface TagInputProps
   name?: string;
   "aria-invalid"?: boolean;
   tagVariant?: "default" | "primary" | "outline";
+  /**
+   * Etiket kaldırma düğmesinin erişilebilir adı (0.7; örnek başına). Metin ya da etiketten ad
+   * üreten fonksiyon. Verilmezse sözlük (`m.tagInput.remove`).
+   */
+  removeLabel?: string | ((tag: string) => string);
+  /**
+   * Görünür "Ekle" düğmesi (0.7). Varsayılan false: ekleme Enter / ayırıcı ile. Dokunmatik
+   * klavyesinde Enter'ı bulmakta zorlanan kullanıcılar ve keşfedilebilirlik için.
+   */
+  showAddButton?: boolean;
+  /** "Ekle" düğmesinin metni / adı (0.7; `showAddButton`). Verilmezse sözlük (`m.tagInput.addButton`). */
+  addLabel?: string;
 }
 
 const TagInput = React.forwardRef<HTMLDivElement, TagInputProps>(
@@ -90,6 +103,9 @@ const TagInput = React.forwardRef<HTMLDivElement, TagInputProps>(
       id,
       name,
       tagVariant = "default",
+      removeLabel,
+      showAddButton = false,
+      addLabel,
       className,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
@@ -291,7 +307,11 @@ const TagInput = React.forwardRef<HTMLDivElement, TagInputProps>(
               label={tag}
               variant={tagVariant}
               onRemove={disabled ? undefined : () => removeAt(index)}
-              removeLabel={m.tagInput.remove(tag)}
+              removeLabel={
+                typeof removeLabel === "function"
+                  ? removeLabel(tag)
+                  : (removeLabel ?? m.tagInput.remove(tag))
+              }
             />
           ))}
           {name
@@ -332,6 +352,23 @@ const TagInput = React.forwardRef<HTMLDivElement, TagInputProps>(
             }}
             className="min-w-24 flex-1 bg-transparent px-1 py-0.5 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
           />
+          {showAddButton ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              // Odak girişte kalsın (addOnBlur ile çift ekleme olmasın); tık yine ekler.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                commitText();
+                inputRef.current?.focus();
+              }}
+              disabled={disabled || !text.trim()}
+              className="h-7 shrink-0 touch-hitbox"
+            >
+              {addLabel ?? m.tagInput.addButton}
+            </Button>
+          ) : null}
         </div>
         {hasSuggestions ? (
           <ul

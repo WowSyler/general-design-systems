@@ -131,3 +131,15 @@ export const LocalizedLabels: Story = {
     </div>
   ),
 };
+
+/**
+ * 0.7 — seçenekler `menuitemradio` + `aria-checked` (seçili dil ekran okuyucuda duyurulur), yerel
+ * ada `lang`, `modal={false}` (üst çubukta kaydırma/odak kilidi yok).
+ */
+export const RadyoVeModalsiz: Story = {
+  render: () => (
+    <div className="flex justify-center py-2">
+      <LanguageSelector variant="full" defaultValue="de" modal={false} />
+    </div>
+  ),
+};

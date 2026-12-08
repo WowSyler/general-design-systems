@@ -52,6 +52,12 @@ export interface LanguageSelectorOption {
   nativeName: string;
   /** Tetikte gorunen kisa kod; verilmezse value buyuk harfe cevrilir. */
   code?: string;
+  /**
+   * Yerel adin BCP 47 dil etiketi (0.7) — menudeki `nativeName` satirina `lang` olarak yazilir,
+   * ekran okuyucu adi kendi dilinin sesiyle okur. Verilmezse `value` kullanilir; `value` bir dil
+   * etiketi degilse (orn. "turkce") burada gecerli etiketi verin.
+   */
+  lang?: string;
 }
 
 export interface LanguageSelectorProps {
@@ -79,6 +85,11 @@ export interface LanguageSelectorProps {
   align?: "start" | "center" | "end";
   /** Statik onizleme icin menuyu acik baslatir. */
   defaultOpen?: boolean;
+  /**
+   * Menu modal mi (0.7; Radix `DropdownMenu modal`). Varsayilan true: acikken disaridaki icerik
+   * etkilesime kapali ve kaydirma kilitli. `false`: ust cubukta kaydirma/odak kilidi olmadan acilir.
+   */
+  modal?: boolean;
   disabled?: boolean;
   className?: string;
   contentClassName?: string;
@@ -129,6 +140,7 @@ const LanguageSelector = React.forwardRef<
       triggerAriaLabel,
       align = "end",
       defaultOpen = false,
+      modal = true,
       disabled,
       className,
       contentClassName,
@@ -151,7 +163,7 @@ const LanguageSelector = React.forwardRef<
     };
 
     return (
-      <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenu open={open} onOpenChange={setOpen} modal={modal}>
         <DropdownMenuTrigger asChild>
           <LanguageSelectorTrigger
             ref={ref}
@@ -177,6 +189,9 @@ const LanguageSelector = React.forwardRef<
             return (
               <DropdownMenuItem
                 key={lang.value}
+                // 0.7: secili dil ekran okuyucuya bildirilir (onceden yalniz gorsel onay isareti).
+                role="menuitemradio"
+                aria-checked={isActive}
                 onSelect={() => handleSelect(lang.value)}
                 className={cn("gap-3", isActive && "font-medium")}
               >
@@ -190,7 +205,7 @@ const LanguageSelector = React.forwardRef<
                   <span className="truncate text-sm text-foreground">
                     {lang.name}
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span lang={lang.lang ?? lang.value} className="truncate text-xs text-muted-foreground">
                     {lang.nativeName}
                   </span>
                 </span>

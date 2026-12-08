@@ -42,6 +42,8 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  /** Kenar çubuğu panelinin kimliği (0.7) — `SidebarTrigger` `aria-controls` için. */
+  sidebarId: string
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -77,6 +79,7 @@ const SidebarProvider = React.forwardRef<
   ) => {
     const isMobile = useIsMobile()
     const [openMobile, setOpenMobile] = React.useState(false)
+    const sidebarId = `${React.useId()}-sidebar`
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
@@ -133,8 +136,9 @@ const SidebarProvider = React.forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        sidebarId,
       }),
-      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, sidebarId]
     )
 
     return (
@@ -184,11 +188,12 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const m = useDsMessagesFor({ sidebar: sidebarMessages })
-    const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const { isMobile, state, openMobile, setOpenMobile, sidebarId } = useSidebar()
 
     if (collapsible === "none") {
       return (
         <div
+          id={sidebarId}
           className={cn(
             "flex h-full w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground",
             className
@@ -205,6 +210,7 @@ const Sidebar = React.forwardRef<
       return (
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
           <SheetContent
+            id={sidebarId}
             data-sidebar="sidebar"
             data-mobile="true"
             className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
@@ -246,6 +252,7 @@ const Sidebar = React.forwardRef<
           )}
         />
         <div
+          id={sidebarId}
           className={cn(
             "fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear md:flex",
             side === "left"
@@ -276,12 +283,17 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, isMobile, open, openMobile, sidebarId } = useSidebar()
   const m = useDsMessagesFor({ sidebar: sidebarMessages })
+  // 0.7: açık/kapalı durum ve denetlenen panel. Mobilde kapalı çekmece DOM'da olmadığından
+  // aria-controls yalnız açıkken; tüketici prop'ları (ör. kendi `aria-controls`) önceliklidir.
+  const expanded = isMobile ? openMobile : open
 
   return (
     <Button
       ref={ref}
+      aria-expanded={expanded}
+      aria-controls={!isMobile || openMobile ? sidebarId : undefined}
       data-sidebar="trigger"
       variant="ghost"
       size="icon"

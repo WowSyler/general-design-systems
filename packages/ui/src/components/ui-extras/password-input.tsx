@@ -1,7 +1,7 @@
 /**
  * PasswordInput — Sifre alani.
  * Input'un tum proplarini tasir; sagdaki goz butonu ile sifre
- * gorunurlugu acilip kapanir. className sarmalayiciya uygulanir.
+ * gorunurlugu acilip kapanir. className sarmalayiciya, inputClassName (0.7) ic <input>'a uygulanir.
  */
 "use client";
 
@@ -21,10 +21,15 @@ export type PasswordInputProps = Omit<
   showLabel?: string;
   /** Göz butonunun "gizle" durumundaki erişilebilir adı (sözlüğü ezer). */
   hideLabel?: string;
+  /**
+   * İç `<input>`'un ek sınıfları (0.7; `className` sarmalayıcıya gider) — ör. form alanlarıyla aynı
+   * yükseklik için `inputClassName="h-11"`. Göz düğmesinin payı (`pe-10`) korunur.
+   */
+  inputClassName?: string;
 };
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, disabled, showLabel, hideLabel, ...props }, ref) => {
+  ({ className, inputClassName, disabled, showLabel, hideLabel, ...props }, ref) => {
     const m = useDsMessagesFor({ passwordInput: passwordInputMessages });
     const [visible, setVisible] = React.useState(false);
 
@@ -34,7 +39,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           ref={ref}
           type={visible ? "text" : "password"}
           disabled={disabled}
-          className="pe-10"
+          className={cn("pe-10", inputClassName)}
           {...props}
         />
         <button

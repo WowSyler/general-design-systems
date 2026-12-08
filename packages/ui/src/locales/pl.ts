@@ -162,6 +162,8 @@ export const pl: DsMessages = {
     thumbnails: "Miniatury",
     enlarge: (alt) => `Powiększ: ${alt}`,
     thumbnail: (n, alt) => `Obraz ${n}: ${alt}`,
+    openVideo: (alt) => `Otwórz wideo: ${alt}`,
+    videoThumbnail: (n, alt) => `Wideo ${n}: ${alt}`,
   },
   passwordInput: { show: "Pokaż hasło", hide: "Ukryj hasło" },
   copyButton: {
@@ -298,6 +300,7 @@ export const pl: DsMessages = {
     toLight: "Przełącz na tryb jasny",
     toRtl: "Przełącz na kierunek od prawej do lewej",
     toLtr: "Przełącz na kierunek od lewej do prawej",
+    toggle: "Przełącz tryb ciemny",
   },
   onboardingChecklist: {
     close: "Zamknij",
@@ -495,6 +498,7 @@ export const pl: DsMessages = {
         other: `Możesz dodać maksymalnie ${n} tagu`,
       }),
     invalid: "Nieprawidłowy tag",
+    addButton: "Dodaj",
   },
   savedFilterMenu: {
     trigger: "Zapisane filtry",
@@ -1634,6 +1638,7 @@ export const pl: DsMessages = {
           ? ""
           : `${plural("pl", days, { one: `${days} dzień`, few: `${days} dni`, many: `${days} dni`, other: `${days} dnia` })} `
       }${plural("pl", hours, { one: `${hours} godzina`, few: `${hours} godziny`, many: `${hours} godzin`, other: `${hours} godziny` })} ${plural("pl", minutes, { one: `${minutes} minuta`, few: `${minutes} minuty`, many: `${minutes} minut`, other: `${minutes} minuty` })} ${plural("pl", seconds, { one: `${seconds} sekunda`, few: `${seconds} sekundy`, many: `${seconds} sekund`, other: `${seconds} sekundy` })}`,
+    daysShort: (n) => `${n} d.`,
   },
   dock: { label: "Dok aplikacji" },
   segmentedControl: { label: "Wybór segmentowy" },

@@ -173,6 +173,8 @@ export const ar: DsMessages = {
     thumbnails: "الصور المصغّرة",
     enlarge: (alt) => `تكبير: ${alt}`,
     thumbnail: (n, alt) => `الصورة ${n}: ${alt}`,
+    openVideo: (alt) => `فتح الفيديو: ${alt}`,
+    videoThumbnail: (n, alt) => `الفيديو ${n}: ${alt}`,
   },
   passwordInput: { show: "إظهار كلمة المرور", hide: "إخفاء كلمة المرور" },
   copyButton: {
@@ -291,6 +293,7 @@ export const ar: DsMessages = {
     toLight: "التبديل إلى الوضع الفاتح",
     toRtl: "التبديل إلى الكتابة من اليمين إلى اليسار",
     toLtr: "التبديل إلى الكتابة من اليسار إلى اليمين",
+    toggle: "تبديل الوضع الداكن",
   },
   onboardingChecklist: {
     close: "إغلاق",
@@ -494,6 +497,7 @@ export const ar: DsMessages = {
         other: `يمكنك إضافة ${n} وسم كحد أقصى`,
       }),
     invalid: "وسم غير صالح",
+    addButton: "إضافة",
   },
   savedFilterMenu: {
     trigger: "عوامل التصفية المحفوظة",
@@ -1738,6 +1742,7 @@ export const ar: DsMessages = {
         many: `${seconds} ثانية`,
         other: `${seconds} ثانية`,
       })}`,
+    daysShort: (n) => `${n} ي`,
   },
   dock: { label: "شريط التطبيقات" },
   segmentedControl: { label: "اختيار مقسّم" },

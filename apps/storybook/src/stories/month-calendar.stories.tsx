@@ -154,3 +154,24 @@ export const OzelGunHucresi: Story = {
     />
   ),
 };
+
+/**
+ * 0.7 — `timeZone` (IANA): etkinlik günleri ve "bugün" Tokyo saatine göre; `getDayLabel` hücre
+ * adını özelleştirir (`context.dayKey` = `YYYY-MM-DD`).
+ */
+export const SaatDilimi: Story = {
+  render: () => (
+    <MonthCalendar
+      now={NOW}
+      timeZone="Asia/Tokyo"
+      events={[
+        // 7 Aralık 22:30 UTC → Tokyo'da 8 Aralık
+        { id: "tz1", date: new Date(Date.UTC(2026, 11, 7, 22, 30)), title: "Canlı yayın", tone: "primary" },
+        { id: "tz2", date: new Date(Date.UTC(2026, 11, 14, 3, 0)), title: "Tüm gün", dayKey: "2026-12-15" },
+      ]}
+      getDayLabel={(date, ctx) =>
+        `${date.toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}, ${ctx.events.length} oluşum`
+      }
+    />
+  ),
+};

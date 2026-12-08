@@ -58,6 +58,23 @@ export interface FormWizardProps
   showProgress?: boolean;
   /** Tamamlama sirasinda butonu yukleniyor durumuna al. */
   loading?: boolean;
+  /**
+   * Grubun erisilebilir adi (0.7; ornek basina, orn. "Proje olusturma"). Verilmezse sozluk
+   * (`m.formWizard.label`). `aria-label` / `aria-labelledby` de verilebilir; onlar onceliklidir.
+   */
+  label?: string;
+  /**
+   * Adim listesinin (`<ol>`, gecerli adim `aria-current="step"`) erisilebilir adi (0.7; orn.
+   * "Proje olusturma adimlari"). Verilmezse liste adsiz kalir (onceki DOM).
+   */
+  stepListLabel?: string;
+  /** Adim listesini goster (0.7). Varsayilan true; false iken yalniz ilerleme cubugu ve baslik kalir. */
+  showStepList?: boolean;
+  /**
+   * Adim degisince (ilk render haric) odagi adim basligina tasir (0.7; varsayilan true) — ekran
+   * okuyucu yeni adimi duyurur, klavye kullanicisi formun basindan devam eder. `false` eski davranis.
+   */
+  focusHeadingOnStepChange?: boolean;
 }
 
 const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
@@ -73,6 +90,10 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
       completeLabel: completeLabelProp,
       showProgress = true,
       loading = false,
+      label,
+      stepListLabel,
+      showStepList = true,
+      focusHeadingOnStepChange = true,
       className,
       ...props
     },
@@ -98,6 +119,15 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
 
     const pct = total > 0 ? Math.round(((current + 1) / total) * 100) : 0;
     const headingId = React.useId();
+    const headingRef = React.useRef<HTMLHeadingElement>(null);
+    const shownStep = React.useRef(current);
+
+    // 0.7: adim degisince odak baslikta (ilk render ve ayni adima yeniden render haric).
+    React.useEffect(() => {
+      if (shownStep.current === current) return;
+      shownStep.current = current;
+      if (focusHeadingOnStepChange) headingRef.current?.focus();
+    }, [current, focusHeadingOnStepChange]);
 
     const goTo = React.useCallback(
       (next: number) => {
@@ -128,7 +158,7 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
       <div
         ref={ref}
         role="group"
-        aria-label={m.formWizard.label}
+        aria-label={label ?? m.formWizard.label}
         className={cn(
           "rounded-xl border border-border bg-card text-card-foreground shadow-sm",
           className,
@@ -137,18 +167,21 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
       >
         {/* Stepper gostergesi */}
         <div className="border-b border-border p-5">
-          <Steps
-            variant="emphasis"
-            current={current}
-            steps={steps.map((s) => ({
-              label: s.title,
-              description: s.description,
-              optional: s.optional,
-            }))}
-          />
+          {showStepList ? (
+            <Steps
+              variant="emphasis"
+              current={current}
+              aria-label={stepListLabel}
+              steps={steps.map((s) => ({
+                label: s.title,
+                description: s.description,
+                optional: s.optional,
+              }))}
+            />
+          ) : null}
 
           {showProgress ? (
-            <div className="mt-4 flex items-center gap-3">
+            <div className={cn("flex items-center gap-3", showStepList && "mt-4")}>
               <div
                 role="progressbar"
                 aria-valuemin={0}
@@ -177,7 +210,9 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
         >
           <h3
             id={headingId}
-            className="text-base font-semibold text-foreground"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-base font-semibold text-foreground outline-none"
           >
             {activeStep.title}
           </h3>

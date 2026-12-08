@@ -143,6 +143,8 @@ export const ja: DsMessages = {
     thumbnails: "サムネイル",
     enlarge: (alt) => `拡大: ${alt}`,
     thumbnail: (n, alt) => `画像 ${n}: ${alt}`,
+    openVideo: (alt) => `動画を開く: ${alt}`,
+    videoThumbnail: (n, alt) => `動画 ${n}: ${alt}`,
   },
   passwordInput: { show: "パスワードを表示", hide: "パスワードを隠す" },
   copyButton: {
@@ -259,6 +261,7 @@ export const ja: DsMessages = {
     toLight: "ライトモードに切り替え",
     toRtl: "右から左へ切り替え",
     toLtr: "左から右へ切り替え",
+    toggle: "ダークモードの切り替え",
   },
   onboardingChecklist: {
     close: "閉じる",
@@ -445,6 +448,7 @@ export const ja: DsMessages = {
         other: `タグは最大 ${n} 個まで追加できます`,
       }),
     invalid: "無効なタグです",
+    addButton: "追加",
   },
   savedFilterMenu: {
     trigger: "保存済みフィルター",
@@ -1470,6 +1474,7 @@ export const ja: DsMessages = {
     },
     remaining: (days, hours, minutes, seconds) =>
       `残り時間: ${days === undefined ? "" : `${days} 日 `}${hours} 時間 ${minutes} 分 ${seconds} 秒`,
+    daysShort: (n) => `${n}日`,
   },
   dock: { label: "アプリドック" },
   segmentedControl: { label: "セグメント選択" },

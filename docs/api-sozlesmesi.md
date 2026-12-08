@@ -41,6 +41,12 @@ gibi alan değerleri olduğu gibi kalır.
   (`disabledReason`), tooltip değil.
 - Sayfa gezinmesi `nav` + `aria-current="page"` bağlantılarıdır (ör. `NavTabs mode="links"`); `tablist` yalnız aynı
   sayfada panel değiştiren sekmeler içindir.
+- Menüde tek seçim (0.7): `menuitemradio` + `aria-checked` (ör. LanguageSelector); görsel onay işareti tek başına
+  yetmez. Seçeneğin ikinci satırı `aria-describedby` ile açıklamadır, adın parçası değil (Combobox `description`).
+- Adım/panel değişiminde odak yeni içeriğin başlığına (`tabIndex={-1}`) taşınır (0.7, FormWizard).
+- İşleyicisi olmayan düğme render edilmez (0.7, IntegrationCard): eylem yoksa düğme yoktur, pasif düğme değil.
+- SSR (0.7): sunucuda bilinemeyen istemci durumu (sistem teması, `matchMedia`) hidrasyon bitene dek render çıktısını
+  belirlemez — nötr yer tutucu ya da CSS (`dark:`) kullanılır (`useSyncExternalStore` sunucu anlık görüntüsü).
 - Sürekli dekoratif animasyonlar `motion-safe:`; global `prefers-reduced-motion` kuralı globals.css'te.
 - Yön sınıfları mantıksal: `ms-/me-/ps-/pe-/start-/end-/text-start`.
 - Varsayılan Türkçe metinler tam diakritikli; çok dilli kullanım için `DsLocaleProvider` + `labels`/`aria-label` prop'ları (aşağıda).

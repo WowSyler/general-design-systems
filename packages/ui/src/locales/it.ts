@@ -159,6 +159,8 @@ export const it: DsMessages = {
     thumbnails: "Miniature",
     enlarge: (alt) => `Ingrandisci: ${alt}`,
     thumbnail: (n, alt) => `Immagine ${n}: ${alt}`,
+    openVideo: (alt) => `Apri video: ${alt}`,
+    videoThumbnail: (n, alt) => `Video ${n}: ${alt}`,
   },
   passwordInput: { show: "Mostra password", hide: "Nascondi password" },
   copyButton: {
@@ -277,6 +279,7 @@ export const it: DsMessages = {
     toLight: "Passa alla modalità chiara",
     toRtl: "Passa alla direzione da destra a sinistra",
     toLtr: "Passa alla direzione da sinistra a destra",
+    toggle: "Attiva/disattiva modalità scura",
   },
   onboardingChecklist: {
     close: "Chiudi",
@@ -473,6 +476,7 @@ export const it: DsMessages = {
         other: `Puoi aggiungere fino a ${n} tag`,
       }),
     invalid: "Tag non valido",
+    addButton: "Aggiungi",
   },
   savedFilterMenu: {
     trigger: "Filtri salvati",
@@ -1520,6 +1524,7 @@ export const it: DsMessages = {
     },
     remaining: (days, hours, minutes, seconds) =>
       `Tempo rimanente: ${days === undefined ? "" : `${plural("it", days, { one: `${days} giorno`, other: `${days} giorni` })} `}${plural("it", hours, { one: `${hours} ora`, other: `${hours} ore` })} ${plural("it", minutes, { one: `${minutes} minuto`, other: `${minutes} minuti` })} ${plural("it", seconds, { one: `${seconds} secondo`, other: `${seconds} secondi` })}`,
+    daysShort: (n) => `${n}gg`,
   },
   dock: { label: "Dock delle app" },
   segmentedControl: { label: "Selezione segmentata" },

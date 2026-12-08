@@ -130,3 +130,33 @@ export const ButonlaAcilan: Story = {
     );
   },
 };
+
+/** 0.7 — video öğesi: yerel `<video controls>` (kapak `poster`, altyazı `tracks`); zoom yok. */
+const videoluGaleri: LightboxViewerImage[] = [
+  urunGalerisi[0]!,
+  {
+    type: "video",
+    src: "/ornek-video.mp4",
+    poster: foto("Tanıtım videosu", "#0ea5e9", "#14b8a6"),
+    alt: "Blazerin 360 derece tanıtım videosu",
+    caption: "360° tanıtım",
+    tracks: [
+      {
+        src: "data:text/vtt,WEBVTT%0A%0A00:00.000%20--%3E%2000:03.000%0ABlazer%20d%C3%B6n%C3%BCyor",
+        kind: "captions",
+        srcLang: "tr",
+        label: "Türkçe",
+        default: true,
+      },
+    ],
+  },
+  urunGalerisi[1]!,
+];
+
+export const VideoOgesi: Story = {
+  render: () => (
+    <div className="max-w-lg">
+      <LightboxViewer images={videoluGaleri} label="Ürün medyası" />
+    </div>
+  ),
+};

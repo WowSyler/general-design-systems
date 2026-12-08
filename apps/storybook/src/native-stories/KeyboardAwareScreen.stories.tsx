@@ -1,7 +1,12 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Input, KeyboardAwareScreen, Screen, Stack, TextArea, useNativeTheme } from "@wowsyler/ds-ui-native";
+import { Button, Header, Input, KeyboardAwareScreen, Screen, Stack, TextArea, useNativeTheme } from "@wowsyler/ds-ui-native";
+import type { ScreenProps } from "@wowsyler/ds-ui-native";
 
 import { nativeMeta } from "./_support/meta";
+
+/** ScrollView örneğinin tipi (story `react-native` tiplerini doğrudan import etmez). */
+type ScrollHandle = NonNullable<ScreenProps["scrollRef"]> extends React.Ref<infer T> ? T : never;
 
 const meta = { title: "Native/KeyboardAwareScreen", component: KeyboardAwareScreen, ...nativeMeta } satisfies Meta<typeof KeyboardAwareScreen>;
 export default meta;
@@ -68,3 +73,32 @@ export const BosluklarVeDavranis: StoryObj<typeof meta> = {
     </Stack>
   ),
 };
+
+/**
+ * 0.7 — `scrollRef` (kaydedip yenisini eklerken başa dönüş) ve JS yığın başlığı altında
+ * `edges={["bottom"]}` (üst güvenli alan başlıkta; iki kez uygulanmaz).
+ */
+export const ScrollRefVeKenarlar: StoryObj<typeof meta> = {
+  render: () => <ScrollRefOrnek />,
+};
+
+function ScrollRefOrnek() {
+  const scrollRef = React.useRef<ScrollHandle>(null);
+  return (
+    <Stack gap="none" style={{ height: 520 }}>
+      <Header title="Yeni parça" />
+      <KeyboardAwareScreen
+        edges={["bottom"]}
+        scrollRef={scrollRef}
+        footer={
+          <Button title="Kaydet ve yenisini ekle" fullWidth onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
+        }
+      >
+        <Input label="Ad" placeholder="Keten gömlek" />
+        <Input label="Marka" placeholder="Marka" />
+        <Input label="Renk" placeholder="Beyaz" />
+        <TextArea label="Not" minRows={6} />
+      </KeyboardAwareScreen>
+    </Stack>
+  );
+}

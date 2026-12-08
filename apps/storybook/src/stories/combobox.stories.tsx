@@ -89,3 +89,19 @@ export const Aciklamali: Story = {
     </div>
   ),
 };
+
+/** 0.7 — seçenek `description`: ikinci, soluk satır; seçeneğin erişilebilir açıklaması. */
+export const SecenekAciklamasi: Story = {
+  render: () => (
+    <div className="w-80 max-w-full">
+      <Combobox
+        aria-label="Model"
+        options={[
+          { value: "opus", label: "Claude Opus", description: "claude-opus-5-5" },
+          { value: "sonnet", label: "Claude Sonnet", description: "claude-sonnet-5" },
+          { value: "haiku", label: "Claude Haiku", description: "claude-haiku-5" },
+        ]}
+      />
+    </div>
+  ),
+};

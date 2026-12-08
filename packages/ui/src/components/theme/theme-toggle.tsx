@@ -20,19 +20,66 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useDsTheme } from "@/components/theme/theme-provider";
 
-export function ThemeModeToggle({ className }: { className?: string }) {
-  const { resolvedMode, setMode } = useDsTheme();
+export interface ThemeModeToggleProps {
+  className?: string;
+  /**
+   * Kullanıcı düğmeye bastığında seçilen mod (0.7) — ör. profile kaydetmek için.
+   * `setMode`'dan sonra çağrılır; sağlayıcı denetimli (`mode` prop'u) ise değeri buradan yazın.
+   */
+  onModeChange?: (mode: "light" | "dark") => void;
+}
+
+const subscribeNoop = () => () => {};
+
+/**
+ * Hidrasyon tamamlandı mı (0.7). Sunucuda ve hidrasyon geçişinde `false`, sonrasında `true`;
+ * yalnız istemcide ilk kez render edilen ağaçta doğrudan `true` (yer tutucu yanıp sönmez).
+ */
+function useHydrated(): boolean {
+  return React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+}
+
+export function ThemeModeToggle({ className, onModeChange }: ThemeModeToggleProps) {
+  const { mode, resolvedMode, setMode } = useDsTheme();
   const m = useDsMessagesFor({ themeToggle: themeToggleMessages });
-  const next = resolvedMode === "dark" ? "light" : "dark";
+  const hydrated = useHydrated();
+  // 0.7 (React 418): "system" modu sunucuda bilinmez (matchMedia yok) — hidrasyon bitene dek
+  // ad ve ikon `resolvedMode`'dan türetilmez. Açık mod (light/dark) sunucuda da aynıdır.
+  const known: "light" | "dark" | null = hydrated
+    ? resolvedMode
+    : mode === "system"
+      ? null
+      : mode;
+  const next = (known ?? resolvedMode) === "dark" ? "light" : "dark";
   return (
     <Button
       variant="ghost"
       size="icon"
       className={className}
-      aria-label={next === "dark" ? m.themeToggle.toDark : m.themeToggle.toLight}
-      onClick={() => setMode(next)}
+      aria-label={
+        known === null
+          ? m.themeToggle.toggle
+          : next === "dark"
+            ? m.themeToggle.toDark
+            : m.themeToggle.toLight
+      }
+      data-mode-pending={known === null || undefined}
+      onClick={() => {
+        setMode(next);
+        onModeChange?.(next);
+      }}
     >
-      {resolvedMode === "dark" ? (
+      {known === null ? (
+        // Yer tutucu: iki ikon, görünürlük `.dark` sınıfından (CSS) — JS moduna bağlı değil.
+        <>
+          <Sun className="hidden size-4 dark:block" />
+          <Moon className="size-4 dark:hidden" />
+        </>
+      ) : known === "dark" ? (
         <Sun className="size-4" />
       ) : (
         <Moon className="size-4" />

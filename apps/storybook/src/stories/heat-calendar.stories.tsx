@@ -38,3 +38,16 @@ export const EtiketsizIzgara: Story = {
     values: harcamaYogunlugu,
   },
 };
+
+/** 0.7 — tarihli kip: günlük ham değer + eşikler, aralık dışı boş hücre, pazar başlangıç, ipucu. */
+const gunler = Array.from({ length: 45 }, (_, i) => {
+  const date = new Date(2026, 9, 20 + i);
+  const value = (i * 7) % 11 === 0 ? 0 : ((i * 5) % 13);
+  return { date, value, tooltip: `${date.toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}: ${value} gönderi` };
+});
+
+export const TarihliGunler: Story = {
+  render: () => (
+    <HeatCalendar label="Yayın yoğunluğu" days={gunler} thresholds={[1, 4, 8, 11]} weekStartsOn={0} />
+  ),
+};

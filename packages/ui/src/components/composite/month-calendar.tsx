@@ -31,6 +31,11 @@ export interface MonthCalendarEvent {
   date: Date;
   title: string;
   tone?: SchedulerTone;
+  /**
+   * Etkinliğin günü, `YYYY-MM-DD` (0.7). Verilirse `date`/`timeZone`'dan türetilmez — tüm gün
+   * etkinlikleri ve sunucunun hesapladığı gün için.
+   */
+  dayKey?: string;
 }
 
 export interface MonthCalendarDayContext {
@@ -40,6 +45,8 @@ export interface MonthCalendarDayContext {
   /** Görüntülenen ayın dışında mı? */
   outside: boolean;
   disabled: boolean;
+  /** Hücrenin takvim günü, `YYYY-MM-DD` (0.7). */
+  dayKey: string;
 }
 
 export interface MonthCalendarProps
@@ -70,6 +77,44 @@ export interface MonthCalendarProps
   isDateDisabled?: (date: Date) => boolean;
   hideToolbar?: boolean;
   locale?: string;
+  /**
+   * IANA saat dilimi (0.7; ör. "Europe/Istanbul"). Verilirse etkinliklerin günü ve "bugün" bu
+   * dilimde hesaplanır (`getDayKey(date, timeZone)`); ızgara takvim günleridir. Verilmezse
+   * tarayıcının yerel saati (önceki davranış).
+   */
+  timeZone?: string;
+  /**
+   * Gün hücresinin erişilebilir adı (0.7). Varsayılan: "<tam tarih>, <n etkinlik>".
+   * `context.dayKey` hücrenin `YYYY-MM-DD` anahtarıdır.
+   */
+  getDayLabel?: (date: Date, context: MonthCalendarDayContext) => string;
+}
+
+/**
+ * Bir anın verilen IANA saat dilimindeki takvim günü, `YYYY-MM-DD` (0.7). `timeZone` verilmezse
+ * yerel saat. Yalnız `Intl` kullanır; geçersiz dilimde yerel güne düşer.
+ */
+export function getDayKey(date: Date, timeZone?: string): string {
+  if (!timeZone) return dayKey(date);
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(date);
+    const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+    const year = get("year").padStart(4, "0");
+    return `${year}-${get("month")}-${get("day")}`;
+  } catch {
+    return dayKey(date);
+  }
+}
+
+/** `YYYY-MM-DD` → yerel gece yarısı. */
+function dateFromDayKey(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 }
 
 /** Sürüklenebilir kaynak öğe prop'ları (yerel HTML5 sürükle-bırak). */
@@ -106,6 +151,8 @@ export const MonthCalendar = React.forwardRef<HTMLDivElement, MonthCalendarProps
       isDateDisabled,
       hideToolbar = false,
       locale: localeProp,
+      timeZone,
+      getDayLabel,
       className,
       "aria-label": ariaLabel,
       ...props
@@ -157,16 +204,19 @@ export const MonthCalendar = React.forwardRef<HTMLDivElement, MonthCalendarProps
     );
 
     const weeks = monthMatrix(month, weekStartsOn, fixedWeeks);
+    const todayKey = getDayKey(now, timeZone);
+    // "Bugün" düğmesi: saat dilimindeki bugünün takvim günü (yerel gece yarısı olarak).
+    const todayDate = timeZone ? dateFromDayKey(todayKey) : now;
     const eventsByDay = React.useMemo(() => {
       const map = new Map<string, MonthCalendarEvent[]>();
       for (const e of events) {
-        const k = dayKey(e.date);
+        const k = e.dayKey ?? getDayKey(e.date, timeZone);
         const list = map.get(k);
         if (list) list.push(e);
         else map.set(k, [e]);
       }
       return map;
-    }, [events]);
+    }, [events, timeZone]);
 
     const moveFocus = (next: Date) => {
       const d = startOfDay(next);
@@ -252,8 +302,8 @@ export const MonthCalendar = React.forwardRef<HTMLDivElement, MonthCalendarProps
               variant="outline"
               size="sm"
               onClick={() => {
-                setFocused(startOfDay(now));
-                setMonth(now);
+                setFocused(startOfDay(todayDate));
+                setMonth(todayDate);
               }}
             >
               {m.monthCalendar.today}
@@ -291,13 +341,16 @@ export const MonthCalendar = React.forwardRef<HTMLDivElement, MonthCalendarProps
                 const k = dayKey(d);
                 const dayEvents = eventsByDay.get(k) ?? [];
                 const selected = Boolean(value && isSameDay(value, d));
-                const today = isSameDay(d, now);
+                const today = k === todayKey;
                 const outside = !isSameMonth(d, month);
                 const disabled = Boolean(isDateDisabled?.(d));
                 const isFocus = isSameDay(d, focusDate);
                 const visible = dayEvents.length > maxEvents ? dayEvents.slice(0, maxEvents) : dayEvents;
                 const hidden = dayEvents.length - visible.length;
-                const label = `${fmt.full.format(d)}, ${m.monthCalendar.events(dayEvents.length)}`;
+                const context: MonthCalendarDayContext = { events: dayEvents, selected, today, outside, disabled, dayKey: k };
+                const label = getDayLabel
+                  ? getDayLabel(d, context)
+                  : `${fmt.full.format(d)}, ${m.monthCalendar.events(dayEvents.length)}`;
                 return (
                   <div
                     key={k}
@@ -355,7 +408,7 @@ export const MonthCalendar = React.forwardRef<HTMLDivElement, MonthCalendarProps
                     )}
                   >
                     {renderDay ? (
-                      renderDay(d, { events: dayEvents, selected, today, outside, disabled })
+                      renderDay(d, context)
                     ) : (
                       <>
                         <span

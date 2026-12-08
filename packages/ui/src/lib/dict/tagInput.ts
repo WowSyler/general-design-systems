@@ -9,6 +9,8 @@ const tr = {
   duplicate: (tag: string) => `"${tag}" zaten ekli`,
   max: (n: number) => `En fazla ${n} etiket eklenebilir`,
   invalid: "Geçersiz etiket",
+  /** 0.7: `showAddButton` görünür düğme metni. */
+  addButton: "Ekle",
 };
 
 const en: typeof tr = {
@@ -21,6 +23,7 @@ const en: typeof tr = {
   duplicate: (tag) => `"${tag}" is already added`,
   max: (n) => `You can add up to ${n} ${n === 1 ? "tag" : "tags"}`,
   invalid: "Invalid tag",
+  addButton: "Add",
 };
 
 export const tagInputMessages = { tr, en };

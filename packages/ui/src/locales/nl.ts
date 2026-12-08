@@ -157,6 +157,8 @@ export const nl: DsMessages = {
     thumbnails: "Miniaturen",
     enlarge: (alt) => `Vergroten: ${alt}`,
     thumbnail: (n, alt) => `Afbeelding ${n}: ${alt}`,
+    openVideo: (alt) => `Video openen: ${alt}`,
+    videoThumbnail: (n, alt) => `Video ${n}: ${alt}`,
   },
   passwordInput: { show: "Wachtwoord tonen", hide: "Wachtwoord verbergen" },
   copyButton: {
@@ -275,6 +277,7 @@ export const nl: DsMessages = {
     toLight: "Overschakelen naar lichte modus",
     toRtl: "Overschakelen naar rechts-naar-links",
     toLtr: "Overschakelen naar links-naar-rechts",
+    toggle: "Donkere modus in-/uitschakelen",
   },
   onboardingChecklist: {
     close: "Sluiten",
@@ -462,6 +465,7 @@ export const nl: DsMessages = {
         other: `Je kunt maximaal ${n} tags toevoegen`,
       }),
     invalid: "Ongeldige tag",
+    addButton: "Toevoegen",
   },
   savedFilterMenu: {
     trigger: "Opgeslagen filters",
@@ -1507,6 +1511,7 @@ export const nl: DsMessages = {
     },
     remaining: (days, hours, minutes, seconds) =>
       `Resterende tijd: ${days === undefined ? "" : `${days} dagen `}${hours} uur ${minutes} minuten ${seconds} seconden`,
+    daysShort: (n) => `${n} d`,
   },
   dock: { label: "App-dock" },
   segmentedControl: { label: "Gesegmenteerde keuze" },

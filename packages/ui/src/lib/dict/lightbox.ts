@@ -9,6 +9,9 @@ const tr = {
   thumbnails: "Küçük resimler",
   enlarge: (alt: string) => `Büyüt: ${alt}`,
   thumbnail: (n: number, alt: string) => `${n}. görsel: ${alt}`,
+  /** 0.7: video öğesi (tetik ızgarası ve küçük resim şeridi). */
+  openVideo: (alt: string) => `Videoyu aç: ${alt}`,
+  videoThumbnail: (n: number, alt: string) => `${n}. video: ${alt}`,
 };
 
 const en: typeof tr = {
@@ -21,6 +24,8 @@ const en: typeof tr = {
   thumbnails: "Thumbnails",
   enlarge: (alt) => `Enlarge: ${alt}`,
   thumbnail: (n, alt) => `Image ${n}: ${alt}`,
+  openVideo: (alt) => `Open video: ${alt}`,
+  videoThumbnail: (n, alt) => `Video ${n}: ${alt}`,
 };
 
 export const lightboxMessages = { tr, en };

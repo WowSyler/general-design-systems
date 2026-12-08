@@ -1,16 +1,22 @@
 "use client";
 
 /**
- * QrCode — Stilize/dekoratif QR kod gosterim blogu.
- * ONEMLI: Gercek bir QR kodlamasi YAPMAZ; taranabilir veri uretmez.
- * "value" yalnizca deterministik bir tohum olarak kullanilir: ayni deger her
- * zaman ayni desenle sonuclanir. Modul gridi FNV-1a hash + mulberry32 PRNG ile
- * uretilir; uc kosede klasik "bulma" (finder) kareleri cizilir. Opsiyonel
- * merkez logo, altyazi ve Indir/Paylas butonlari icerir.
+ * QrCode — QR kod gosterim blogu.
+ * Iki kip vardir:
+ *  - Varsayilan (dekoratif): "value" yalnizca deterministik bir tohumdur, TARANABILIR VERI
+ *    URETMEZ. Modul gridi FNV-1a hash + mulberry32 PRNG ile uretilir; uc kosede "bulma"
+ *    (finder) kareleri cizilir. Gorsel/marka amacli vitrinler icindir (0.7'den once tek kip).
+ *  - `scannable` (0.7): `value` gercek bir QR koda kodlanir (ISO/IEC 18004, bayt kipi UTF-8,
+ *    surum 1–40 otomatik, hata duzeltme `errorCorrection` L/M/Q/H, varsayilan M; kodlayici
+ *    `lib/qr-encode`, bagimliliksiz). Sessiz bolge varsayilan 4 modul (standardin alt
+ *    siniri). Logo verilirse duzey H'ye cikarilir ve logo kod genisliginin ~%20'sini
+ *    asmayan merkez alana yerlesir (yalniz logonun altindaki moduller bos birakilir).
+ *    Deger sigmazsa kod cizilmez: kokte `data-qr-error="too-long"` + gelistirmede uyari.
+ * Opsiyonel merkez logo, altyazi ve Indir/Paylas butonlari icerir.
  * SVG modulleri currentColor (text-foreground) ile, zemin ise tona gore
  * card/muted tokeni ile boyanir; boylece bilesen tema-agnostik kalir.
  * Kullanim: Randevu check-in / dijital bilet, GlowScan seans QR'i, Fisly fatura
- * dogrulama kartlari gibi gorsel/marka amacli QR vitrinleri.
+ * dogrulama kartlari, kimlik dogrulayici (TOTP) kurulum kodu (`scannable`).
  */
 import * as React from "react";
 import { Download, Share2 } from "lucide-react";
@@ -19,6 +25,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { useDsMessagesFor } from "@/lib/i18n-core";
 import { qrCodeMessages } from "@/lib/dict/qrCode";
+import { encodeQr, type QrErrorCorrection } from "@/lib/qr-encode";
 import { Button } from "@/components/ui/button";
 
 const qrCodeVariants = cva(
@@ -115,10 +122,22 @@ export interface QrCodeProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children">,
     VariantProps<typeof qrCodeVariants> {
   /**
-   * Deseni belirleyen tohum (URL, bilet no vb.). GERCEK KODLANMAZ; yalnizca
-   * ayni desenin tekrar uretilmesini saglar.
+   * Varsayilan kipte deseni belirleyen tohum (URL, bilet no vb.; GERCEK KODLANMAZ, yalnizca
+   * ayni desenin tekrar uretilmesini saglar). `scannable` ile QR koda kodlanan metin.
    */
   value: string;
+  /**
+   * Gercek, taranabilir QR kod uret (0.7). Varsayilan false: dekoratif desen (onceki gorunum).
+   * Bu kipte `modules` yok sayilir (modul sayisi surumden gelir).
+   */
+  scannable?: boolean;
+  /**
+   * `scannable` kipinde hata duzeltme duzeyi: L ~%7, M ~%15, Q ~%25, H ~%30 kurtarma.
+   * Varsayilan "M". `logo` verilirse her zaman "H" kullanilir.
+   */
+  errorCorrection?: QrErrorCorrection;
+  /** `scannable` kipinde sessiz bolge (modul). Varsayilan 4 (standardin alt siniri; daha azi taranmayabilir). */
+  quietZone?: number;
   /** Kod altinda gosterilecek aciklama/etiket. */
   caption?: React.ReactNode;
   /** Merkeze yerlestirilecek logo/ikon (aria gizli). */
@@ -143,10 +162,178 @@ export interface QrCodeProps
   "aria-label"?: string;
 }
 
+// Paketleyiciler `process.env.NODE_ENV`'i derlemede yazar; tarayicida `process` yoksa uyari yine verilir.
+declare const process: { env: { NODE_ENV?: string } } | undefined;
+function isDev(): boolean {
+  return typeof process === "undefined" || process.env.NODE_ENV !== "production";
+}
+
+/** Koyu modulleri tek bir SVG yolu olarak cizer (kare: tam modul; nokta: daire, bulma desenleri kare). */
+function modulePath(
+  modules: boolean[][],
+  quiet: number,
+  style: "square" | "dots",
+  clear: { from: number; to: number } | null
+): string {
+  const n = modules.length;
+  const inFinder = (row: number, col: number) =>
+    (row < 7 && col < 7) || (row < 7 && col >= n - 7) || (row >= n - 7 && col < 7);
+  const r = 0.46;
+  let d = "";
+  for (let row = 0; row < n; row += 1) {
+    const line = modules[row]!;
+    for (let col = 0; col < n; col += 1) {
+      if (!line[col]) continue;
+      if (clear && row >= clear.from && row < clear.to && col >= clear.from && col < clear.to) continue;
+      const x = col + quiet;
+      const y = row + quiet;
+      if (style === "dots" && !inFinder(row, col)) {
+        d += `M${x + 0.5 - r} ${y + 0.5}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+      } else {
+        d += `M${x} ${y}h1v1h-1z`;
+      }
+    }
+  }
+  return d;
+}
+
+interface ScannableQrProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  qr: ReturnType<typeof encodeQr>;
+  quietZone?: number;
+  hasLogo: boolean;
+  logo: React.ReactNode;
+  size: number;
+  moduleStyle: "square" | "dots";
+  tone: QrCodeTone;
+  label: string;
+  caption: React.ReactNode;
+  showActions: boolean;
+  downloadLabel: string;
+  shareLabel: string;
+  onDownload?: () => void;
+  onShare?: () => void;
+}
+
+/** `scannable` kipi: gercek QR matrisi (0.7). Cerceve, altyazi ve eylemler dekoratif kiple aynidir. */
+const ScannableQr = React.forwardRef<HTMLDivElement, ScannableQrProps>(
+  (
+    {
+      qr,
+      quietZone,
+      hasLogo,
+      logo,
+      size,
+      moduleStyle,
+      tone,
+      label,
+      caption,
+      showActions,
+      downloadLabel,
+      shareLabel,
+      onDownload,
+      onShare,
+      className,
+      ...props
+    },
+    ref
+  ) => {
+    const quiet = Math.max(0, Math.round(quietZone ?? 4));
+    const n = qr?.size ?? 0;
+    // Logo: kod genisliginin ~%20'si (tek sayi modul), yalniz altindaki moduller bos.
+    const rawClear = Math.round(n * 0.2);
+    const clearSpan = hasLogo && qr ? (rawClear % 2 === 0 ? rawClear + 1 : rawClear) : 0;
+    const clearFrom = Math.floor((n - clearSpan) / 2);
+    const total = n + quiet * 2;
+    const logoSizePct = hasLogo && qr ? (clearSpan / total) * 100 : 0;
+
+    return (
+      <div
+        ref={ref}
+        data-qr-error={qr ? undefined : "too-long"}
+        className={cn(qrCodeVariants({ tone }), className)}
+        {...props}
+      >
+        <div
+          className={cn(
+            "relative shrink-0 overflow-hidden rounded-2xl border border-border/70 shadow-md transition-all duration-300 hover:shadow-lg",
+            surfaceClass[tone]
+          )}
+          style={{ width: size, height: size }}
+        >
+          {qr ? (
+            <svg
+              role="img"
+              aria-label={label}
+              width="100%"
+              height="100%"
+              viewBox={`0 0 ${total} ${total}`}
+              shapeRendering="crispEdges"
+              data-qr-version={qr.version}
+              data-qr-ecc={qr.ecc}
+              data-qr-mask={qr.mask}
+              className="block text-foreground"
+            >
+              <rect x={0} y={0} width={total} height={total} fill={surfaceFill[tone]} />
+              <path
+                d={modulePath(
+                  qr.modules,
+                  quiet,
+                  moduleStyle,
+                  clearSpan > 0 ? { from: clearFrom, to: clearFrom + clearSpan } : null
+                )}
+                fill="currentColor"
+              />
+            </svg>
+          ) : null}
+          {hasLogo && qr ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            >
+              <span
+                className={cn(
+                  "flex items-center justify-center rounded-md text-foreground [&_svg]:size-3/4",
+                  surfaceClass[tone]
+                )}
+                style={{ width: `${logoSizePct}%`, height: `${logoSizePct}%` }}
+              >
+                {logo}
+              </span>
+            </div>
+          ) : null}
+        </div>
+
+        {caption != null ? (
+          <p className="max-w-64 text-center text-sm font-medium text-muted-foreground">
+            {caption}
+          </p>
+        ) : null}
+
+        {showActions ? (
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={onDownload}>
+              <Download aria-hidden="true" />
+              {downloadLabel}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={onShare}>
+              <Share2 aria-hidden="true" />
+              {shareLabel}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+);
+ScannableQr.displayName = "ScannableQr";
+
 const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
   (
     {
       value,
+      scannable = false,
+      errorCorrection = "M",
+      quietZone,
       caption,
       logo,
       size = 208,
@@ -168,6 +355,47 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
     const downloadLabel = downloadLabelProp ?? m.qrCode.download;
     const shareLabel = shareLabelProp ?? m.qrCode.share;
     const resolvedTone: QrCodeTone = tone ?? "card";
+    const hasLogo = logo != null;
+
+    // 0.7 — taranabilir kip: gercek QR matrisi (logo varsa H duzeyi).
+    const qrEcc: QrErrorCorrection = hasLogo ? "H" : errorCorrection;
+    const qr = React.useMemo(
+      () => (scannable ? encodeQr(value, { ecc: qrEcc }) : null),
+      [scannable, value, qrEcc]
+    );
+    const tooLong = scannable && qr === null;
+    React.useEffect(() => {
+      if (tooLong && isDev()) {
+        console.warn(
+          `[QrCode] value (${value.length} karakter) "${qrEcc}" düzeyinde QR koda sığmıyor; kod çizilmedi.`
+        );
+      }
+    }, [tooLong, value, qrEcc]);
+
+    if (scannable) {
+      return (
+        <ScannableQr
+          ref={ref}
+          qr={qr}
+          quietZone={quietZone}
+          hasLogo={hasLogo}
+          logo={logo}
+          size={size}
+          moduleStyle={moduleStyle}
+          tone={resolvedTone}
+          label={ariaLabel ?? m.qrCode.label}
+          caption={caption}
+          showActions={showActions}
+          downloadLabel={downloadLabel}
+          shareLabel={shareLabel}
+          onDownload={onDownload}
+          onShare={onShare}
+          className={className}
+          {...props}
+        />
+      );
+    }
+
     const quiet = 3;
 
     // Modul sayisini tek sayiya sabitle ve makul araliga kirp.
@@ -175,7 +403,6 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
     const n = clamped % 2 === 0 ? clamped + 1 : clamped;
 
     // Logo varsa merkezde temizlenecek (tek boyutlu) kare alan.
-    const hasLogo = logo != null;
     const rawClear = Math.round(n * 0.3);
     const clearSpan = hasLogo ? (rawClear % 2 === 0 ? rawClear + 1 : rawClear) : 0;
     const clearFrom = hasLogo ? Math.floor((n - clearSpan) / 2) : -1;

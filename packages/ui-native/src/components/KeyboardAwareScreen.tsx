@@ -15,11 +15,19 @@
  * Android edge-to-edge / `adjustResize` kullanan uygulamada çift kaydırmayı önlemek için
  * `"none"`). `scroll={false}` kipinde `padded` ve `maxContentWidth` yalnız açıkça verilirse
  * uygulanır (Screen ile aynı boşluk ve ortalı azami genişlik); verilmezse önceki gibi çıplak kap.
+ *
+ * 0.7: `scrollRef`, `contentProps` ve `scrollViewProps.style` Screen'e iletilir (bkz. Screen).
+ * JS yığın başlığı altında üst güvenli alan iki kez uygulanmasın diye `edges={["bottom"]}`
+ * (hiçbiri: `edges={[]}`). `scroll={false}` kipinde `edges` yalnız açıkça verilirse uygulanır
+ * (içerik + `footer` kabına); verilmezse önceki gibi güvenli alan boşluğu yok. Bu kipte
+ * `contentProps`, `padded` / `maxContentWidth` ile oluşan iç View'a gider.
  */
 import * as React from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View, type ViewStyle } from "react-native";
+import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { useBreakpoint } from "../hooks/useBreakpoint";
+import { useHasSafeAreaProvider, useSafeInsets } from "../internal/useSafeInsets";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Screen, type ScreenProps } from "./Screen";
 
@@ -57,6 +65,8 @@ export function KeyboardAwareScreen({
 }: KeyboardAwareScreenProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const { isTablet } = useBreakpoint();
+  const insets = useSafeInsets();
+  const hasSafeAreaProvider = useHasSafeAreaProvider();
   const platformBehavior =
     Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined;
   const resolvedBehavior = behavior === "none" ? undefined : (behavior ?? platformBehavior);
@@ -82,31 +92,61 @@ export function KeyboardAwareScreen({
         {footer}
       </View>
     ) : null;
+  // scroll={false} (0.7): güvenli alan kenarları yalnız açıkça verilince (içerik + footer kabına).
+  const bareEdges = !scroll && screenProps.edges !== undefined ? new Set(screenProps.edges) : null;
+  const nativeSafeArea = bareEdges !== null && !hasSafeAreaProvider && Platform.OS !== "web";
+  const bareEdgeStyle: ViewStyle | null =
+    bareEdges !== null && !nativeSafeArea
+      ? {
+          paddingTop: bareEdges.has("top") ? insets.top : 0,
+          paddingBottom: bareEdges.has("bottom") ? insets.bottom : 0,
+          paddingLeft: bareEdges.has("left") ? insets.left : 0,
+          paddingRight: bareEdges.has("right") ? insets.right : 0,
+        }
+      : null;
+  const content = scroll ? (
+    <Screen
+      {...screenProps}
+      scroll
+      scrollViewProps={{ keyboardDismissMode: "interactive", ...screenProps.scrollViewProps }}
+    >
+      {children}
+    </Screen>
+  ) : bareContentStyle.length > 0 ? (
+    <View {...screenProps.contentProps} style={[styles.flex, ...bareContentStyle]}>
+      {children}
+    </View>
+  ) : (
+    children
+  );
   return (
     <KeyboardAvoidingView
       testID={testID}
       style={
         scroll
           ? styles.flex
-          : [styles.flex, transparent ? null : { backgroundColor: theme.colors.background }, screenProps.style]
+          : [
+              styles.flex,
+              transparent ? null : { backgroundColor: theme.colors.background },
+              screenProps.style,
+              bareEdgeStyle,
+            ]
       }
       behavior={resolvedBehavior}
       keyboardVerticalOffset={keyboardVerticalOffset}
     >
-      {scroll ? (
-        <Screen
-          {...screenProps}
-          scroll
-          scrollViewProps={{ keyboardDismissMode: "interactive", ...screenProps.scrollViewProps }}
-        >
-          {children}
-        </Screen>
-      ) : bareContentStyle.length > 0 ? (
-        <View style={[styles.flex, ...bareContentStyle]}>{children}</View>
+      {nativeSafeArea ? (
+        // Provider yoksa native'de yerel SafeAreaView kendi boşluklarını ölçer (Screen ile aynı).
+        <SafeAreaView edges={screenProps.edges as Edge[]} style={styles.flex}>
+          {content}
+          {footerNode}
+        </SafeAreaView>
       ) : (
-        children
+        <>
+          {content}
+          {footerNode}
+        </>
       )}
-      {footerNode}
     </KeyboardAvoidingView>
   );
 }

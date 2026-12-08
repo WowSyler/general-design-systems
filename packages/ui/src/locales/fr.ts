@@ -172,6 +172,8 @@ export const fr: DsMessages = {
     thumbnails: "Miniatures",
     enlarge: (alt) => `Agrandir : ${alt}`,
     thumbnail: (n, alt) => `Image ${n} : ${alt}`,
+    openVideo: (alt) => `Ouvrir la vidéo : ${alt}`,
+    videoThumbnail: (n, alt) => `Vidéo ${n} : ${alt}`,
   },
   passwordInput: { show: "Afficher le mot de passe", hide: "Masquer le mot de passe" },
   copyButton: {
@@ -294,6 +296,7 @@ export const fr: DsMessages = {
     toLight: "Passer en mode clair",
     toRtl: "Passer en écriture de droite à gauche",
     toLtr: "Passer en écriture de gauche à droite",
+    toggle: "Basculer le mode sombre",
   },
   onboardingChecklist: {
     close: "Fermer",
@@ -481,6 +484,7 @@ export const fr: DsMessages = {
         other: `Vous pouvez ajouter jusqu’à ${n} étiquettes`,
       }),
     invalid: "Étiquette non valide",
+    addButton: "Ajouter",
   },
   savedFilterMenu: {
     trigger: "Filtres enregistrés",
@@ -1545,6 +1549,7 @@ export const fr: DsMessages = {
     },
     remaining: (days, hours, minutes, seconds) =>
       `Temps restant : ${days === undefined ? "" : `${days} jours `}${hours} heures ${minutes} minutes ${seconds} secondes`,
+    daysShort: (n) => `${n}j`,
   },
   dock: { label: "Dock d’applications" },
   segmentedControl: { label: "Sélection segmentée" },

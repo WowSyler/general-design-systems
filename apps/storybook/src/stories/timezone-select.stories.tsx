@@ -90,3 +90,23 @@ export const DevreDisi: Story = {
     </div>
   ),
 };
+
+/** 0.7 — görünür etikete bağlı (`id` + `<label htmlFor>`), açıklama `aria-describedby` ile. */
+export const EtiketliFormAlani: Story = {
+  render: () => (
+    <div className="w-80 max-w-full space-y-1.5">
+      <label htmlFor="tz-alan" className="text-sm font-medium">
+        Yayın saat dilimi
+      </label>
+      <TimezoneSelect
+        id="tz-alan"
+        aria-describedby="tz-ipucu"
+        defaultValue="Europe/Istanbul"
+        referenceDate={sabitAn}
+      />
+      <p id="tz-ipucu" className="text-xs text-muted-foreground">
+        Zamanlanmış gönderiler bu dilime göre yayımlanır.
+      </p>
+    </div>
+  ),
+};

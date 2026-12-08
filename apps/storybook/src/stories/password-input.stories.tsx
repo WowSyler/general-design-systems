@@ -44,3 +44,12 @@ export const FislyGiris: Story = {
     </form>
   ),
 };
+
+/** 0.7 — `inputClassName` iç alana (ör. form alanlarıyla aynı `h-11`); `className` kapsayıcıda. */
+export const IcAlanSinifi: Story = {
+  render: () => (
+    <div className="w-80 max-w-full">
+      <PasswordInput aria-label="Parola" placeholder="Parolanız" inputClassName="h-11" />
+    </div>
+  ),
+};

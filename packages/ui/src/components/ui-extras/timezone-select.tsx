@@ -61,6 +61,14 @@ export interface TimezoneSelectProps {
   sortByOffset?: boolean;
   /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
   "aria-invalid"?: boolean | "true" | "false";
+  /** Bir `<label htmlFor>` ile eşlemek için tetik kimliği (0.7; `FormControl` verir). */
+  id?: string;
+  /** Erişilebilir ad (0.7). Verilmezse ve görünür etiket bağı yoksa sözlük (`m.timezoneSelect.label`). */
+  "aria-label"?: string;
+  /** Görünür etiketin id'si (0.7). Verilince sözlükteki varsayılan ad yazılmaz. */
+  "aria-labelledby"?: string;
+  /** Açıklama/hata öğelerinin id'leri (0.7; `FormControl` içinde otomatik). */
+  "aria-describedby"?: string;
   className?: string;
 }
 
@@ -181,6 +189,10 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
       referenceDate,
       sortByOffset = true,
       "aria-invalid": ariaInvalid,
+      id,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledby,
+      "aria-describedby": ariaDescribedby,
       className,
     },
     ref
@@ -236,9 +248,13 @@ const TimezoneSelect = React.forwardRef<HTMLButtonElement, TimezoneSelectProps>(
           <Button
             ref={ref}
             variant="outline"
+            id={id}
             role="combobox"
             aria-expanded={open}
-            aria-label={m.timezoneSelect.label}
+            // 0.7: görünür etiket (`aria-labelledby` / `<label htmlFor={id}>`) varsa sözlük adı yazılmaz.
+            aria-label={ariaLabelledby || id ? ariaLabel : (ariaLabel ?? m.timezoneSelect.label)}
+            aria-labelledby={ariaLabelledby}
+            aria-describedby={ariaDescribedby}
             aria-invalid={ariaInvalid}
             disabled={disabled}
             className={cn(

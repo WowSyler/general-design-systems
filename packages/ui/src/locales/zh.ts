@@ -157,6 +157,8 @@ export const zh: DsMessages = {
     thumbnails: "缩略图",
     enlarge: (alt) => `放大：${alt}`,
     thumbnail: (n, alt) => `图片 ${n}：${alt}`,
+    openVideo: (alt) => `打开视频：${alt}`,
+    videoThumbnail: (n, alt) => `视频 ${n}：${alt}`,
   },
   passwordInput: { show: "显示密码", hide: "隐藏密码" },
   copyButton: {
@@ -275,6 +277,7 @@ export const zh: DsMessages = {
     toLight: "切换到浅色模式",
     toRtl: "切换为从右到左",
     toLtr: "切换为从左到右",
+    toggle: "切换深色模式",
   },
   onboardingChecklist: {
     close: "关闭",
@@ -462,6 +465,7 @@ export const zh: DsMessages = {
         other: `最多可添加 ${n} 个标签`,
       }),
     invalid: "无效标签",
+    addButton: "添加",
   },
   savedFilterMenu: {
     trigger: "已保存的筛选",
@@ -1502,6 +1506,7 @@ export const zh: DsMessages = {
     },
     remaining: (days, hours, minutes, seconds) =>
       `剩余时间：${days === undefined ? "" : `${days} 天 `}${hours} 小时 ${minutes} 分钟 ${seconds} 秒`,
+    daysShort: (n) => `${n}天`,
   },
   dock: { label: "应用程序坞" },
   segmentedControl: { label: "分段选择" },

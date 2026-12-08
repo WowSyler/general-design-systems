@@ -11,6 +11,9 @@ const meta: Meta<typeof IntegrationCard> = {
 export default meta;
 type Story = StoryObj<typeof IntegrationCard>;
 
+/** 0.7: varsayılan "Bağla"/"Yönet" düğmesi yalnız işleyici verilince çizilir. */
+const noop = () => {};
+
 export const BagliDegil: Story = {
   render: () => (
     <div className="w-80 max-w-full">
@@ -20,6 +23,7 @@ export const BagliDegil: Story = {
         category="Bildirim"
         description="Dağıtım başarılı ya da başarısız olduğunda seçtiğiniz kanala anlık bildirim gönderin."
         connected={false}
+        onAction={noop}
       />
     </div>
   ),
@@ -34,6 +38,7 @@ export const Bagli: Story = {
         category="Kod deposu"
         description="deploylens/api deposuna bağlı. main dalına her push'ta otomatik dağıtım tetiklenir."
         connected
+        onAction={noop}
       />
     </div>
   ),
@@ -48,6 +53,7 @@ export const EntegrasyonGridi: Story = {
         category="Kod deposu"
         description="deploylens/api deposuna bağlı. main dalına her push'ta dağıtım tetiklenir."
         connected
+        onAction={noop}
       />
       <IntegrationCard
         icon={<Slack />}
@@ -55,6 +61,7 @@ export const EntegrasyonGridi: Story = {
         category="Bildirim"
         description="#dağıtımlar kanalına başarı ve hata bildirimleri gönderiliyor."
         connected
+        onAction={noop}
       />
       <IntegrationCard
         icon={<Gitlab />}
@@ -62,6 +69,7 @@ export const EntegrasyonGridi: Story = {
         category="Kod deposu"
         description="GitLab depolarınızı bağlayarak boru hattı dağıtımlarını yönetin."
         connected={false}
+        onAction={noop}
       />
       <IntegrationCard
         icon={<Bug />}
@@ -69,6 +77,7 @@ export const EntegrasyonGridi: Story = {
         category="Hata izleme"
         description="Üretimdeki istisnaları yakalayın; her dağıtımı sürüm olarak işaretleyin."
         connected={false}
+        onAction={noop}
       />
       <IntegrationCard
         icon={<Container />}
@@ -76,6 +85,7 @@ export const EntegrasyonGridi: Story = {
         category="Konteyner kayıt defteri"
         description="İmajlarınızı Docker Hub'dan çekerek ortamlara dağıtın."
         connected
+        onAction={noop}
       />
       <IntegrationCard
         icon={<Webhook />}
@@ -83,6 +93,7 @@ export const EntegrasyonGridi: Story = {
         category="Otomasyon"
         description="Dağıtım olaylarını kendi HTTP uç noktanıza iletin ve iş akışlarını tetikleyin."
         connected={false}
+        onAction={noop}
       />
     </Grid>
   ),
@@ -116,6 +127,21 @@ export const Yukleniyor: Story = {
   render: () => (
     <div className="w-80 max-w-full">
       <IntegrationCard name="" loading />
+    </div>
+  ),
+};
+
+/** 0.7 — işleyici (`onAction`) ve `action` verilmeyen kart düğmesizdir (ör. yetkisiz kullanıcı). */
+export const EylemsizKart: Story = {
+  render: () => (
+    <div className="w-80 max-w-full">
+      <IntegrationCard
+        icon={<Github />}
+        name="GitHub"
+        category="Kod deposu"
+        description="Entegrasyonları yalnız yöneticiler değiştirebilir."
+        connected
+      />
     </div>
   ),
 };

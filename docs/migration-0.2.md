@@ -1817,3 +1817,116 @@ verilmeyen `Calendar` başlığı. Kaynak: [`backlog-0.6.md`](backlog-0.6.md),
 - `Calendar` hafta başlangıcının DS dilinden türetilmesi (`tr` date-fns yerel ayarını her takvime ~6 kB ekler).
 - SidebarShell mobil çekmece ve çerezde kalıcı durum (backlog maddesi yalnız daraltma).
 - Banner `showIcon` (alias); Combobox seçenek `description` (backlog'da yok).
+
+## 0.7.0 — proje boşlukları (contents-automation 2026-12-08, Dolap)
+
+Kırıcı değişiklik yok; yeni her şey isteğe bağlı prop'tur ve varsayılan görünüm değişmez. Aşağıdaki **Davranış**
+satırları bilinçli düzeltmelerdir (erişilebilirlik / hidrasyon / sabit metin hataları). Kaynak:
+[`backlog-0.6.md` § Sonraki sürüm adayları](backlog-0.6.md#sonraki-sürüm-adayları-060-sonrası-geri-bildirim),
+[`geri-bildirim-contents-automation.md` § 0.7.0](geri-bildirim-contents-automation.md#070--2026-12-08-satırları).
+Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.test.tsx`,
+`packages/ui-native/test/backlog-0.7.test.tsx`.
+
+### Web (`@wowsyler/ds-ui`)
+
+- **LanguageSelector.** Seçenekler `menuitemradio` + `aria-checked` (seçili dil ekran okuyucuda "seçili" duyurulur;
+  görünüm aynı, onay işareti korunur). Yerel ad satırı `lang` taşır (`option.lang`, verilmezse `value`; `value` bir
+  BCP 47 etiketi değilse `lang` verin). Yeni `modal` (varsayılan `true`, Radix): üst çubukta kaydırma/odak kilidi
+  istenmiyorsa `modal={false}`.
+- **ThemeModeToggle `onModeChange(mode)`** — kullanıcı seçimi (ör. profile kaydetme); `setMode`'dan sonra çağrılır.
+  **Davranış — hidrasyon (React 418):** `mode="system"` iken sunucu kullanıcının sistem temasını bilemez; ad ve ikon
+  artık hidrasyon bitene dek `resolvedMode`'dan türetilmez: nötr ad (`m.themeToggle.toggle`, "Koyu/açık modu
+  değiştir", 13 dil) + `.dark` sınıfına bağlı CSS ikonları, ardından gerçek mod. Açık `light`/`dark` modunda ve yalnız
+  istemcide render edilen ağaçta çıktı önceki gibidir. `ThemeModeToggleProps` dışa aktarıldı.
+- **MultiSelect** `aria-describedby` tetikleyiciye iletilir (`FormControl` bağı). Örnek başına `removeLabel`
+  (metin ya da `(item) => string`) ve `selectedLabel` (metin sayaçtaki sözcüğü, `(count, max) => …` satırı
+  değiştirir); verilmezse sözlük.
+- **Combobox seçenek `description`** — ikinci, soluk satır (ör. model kimliği). Seçeneğin adı `label`, açıklaması
+  `aria-describedby`; aramada da eşleşir. Açıklamasız seçeneklerin DOM'u değişmedi.
+- **TimezoneSelect** `id`, `aria-label`, `aria-labelledby`, `aria-describedby` tetiğe iletilir; `FormControl` /
+  `<label htmlFor>` ile çalışır. Görünür etiket bağı varken sözlükteki "Saat dilimi seçici" adı yazılmaz; bağsız
+  kullanım önceki gibi.
+- **TagInput** örnek başına `removeLabel` (metin ya da `(tag) => string`) ve görünür "Ekle" düğmesi
+  (`showAddButton`, metin/ad `addLabel` ya da sözlük `m.tagInput.addButton`, 13 dil). Düğme kutunun sonundadır,
+  giriş boşken pasiftir, odağı girişten almaz; dokunmatikte `touch-hitbox` ile ≥ 44 px.
+- **FormWizard** örnek başına grup adı `label` (sözlüğü ezer; `aria-label`/`aria-labelledby` yine önceliklidir),
+  adım listesinin adı `stepListLabel` (liste zaten `<ol>` + geçerli adım `aria-current="step"`), `showStepList={false}`
+  listeyi gizler. **Davranış — odak:** adım değişince (ilk render hariç; Geri/İleri ya da denetimli `step`) odak adım
+  başlığına (`h3 tabIndex={-1}`) taşınır, ekran okuyucu yeni adımı duyurur. Eski davranış:
+  `focusHeadingOnStepChange={false}`.
+- **MonthCalendar `timeZone`** (IANA, ör. `"Europe/Istanbul"`): etkinliğin günü ve "bugün" bu dilimde hesaplanır
+  (ızgara takvim günleridir). Etkinlikte `dayKey: "YYYY-MM-DD"` verilirse türetilmez (tüm gün etkinlikleri). Yeni
+  dışa aktarım `getDayKey(date, timeZone?)` — yalnız `Intl`, yeni bağımlılık yok. Gün bağlamında `dayKey`
+  (`renderDay`, `getDayLabel`). **`getDayLabel(date, context)`** hücrenin erişilebilir adını değiştirir (varsayılan
+  "<tam tarih>, <n etkinlik>").
+
+  ```tsx
+  <MonthCalendar timeZone={user.timeZone} events={events} getDayLabel={(d, c) => `${fmt(d)}, ${c.events.length} oluşum`} />
+  ```
+- **LightboxViewer video öğesi** — `{ type: "video", src, poster, alt, tracks? }`. Açıkken yerel `<video controls>`
+  (`alt` erişilebilir adı, `poster` kapak, `tracks` altyazı). Klavye: odak videodayken oklar/Home/End/boşluk/+/-
+  tarayıcının video denetimlerinde kalır, Escape yine kapatır; odak tuzağı videoyu içerir. Zoom düğmesi videoda yok;
+  öğe değişince video durur. Tetik ızgarası ve küçük resim şeridi kapaktan (`thumbnail` → `poster`) çizilir, oynat
+  işareti görünür; adlar `m.lightbox.openVideo` / `videoThumbnail` (13 dil).
+- **HeatCalendar tarihli kip** — `days={[{ date, value, tooltip? }]}` (`Date` ya da `"YYYY-MM-DD"`). Izgara
+  `weekStartsOn`'dan (varsayılan pazartesi) başlayan haftalara dizilir; aralık (`start`/`end`, verilmezse ilk/son gün)
+  dışındaki hücreler boştur; hücre ipucu (`title`) tarih + değer ya da `tooltip`; sr-only veri tablosu tarih satırlı
+  (Tarih · Değer). **`thresholds`** ham değeri kademeye çevirir (`[1, 3, 6, 10]` ya da `"auto"`), iki kipte de; yoksa
+  değerler 0–4 kademedir. `values` kipi ve görünüm değişmedi (`values` artık isteğe bağlı). Yardımcı
+  `heatCalendarLevel(value, thresholds, max)`.
+- **QrCode `scannable` — gerçek QR kodlama.** Varsayılan değişmedi: `scannable` verilmeyen QrCode önceki gibi
+  dekoratif desen çizer (taranamaz). `scannable` ile `value` ISO/IEC 18004'e göre kodlanır: bayt kipi (UTF-8), sürüm
+  1–40 otomatik (en küçük sığan), Reed–Solomon, 8 maske + N1–N4 cezası. Kodlayıcı bağımlılıksız
+  (`src/lib/qr-encode.ts`); yeni paket yok. `errorCorrection` (`"L" | "M" | "Q" | "H"`, varsayılan `"M"`); `logo`
+  verilince düzey her zaman `"H"` olur ve logo kodun ~%20'lik merkezine oturur. `quietZone` varsayılan 4 modül
+  (standardın alt sınırı); bu kipte `modules` yok sayılır. Değer sığmazsa kod çizilmez: kökte
+  `data-qr-error="too-long"` ve geliştirmede `console.warn`. Doğrulama: başvuru kodlayıcıyla (node-qrcode, yalnız
+  geçici) 400 metin × 8 maske = 3200 matris ve otomatik maskede 400/400 modül modül birebir (tüm sürüm × düzey
+  çiftleri), jsQR ile 360/360 çözme; altın matrisler testte.
+
+  ```tsx
+  <QrCode value={otpauthUri} scannable showActions={false} aria-label="İki adımlı doğrulama QR kodu" />
+  ```
+- **SidebarTrigger** `aria-expanded` (masaüstü `open`, mobil çekmece `openMobile`) ve `aria-controls` (Sidebar
+  panelinin kimliği; mobilde yalnız çekmece açıkken). Kendi `aria-controls` / `aria-expanded`'iniz önceliklidir;
+  `Sidebar`'a kendi `id`'nizi verdiyseniz tetiğe `aria-controls` olarak da verin.
+- **PasswordInput `inputClassName`** iç `<input>`'a gider (`className` kapsayıcıda kalır), göz düğmesi payı (`pe-10`)
+  korunur: `inputClassName="h-11"`.
+- **Davranış — IntegrationCard:** `action` ve yeni `onAction(connected)` verilmezse düğme **çizilmez** (önceden
+  tıklama işleyicisi olmayan etkisiz "Bağla"/"Yönet" düğmesi çiziliyordu). Varsayılan düğme için `onAction` verin;
+  kendi düğmeleriniz için `action` slotu (önceliklidir), düğmesiz kart için hiçbiri (`action={false}` de olur).
+- **Davranış — CountdownTimer `inline` gün eki** sözlükten: `m.countdownTimer.daysShort(n)` (13 dil, CLDR dar birim:
+  tr "3g" — önceki ile aynı —, en "3d", de "3 T", fr "3j", it "3gg", pl "3 d.", zh "3天", ja "3日" …). Önceden her
+  dilde sabit Türkçe "g".
+
+### Native (`@wowsyler/ds-ui-native`)
+
+- **Chip `trailing`** — çipin sonunda ayrı öğe (ör. kendi `aria-label`'ı ve ≥ 44 pt kutusu olan × kaldırma düğmesi:
+  `IconButton size="sm"`). Öğe çipin basılabilir alanının içine değil yanına çizilir (iç içe basılabilir öğe
+  VoiceOver'da ulaşılamaz olurdu); dış satır `style`'ı alır, hap zemini arkada mutlak konumlu katmandır, ana
+  Pressable rolünü/adını/`onPress`'i korur. `trailing` verilmeyen çipin ağacı değişmez.
+- **Chip `size="sm"`** — 12 pt metin, 28 pt hap; dokunma kutusu yine ≥ 44 pt. Varsayılan `md` değişmedi.
+- **Görsel düzeltme — Chip `disabled`:** hap yüzeyi `opacity.disabled` (0,5) ile soluklaşır (önceden etkin gibi
+  görünüyordu); `trailing` kipinde satırın tamamı.
+- **Chip `announceSelected`** (`role="radio"`): seçim `aria-checked`'in yanında native'de
+  `accessibilityState.selected` olarak da bildirilir. Web'de radio rolünde `aria-selected` geçersiz ARIA olduğundan
+  eklenmez.
+- **Screen / KeyboardAwareScreen `scrollRef`** — `scroll` kipindeki ScrollView'ın ref'i (ör. "kaydet ve yenisini
+  ekle" sonrası `scrollTo({ y: 0 })`).
+- **`scrollViewProps.style`** artık kabul edilir (ScrollView'ın kendi stili); **`contentProps`** `scroll` olmayan
+  kipte iç içerik View'ına ek prop'lar (testID, onLayout…). İçerik stili yine `contentContainerStyle`. NativeWind
+  sınıfı için: `cssInterop(Screen, { contentContainerClassName: "contentContainerStyle" })`.
+- **Güvenli alan:** JS yığın başlığı altında çift üst boşluk için mevcut `edges` kullanılır: `edges={["bottom"]}`
+  (hiçbiri: `edges={[]}`). `KeyboardAwareScreen scroll={false}` kipinde `edges` artık açıkça verilirse uygulanır
+  (içerik + footer); verilmezse önceki gibi boşluk yok.
+
+### Kapsam dışı bırakılanlar
+
+- RN `safeAreaEdges` prop'u: mevcut `edges` ile aynı iş; takma ad eklenmez (kullanıcı kararı, 2026-12-04).
+- QrCode'un varsayılan olarak gerçek kodlamaya geçmesi: görünür deseni değiştirir; gerçek kod `scannable` ile.
+- Kodlayıcıda alfanümerik/sayısal/kanji kipleri ve ECI: yalnız bayt kipi (UTF-8) — tüm tarayıcı uygulamaları okur;
+  kod biraz büyük olabilir.
+- `LightboxViewer` özel video denetimleri: tarayıcının yerel denetimleri klavye ve ekran okuyucu desteğini zaten
+  verir.
+- `FormWizard` başlık düzeyi prop'u (`h3` sabit) ve "İleri"de doğrulama: denetimli `step` + `onStepChange` ile
+  uygulama doğrular.

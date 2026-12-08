@@ -32,6 +32,7 @@ export {
   ThemeDirectionToggle,
   ThemeSelect,
   type ThemeSelectProps,
+  type ThemeModeToggleProps,
 } from "./components/theme/theme-toggle";
 export {
   ThemeShowcase,

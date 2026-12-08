@@ -29,6 +29,11 @@ import {
 export interface ComboboxOption {
   value: string;
   label: string;
+  /**
+   * İkinci, soluk satır (0.7) — ör. model kimliği. Seçeneğin erişilebilir açıklamasıdır
+   * (`aria-describedby`); ad yalnız `label`'dır. Aramada da eşleşir.
+   */
+  description?: string;
 }
 
 export interface ComboboxProps {
@@ -85,6 +90,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     const [internalValue, setInternalValue] = React.useState(value ?? "");
     const currentValue = value ?? internalValue;
     const selected = options.find((option) => option.value === currentValue);
+    const uid = React.useId();
 
     const handleSelect = (next: string) => {
       const resolved = next === currentValue ? "" : next;
@@ -129,25 +135,56 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             <CommandList>
               <CommandEmpty>{emptyMessage}</CommandEmpty>
               <CommandGroup>
-                {options.map((option) => (
-                  <CommandItem
-                    key={option.value}
-                    value={option.value}
-                    keywords={[option.label]}
-                    onSelect={handleSelect}
-                  >
+                {options.map((option, index) => {
+                  const check = (
                     <Check
                       className={cn(
                         "me-2 size-4",
+                        option.description ? "shrink-0 self-start mt-0.5" : null,
                         currentValue === option.value
                           ? "opacity-100"
                           : "opacity-0"
                       )}
                       aria-hidden="true"
                     />
-                    {option.label}
-                  </CommandItem>
-                ))}
+                  );
+                  if (!option.description) {
+                    return (
+                      <CommandItem
+                        key={option.value}
+                        value={option.value}
+                        keywords={[option.label]}
+                        onSelect={handleSelect}
+                      >
+                        {check}
+                        {option.label}
+                      </CommandItem>
+                    );
+                  }
+                  // 0.7: açıklamalı seçenek — ad etiketten, açıklama ikinci satırdan.
+                  const labelId = `${uid}-o${index}`;
+                  const descriptionId = `${uid}-d${index}`;
+                  return (
+                    <CommandItem
+                      key={option.value}
+                      value={option.value}
+                      keywords={[option.label, option.description]}
+                      onSelect={handleSelect}
+                      aria-labelledby={labelId}
+                      aria-describedby={descriptionId}
+                    >
+                      {check}
+                      <span className="flex min-w-0 flex-col">
+                        <span id={labelId} className="truncate">
+                          {option.label}
+                        </span>
+                        <span id={descriptionId} className="truncate text-xs text-muted-foreground">
+                          {option.description}
+                        </span>
+                      </span>
+                    </CommandItem>
+                  );
+                })}
               </CommandGroup>
             </CommandList>
           </Command>

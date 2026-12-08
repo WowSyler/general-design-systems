@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { themes } from "@wowsyler/ds-tokens";
 
@@ -137,4 +138,24 @@ export const IcIceTemalar: Story = {
       ))}
     </div>
   ),
+};
+
+/**
+ * 0.7 — `onModeChange` (ör. profile kaydetme) ve hidrasyon güvenli ad/ikon: "system" modu
+ * sunucuda bilinmediği için hidrasyon bitene dek nötr ad + CSS'ten ikon çizilir.
+ */
+export const ModKaydi: Story = {
+  render: () => {
+    const [kayit, setKayit] = React.useState<string>("—");
+    return (
+      <DsThemeProvider applyTo="self" defaultMode="light" className="rounded-lg border p-4">
+        <div className="flex items-center gap-3">
+          <ThemeModeToggle onModeChange={(mode) => setKayit(mode)} />
+          <p className="text-sm text-muted-foreground">
+            Profile kaydedilen mod: <span className="font-medium text-foreground">{kayit}</span>
+          </p>
+        </div>
+      </DsThemeProvider>
+    );
+  },
 };

@@ -102,3 +102,33 @@ export const FislyKategoriFiltresi: Story = {
     );
   },
 };
+
+/**
+ * 0.7 — `aria-describedby` (açıklama/hata bağı) ve örnek başına `removeLabel` / `selectedLabel`
+ * (sözlük varsayılan kalır).
+ */
+export const FormAlaniAdlari: Story = {
+  render: () => {
+    const [value, setValue] = React.useState<string[]>(["vintage"]);
+    return (
+      <div className="w-80 max-w-full space-y-1.5">
+        <label id="ms-etiket" className="text-sm font-medium">
+          İlan etiketleri
+        </label>
+        <MultiSelect
+          options={etiketler}
+          value={value}
+          onValueChange={setValue}
+          aria-labelledby="ms-etiket"
+          aria-describedby="ms-ipucu"
+          maxItems={4}
+          removeLabel={(item) => `${item.label} etiketini ilandan çıkar`}
+          selectedLabel={(n, max) => `${n} / ${max} etiket seçili`}
+        />
+        <p id="ms-ipucu" className="text-xs text-muted-foreground">
+          En çok 4 etiket; alıcılar etiketle arar.
+        </p>
+      </div>
+    );
+  },
+};

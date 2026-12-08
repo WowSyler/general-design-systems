@@ -162,6 +162,16 @@ Kurallar:
   (pasif kart işaretçi olayı almaz).
 - RN `Chip` grubu (0.6): çoklu filtre `role="checkbox"`, tek seçim `role="radio"` + kap `role="radiogroup"`; seçim
   `aria-checked` ile okunur. Varsayılan (`button` + basılı durum) aç/kapa düğmesi içindir.
+- Form alanı bağları (0.7): `MultiSelect`, `Combobox`, `TimezoneSelect` (`id` / `aria-labelledby` /
+  `aria-describedby`) ve `TagInput` `FormControl` ile çalışır; kendi sarmalayıcınızı yazmayın. Görünür etiket varken
+  `aria-label` vermeyin (ad etiketten gelsin).
+- Seçeneğin ikinci bilgisi (model kimliği, ülke) `Combobox` seçeneğinde `description`'dır (0.7); `label`'a eklemeyin —
+  ad kısa kalır, ikinci satır açıklama olarak okunur.
+- Kaldırma/ekleme adları örnek başına (0.7): `MultiSelect` / `TagInput` `removeLabel` (fonksiyon), `TagInput`
+  `addLabel`. Tüm uygulamada aynı metin için sözlüğü ezin (`DsLocaleProvider messages`), prop'u her yerde tekrarlamayın.
+- Dokunmatik ağırlıklı formda `TagInput showAddButton` (0.7): Enter'ı bulmakta zorlanan kullanıcı için görünür "Ekle".
+- RN `Chip` (0.7): kaldırılabilir etiket için `trailing` (× düğmesi kendi `aria-label`'ı ve ≥ 44 pt kutusuyla); × düğmesini
+  çipin içine `Pressable` olarak gömmeyin. Tek seçimde "seçili" de duyurulsun isteniyorsa `announceSelected`.
 
 ### 1.7 Adımlar: Steps · QuantityStepper · FormWizard · SetupProgress
 
@@ -171,6 +181,10 @@ Kurallar:
 - **Sayısal artır/azalt** (adet, kişi sayısı): `QuantityStepper`. Web + RN. Web'de kök barrel'da ve `/commerce`'te.
 - **Çok adımlı form akışı** (ileri/geri + doğrulama): `FormWizard` (göstergesi `Steps variant="emphasis"`).
 - **Kurulum ilerleme başlığı** (başlık + yüzde + adımlar): `SetupProgress`.
+
+Kurallar (0.7): `FormWizard` adım değişince odağı adım başlığına taşır — kendi `useEffect`'inizle ikinci kez
+odaklamayın. Sayfada birden çok sihirbaz/akış varsa `label` (grup) ve `stepListLabel` (adım listesi) verin. Adım
+doğrulaması gerekiyorsa denetimli `step` + `onStepChange` kullanın (geçişi siz onaylarsınız).
 
 ### 1.8 Takvim ve planlama: Scheduler · WeekCalendar · MonthCalendar · ResourceTimeline
 
@@ -189,6 +203,11 @@ Kurallar:
 - `Scheduler`'da `events` bir veri prop'udur: `onEventChange` gelen yeni zamanı üst bileşende yazın.
   Bileşen kendi kopyasını tutmaz.
 - `WeeklyHoursEditor` çıktısı doğrudan `Scheduler businessHours`'a verilir. İki ayrı saat biçimi tutmayın.
+- `MonthCalendar` (0.7): kullanıcının saat dilimi tarayıcınınkinden farklı olabiliyorsa `timeZone` verin; etkinliği
+  `Date`'ten gün hesaplayarak kaydırmayın. Sunucu günü zaten biliyorsa (tüm gün etkinliği) etkinliğe `dayKey`
+  (`YYYY-MM-DD`) verin. Hücre adına içerik ("2 oluşum") eklemek için `getDayLabel`; `renderDay` içine sr-only metin koymayın.
+- `HeatCalendar` (0.7): tarihli veri için `days` (+ `thresholds` ham sayılar için); 7'li `values` dizisini elle
+  hizalamayın. Hafta başlangıcı kullanıcı diline göre `weekStartsOn`.
 - `DatePicker` / `DateRangePicker` dili (0.6): sağlayıcısız `tr`, `DsLocaleProvider locale="en"` → İngilizce; diğer
   dillerde tetik ve başlık `Intl` ile çevrilir ama hafta pazar başlar. Bu dillerde `locale={de}`
   (`import { de } from "react-day-picker/locale"`) verin. Tüm date-fns dillerini kendiniz pakete eklemeyin, yalnız
@@ -225,6 +244,16 @@ Kurallar:
   Sayfa gezinmesine sekme rolü vermeyin: ekran okuyucu "sekme 2/4" der ve ok tuşu bekletir.
 - **SidebarShell `collapsible` · Sidebar (0.6):** basit yönetim iskeletinde masaüstü daraltma için `SidebarShell
   collapsible`; mobil çekmece, klavye kısayolu ve çerezde kalıcı durum gerekiyorsa `SidebarProvider` + `Sidebar`.
+- **ThemeModeToggle (0.7):** seçimi kaydetmek için `onModeChange`; `DsThemeProvider`'ı `mode` ile denetimli
+  kullanıyorsanız yeni modu oradan da yazın. Sunucu render'ında `defaultMode="system"` ile ad/ikon hidrasyon sonrası
+  belirlenir — kendi `mounted` sarmalayıcınızı yazmayın.
+- **IntegrationCard (0.7):** düğme yalnız `onAction` (varsayılan "Bağla"/"Yönet") ya da `action` slotuyla çizilir;
+  yetkisiz kullanıcıda ikisini de vermeyin.
+- **QrCode (0.7):** taranması gereken her kodda (`otpauth://`, bilet, bağlantı) `scannable` verin; varsayılan desen
+  yalnız süs/vitrin içindir. Logo eklerseniz düzey otomatik `H` olur; sessiz bölgeyi (`quietZone`) 4'ün altına indirmeyin.
+- **RN Screen / KeyboardAwareScreen (0.7):** JS yığın başlığı altında `edges={["bottom"]}` (üst güvenli alan başlıkta);
+  kaydırmayı yönetmek için `scrollRef`. NativeWind sınıfı için `cssInterop(Screen, { contentContainerClassName:
+  "contentContainerStyle" })`.
 - **RN KeyboardAwareScreen `behavior` (0.6):** Android edge-to-edge / `softwareKeyboardLayoutMode: "resize"` kullanan
   uygulamada çift kaydırmayı `behavior="none"` ile kapatın. `scroll={false}` kipinde boşluk ve azami genişlik için
   `padded` / `maxContentWidth` açıkça verin.
@@ -252,6 +281,8 @@ Kurallar:
   her zaman tüketicidendir.
 - `LanguageSelector` seçeneğinde `name` arayüz dilindeki ad, `nativeName` dilin kendi adıdır. Tetik `aria-label`'ı
   görünen kodu/adı içerir (WCAG 2.5.3); `triggerAriaLabel` verirseniz görünen metni koruyun.
+  0.7: `value` bir dil etiketi değilse `lang` verin (yerel ad o dilin sesiyle okunur); üst çubukta sayfa kaydırması
+  kilitlenmesin isteniyorsa `modal={false}`.
 - `MegaMenu` mobilde tek sütundur, uzun listelerde kendi içinde kayar; bölüm başlığı `href` ile bağlantı olabilir.
 - Tema: metin araçları projesi için `textmanipulator` teması kullanılır (`DsThemeProvider theme="textmanipulator"`).
 

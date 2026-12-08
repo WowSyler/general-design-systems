@@ -4,7 +4,8 @@
  * IntegrationCard — Entegrasyon karti (DeployLens/genel entegrasyonlar).
  * Servis logo/ikonu, adi, kisa aciklamasi ve bagli / bagli-degil durumunu
  * (StatusDot + yumusak rozet) gosterir; sag altta "Bagla" (bagli degil) ya da
- * "Yonet" (bagli) aksiyon butonu bulunur. Bir "Entegrasyonlar" grid'i icinde
+ * "Yonet" (bagli) aksiyon butonu bulunur — 0.7: yalniz `onAction` verilirse (ya da kendi
+ * `action` slotunuz); isleyicisiz etkisiz dugme artik cizilmez. Bir "Entegrasyonlar" grid'i icinde
  * kullanilmak uzere tasarlanmistir (GitHub, Slack, Sentry vb.).
  * Loading durumunda Skeleton yer tutuculari render eder. Tema-agnostiktir.
  */
@@ -38,8 +39,14 @@ export interface IntegrationCardProps
   connectLabel?: React.ReactNode;
   /** Bagliyken varsayilan buton etiketi. */
   manageLabel?: React.ReactNode;
-  /** Varsayilan aksiyon butonunu tamamen gecersiz kilan slot. */
+  /** Varsayilan aksiyon butonunu tamamen gecersiz kilan slot (`false` / `null`: dugme yok). */
   action?: React.ReactNode;
+  /**
+   * Varsayilan "Bagla" / "Yonet" dugmesinin isleyicisi (0.7). `connected` degeriyle cagrilir.
+   * Ne `action` ne `onAction` verilirse dugme cizilmez (0.6'ya kadar tiklama isleyicisiz, etkisiz
+   * bir dugme ciziliyordu — yetkisi olmayan kullanicida yaniltici).
+   */
+  onAction?: (connected: boolean) => void;
   /** Skeleton yer tutucu goster. */
   loading?: boolean;
 }
@@ -57,6 +64,7 @@ const IntegrationCard = React.forwardRef<HTMLDivElement, IntegrationCardProps>(
       connectLabel: connectLabelProp,
       manageLabel: manageLabelProp,
       action,
+      onAction,
       loading = false,
       className,
       ...props
@@ -142,15 +150,19 @@ const IntegrationCard = React.forwardRef<HTMLDivElement, IntegrationCardProps>(
               {connected ? connectedLabel : disconnectedLabel}
             </Badge>
           </div>
-          {action ?? (
+          {action !== undefined ? (
+            action
+          ) : onAction ? (
             <Button
+              type="button"
               variant={connected ? "outline" : "default"}
               size="sm"
               className={cn(!connected && "group-hover:brightness-[1.06]")}
+              onClick={() => onAction(connected)}
             >
               {connected ? manageLabel : connectLabel}
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
     );

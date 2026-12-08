@@ -92,3 +92,8 @@ export const SonaErdi: Story = {
     </div>
   ),
 };
+
+/** 0.7 — `inline` gün eki sözlükten (tr "3g", en "3d", de "3 T" …). */
+export const InlineGunEki: Story = {
+  render: () => <CountdownTimer variant="inline" to={inFuture(3 * DAY + 4 * HOUR)} />,
+};

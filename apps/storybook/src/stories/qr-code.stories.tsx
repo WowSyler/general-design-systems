@@ -54,3 +54,33 @@ export const FislyFaturaDogrulama: Story = {
     "aria-label": "Fisly fatura doğrulama QR kodu",
   },
 };
+
+/**
+ * 0.7 — Taranabilir: `scannable` ile deger gercek QR koda kodlanir (bayt kipi, hata
+ * duzeltme M, sessiz bolge 4 modul). Kimlik dogrulayici (TOTP) kurulumu gibi telefonla
+ * okutulacak kodlar icin.
+ */
+export const Taranabilir: Story = {
+  args: {
+    value: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example",
+    scannable: true,
+    size: 224,
+    caption: "Kimlik doğrulayıcı uygulamanızla tarayın",
+    showActions: false,
+    "aria-label": "İki adımlı doğrulama kurulum QR kodu",
+  },
+};
+
+/**
+ * 0.7 — Taranabilir + logo: logo verilince duzey H'ye cikar; logo kodun ~%20'lik
+ * merkezine yerlesir ve yalniz altindaki moduller bos kalir.
+ */
+export const TaranabilirLogolu: Story = {
+  args: {
+    value: "https://randevu.example/checkin/RND-2026-4821",
+    scannable: true,
+    logo: <Sparkles className="text-primary" />,
+    caption: "Check-in bağlantısı · Randevu #4821",
+    "aria-label": "Randevu check-in QR kodu (taranabilir)",
+  },
+};

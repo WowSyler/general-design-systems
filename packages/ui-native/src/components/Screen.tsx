@@ -6,7 +6,17 @@
  * Tablet: içerik varsayılan olarak `maxContentWidth` (720pt) ile sınırlanıp
  * yatayda ortalanır — geniş ekranda satırlar okunmaz derecede uzamaz.
  * Güvenli alan: SafeAreaProvider varsa boşluklar ondan okunur; yoksa native'de
- * yerel SafeAreaView'a düşülür (web/testte boşluk 0).
+ * yerel SafeAreaView'a düşülür (web/testte boşluk 0). JS yığın başlığı (stack header) altında
+ * üst boşluk iki kez uygulanmasın diye `edges={["bottom"]}` (hiçbiri için `edges={[]}`) verin.
+ *
+ * 0.7 (Dolap):
+ *  - `scrollRef` — `scroll` kipindeki ScrollView'ın ref'i (ör. kaydettikten sonra `scrollTo({ y: 0 })`).
+ *  - `scrollViewProps.style` — ScrollView'ın kendi stili (esneme stilinden sonra uygulanır).
+ *  - `contentProps` — `scroll` olmayan kipte iç içerik View'ına ek prop'lar (testID, onLayout,
+ *    erişilebilirlik…). İçerik stili için `contentContainerStyle`.
+ *  - NativeWind: sınıfları stile çevirmek için uygulamada
+ *    `cssInterop(Screen, { contentContainerClassName: "contentContainerStyle" })` (KeyboardAwareScreen
+ *    için de aynı) kaydedin; DS paketi önceden derlendiği için `className` prop'larını kendisi çevirmez.
  */
 import * as React from "react";
 import {
@@ -16,6 +26,7 @@ import {
   View,
   type ScrollViewProps,
   type StyleProp,
+  type ViewProps,
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
@@ -41,8 +52,12 @@ export interface ScreenProps {
    * "none" her cihazda sınırı kaldırır.
    */
   maxContentWidth?: number | "none";
-  /** ScrollView'a ek prop'lar (refreshControl vb.). */
-  scrollViewProps?: Omit<ScrollViewProps, "contentContainerStyle" | "style">;
+  /** ScrollView'a ek prop'lar (refreshControl vb.; 0.7'den beri `style` dahil). */
+  scrollViewProps?: Omit<ScrollViewProps, "contentContainerStyle">;
+  /** `scroll` kipindeki ScrollView'ın ref'i (0.7). */
+  scrollRef?: React.Ref<ScrollView>;
+  /** `scroll` olmayan kipte iç içerik View'ına ek prop'lar (0.7). Stil için `contentContainerStyle`. */
+  contentProps?: Omit<ViewProps, "style" | "children">;
   /** Dış kap stili. */
   style?: StyleProp<ViewStyle>;
   /** İçerik kabı stili (ScrollView contentContainer ya da iç View). */
@@ -58,6 +73,8 @@ export function Screen({
   edges = DEFAULT_EDGES,
   maxContentWidth,
   scrollViewProps,
+  scrollRef,
+  contentProps,
   style,
   contentContainerStyle,
   testID,
@@ -84,15 +101,16 @@ export function Screen({
 
   const body = scroll ? (
     <ScrollView
+      ref={scrollRef}
       keyboardShouldPersistTaps="handled"
       {...scrollViewProps}
-      style={styles.flex}
+      style={scrollViewProps?.style !== undefined ? [styles.flex, scrollViewProps.style] : styles.flex}
       contentContainerStyle={[paddedStyle, widthStyle, contentContainerStyle]}
     >
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.flex, paddedStyle, widthStyle, contentContainerStyle]}>
+    <View {...contentProps} style={[styles.flex, paddedStyle, widthStyle, contentContainerStyle]}>
       {children}
     </View>
   );

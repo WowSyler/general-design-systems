@@ -57,6 +57,21 @@ export interface MultiSelectProps {
   "aria-label"?: string;
   /** Görünür etiketin id'si (aria-labelledby). */
   "aria-labelledby"?: string;
+  /**
+   * Açıklama/hata öğelerinin id'leri (0.7). Tetikleyiciye iletilir; `FormControl` içinde
+   * `FormDescription` / `FormMessage` bağı otomatik gelir.
+   */
+  "aria-describedby"?: string;
+  /**
+   * Çip kaldırma düğmesinin erişilebilir adı (0.7; örnek başına). Metin ya da seçenekten ad üreten
+   * fonksiyon (`(item) => \`${item.label} kaldır\``). Verilmezse sözlük (`m.multiSelect.remove`).
+   */
+  removeLabel?: string | ((item: MultiSelectOption) => string);
+  /**
+   * `maxItems` sayacının metni (0.7; örnek başına). Metin "3/5 {selectedLabel}" biçiminde sözcüğü,
+   * fonksiyon `(count, max) => …` satırın tamamını değiştirir. Verilmezse sözlük (`m.multiSelect.selected`).
+   */
+  selectedLabel?: string | ((count: number, max: number) => React.ReactNode);
   /** Bir <label htmlFor> ile eşlemek için tetikleyici id'si. */
   id?: string;
   /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
@@ -84,7 +99,10 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       contentClassName,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
+      "aria-describedby": ariaDescribedby,
       "aria-invalid": ariaInvalid,
+      removeLabel,
+      selectedLabel,
       id,
     },
     ref
@@ -165,6 +183,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             aria-haspopup="listbox"
             aria-label={ariaLabelledby || id ? ariaLabel : (ariaLabel ?? placeholder)}
             aria-labelledby={ariaLabelledby}
+            aria-describedby={ariaDescribedby}
             aria-invalid={ariaInvalid}
             aria-disabled={disabled || undefined}
             tabIndex={disabled ? -1 : 0}
@@ -195,7 +214,11 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                   <span className="max-w-[10rem] truncate">{labelFor(val)}</span>
                   <button
                     type="button"
-                    aria-label={m.multiSelect.remove(labelFor(val))}
+                    aria-label={
+                      typeof removeLabel === "function"
+                        ? removeLabel({ value: val, label: labelFor(val) })
+                        : (removeLabel ?? m.multiSelect.remove(labelFor(val)))
+                    }
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -274,10 +297,16 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             </CommandList>
             {typeof maxItems === "number" ? (
               <div className="border-t px-3 py-2 text-xs text-muted-foreground">
-                <span className="tabular-nums">
-                  {selected.length}/{maxItems}
-                </span>{" "}
-                {m.multiSelect.selected}
+                {typeof selectedLabel === "function" ? (
+                  selectedLabel(selected.length, maxItems)
+                ) : (
+                  <>
+                    <span className="tabular-nums">
+                      {selected.length}/{maxItems}
+                    </span>{" "}
+                    {selectedLabel ?? m.multiSelect.selected}
+                  </>
+                )}
               </div>
             ) : null}
           </Command>

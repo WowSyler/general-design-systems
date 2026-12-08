@@ -68,6 +68,17 @@ export function pressedState(selected: boolean | undefined): { accessibilityStat
     : { accessibilityState: { selected } };
 }
 
+/**
+ * Seçili durumun ek bildirimi (0.7, Chip `role="radio"` + `announceSelected`): native'de
+ * accessibilityState.selected (aria-checked ile birlikte birleşir; VoiceOver/TalkBack "seçili"
+ * okur). Web'de `aria-selected` radio rolünde geçersiz ARIA olduğu için hiçbir şey eklenmez
+ * (aria-checked yeterli).
+ */
+export function selectedState(selected: boolean | undefined): { accessibilityState?: { selected?: boolean } } {
+  if (selected === undefined || Platform.OS === "web") return {};
+  return { accessibilityState: { selected } };
+}
+
 /** Tüketicinin verebileceği erişilebilir ad prop'ları. */
 export interface ConsumerLabelProps {
   accessibilityLabel?: string;

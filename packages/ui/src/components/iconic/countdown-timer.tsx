@@ -233,7 +233,8 @@ const CountdownTimer = React.forwardRef<HTMLDivElement, CountdownTimerProps>(
             <span aria-hidden="true" className="inline-flex items-center gap-1.5">
               <Hourglass className="size-3.5 text-primary" />
               <span className="tabular-nums">
-                {!hideDays && days > 0 ? `${days}g ` : ""}
+                {/* 0.7: gün eki sözlükten (önceden sabit Türkçe "g") */}
+                {!hideDays && days > 0 ? `${m.countdownTimer.daysShort(days)} ` : ""}
                 {pad2(hours)}:{pad2(minutes)}:{pad2(seconds)}
               </span>
             </span>

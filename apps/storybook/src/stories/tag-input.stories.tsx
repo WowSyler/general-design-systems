@@ -61,3 +61,23 @@ export const EpostaDogrulama: Story = {
 export const Pasif: Story = {
   args: { defaultValue: ["Yeni sezon", "İndirim"], disabled: true },
 };
+
+/** 0.7 — görünür "Ekle" düğmesi (`showAddButton`) ve örnek başına `removeLabel` / `addLabel`. */
+export const EkleDugmeli: Story = {
+  render: () => {
+    const [tags, setTags] = React.useState(["keten"]);
+    return (
+      <div className="max-w-md space-y-2">
+        <Label htmlFor="ekle-dugmeli">Anahtar kelimeler</Label>
+        <TagInput
+          id="ekle-dugmeli"
+          value={tags}
+          onValueChange={setTags}
+          showAddButton
+          addLabel="Kelime ekle"
+          removeLabel={(tag) => `${tag} kelimesini kaldır`}
+        />
+      </div>
+    );
+  },
+};

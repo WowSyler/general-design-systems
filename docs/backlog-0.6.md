@@ -35,8 +35,34 @@ Testler: `packages/ui/test/backlog-0.6.test.tsx`, `packages/ui-native/test/backl
 
 ## Sonraki sürüm adayları (0.6.0 sonrası geri bildirim)
 
-| İstek | Kaynak |
-|---|---|
-| RN Chip: `trailing` slotu (ör. × kaldırma), `size` sm/md (sm = 12pt metin), disabled soluklaştırma | Dolap |
-| RN Chip `role="radio"`: seçili durumu `aria-checked` yerine/yanında `selected` olarak duyurma seçeneği | Dolap |
-| RN KeyboardAwareScreen / Screen: ScrollView ref iletimi (`scrollRef`), `contentContainerStyle` dışında içerik sınıfı/stil geçişi, safe-area kenarlarını kapatma (JS stack header altında çift boşluk) | Dolap |
+**Durum: hepsi 0.7.0'da yapıldı** (2026-12-08). Ayrıntı: [migration § 0.7.0](migration-0.2.md#070--proje-boşlukları-contents-automation-2026-12-08-dolap).
+Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.test.tsx`,
+`packages/ui-native/test/backlog-0.7.test.tsx`.
+
+### Native (Dolap)
+
+| İstek | Kaynak | Durum (0.7.0) |
+|---|---|---|
+| RN Chip: `trailing` slotu (ör. × kaldırma), `size` sm/md (sm = 12pt metin), disabled soluklaştırma | Dolap | ✅ `trailing` (ayrı basılabilir son öğe, kendi adı ve ≥ 44 pt kutusu), `size="sm"` (12 pt), pasifte `opacity.disabled` |
+| RN Chip `role="radio"`: seçili durumu `aria-checked` yerine/yanında `selected` olarak duyurma seçeneği | Dolap | ✅ `announceSelected` (native `accessibilityState.selected`, `aria-checked` korunur; web'de geçersiz ARIA olduğundan yok) |
+| RN KeyboardAwareScreen / Screen: ScrollView ref iletimi (`scrollRef`), `contentContainerStyle` dışında içerik sınıfı/stil geçişi, safe-area kenarlarını kapatma (JS stack header altında çift boşluk) | Dolap | ✅ `scrollRef`, `scrollViewProps.style`, `contentProps` (+ NativeWind `cssInterop` notu); safe-area için mevcut `edges` (`["bottom"]` / `[]`), `scroll={false}`'ta açıkça verilince uygulanır. `safeAreaEdges` takma adı eklenmedi |
+
+### Web (contents-automation, 2026-12-08)
+
+| İstek | Kaynak | Durum (0.7.0) |
+|---|---|---|
+| LanguageSelector: seçili dil `menuitemradio`/`aria-checked`, yerel ada `lang`, `modal` | contents-automation | ✅ |
+| ThemeModeToggle: `onModeChange`, hidrasyon uyuşmazlığı (React 418) | contents-automation | ✅ `onModeChange`; `system` modunda hidrasyon bitene dek nötr ad + CSS ikon |
+| MultiSelect: `aria-describedby`, örnek başına `removeLabel` / `selectedLabel` | contents-automation | ✅ |
+| Combobox: seçenek `description` (ikinci satır, erişilebilir açıklama) | contents-automation | ✅ |
+| TimezoneSelect: `id`, `aria-label`, `aria-labelledby`, `aria-describedby` | contents-automation | ✅ |
+| TagInput: örnek başına `removeLabel` / `addLabel`, görünür "Ekle" (`showAddButton`) | contents-automation | ✅ |
+| FormWizard: başlığa odak, grup `label`, `aria-current="step"` adım listesi | contents-automation | ✅ odak varsayılan (`focusHeadingOnStepChange={false}` eski davranış), `label`, `stepListLabel`, `showStepList` |
+| MonthCalendar: IANA `timeZone`, gün anahtarı, hücre adı | contents-automation | ✅ `timeZone`, `getDayKey`, etkinlik `dayKey`, `getDayLabel` |
+| LightboxViewer: video öğesi | contents-automation | ✅ `{ type: "video", src, poster, tracks }`, yerel `<video controls>` |
+| HeatCalendar: gün tarihi/ipucu, ham değer + eşik, aralık dışı boş hücre, hafta başlangıcı, tarihli tablo | contents-automation | ✅ `days`, `thresholds`, `start`/`end`, `weekStartsOn` |
+| QrCode: gerçek QR kodlama | contents-automation | ✅ `scannable` (bağımlılıksız kodlayıcı, bayt kipi, sürüm 1–40, `errorCorrection`, `quietZone`); varsayılan dekoratif kaldı |
+| SidebarTrigger `aria-expanded` / `aria-controls` | contents-automation | ✅ |
+| PasswordInput `inputClassName` | contents-automation | ✅ |
+| IntegrationCard: eylemsiz kartta etkisiz düğme | contents-automation | ✅ düğme yalnız `onAction` / `action` ile (davranış düzeltmesi) |
+| CountdownTimer `inline` sabit "g" gün eki | contents-automation | ✅ `m.countdownTimer.daysShort` (13 dil) |
