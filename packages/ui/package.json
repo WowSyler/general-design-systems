@@ -1,6 +1,6 @@
 {
   "name": "@wowsyler/ds-ui",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "Çok temalı, erişilebilir, RTL ve mobil-öncelikli React web bileşen kütüphanesi (shadcn/Radix). Tailwind v3 preset'i veya Tailwind v4 / Tailwind'siz kullanım için önceden derlenmiş CSS (`styles.css`, `@layer ds` sarmalı `styles.layered.css`).",
   "license": "MIT",
   "repository": {
