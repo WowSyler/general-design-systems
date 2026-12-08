@@ -32,3 +32,11 @@ Testler: `packages/ui/test/backlog-0.6.test.tsx`, `packages/ui-native/test/backl
 | Button: min. yükseklik ≥ 48 seçeneği, `destructiveOutline` varyantı, `align="start"`, `pendingLabel` | Dolap | ✅ `minHeight`, `destructiveOutline`, `align`, `pendingLabel` |
 | Chip: checkbox/radio rolü | Dolap | ✅ `role="checkbox" \| "radio"` → `aria-checked` (+ dokunma kutusu genişlikte de ≥ 44 pt) |
 | KeyboardAwareScreen: Android `behavior="height"`, padding/maxWidth seçenekleri | Dolap | ✅ `behavior` ezmesi (Android varsayılanı zaten `height`), `scroll={false}` kipinde açık `padded` / `maxContentWidth` |
+
+## Sonraki sürüm adayları (0.6.0 sonrası geri bildirim)
+
+| İstek | Kaynak |
+|---|---|
+| RN Chip: `trailing` slotu (ör. × kaldırma), `size` sm/md (sm = 12pt metin), disabled soluklaştırma | Dolap |
+| RN Chip `role="radio"`: seçili durumu `aria-checked` yerine/yanında `selected` olarak duyurma seçeneği | Dolap |
+| RN KeyboardAwareScreen / Screen: ScrollView ref iletimi (`scrollRef`), `contentContainerStyle` dışında içerik sınıfı/stil geçişi, safe-area kenarlarını kapatma (JS stack header altında çift boşluk) | Dolap |
