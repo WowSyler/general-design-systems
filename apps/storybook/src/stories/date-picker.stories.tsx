@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 
-import { DatePicker } from "@wowsyler/ds-ui";
+import { DatePicker, DsLocaleProvider } from "@wowsyler/ds-ui";
+import { de } from "@wowsyler/ds-ui/locales/de";
 
 const meta: Meta<typeof DatePicker> = {
   title: "Primitives/DatePicker",
@@ -84,4 +85,22 @@ export const HaftaSonuKapali: Story = {
       </div>
     );
   },
+};
+
+/**
+ * 0.6 — date-fns dili DS dilinden: sağlayıcısız tr, `en` → en-US; paketlenmeyen dillerde
+ * (`de`) tetik ve takvim başlığı `Intl` ile. Tam yerelleştirme: `locale={de}` (react-day-picker/locale).
+ */
+export const DilEslemesi: Story = {
+  render: () => (
+    <div className="grid w-72 max-w-full gap-3">
+      <DatePicker defaultValue={new Date(2026, 6, 20)} aria-label="Türkçe" />
+      <DsLocaleProvider locale="en">
+        <DatePicker defaultValue={new Date(2026, 6, 20)} />
+      </DsLocaleProvider>
+      <DsLocaleProvider locale="de" messages={de}>
+        <DatePicker defaultValue={new Date(2026, 6, 20)} />
+      </DsLocaleProvider>
+    </div>
+  ),
 };

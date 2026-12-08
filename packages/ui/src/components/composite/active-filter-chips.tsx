@@ -11,7 +11,7 @@ import * as React from "react";
 import { Filter, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { activeFilterChipsMessages } from "@/lib/dict/activeFilterChips";
 import { Button } from "@/components/ui/button";
 
@@ -64,6 +64,8 @@ const ActiveFilterChips = React.forwardRef<
     ref
   ) => {
     const m = useDsMessagesFor({ activeFilterChips: activeFilterChipsMessages });
+    // 0.6: sonuç sayısı etkin dilde (önceden sabit "tr-TR")
+    const intlLocale = useDsIntlLocale();
     const resultNoun = resultNounProp ?? m.activeFilterChips.resultNoun;
     const clearAllLabel = clearAllLabelProp ?? m.activeFilterChips.clearAll;
     const ariaLabel = ariaLabelProp ?? m.activeFilterChips.label;
@@ -86,7 +88,7 @@ const ActiveFilterChips = React.forwardRef<
             {resultCount !== undefined ? (
               <p className="text-sm text-muted-foreground" aria-live="polite">
                 <span className="font-semibold tabular-nums text-foreground">
-                  {resultCount.toLocaleString("tr-TR")}
+                  {resultCount.toLocaleString(intlLocale)}
                 </span>{" "}
                 {resultNoun}
               </p>

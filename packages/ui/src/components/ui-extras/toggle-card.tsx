@@ -175,6 +175,12 @@ export interface ToggleCardProps
   description?: React.ReactNode;
   icon?: React.ReactNode;
   disabled?: boolean;
+  /**
+   * Pasif kartın gerekçesi (0.6), ör. "Pro planda kullanılabilir". Kart pasifken kartın içinde
+   * tam opaklıkta gösterilir ve `aria-describedby` ile karta bağlanır (pasif kart işaretçi
+   * olaylarını almadığı için ipucu (tooltip) yerine görünür metindir). Kart etkinken gösterilmez.
+   */
+  disabledReason?: React.ReactNode;
 }
 
 const ToggleCard = React.forwardRef<HTMLDivElement, ToggleCardProps>(
@@ -185,8 +191,10 @@ const ToggleCard = React.forwardRef<HTMLDivElement, ToggleCardProps>(
       description,
       icon,
       disabled = false,
+      disabledReason,
       className,
       children,
+      "aria-describedby": ariaDescribedBy,
       ...props
     },
     ref
@@ -195,6 +203,13 @@ const ToggleCard = React.forwardRef<HTMLDivElement, ToggleCardProps>(
     const { type, groupRef, register, unregister } = context;
     const selected = context.isSelected(value);
     const isDisabled = context.disabled || disabled;
+    const reasonId = React.useId();
+    const showReason =
+      isDisabled && disabledReason !== undefined && disabledReason !== null && disabledReason !== false;
+    // Gerekçe gösterilirken opaklık kökte değil parçalarda: gerekçe metni tam kontrastta kalır.
+    const dim = showReason ? "opacity-50" : undefined;
+    const describedBy =
+      [ariaDescribedBy, showReason ? reasonId : undefined].filter(Boolean).join(" ") || undefined;
 
     React.useEffect(() => {
       register({ value, disabled });
@@ -265,6 +280,7 @@ const ToggleCard = React.forwardRef<HTMLDivElement, ToggleCardProps>(
         role={type === "single" ? "radio" : "checkbox"}
         aria-checked={selected}
         aria-disabled={isDisabled || undefined}
+        aria-describedby={describedBy}
         data-toggle-card="item"
         data-toggle-card-value={value}
         data-state={selected ? "checked" : "unchecked"}
@@ -281,7 +297,8 @@ const ToggleCard = React.forwardRef<HTMLDivElement, ToggleCardProps>(
             ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary"
             : "border-border",
           isDisabled &&
-            "pointer-events-none cursor-not-allowed opacity-50 hover:translate-y-0 hover:shadow-sm",
+            "pointer-events-none cursor-not-allowed hover:translate-y-0 hover:shadow-sm",
+          isDisabled && !showReason && "opacity-50",
           className
         )}
         {...props}
@@ -290,6 +307,7 @@ const ToggleCard = React.forwardRef<HTMLDivElement, ToggleCardProps>(
           <span
             className={cn(
               "flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 [&_svg]:size-5",
+              dim,
               selected
                 ? "bg-primary/10 text-primary"
                 : "bg-muted text-muted-foreground group-hover:text-foreground"
@@ -300,17 +318,29 @@ const ToggleCard = React.forwardRef<HTMLDivElement, ToggleCardProps>(
           </span>
         ) : null}
         <div className="min-w-0 flex-1 pe-7">
-          <div className="text-sm font-semibold leading-tight text-foreground">
+          <div className={cn("text-sm font-semibold leading-tight text-foreground", dim)}>
             {title}
           </div>
           {description ? (
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+            <p className={cn("mt-1 text-sm text-muted-foreground", dim)}>{description}</p>
           ) : null}
-          {children ? <div className="mt-2">{children}</div> : null}
+          {children ? <div className={cn("mt-2", dim)}>{children}</div> : null}
+          {showReason ? (
+            <p
+              id={reasonId}
+              // Adın değil açıklamanın parçası: aria-describedby ile okunur (iki kez okunmasın).
+              aria-hidden="true"
+              data-toggle-card-reason=""
+              className="mt-2 text-xs font-medium text-muted-foreground"
+            >
+              {disabledReason}
+            </p>
+          ) : null}
         </div>
         <span
           className={cn(
             "absolute end-3 top-3 flex size-5 shrink-0 items-center justify-center border-2 transition-all duration-200",
+            dim,
             type === "single" ? "rounded-full" : "rounded-md",
             selected
               ? "border-primary bg-primary text-primary-foreground"

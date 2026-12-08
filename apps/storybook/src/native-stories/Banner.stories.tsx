@@ -29,3 +29,18 @@ export const OfflineBannerVaryantlari: StoryObj<typeof meta> = {
     </VStack>
   ),
 };
+
+/**
+ * 0.6 — `icon={false}` (çip yok), `role` / `aria-live` ezmesi (acil olmayan uyarı: alert + polite),
+ * `bordered={false}` ve `variant="compact"` (zeminsiz, kenarlıksız, ortalı küçük soluk metin).
+ */
+export const Dolap06: StoryObj<typeof meta> = {
+  render: () => (
+    <VStack gap="md">
+      <Banner tone="warning" icon={false} message="Fotoğraflar yükleniyor, uygulamayı kapatmayın." />
+      <Banner tone="info" role="alert" aria-live="polite" message="İlanınız incelemede." bordered={false} variant="strip" />
+      <OfflineBanner variant="compact" icon={false} />
+      <OfflineBanner variant="compact" tone="neutral" onRetry={() => undefined} />
+    </VStack>
+  ),
+};

@@ -4,28 +4,31 @@ Projelerden gelen ve yeni API gerektirdiği için 0.5.x yamalarına alınmayan i
 Kaynak: proje oturumlarının 0.5.1–0.5.3 geri bildirimleri ve
 [`geri-bildirim-contents-automation.md`](geri-bildirim-contents-automation.md).
 
+**Durum: hepsi 0.6.0'da yapıldı** (2026-12-08). Ayrıntı ve örnekler: [migration § 0.6.0](migration-0.2.md#060--proje-istekleri-yeni-isteğe-bağlı-apiler).
+Testler: `packages/ui/test/backlog-0.6.test.tsx`, `packages/ui-native/test/backlog-0.6.test.tsx`.
+
 ## Web (`@wowsyler/ds-ui`)
 
-| İstek | Kaynak |
-|---|---|
-| Button `loading` durumu (spinner + `pendingLabel`) | contents-automation, Dolap |
-| NavTabs bağlantı (link) kipi | contents-automation |
-| SidebarShell daraltma | contents-automation |
-| ListRow sarma / button kipi | contents-automation |
-| ToggleCard `disabledReason` | contents-automation |
-| CursorPagination yalnız-ileri kipi | contents-automation |
-| DatePicker / DateRangePicker date-fns dili DS locale'inden | contents-automation |
-| Combobox `aria-describedby` | contents-automation |
-| Sabit `"tr-TR"` kullanan bileşenler (Rating, FavoriteButton, ProviderCard, AppointmentCard, LogViewer, ActiveFilterChips) ve Calendar ay başlığı DS locale'ine | 0.5.2 kapsam dışı notu |
+| İstek | Kaynak | Durum (0.6.0) |
+|---|---|---|
+| Button `loading` durumu (spinner + `pendingLabel`) | contents-automation, Dolap | ✅ `loading` + `pendingLabel` (aria-busy/aria-disabled, odak korunur, tık/gönderim engeli) |
+| NavTabs bağlantı (link) kipi | contents-automation | ✅ `mode="links"` (`nav` + `aria-current="page"`, `href` / `asChild`) |
+| SidebarShell daraltma | contents-automation | ✅ `collapsible` + `collapsed`/`defaultCollapsed`/`onCollapsedChange`, `useSidebarShell()` |
+| ListRow sarma / button kipi | contents-automation | ✅ `wrap`, `as="button"` (+ `disabled`) |
+| ToggleCard `disabledReason` | contents-automation | ✅ görünür metin + `aria-describedby` |
+| CursorPagination yalnız-ileri kipi | contents-automation | ✅ `showPrevious={false}` |
+| DatePicker / DateRangePicker date-fns dili DS locale'inden | contents-automation | ✅ tr → tr, en → en-US, diğerleri Intl yedeği ya da `locale` prop'u (DatePicker'a yeni); ön ayar adları sözlükte |
+| Combobox `aria-describedby` | contents-automation | ✅ tetiğe iletilir (FormControl bağı) |
+| Sabit `"tr-TR"` kullanan bileşenler (Rating, FavoriteButton, ProviderCard, AppointmentCard, LogViewer, ActiveFilterChips) ve Calendar ay başlığı DS locale'ine | 0.5.2 kapsam dışı notu | ✅ `useDsIntlLocale()`; `locale`'siz Calendar başlık/ay listesi/gün adları Intl |
 
 ## Native (`@wowsyler/ds-ui-native`)
 
-| İstek | Kaynak |
-|---|---|
-| Banner / OfflineBanner: ikon çipini gizleme (`icon={false}` / `showIcon`) | Dolap |
-| Banner / OfflineBanner: tüketici `role` ve canlı bölge (`alert` + polite) ezmesi | Dolap |
-| OfflineBanner: kompakt metin stili (xs, muted, ortalı), kenarlıksız seçenek | Dolap |
-| QuotaBadge: çok satır / ikinci satır (yenilenme tarihi), uzun çevirilerde kesilmeme, canlı bölge | Dolap |
-| Button: min. yükseklik ≥ 48 seçeneği, `destructiveOutline` varyantı, `align="start"`, `pendingLabel` | Dolap |
-| Chip: checkbox/radio rolü | Dolap |
-| KeyboardAwareScreen: Android `behavior="height"`, padding/maxWidth seçenekleri | Dolap |
+| İstek | Kaynak | Durum (0.6.0) |
+|---|---|---|
+| Banner / OfflineBanner: ikon çipini gizleme (`icon={false}` / `showIcon`) | Dolap | ✅ `icon={false}` (belgeli + testli; `showIcon` eklenmedi — aynı işe ikinci ad) |
+| Banner / OfflineBanner: tüketici `role` ve canlı bölge (`alert` + polite) ezmesi | Dolap | ✅ `role`, `aria-live` (OfflineBanner'da status kabına da) |
+| OfflineBanner: kompakt metin stili (xs, muted, ortalı), kenarlıksız seçenek | Dolap | ✅ `variant="compact"`, `bordered={false}` |
+| QuotaBadge: çok satır / ikinci satır (yenilenme tarihi), uzun çevirilerde kesilmeme, canlı bölge | Dolap | ✅ `detail`, `numberOfLines`, `live` |
+| Button: min. yükseklik ≥ 48 seçeneği, `destructiveOutline` varyantı, `align="start"`, `pendingLabel` | Dolap | ✅ `minHeight`, `destructiveOutline`, `align`, `pendingLabel` |
+| Chip: checkbox/radio rolü | Dolap | ✅ `role="checkbox" \| "radio"` → `aria-checked` (+ dokunma kutusu genişlikte de ≥ 44 pt) |
+| KeyboardAwareScreen: Android `behavior="height"`, padding/maxWidth seçenekleri | Dolap | ✅ `behavior` ezmesi (Android varsayılanı zaten `height`), `scroll={false}` kipinde açık `padded` / `maxContentWidth` |

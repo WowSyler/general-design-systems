@@ -10,18 +10,26 @@
  * Ornek: Ayarlar icin dikey rail, icerik icin yatay underline.
  */
 import * as React from "react";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
 type NavTabsVariant = "underline" | "pill" | "enclosed";
 type NavTabsOrientation = "horizontal" | "vertical";
+/**
+ * `tabs` (varsayılan): WAI-ARIA sekme deseni (tablist/tab/tabpanel, roving tabindex, ok tuşları).
+ * `links` (0.6): sayfa gezinmesi — `<nav>` içinde bağlantılar, etkin olan `aria-current="page"`;
+ * sekme rolü, ok tuşu gezinmesi ve panel bağı yoktur (her bağlantı normal Tab durağıdır).
+ */
+type NavTabsMode = "tabs" | "links";
 
 interface NavTabsContextValue {
   value: string;
   setValue: (value: string) => void;
   variant: NavTabsVariant;
   orientation: NavTabsOrientation;
+  mode: NavTabsMode;
   baseId: string;
 }
 
@@ -51,6 +59,12 @@ export interface NavTabsProps
   onValueChange?: (value: string) => void;
   variant?: NavTabsVariant;
   orientation?: NavTabsOrientation;
+  /**
+   * `"links"` (0.6): sayfa gezinmesi kipi — sekmeler bağlantıdır (`href` ya da `asChild` ile
+   * router bağlantısı), liste `<nav>` olur, etkin bağlantı `aria-current="page"` taşır.
+   * `value` genellikle geçerli rotadır. Görünüm `tabs` ile aynıdır.
+   */
+  mode?: NavTabsMode;
 }
 
 const NavTabs = React.forwardRef<HTMLDivElement, NavTabsProps>(
@@ -61,6 +75,7 @@ const NavTabs = React.forwardRef<HTMLDivElement, NavTabsProps>(
       onValueChange,
       variant = "underline",
       orientation = "horizontal",
+      mode = "tabs",
       className,
       children,
       ...props
@@ -87,9 +102,10 @@ const NavTabs = React.forwardRef<HTMLDivElement, NavTabsProps>(
         setValue,
         variant,
         orientation,
+        mode,
         baseId: generatedId,
       }),
-      [currentValue, setValue, variant, orientation, generatedId]
+      [currentValue, setValue, variant, orientation, mode, generatedId]
     );
 
     return (
@@ -160,7 +176,7 @@ export interface NavTabsListProps
 
 const NavTabsList = React.forwardRef<HTMLDivElement, NavTabsListProps>(
   ({ items, className, children, ...props }, ref) => {
-    const { variant, orientation, setValue } = useNavTabsContext("NavTabsList");
+    const { variant, orientation, mode, setValue } = useNavTabsContext("NavTabsList");
     const listRef = React.useRef<HTMLDivElement | null>(null);
 
     const setRefs = React.useCallback(
@@ -225,6 +241,35 @@ const NavTabsList = React.forwardRef<HTMLDivElement, NavTabsListProps>(
       if (nextValue) setValue(nextValue);
     };
 
+    const tabs = items
+      ? items.map((item) => (
+          <NavTabsTab
+            key={item.value}
+            value={item.value}
+            href={item.href}
+            icon={item.icon}
+            badge={item.badge}
+            disabled={item.disabled}
+          >
+            {item.label}
+          </NavTabsTab>
+        ))
+      : children;
+
+    if (mode === "links") {
+      // Bağlantı kipi: gezinme bölgesi; sekme rolü / ok tuşu yok (her bağlantı Tab durağı).
+      return (
+        <nav
+          ref={setRefs}
+          data-orientation={orientation}
+          className={cn(navTabsListVariants({ variant, orientation }), className)}
+          {...props}
+        >
+          {tabs}
+        </nav>
+      );
+    }
+
     return (
       <div
         ref={setRefs}
@@ -234,19 +279,7 @@ const NavTabsList = React.forwardRef<HTMLDivElement, NavTabsListProps>(
         className={cn(navTabsListVariants({ variant, orientation }), className)}
         {...props}
       >
-        {items
-          ? items.map((item) => (
-              <NavTabsTab
-                key={item.value}
-                value={item.value}
-                icon={item.icon}
-                badge={item.badge}
-                disabled={item.disabled}
-              >
-                {item.label}
-              </NavTabsTab>
-            ))
-          : children}
+        {tabs}
       </div>
     );
   }
@@ -342,6 +375,8 @@ const badgeToneClasses: Record<NavTabsBadgeTone, string> = {
 export interface NavTabsItem {
   value: string;
   label: React.ReactNode;
+  /** `mode="links"` kipinde bağlantı adresi (0.6). Router bağlantısı için çocuklarla `NavTabsTab asChild` kullanın. */
+  href?: string;
   icon?: React.ReactNode;
   /** Sayac veya kisa etiket rozeti. */
   badge?: React.ReactNode;
@@ -356,15 +391,23 @@ export interface NavTabsTabProps
   value: string;
   icon?: React.ReactNode;
   badge?: React.ReactNode;
+  /** `mode="links"` kipinde bağlantı adresi (0.6); `<a href>` render edilir. */
+  href?: string;
+  /**
+   * `mode="links"` kipinde tek çocuğu (ör. Next.js `<Link href>`) bağlantı olarak kullanır (0.6);
+   * ikon ve rozet çocuğun içine eklenir. `tabs` kipinde yok sayılır.
+   */
+  asChild?: boolean;
 }
 
 const NavTabsTab = React.forwardRef<HTMLButtonElement, NavTabsTabProps>(
-  ({ value, icon, badge, disabled, className, children, onClick, ...props }, ref) => {
+  ({ value, icon, badge, disabled, className, children, onClick, href, asChild = false, ...props }, ref) => {
     const {
       value: selectedValue,
       setValue,
       variant,
       orientation,
+      mode,
       baseId,
     } = useNavTabsContext("NavTabsTab");
     const isActive = selectedValue === value;
@@ -399,6 +442,55 @@ const NavTabsTab = React.forwardRef<HTMLButtonElement, NavTabsTabProps>(
       }
     }, [isActive, orientation]);
 
+    const iconNode = icon ? <span aria-hidden="true">{icon}</span> : null;
+    const badgeNode =
+      badge !== undefined && badge !== null && badge !== false ? (
+        <span
+          className={cn(
+            "ms-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums leading-none",
+            badgeToneClasses[isActive ? "active" : "inactive"]
+          )}
+        >
+          {badge}
+        </span>
+      ) : null;
+
+    if (mode === "links") {
+      const Comp = asChild ? Slot : "a";
+      const linkProps = props as unknown as React.AnchorHTMLAttributes<HTMLAnchorElement>;
+      return (
+        <Comp
+          ref={setRefs as unknown as React.Ref<HTMLAnchorElement>}
+          href={disabled ? undefined : href}
+          aria-current={isActive ? "page" : undefined}
+          aria-disabled={disabled ? true : undefined}
+          tabIndex={disabled ? -1 : undefined}
+          data-value={value}
+          data-state={isActive ? "active" : "inactive"}
+          data-disabled={disabled ? "true" : undefined}
+          onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+            onClick?.(event as unknown as React.MouseEvent<HTMLButtonElement>);
+            if (disabled) {
+              event.preventDefault();
+              return;
+            }
+            if (!event.defaultPrevented) setValue(value);
+          }}
+          className={cn(
+            navTabsTabVariants({ variant, orientation, active: isActive }),
+            disabled && "pointer-events-none opacity-50",
+            className
+          )}
+          {...linkProps}
+        >
+          {/* Slot doğrudan çocuk ister (Fragment değil): ikon + bağlantı içeriği + rozet */}
+          {iconNode}
+          {asChild ? <Slottable>{children}</Slottable> : <span>{children}</span>}
+          {badgeNode}
+        </Comp>
+      );
+    }
+
     return (
       <button
         ref={setRefs}
@@ -422,18 +514,9 @@ const NavTabsTab = React.forwardRef<HTMLButtonElement, NavTabsTabProps>(
         )}
         {...props}
       >
-        {icon ? <span aria-hidden="true">{icon}</span> : null}
+        {iconNode}
         <span>{children}</span>
-        {badge !== undefined && badge !== null && badge !== false ? (
-          <span
-            className={cn(
-              "ms-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums leading-none",
-              badgeToneClasses[isActive ? "active" : "inactive"]
-            )}
-          >
-            {badge}
-          </span>
-        ) : null}
+        {badgeNode}
       </button>
     );
   }
@@ -452,10 +535,25 @@ export interface NavTabsPanelProps extends React.HTMLAttributes<HTMLDivElement> 
 
 const NavTabsPanel = React.forwardRef<HTMLDivElement, NavTabsPanelProps>(
   ({ value, forceMount = false, className, children, ...props }, ref) => {
-    const { value: selectedValue, baseId } = useNavTabsContext("NavTabsPanel");
+    const { value: selectedValue, baseId, mode } = useNavTabsContext("NavTabsPanel");
     const isActive = selectedValue === value;
 
     if (!isActive && !forceMount) return null;
+
+    if (mode === "links") {
+      // Bağlantı kipinde panel düz içerik kabıdır (sekme paneli bağı yok).
+      return (
+        <div
+          ref={ref}
+          hidden={!isActive}
+          data-state={isActive ? "active" : "inactive"}
+          className={cn("min-w-0 flex-1", isActive && "animate-fade-up", className)}
+          {...props}
+        >
+          {children}
+        </div>
+      );
+    }
 
     return (
       <div

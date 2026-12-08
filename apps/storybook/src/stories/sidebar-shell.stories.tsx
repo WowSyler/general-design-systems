@@ -20,6 +20,7 @@ import {
   SidebarShell,
   Stat,
   cn,
+  useSidebarShell,
 } from "@wowsyler/ds-ui";
 
 const meta: Meta<typeof SidebarShell> = {
@@ -145,6 +146,48 @@ export const LoadingStats: Story = {
         <Stat label="Yeni Müşteri" value="" loading />
         <Stat label="İptal" value="" loading />
       </Grid>
+    </SidebarShell>
+  ),
+};
+
+const CollapsibleNav = () => {
+  const { collapsed } = useSidebarShell();
+  return (
+    <nav aria-label="Panel" className="flex flex-col gap-1 p-3">
+      {navItems.map((item) => (
+        <a
+          key={item.label}
+          href="#"
+          aria-current={item.active ? "page" : undefined}
+          aria-label={collapsed ? item.label : undefined}
+          className={cn(
+            "flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
+            collapsed && "justify-center px-0",
+            item.active
+              ? "bg-sidebar-accent text-sidebar-accent-foreground"
+              : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          )}
+        >
+          <item.icon className="size-4 shrink-0" aria-hidden="true" />
+          {collapsed ? null : item.label}
+        </a>
+      ))}
+    </nav>
+  );
+};
+
+/**
+ * 0.6 — `collapsible`: masaüstünde (≥ md) kenar çubuğunun altındaki düğme ikon şeridine
+ * daraltır (`aria-expanded`). İçerik `useSidebarShell()` ile kendini uyarlar.
+ */
+export const Daraltilabilir: Story = {
+  render: () => (
+    <SidebarShell
+      collapsible
+      sidebar={<CollapsibleNav />}
+      header={<p className="text-sm font-medium">Panel</p>}
+    >
+      <PageHeader title="Bugün" description="Kenar çubuğunu alttaki düğmeyle daraltın." />
     </SidebarShell>
   ),
 };

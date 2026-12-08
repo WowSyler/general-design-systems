@@ -97,3 +97,18 @@ export const CtaGlowScanKoyu: Story = {
     </NativeThemeProvider>
   ),
 };
+
+/**
+ * 0.6 — `minHeight={48}` (Android önerisi), `destructiveOutline`, `align="start"` (tam genişlik
+ * liste eylemi) ve `pendingLabel` (yüklenirken spinner + metin).
+ */
+export const Dolap06: Story = {
+  render: () => (
+    <VStack gap="sm" style={{ alignItems: "stretch" }}>
+      <Button title="Devam" minHeight={48} fullWidth />
+      <Button title="Hesabı sil" variant="destructiveOutline" />
+      <Button title="Ayarlar" variant="outline" align="start" fullWidth />
+      <Button title="Kaydet" loading pendingLabel="Kaydediliyor…" />
+    </VStack>
+  ),
+};

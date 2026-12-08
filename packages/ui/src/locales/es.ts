@@ -106,6 +106,7 @@ export const es: DsMessages = {
     apply: "Aplicar",
     selected: (range) => `Intervalo seleccionado: ${range}`,
     presets: "Selección rápida",
+    presetLabels: { today: "Hoy", last7: "Últimos 7 días", last30: "Últimos 30 días", thisMonth: "Este mes", lastMonth: "Mes pasado" },
   },
   monthYearPicker: {
     placeholder: "Selecciona un periodo…",

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AppointmentCard } from "@wowsyler/ds-ui";
+import { AppointmentCard, DsLocaleProvider } from "@wowsyler/ds-ui";
 
 const meta: Meta<typeof AppointmentCard> = {
   title: "Composites/AppointmentCard",
@@ -98,4 +98,22 @@ export const Yukleniyor: Story = {
     status: "confirmed",
     loading: true,
   },
+};
+
+/** 0.6 — tarih/saat biçimi sağlayıcı dilinden (önceden sabit "tr-TR"). */
+export const IngilizceSaglayici: Story = {
+  render: () => (
+    <DsLocaleProvider locale="en">
+      <div className="max-w-md">
+        <AppointmentCard
+          service="Haircut"
+          staffName="Ada Lovelace"
+          date={new Date(2026, 6, 20, 14, 30)}
+          duration="45 min"
+          location="Kadıköy"
+          status="confirmed"
+        />
+      </div>
+    </DsLocaleProvider>
+  ),
 };

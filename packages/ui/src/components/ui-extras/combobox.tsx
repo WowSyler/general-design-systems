@@ -46,6 +46,11 @@ export interface ComboboxProps {
   "aria-label"?: string;
   /** Görünür etiketin id'si (aria-labelledby). */
   "aria-labelledby"?: string;
+  /**
+   * Açıklama/hata öğelerinin id'leri (0.6). Tetiğe iletilir; `FormControl` içinde
+   * `FormDescription` / `FormMessage` bağı otomatik gelir.
+   */
+  "aria-describedby"?: string;
   /** Bir <label htmlFor> ile eşlemek için tetikleyici id'si. */
   id?: string;
   /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
@@ -66,6 +71,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       className,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
+      "aria-describedby": ariaDescribedby,
       "aria-invalid": ariaInvalid,
       id,
     },
@@ -98,6 +104,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             aria-expanded={open}
             aria-label={ariaLabelledby || id ? ariaLabel : (ariaLabel ?? placeholder)}
             aria-labelledby={ariaLabelledby}
+            aria-describedby={ariaDescribedby}
             aria-invalid={ariaInvalid}
             disabled={disabled}
             className={cn(

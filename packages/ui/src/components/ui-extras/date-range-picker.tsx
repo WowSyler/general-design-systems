@@ -17,12 +17,13 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
-import { tr, type Locale } from "date-fns/locale";
+import type { Locale } from "date-fns/locale";
 import { CalendarRange, X } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
 import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsDateFnsLocale } from "@/lib/date-locale";
 import { dateRangePickerMessages } from "@/lib/dict/dateRangePicker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -39,43 +40,35 @@ export interface DateRangePreset {
   getRange: () => DateRange;
 }
 
-/** Bugun'e gore hesaplanan varsayilan kisayollar (rapor ve deploy filtreleri icin). */
+/** Varsayılan kısayolların aralık üreticileri (etiketler sözlükten; 0.6). */
+const PRESET_RANGES: Record<
+  "today" | "last7" | "last30" | "thisMonth" | "lastMonth",
+  () => DateRange
+> = {
+  today: () => {
+    const today = startOfDay(new Date());
+    return { from: today, to: today };
+  },
+  last7: () => ({ from: startOfDay(subDays(new Date(), 6)), to: startOfDay(new Date()) }),
+  last30: () => ({ from: startOfDay(subDays(new Date(), 29)), to: startOfDay(new Date()) }),
+  thisMonth: () => ({ from: startOfMonth(new Date()), to: startOfDay(new Date()) }),
+  lastMonth: () => {
+    const previous = subMonths(new Date(), 1);
+    return { from: startOfMonth(previous), to: endOfMonth(previous) };
+  },
+};
+
+/**
+ * Bugun'e gore hesaplanan varsayilan kisayollar (rapor ve deploy filtreleri icin).
+ * Etiketler sabit Türkçedir (geriye uyum); `presets` verilmeyen DateRangePicker 0.6'dan beri
+ * aynı aralıkları etkin dilin sözlüğünden etiketler (`m.dateRangePicker.presetLabels`).
+ */
 export const dateRangePickerPresets: DateRangePreset[] = [
-  {
-    label: "Bugün",
-    getRange: () => {
-      const today = startOfDay(new Date());
-      return { from: today, to: today };
-    },
-  },
-  {
-    label: "Son 7 gün",
-    getRange: () => ({
-      from: startOfDay(subDays(new Date(), 6)),
-      to: startOfDay(new Date()),
-    }),
-  },
-  {
-    label: "Son 30 gün",
-    getRange: () => ({
-      from: startOfDay(subDays(new Date(), 29)),
-      to: startOfDay(new Date()),
-    }),
-  },
-  {
-    label: "Bu ay",
-    getRange: () => ({
-      from: startOfMonth(new Date()),
-      to: startOfDay(new Date()),
-    }),
-  },
-  {
-    label: "Geçen ay",
-    getRange: () => {
-      const previous = subMonths(new Date(), 1);
-      return { from: startOfMonth(previous), to: endOfMonth(previous) };
-    },
-  },
+  { label: "Bugün", getRange: PRESET_RANGES.today },
+  { label: "Son 7 gün", getRange: PRESET_RANGES.last7 },
+  { label: "Son 30 gün", getRange: PRESET_RANGES.last30 },
+  { label: "Bu ay", getRange: PRESET_RANGES.thisMonth },
+  { label: "Geçen ay", getRange: PRESET_RANGES.lastMonth },
 ];
 
 export interface DateRangePickerProps {
@@ -84,13 +77,24 @@ export interface DateRangePickerProps {
   /** Kontrolsuz baslangic degeri. */
   defaultValue?: DateRange;
   onValueChange?: (range: DateRange | undefined) => void;
-  /** Sol panelde gosterilecek kisayollar; bos dizi gecilirse panel gizlenir. */
+  /**
+   * Sol panelde gosterilecek kisayollar; bos dizi gecilirse panel gizlenir. Verilmezse varsayılan
+   * beş kısayol etkin dilin sözlüğünden etiketlenir (0.6; önceden sabit Türkçe).
+   */
   presets?: DateRangePreset[];
   placeholder?: string;
   /** Yan yana gosterilecek ay sayisi. */
   numberOfMonths?: number;
-  /** Gun formati (date-fns kalibi). */
+  /**
+   * Gun formati (date-fns kalibi; varsayılan "d MMM yyyy"). Verilmezse ve dil için date-fns
+   * yerel ayarı yoksa tarih `Intl` ile kısa ay adıyla yazılır.
+   */
   formatString?: string;
+  /**
+   * date-fns yerel ayarı. 0.6: verilmezse DS dilinden — `tr` → tr (sağlayıcısız varsayılan,
+   * önceki davranış), `en` → en-US; diğer dillerde metinler `Intl` ile. Tam yerelleştirme için
+   * `import { de } from "react-day-picker/locale"` verin.
+   */
   locale?: Locale;
   align?: React.ComponentProps<typeof PopoverContent>["align"];
   disabled?: boolean;
@@ -116,11 +120,11 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
       value,
       defaultValue,
       onValueChange,
-      presets = dateRangePickerPresets,
+      presets: presetsProp,
       placeholder: placeholderProp,
       numberOfMonths = 2,
-      formatString = "d MMM yyyy",
-      locale = tr,
+      formatString,
+      locale: localeProp,
       align = "start",
       disabled,
       defaultOpen = false,
@@ -131,6 +135,17 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
   ) => {
     const m = useDsMessagesFor({ dateRangePicker: dateRangePickerMessages });
     const placeholder = placeholderProp === undefined ? m.dateRangePicker.placeholder : placeholderProp;
+    const { locale, intlLocale } = useDsDateFnsLocale(localeProp);
+    const labels = m.dateRangePicker.presetLabels;
+    const presets = React.useMemo<DateRangePreset[]>(
+      () =>
+        presetsProp ??
+        (Object.keys(PRESET_RANGES) as (keyof typeof PRESET_RANGES)[]).map((key) => ({
+          label: labels[key],
+          getRange: PRESET_RANGES[key],
+        })),
+      [presetsProp, labels]
+    );
     const [open, setOpen] = React.useState(defaultOpen);
     const [internalRange, setInternalRange] = React.useState<DateRange | undefined>(
       defaultValue
@@ -145,10 +160,16 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
 
     const label = React.useMemo(() => {
       if (!currentRange?.from) return placeholder;
-      const from = format(currentRange.from, formatString, { locale });
+      const intl =
+        locale || formatString
+          ? null
+          : new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "short", year: "numeric" });
+      const fmt = (date: Date) =>
+        intl ? intl.format(date) : format(date, formatString ?? "d MMM yyyy", { locale });
+      const from = fmt(currentRange.from);
       if (!currentRange.to) return from;
-      return `${from} — ${format(currentRange.to, formatString, { locale })}`;
-    }, [currentRange, formatString, locale, placeholder]);
+      return `${from} — ${fmt(currentRange.to)}`;
+    }, [currentRange, formatString, locale, intlLocale, placeholder]);
 
     const dayCount = React.useMemo(() => {
       if (!currentRange?.from || !currentRange.to) return 0;

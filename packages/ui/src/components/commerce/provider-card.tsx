@@ -156,7 +156,7 @@ const ProviderCard = React.forwardRef<HTMLDivElement, ProviderCardProps>(
                 <Rating value={rating} size="sm" showValue />
                 {typeof reviewCount === "number" ? (
                   <span className="text-xs tabular-nums text-muted-foreground">
-                    ({reviewCount.toLocaleString("tr-TR")})
+                    ({reviewCount.toLocaleString(intlLocale)})
                   </span>
                 ) : null}
               </div>

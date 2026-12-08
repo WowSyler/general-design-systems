@@ -74,3 +74,18 @@ export const BosVeDevreDisi: Story = {
     </div>
   ),
 };
+
+/** 0.6 — `aria-describedby`: açıklama metni tetiğe bağlanır (FormControl içinde otomatik). */
+export const Aciklamali: Story = {
+  render: () => (
+    <div className="w-80 max-w-full space-y-1.5">
+      <label id="ortam-etiket" className="text-sm font-medium">
+        Hedef ortam
+      </label>
+      <Combobox options={ortamlar} aria-labelledby="ortam-etiket" aria-describedby="ortam-ipucu" />
+      <p id="ortam-ipucu" className="text-xs text-muted-foreground">
+        Production seçimi onay ister.
+      </p>
+    </div>
+  ),
+};

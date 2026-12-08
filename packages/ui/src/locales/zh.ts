@@ -105,6 +105,7 @@ export const zh: DsMessages = {
     apply: "应用",
     selected: (range) => `已选日期范围：${range}`,
     presets: "快捷选择",
+    presetLabels: { today: "今天", last7: "最近 7 天", last30: "最近 30 天", thisMonth: "本月", lastMonth: "上个月" },
   },
   monthYearPicker: {
     placeholder: "选择时间段…",

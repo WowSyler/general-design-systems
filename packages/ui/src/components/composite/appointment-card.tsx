@@ -159,16 +159,16 @@ const AppointmentCard = React.forwardRef<HTMLDivElement, AppointmentCardProps>(
     const statusLabel = m.appointmentCard.status[status];
     const isCancelled = status === "cancelled";
 
-    const weekday = date.toLocaleDateString("tr-TR", { weekday: "short" });
-    const day = date.toLocaleDateString("tr-TR", { day: "2-digit" });
-    const month = date.toLocaleDateString("tr-TR", { month: "short" });
-    const time = date.toLocaleTimeString("tr-TR", {
+    const weekday = date.toLocaleDateString(intlLocale, { weekday: "short" });
+    const day = date.toLocaleDateString(intlLocale, { day: "2-digit" });
+    const month = date.toLocaleDateString(intlLocale, { month: "short" });
+    const time = date.toLocaleTimeString(intlLocale, {
       hour: "2-digit",
       minute: "2-digit",
     });
 
     const ariaLabel = `${service}, ${staffName}, ${date.toLocaleDateString(
-      "tr-TR",
+      intlLocale,
       { day: "numeric", month: "long", weekday: "long" }
     )} ${time}, ${statusLabel}`;
 

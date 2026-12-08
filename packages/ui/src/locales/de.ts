@@ -105,6 +105,7 @@ export const de: DsMessages = {
     apply: "Anwenden",
     selected: (range) => `Ausgewählter Zeitraum: ${range}`,
     presets: "Schnellauswahl",
+    presetLabels: { today: "Heute", last7: "Letzte 7 Tage", last30: "Letzte 30 Tage", thisMonth: "Dieser Monat", lastMonth: "Letzter Monat" },
   },
   monthYearPicker: {
     placeholder: "Zeitraum auswählen…",

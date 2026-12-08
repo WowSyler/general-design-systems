@@ -244,3 +244,28 @@ function EnclosedOrnek() {
 export const EnclosedKlasor: Story = {
   render: () => <EnclosedOrnek />,
 };
+
+/**
+ * 0.6 — `mode="links"`: sayfa gezinmesi. Liste `<nav>`, sekmeler bağlantı, etkin olan
+ * `aria-current="page"`; ok tuşu / sekme rolü yok. Router bağlantısı için
+ * `<NavTabsTab value asChild><Link href /></NavTabsTab>`.
+ */
+export const BaglantiKipi: Story = {
+  render: function Render() {
+    const [path, setPath] = React.useState("/ayarlar/profil");
+    return (
+      <NavTabs mode="links" value={path} onValueChange={setPath} className="max-w-2xl">
+        <NavTabsList
+          aria-label="Ayarlar bölümleri"
+          items={[
+            { value: "/ayarlar/profil", label: "Profil", href: "#profil", icon: <UserRound /> },
+            { value: "/ayarlar/bildirim", label: "Bildirimler", href: "#bildirim", icon: <Bell />, badge: 3 },
+            { value: "/ayarlar/odeme", label: "Ödeme", href: "#odeme", icon: <CreditCard /> },
+            { value: "/ayarlar/guvenlik", label: "Güvenlik", href: "#guvenlik", icon: <ShieldCheck />, disabled: true },
+          ]}
+        />
+        <p className="text-sm text-muted-foreground">Geçerli rota: {path}</p>
+      </NavTabs>
+    );
+  },
+};

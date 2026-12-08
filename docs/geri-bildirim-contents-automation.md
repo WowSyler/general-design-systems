@@ -23,6 +23,10 @@ bu yüzden yama sürümünde prop eklenmedi.
 | Yapılmayacak ya da sonraya (yeni bileşen/özellik, varsayılan değişikliği, risk) | 12 |
 | **Toplam** | **78** |
 
+**0.6.0 güncellemesi:** "Sonraya" / "Kısmen" satırlarından 9'u 0.6.0'da ele alındı — 24, 34, 35, 44, 49, 50, 55 çözüldü;
+9 (daraltma) ve 27 (`aria-describedby`) ilerledi, kalanları satırın notunda. Yukarıdaki sayılar 0.5.3 denetimidir.
+Ayrıntı: [migration § 0.6.0](migration-0.2.md#060--proje-istekleri-yeni-isteğe-bağlı-apiler).
+
 Yinelenen satırlar: 4 = 8 (ThemeModeToggle), 12 = 33 (CopyButton), 35 = 43 (CursorPagination), 37 ⊂ 47 (MultiSelect),
 22 ⊂ 70 (PlanCard), 19 ≈ 53 (Dialog / Sheet kapatma adı).
 
@@ -38,7 +42,7 @@ Yinelenen satırlar: 4 = 8 (ThemeModeToggle), 12 = 33 (CopyButton), 35 = 43 (Cur
 | 6 | LanguageSelector "Dil:" | LanguageSelector | Çözüldü (0.2.0 `triggerAriaLabel`, 0.4.0 sözlük) | |
 | 7 | Sidebar mobil çekmece / Trigger / Rail metinleri | Sidebar | **0.5.3'te düzeltildi** | Metinler 0.4.0'dan beri sözlükte; `tr` sözlükte kalan İngilizce "Sidebar" / "Displays the mobile sidebar." Türkçeleştirildi |
 | 8 | ThemeModeToggle geçici sarmalayıcı | ThemeModeToggle | Çözüldü (0.4.0) | = 4 |
-| 9 | SidebarShell daraltılamaz, mobilde gizli | SidebarShell | Sonraya | Daraltma/çekmece/çerez yeni davranış; `SidebarProvider` + `Sidebar` + `SidebarInset` (uygulamanın kullandığı) önerilen yol. 0.5.3 katman düzeltmesiyle `Sidebar` v4'te masaüstünde görünür |
+| 9 | SidebarShell daraltılamaz, mobilde gizli | SidebarShell | Sonraya | Daraltma/çekmece/çerez yeni davranış; `SidebarProvider` + `Sidebar` + `SidebarInset` (uygulamanın kullandığı) önerilen yol. 0.5.3 katman düzeltmesiyle `Sidebar` v4'te masaüstünde görünür. **0.6.0:** `SidebarShell collapsible` (masaüstü daraltma, `useSidebarShell`). Mobil çekmece/çerez yine kapsam dışı |
 | 10 | MarketingShell mobil menü, `main` id; AuthShell `main` | MarketingShell, AuthShell | Sonraya | Yeni yuva/prop; AuthShell'e `<main>` eklemek, kendi `<main>`'iyle saran uygulamada çift landmark yaratır (davranış değişikliği) |
 | 11 | ResultState / AlertCallout tonu ve kapatma adı | StateView, Alert | Çözüldü (0.2.0 `toneLabel`/`dismissLabel`, 0.4.0 sözlük) + **0.5.3** | 0.5.3: gradyan bandın sabit `aria-label="Duyuru"`'su sözlüğe (`m.alert.announcement`) |
 | 12 | StatusDot / CopyButton Türkçe varsayılanlar | StatusDot, CopyButton | Çözüldü (0.4.0) | |
@@ -53,18 +57,18 @@ Yinelenen satırlar: 4 = 8 (ThemeModeToggle), 12 = 33 (CopyButton), 35 = 43 (Cur
 | 21 | UploadFileList durum etiketleri | UploadFileList | Çözüldü (0.4.0) | |
 | 22 | PlanCard "Mevcut plan" | PlanCard | Çözüldü (0.4.0, sözlük) | `currentLabel` prop'u yok (sözlük ezmesi) |
 | 23 | SegmentedControl grup adı | SegmentedControl | Çözüldü (0.4.0) | `aria-labelledby` verilince varsayılan atlanır |
-| 24 | Button loading odağı düşürüyor | Button, ActionButton | Sonraya | Yeni `loading` API'si (aria-disabled + tık engeli); 0.6 adayı |
+| 24 | Button loading odağı düşürüyor | Button, ActionButton | Sonraya | Yeni `loading` API'si (aria-disabled + tık engeli); 0.6 adayı. **0.6.0'da çözüldü (Button):** `loading` (aria-disabled + aria-busy, odak korunur, tık/gönderim engeli) + `pendingLabel`. ActionButton değişmedi |
 | 25 | IntegrationCard durum noktası canlı bölge | IntegrationCard | **0.5.3'te düzeltildi** | Nokta dekoratif (`aria-hidden`); durum rozette yazılı |
 | 26 | FormMessage / useFormField React Compiler ile bayat | Form | **0.5.3'te düzeltildi** | `useFormState({ name })` aboneliği; `useFormState` `/form`'dan dışa aktarılır |
-| 27 | Combobox form alanı olarak eksik | Combobox | Kısmen (0.4.2 `aria-invalid`; **0.5.3** liste adı) | Kalan: `aria-describedby` iletimi, seçenek `description` |
+| 27 | Combobox form alanı olarak eksik | Combobox | Kısmen (0.4.2 `aria-invalid`; **0.5.3** liste adı) | Kalan: `aria-describedby` iletimi, seçenek `description`. **0.6.0:** `aria-describedby` iletilir (FormControl bağı). Kalan: seçenek `description` |
 | 28 | BarChart ad ve renkler | BarChart | Kısmen (**0.5.3**) | 0.5.3: sabit "Cubuk grafik" → sözlük, değerler `Intl` ile, yeni `formatValue`. Kalan: tek renk / `colorIndex` (görsel varsayılan değişmesin diye sonraya) |
 | 29 | PeriodSwitcher adları | PeriodSwitcher | Çözüldü (0.4.0) | `labels` |
 | 30 | NumberField form alanı | NumberField | Çözüldü (0.2.0 aria-*) + **0.5.3** | 0.5.3: `locale` varsayılanı sağlayıcı dili. `currency` varsayılanı "TRY" kalır (para birimi dilden türetilemez; verin) |
 | 31 | Bağlı hesap satırı bileşeni | — | Yapılmayacak (yeni bileşen) | Uygulamadaki `account-row` uygun; DS'e aday olarak ayrıca değerlendirilir |
 | 32 | CountdownTimer ekran okuyucu özeti | CountdownTimer | Çözüldü (0.4.0, sözlük) | `srLabel` prop'u yok (sözlük ezmesi) |
 | 33 | CopyButton Türkçe varsayılanlar | CopyButton | Çözüldü (0.4.0) | = 12 |
-| 34 | DateRangePicker adlar ve ön ayarlar | DateRangePicker | Kısmen (0.4.0 sözlük) | Kalan: varsayılan ön ayar adları ve date-fns `tr` yerel ayarı sabit (0.6) |
-| 35 | CursorPagination düğmeler, yalnız-ileri kip | CursorPagination | Çözüldü (0.4.0, metinler) | Yalnız-ileri kip (önceki düğmesini gizleme) sonraya |
+| 34 | DateRangePicker adlar ve ön ayarlar | DateRangePicker | Kısmen (0.4.0 sözlük) | Kalan: varsayılan ön ayar adları ve date-fns `tr` yerel ayarı sabit (0.6). **0.6.0'da çözüldü:** ön ayar adları sözlükte (13 dil), date-fns dili DS dilinden (tr / en-US, diğerleri Intl ya da `locale`) |
+| 35 | CursorPagination düğmeler, yalnız-ileri kip | CursorPagination | Çözüldü (0.4.0, metinler) | Yalnız-ileri kip (önceki düğmesini gizleme) sonraya. **0.6.0'da çözüldü:** `showPrevious={false}` yalnız-ileri kip |
 | 36 | ActiveFilterChips kaldırma adı | ActiveFilterChips | Çözüldü (0.4.0, sözlük) | `removeLabel` prop'u yok |
 | 37 | MultiSelect metinler, etiketlenemeyen tetik | MultiSelect | Çözüldü (0.4.0 sözlük + `aria-labelledby`) | |
 | 38 | QuotaMeter metinleri (artık `Meter`) | Meter | Çözüldü (0.4.0 `labels`) + **0.5.3** | 0.5.3: varsayılan sayı biçimi sabit "tr-TR" yerine sağlayıcı dili |
@@ -73,18 +77,18 @@ Yinelenen satırlar: 4 = 8 (ThemeModeToggle), 12 = 33 (CopyButton), 35 = 43 (Cur
 | 41 | AccountSwitcher adları | AccountSwitcher | Çözüldü (0.4.0, sözlük) | Ayrı `triggerLabel` prop'u yok |
 | 42 | NotificationPreferences kilitli-açık hücre | NotificationPreferences | Kısmen (0.4.0 metin) | `lockedChannels` yeni durum; sonraya |
 | 43 | CursorPagination etiketleri | CursorPagination | Çözüldü (0.4.0) | = 35 |
-| 44 | NavTabs sayfa gezinmesi için sekme semantiği | NavTabs | Sonraya | Bağlantı kipi (`nav` + `aria-current`) yeni API |
+| 44 | NavTabs sayfa gezinmesi için sekme semantiği | NavTabs | Sonraya | Bağlantı kipi (`nav` + `aria-current`) yeni API. **0.6.0'da çözüldü:** `NavTabs mode="links"` (`nav` + `aria-current`, `asChild` router bağlantısı) |
 | 45 | FilterToolbar / SearchBar / FacetedFilter / Pagination | çeşitli | Çözüldü (0.4.0) | |
 | 46 | DiffViewer adları | DiffViewer | Çözüldü (0.3.0 `labels`, 0.4.0 sözlük) | |
 | 47 | FormWizard / MultiSelect / ColorPicker | FormWizard, ColorPicker | Kısmen (0.4.0 sözlük, denetimli adım) | Kalan: adım başlığına odak, ColorPicker varsayılan renk adları |
 | 48 | Slider değer metni ve ad | Slider | **0.5.3'te düzeltildi** | Yeni `getAriaValueText`; yalnız `aria-labelledby` verilince tutamaç adsız kalıyordu, bağlanır |
-| 49 | ToggleCard pasif gerekçesi | ToggleCard | Sonraya | `disabledReason` yuvası yeni API |
-| 50 | TimePicker / DatePicker metinleri | TimePicker, DatePicker | Kısmen (0.4.0 sözlük) | DatePicker date-fns `tr` yerel ayarı sabit; dil eşlemesi 0.6 |
+| 49 | ToggleCard pasif gerekçesi | ToggleCard | Sonraya | `disabledReason` yuvası yeni API. **0.6.0'da çözüldü:** `disabledReason` (görünür metin + `aria-describedby`) |
+| 50 | TimePicker / DatePicker metinleri | TimePicker, DatePicker | Kısmen (0.4.0 sözlük) | DatePicker date-fns `tr` yerel ayarı sabit; dil eşlemesi 0.6. **0.6.0'da çözüldü (DatePicker):** yeni `locale`; verilmezse DS dilinden (tr / en-US, diğerleri Intl) |
 | 51 | Ay görünümü olay ızgarası | MonthCalendar | Çözüldü (0.4.0) | `renderDay`, roving tabindex, "+N" |
 | 52 | WeekCalendar çakışma, ad, saat biçimi | WeekCalendar | Çözüldü (0.4.0, alternatif) | `Scheduler view="week"`: çakışma şeritleri, `renderEvent`, Intl saat. WeekCalendar değişmedi |
 | 53 | SheetContent kapatma adı | Sheet | Çözüldü (0.2.0 `closeLabel`, 0.4.0 sözlük) | |
 | 54 | LoadMore varsayılanlar, toplamsız akış | LoadMore | Kısmen (0.4.0 sözlük; **0.5.3** dil) | 0.5.3: sayaç biçimi sağlayıcı dilinde. Kalan: `total`'ın isteğe bağlı olması |
-| 55 | ListRow meta küçülmüyor, yerel düğme değil | ListRow | Sonraya | `wrap` ve `<button>` kipi yeni API |
+| 55 | ListRow meta küçülmüyor, yerel düğme değil | ListRow | Sonraya | `wrap` ve `<button>` kipi yeni API. **0.6.0'da çözüldü:** `wrap` ve `as="button"` |
 | 56 | LightboxViewer adları, video | LightboxViewer | Çözüldü (0.4.0, sözlük) | Video öğesi yeni özellik (yapılmayacak) |
 | 57 | Carousel adları, gizlenemeyen denetimler | Carousel | Kısmen (0.4.0 sözlük + `showArrows`/`showDots`) | Dekoratif (odaklanmayan) kip sonraya |
 | 58 | ChatBubble konuşan metni, `role` prop'u | ChatBubble | **0.5.3'te düzeltildi** (metin) | Sabit "Kullanici:"/"Asistan:" → sözlük, yeni `speakerLabel` (`null` gizler). `role` prop adı değişmedi (kırıcı) |

@@ -10,10 +10,16 @@
  * prop'lar (padded, edges, maxContentWidth, scrollViewProps…) bu kipte yok sayılır.
  * Bu kipte kap tema zeminini (`colors.background`) uygular; altındaki zemin
  * (gradyan, görsel) görünsün isteniyorsa `transparent` verin (0.5.1).
+ *
+ * 0.6: `behavior` ile klavye davranışı ezilebilir (varsayılan iOS "padding", Android "height";
+ * Android edge-to-edge / `adjustResize` kullanan uygulamada çift kaydırmayı önlemek için
+ * `"none"`). `scroll={false}` kipinde `padded` ve `maxContentWidth` yalnız açıkça verilirse
+ * uygulanır (Screen ile aynı boşluk ve ortalı azami genişlik); verilmezse önceki gibi çıplak kap.
  */
 import * as React from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, View, type ViewStyle } from "react-native";
 
+import { useBreakpoint } from "../hooks/useBreakpoint";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Screen, type ScreenProps } from "./Screen";
 
@@ -32,6 +38,11 @@ export interface KeyboardAwareScreenProps extends ScreenProps {
    * varsayılan false. `scroll` kipinde etkisizdir (zemin Screen'den gelir).
    */
   transparent?: boolean;
+  /**
+   * Klavye kaçınma davranışı (0.6). Varsayılan platformdan: iOS "padding", Android "height",
+   * diğerleri yok. `"none"` kaçınmayı kapatır (ör. Android `softwareKeyboardLayoutMode: "resize"`).
+   */
+  behavior?: "padding" | "height" | "position" | "none";
 }
 
 export function KeyboardAwareScreen({
@@ -39,11 +50,24 @@ export function KeyboardAwareScreen({
   footer,
   keyboardVerticalOffset = 0,
   transparent = false,
+  behavior,
   children,
   testID,
   ...screenProps
 }: KeyboardAwareScreenProps): React.JSX.Element {
   const { theme } = useNativeTheme();
+  const { isTablet } = useBreakpoint();
+  const platformBehavior =
+    Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined;
+  const resolvedBehavior = behavior === "none" ? undefined : (behavior ?? platformBehavior);
+  // scroll={false} (0.6): Screen'in boşluk / azami genişlik ayarları yalnız açıkça verilince.
+  const bareContentStyle: ViewStyle[] = [];
+  if (!scroll && screenProps.padded === true) {
+    bareContentStyle.push({ padding: isTablet ? theme.space.xxl : theme.space.xl, rowGap: theme.space.lg });
+  }
+  if (!scroll && typeof screenProps.maxContentWidth === "number") {
+    bareContentStyle.push({ width: "100%", maxWidth: screenProps.maxContentWidth, alignSelf: "center" });
+  }
   const footerNode =
     footer !== undefined ? (
       <View
@@ -66,7 +90,7 @@ export function KeyboardAwareScreen({
           ? styles.flex
           : [styles.flex, transparent ? null : { backgroundColor: theme.colors.background }, screenProps.style]
       }
-      behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
+      behavior={resolvedBehavior}
       keyboardVerticalOffset={keyboardVerticalOffset}
     >
       {scroll ? (
@@ -77,6 +101,8 @@ export function KeyboardAwareScreen({
         >
           {children}
         </Screen>
+      ) : bareContentStyle.length > 0 ? (
+        <View style={[styles.flex, ...bareContentStyle]}>{children}</View>
       ) : (
         children
       )}

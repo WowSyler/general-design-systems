@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
 import { Download, Plus } from "lucide-react";
 
 import { Button } from "@wowsyler/ds-ui";
@@ -47,4 +48,34 @@ export const WithIcon: Story = {
       <Download className="mr-2 size-4" /> Raporu indir
     </Button>
   ),
+};
+
+/**
+ * 0.6 — `loading`: düğme odakta kalır (`aria-disabled` + `aria-busy`), tık engellenir;
+ * `pendingLabel` metni ve erişilebilir adı değiştirir. Tıklayınca 2 sn yükleniyor.
+ */
+export const Yukleniyor: Story = {
+  render: function Render() {
+    const [pending, setPending] = React.useState(false);
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          loading={pending}
+          pendingLabel="Kaydediliyor…"
+          onClick={() => {
+            setPending(true);
+            window.setTimeout(() => setPending(false), 2000);
+          }}
+        >
+          Kaydet
+        </Button>
+        <Button variant="outline" loading>
+          Yükleniyor
+        </Button>
+        <Button variant="secondary" loading pendingLabel="Gönderiliyor…">
+          Gönder
+        </Button>
+      </div>
+    );
+  },
 };

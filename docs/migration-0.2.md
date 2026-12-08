@@ -1574,6 +1574,8 @@ kaldırın — `sm:gap-0` artık yatay aralığı da sıfırlar.
   ProviderCard, AppointmentCard, LogViewer, ActiveFilterChips) ya da `locale` prop'u alır (MakeOfferPanel) —
   bunlar sağlayıcı dilinden bağımsızdır. Web `Calendar` (react-day-picker) ay başlığını `toLocaleString("default")`
   ile tarayıcı dilinden üretir.
+  **0.6.0'da çözüldü:** altı bileşen ve `locale`'siz `Calendar` başlığı artık DS dilinden
+  ([§ 0.6.0](#060--proje-istekleri-yeni-isteğe-bağlı-apiler)).
 
 ### Avatar (ui-native)
 
@@ -1703,3 +1705,115 @@ yutar ve ad bitişik okunur ("İş 1Metin"):
 ```
 
 `gap-*` / `flex` yalnız görsel boşluktur; erişilebilir ada boşluk eklemez.
+
+## 0.6.0 — proje istekleri (yeni isteğe bağlı API'ler)
+
+Kırıcı değişiklik yok; varsayılan görünüm ve DOM değişmez, her şey yeni isteğe bağlı prop/varyanttır. İki istisna
+**davranış** düzeltmesidir (aşağıda "Davranış" satırları): sağlayıcı dilini izleyen tarih/sayı biçimleri ve `locale`
+verilmeyen `Calendar` başlığı. Kaynak: [`backlog-0.6.md`](backlog-0.6.md),
+[`geri-bildirim-contents-automation.md`](geri-bildirim-contents-automation.md) (satır 9, 24, 27, 34, 35, 44, 49, 50, 55).
+
+### Web (`@wowsyler/ds-ui`)
+
+- **Button `loading` + `pendingLabel`.** `disabled`'dan farkı: düğme odakta kalır (`aria-disabled` + `aria-busy`),
+  tıklama `onClick`'e ulaşmaz ve `type="submit"` formu yeniden göndermez (yükleme süresince `type="button"`).
+  Metnin önünde dekoratif spinner (`motion-safe:animate-spin`). `pendingLabel` görünen metni ve erişilebilir adı
+  değiştirir. `asChild` ile yalnız aria durumu verilir (spinner yok, bağlantı gezinmesi engellenmez). Button
+  sunucu bileşeni olarak kalır (olay işleyicisi üretilmez).
+
+  ```tsx
+  <Button type="submit" loading={isSubmitting} pendingLabel="Kaydediliyor…">Kaydet</Button>
+  ```
+- **NavTabs `mode="links"`.** Sayfa gezinmesi için: liste `<nav>` (ad: `NavTabsList aria-label`), sekmeler bağlantı,
+  etkin olan `aria-current="page"`; sekme rolü, roving tabindex, ok tuşu ve panel bağı yok. `NavTabsItem.href` /
+  `NavTabsTab href` düz `<a>`; router bağlantısı için `asChild` (ikon ve rozet bağlantının içine eklenir). `value`
+  genellikle geçerli rotadır. Görünüm `tabs` ile birebir.
+
+  ```tsx
+  <NavTabs mode="links" value={pathname}>
+    <NavTabsList aria-label="Ayarlar">
+      <NavTabsTab value="/ayarlar/profil" asChild><Link href="/ayarlar/profil">Profil</Link></NavTabsTab>
+    </NavTabsList>
+  </NavTabs>
+  ```
+- **SidebarShell `collapsible`.** Masaüstünde kenar çubuğunun altındaki düğme (`aria-expanded`, `aria-controls`, ad
+  sözlükten `m.sidebar.toggle` ya da `toggleLabel`) kenar çubuğunu `w-60` → `w-16` ikon şeridine daraltır
+  (`collapsed` / `defaultCollapsed` / `onCollapsedChange`). İçerik `useSidebarShell()` (istemci) ya da
+  `group-data-[collapsed=true]/sidebar-shell:` sınıflarıyla uyarlanır. Durum ayrı istemci modülündedir:
+  `collapsible` verilmeyen `SidebarShell` sunucu bileşeni ve DOM'u aynen kalır. Mobil çekmece kapsam dışı
+  (`SidebarProvider` + `Sidebar` önerilen yol olmaya devam ediyor).
+- **ListRow `wrap` ve `as="button"`.** `wrap`: başlık/alt başlık satır kırar, meta daralıp sarar (en çok %50).
+  `as="button"`: yerel `<button type="button">` (form içinde güvenli, `disabled`, yerel klavye); iç öğeler blok
+  `<span>` olur. Varsayılan (`div` + `role="button"`) değişmedi; ref tipi `HTMLDivElement` kalır.
+- **ToggleCard `disabledReason`.** Pasif kartta gerekçe kartın içinde tam opaklıkta görünür ve `aria-describedby` ile
+  karta bağlanır (pasif kart işaretçi olayı almadığı için tooltip değil). Opaklık bu durumda kökte değil parçalardadır;
+  gerekçesiz pasif kart önceki gibi.
+- **CursorPagination `showPrevious={false}`.** Yalnız-ileri kip: "Önceki" düğmesi render edilmez.
+- **Combobox `aria-describedby`.** Tetiğe iletilir; `FormControl` içinde `FormDescription` / `FormMessage` bağı artık
+  kaybolmuyor (önceden düşüyordu).
+- **DatePicker / DateRangePicker dili DS dilinden.** Yeni `DatePicker locale` (date-fns `Locale`; DateRangePicker'da
+  zaten vardı). Verilmezse:
+
+  | DS dili (`DsLocaleProvider locale`) | date-fns yerel ayarı | Tetik metni / takvim başlığı |
+  |---|---|---|
+  | sağlayıcı yok, `tr` | `tr` (önceki davranış) | "20 Temmuz 2026" |
+  | `en` (`en-US`) | `enUS` | "20 July 2026" |
+  | diğer (`de`, `fr`, …, `en-GB`, `ko`) | yok | `Intl`: "20. Juli 2026"; hafta pazar başlar, gün düğmesi adları İngilizce |
+
+  Tam yerelleştirme (hafta başlangıcı, gün/gezinme düğmesi adları, `dateFormat` kalıbı) için dili verin:
+  `import { de } from "react-day-picker/locale"` (date-fns `de` + takvim etiketleri) → `<DatePicker locale={de} />`.
+  Bu import için uygulamada `react-day-picker` (ya da yalnız date-fns için `date-fns`) bağımlılığı gerekir (pnpm katı
+  çözümleme); ds-ui ile aynı ana sürümü kullanın (`react-day-picker@^10`, `date-fns@^4`).
+  **Paket boyutu:** yalnız zaten paketteki `tr` ve `en-US` eşlenir; diğer diller tembel yüklenmez, tüketici verir.
+  Ölçüm (esbuild, minify, react/radix/lucide hariç): DatePicker 84,4 → 85,6 kB (+1,2), DateRangePicker 87,0 → 88,7 kB
+  (+1,7; ön ayar sözlüğü dahil), Calendar 75,3 → 76,3 kB (+1,0); date-fns locale baytı değişmedi (13,2 kB, tr + en-US).
+  13 DS dilinin date-fns yerel ayarlarını gömmek ~91 kB, tüm `date-fns/locale` ~781 kB olurdu.
+  `dateFormat` / `formatString` verilmezse ve date-fns yerel ayarı yoksa tarih `Intl` ile yazılır.
+- **DateRangePicker ön ayar adları sözlükte (13 dil).** `presets` verilmeyince varsayılan beş kısayol
+  `m.dateRangePicker.presetLabels` ile etiketlenir. Dışa aktarılan `dateRangePickerPresets` sabiti (Türkçe) değişmedi.
+- **Davranış — sabit `"tr-TR"` kaldırıldı:** `Rating` (değer), `FavoriteButton` (sayaç), `ProviderCard` (yorum sayısı),
+  `AppointmentCard` (tarih/saat ve erişilebilir ad), `LogViewer` (zaman damgası, 24 saat korunur), `ActiveFilterChips`
+  (sonuç sayısı) biçimi `useDsIntlLocale()`'den. Sağlayıcısız sonuç aynıdır (tr-TR); `DsLocaleProvider locale="en"`
+  kullanan uygulamada artık "1,234" / "4.5" / "Monday, July 20" görünür.
+- **Davranış — Calendar ay başlığı:** date-fns `locale` verilmeyen `Calendar`'da ay başlığı, ay listesi
+  (`captionLayout="dropdown"`) ve gün adları DS dilinden `Intl` ile üretilir (sağlayıcısız "Temmuz 2026", "Paz Pzt …").
+  Önceden react-day-picker'ın İngilizce varsayılanıydı ("July 2026", "Su Mo"), ay listesi tarayıcı dilindeydi.
+  Hafta başlangıcı ve gün düğmesi adları değişmedi (pazar, İngilizce); Türkçe takvim için `locale={tr}` verin.
+  `locale` ya da `formatters` verilen Calendar (DatePicker, DateRangePicker dahil) etkilenmez.
+
+### Native (`@wowsyler/ds-ui-native`)
+
+- **Banner / OfflineBanner `icon={false}`** ton çipini gizler (zaten çalışıyordu, artık belgeli ve testli; ayrı
+  `showIcon` prop'u eklenmedi: aynı iş için ikinci ad olurdu).
+- **Banner / OfflineBanner `role` + `aria-live` ezmesi.** Varsayılan tondan (warning/destructive `alert` + `assertive`,
+  diğerleri `summary` + `polite`). Ör. acil olmayan uyarı: `role="alert" aria-live="polite"`. OfflineBanner'da
+  `aria-live` hem şeride hem `status` kabına uygulanır.
+- **Banner / OfflineBanner `variant="compact"`** — zeminsiz, kenarlıksız, ortalı `xs` soluk metin (başlıksız; metin
+  sarar). Soluk metin sayfa ve kart zemininde ≥ 4,5:1 (ton zemini olmadığı için; 7 tema × 2 mod testli).
+  **`bordered={false}`** card/strip/slim kenarlığını kaldırır (ton zemini kalır).
+- **QuotaBadge `detail`, `numberOfLines`, `live`.** `detail` ikinci satırdır (ör. "1 Ocak'ta yenilenir"; erişilebilir
+  cümlenin sonuna eklenir). `numberOfLines={0}` uzun çevirileri kesmez. Her ikisinde çip sabit yükseklik yerine
+  `minHeight` + köşe `radius.md` kullanır. `live` kibar canlı bölge (`aria-live="polite"`; basılabilir çipte kapta).
+- **Button `minHeight`, `destructiveOutline`, `align="start"`, `pendingLabel`.** `minHeight={48}`: yüzey ve dokunma
+  kutusu en az 48 (boyut yüksekliğinin altına inmez). `destructiveOutline`: zeminsiz, `destructive` kenarlık,
+  `destructiveSubtleForeground` metin (zemin/kartta ≥ 4,5:1; `destructive` metin olarak bazı koyu temalarda 3,1'e iniyor).
+  `align="start"`: ikon + metin başa yaslı (tam genişlik liste eylemleri; yerleşimi belirleyen `layout`'tan ayrı).
+  `pendingLabel`: yüklenirken spinner yanında metin ve erişilebilir ad (tüketici `aria-label` / `accessibilityLabel`
+  yine önceliklidir).
+- **Chip `role="checkbox" | "radio"`.** Seçim `aria-checked` ile okunur (`aria-pressed` yerine); radio için kabı
+  `role="radiogroup"` yapın. Chip'in adı artık `consumerLabel` sırasıyla (`aria-label` → `accessibilityLabel` → `label`).
+  **Erişilebilirlik düzeltmesi:** basılabilir Chip'in dokunma kutusu artık genişlikte de ≥ 44 pt (`minWidth`; tek harfli
+  "S"/"M" çipleri 31–35 pt kalıyordu, 0.6 story'sinde responsive denetim yakaladı). Hap yüzey ortalanır, görsel boyutu
+  değişmez; 44 pt'den dar çiplerin yerleşim kutusu 44 pt olur.
+- **KeyboardAwareScreen `behavior`** (`"padding" | "height" | "position" | "none"`); varsayılan iOS `padding`, Android
+  `height` (değişmedi). Android edge-to-edge / `softwareKeyboardLayoutMode: "resize"` ile çift kaydırmada `"none"`.
+  `scroll={false}` kipinde `padded` ve `maxContentWidth` **yalnız açıkça verilirse** uygulanır (önceden yok sayılırdı;
+  verilmeyince kap eskisi gibi çıplak).
+
+### Kapsam dışı bırakılanlar
+
+- Tüm date-fns dillerinin gömülmesi ya da tembel yüklenmesi (dinamik `import()` SSR'de dil değişiminde titreme ve
+  tüketici paketleyicisinde 13 ek parça yaratır); yerine açık `locale` prop'u + `Intl` yedeği.
+- `Calendar` hafta başlangıcının DS dilinden türetilmesi (`tr` date-fns yerel ayarını her takvime ~6 kB ekler).
+- SidebarShell mobil çekmece ve çerezde kalıcı durum (backlog maddesi yalnız daraltma).
+- Banner `showIcon` (alias); Combobox seçenek `description` (backlog'da yok).

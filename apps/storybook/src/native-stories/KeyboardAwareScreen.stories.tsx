@@ -53,3 +53,18 @@ function SaydamOrnek() {
     </Stack>
   );
 }
+
+/**
+ * 0.6 — `scroll={false}` kipinde açık `padded` ve `maxContentWidth` (önceden yok sayılırdı) ve
+ * `behavior` ezmesi (Android edge-to-edge / adjustResize için `"none"`).
+ */
+export const BosluklarVeDavranis: StoryObj<typeof meta> = {
+  render: () => (
+    <Stack gap="none" style={{ height: 520 }}>
+      <KeyboardAwareScreen scroll={false} padded maxContentWidth={480} behavior="none" footer={<Button title="Gönder" fullWidth />}>
+        <Input label="Konu" placeholder="Kısa başlık" />
+        <TextArea label="Mesaj" minRows={4} />
+      </KeyboardAwareScreen>
+    </Stack>
+  ),
+};

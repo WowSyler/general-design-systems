@@ -81,3 +81,30 @@ export const TiklanamazSatir: Story = {
     meta: "₺12.480",
   },
 };
+
+/**
+ * 0.6 — `wrap`: uzun başlık/alt başlık satır kırar, meta daralır. `as="button"`: yerel
+ * `<button>` (form içinde, `disabled`).
+ */
+export const SarmaVeButonKipi: Story = {
+  render: () => (
+    <ListGroup className="max-w-sm">
+      <ListRow
+        wrap
+        as="button"
+        leading={<User className="size-5" />}
+        title="Hesap ayarları ve gizlilik tercihleri (uzun çeviri örneği)"
+        subtitle="Ad, e-posta, bildirim izinleri ve veri indirme"
+        meta="3 değişiklik bekliyor"
+        onClick={() => {}}
+      />
+      <ListRow
+        as="button"
+        disabled
+        leading={<CreditCard className="size-5" />}
+        title="Ödeme yöntemleri"
+        subtitle="Yalnız yönetici düzenleyebilir"
+      />
+    </ListGroup>
+  ),
+};

@@ -36,6 +36,11 @@ gibi alan değerleri olduğu gibi kalır.
 - Özel widget'lar WAI-ARIA desenini tam uygular: radio grubu / toolbar → roving tabindex,
   ok tuşları (RTL'de yön ters), Home/End.
 - Etkileşimli öğeler `focus-visible:ring-2 ring-ring ring-offset-2`.
+- Süren işlem (0.6): `loading` (+ isteğe bağlı `pendingLabel`) — `aria-busy` + `aria-disabled`, odak korunur,
+  etkinleştirme engellenir; `disabled` ile odak düşürülmez. Pasif seçeneğin nedeni görünür metin + `aria-describedby`
+  (`disabledReason`), tooltip değil.
+- Sayfa gezinmesi `nav` + `aria-current="page"` bağlantılarıdır (ör. `NavTabs mode="links"`); `tablist` yalnız aynı
+  sayfada panel değiştiren sekmeler içindir.
 - Sürekli dekoratif animasyonlar `motion-safe:`; global `prefers-reduced-motion` kuralı globals.css'te.
 - Yön sınıfları mantıksal: `ms-/me-/ps-/pe-/start-/end-/text-start`.
 - Varsayılan Türkçe metinler tam diakritikli; çok dilli kullanım için `DsLocaleProvider` + `labels`/`aria-label` prop'ları (aşağıda).

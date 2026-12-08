@@ -121,6 +121,7 @@ export const ar: DsMessages = {
     apply: "تطبيق",
     selected: (range) => `النطاق المحدد: ${range}`,
     presets: "تحديد سريع",
+    presetLabels: { today: "اليوم", last7: "آخر 7 أيام", last30: "آخر 30 يومًا", thisMonth: "هذا الشهر", lastMonth: "الشهر الماضي" },
   },
   monthYearPicker: {
     placeholder: "اختر الفترة…",

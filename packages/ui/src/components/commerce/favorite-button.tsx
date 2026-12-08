@@ -13,7 +13,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Heart } from "lucide-react";
 
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { favoriteButtonMessages } from "@/lib/dict/favoriteButton";
 import { cn } from "@/lib/utils";
 
@@ -94,6 +94,8 @@ const FavoriteButton = React.forwardRef<
     ref,
   ) => {
     const m = useDsMessagesFor({ favoriteButton: favoriteButtonMessages });
+    // 0.6: sayaç biçimi etkin dilde (önceden sabit "tr-TR")
+    const intlLocale = useDsIntlLocale();
     const label = labelProp === undefined ? m.favoriteButton.add : labelProp;
     const activeLabel =
       activeLabelProp === undefined ? m.favoriteButton.active : activeLabelProp;
@@ -156,7 +158,7 @@ const FavoriteButton = React.forwardRef<
               liked && !isDetail ? "text-foreground" : "",
             )}
           >
-            {count.toLocaleString("tr-TR")}
+            {count.toLocaleString(intlLocale)}
           </span>
         ) : null}
       </button>

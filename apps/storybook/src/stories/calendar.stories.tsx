@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 
-import { Calendar } from "@wowsyler/ds-ui";
+import { Calendar, DsLocaleProvider } from "@wowsyler/ds-ui";
 
 const meta: Meta<typeof Calendar> = {
   title: "Primitives/Calendar",
@@ -79,4 +79,16 @@ export const DropdownBaslik: Story = {
       />
     );
   },
+};
+
+/** 0.6 — `locale` verilmeyen Calendar ay başlığı ve gün adlarını DS dilinden (Intl) alır. */
+export const DsDili: Story = {
+  render: () => (
+    <div className="flex flex-wrap justify-center gap-4">
+      <Calendar defaultMonth={new Date(2026, 6, 1)} className="rounded-md border" />
+      <DsLocaleProvider locale="en">
+        <Calendar defaultMonth={new Date(2026, 6, 1)} className="rounded-md border" />
+      </DsLocaleProvider>
+    </div>
+  ),
 };

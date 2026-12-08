@@ -11,6 +11,7 @@ import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { useOptionalDsTheme } from "@/components/theme/theme-provider"
+import { useDsIntlLocale } from "@/lib/i18n-core"
 
 function Calendar({
   className,
@@ -29,6 +30,21 @@ function Calendar({
   // RTL: yön DsThemeProvider'dan alınır; react-day-picker gezinme oklarını ve
   // ızgarayı buna göre aynalar.
   const ds = useOptionalDsTheme()
+  // 0.6: date-fns `locale` verilmediğinde ay başlığı, ay listesi ve gün adları DS dilinde
+  // (Intl; sağlayıcısız "tr-TR"). Önceden react-day-picker'ın İngilizce varsayılanı / tarayıcı
+  // diliydi. `locale` verilirse (DatePicker, DateRangePicker) date-fns biçimi aynen kalır.
+  const intlLocale = useDsIntlLocale()
+  const intlFormatters = React.useMemo(() => {
+    if (props.locale !== undefined) return undefined
+    const caption = new Intl.DateTimeFormat(intlLocale, { month: "long", year: "numeric" })
+    const monthShort = new Intl.DateTimeFormat(intlLocale, { month: "short" })
+    const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: "short" })
+    return {
+      formatCaption: (month: Date) => caption.format(month),
+      formatMonthDropdown: (month: Date) => monthShort.format(month),
+      formatWeekdayName: (day: Date) => weekday.format(day),
+    }
+  }, [intlLocale, props.locale])
 
   return (
     <DayPicker
@@ -42,6 +58,7 @@ function Calendar({
       formatters={{
         formatMonthDropdown: (date) =>
           date.toLocaleString("default", { month: "short" }),
+        ...intlFormatters,
         ...formatters,
       }}
       classNames={{

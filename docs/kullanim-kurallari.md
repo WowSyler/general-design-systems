@@ -82,6 +82,9 @@ Kurallar:
   liste başı) `variant="slim"` tek satırlık, başlıksız şerit verir (aksiyon satır sonunda).
   RN (0.5.3): çevrimdışı durumu uyarı değil bilgi olan ekranlarda `tone="neutral"` (varsayılan `warning`,
   `slim` ile de çalışır); bağlanıyor/geri-çevrimiçi tonları sabittir.
+  RN (0.6): sakin, kutusuz not için `variant="compact"` (zeminsiz, kenarlıksız, ortalı küçük soluk metin); çipi
+  `icon={false}` gizler, kenarlığı `bordered={false}` kaldırır. Acil olmayan ama duyurulması gereken uyarıda rolü ve
+  canlı bölgeyi ezin: `role="alert" aria-live="polite"` (varsayılan tondan: warning → alert + assertive).
 - `SyncBadge` `status` bir durum enum'udur (`synced · syncing · pending · error`), ton değildir.
 - Birden çok kalıcı alt bildirim aynı anda yarışabiliyorsa her birini ayrı `fixed` banner olarak değil,
   `useNotice({ id, priority, render })` ile `NoticeStack`'e kaydedin. Tek yuva görünür (`z-sticky`, modal
@@ -107,6 +110,9 @@ Kurallar:
   birleştirmeyin. Görünen değeri değiştirmek için `valueLabel` verin; `label` önek olarak kalır. Çipe basılınca
   plan ekranı açılacaksa `onPress` verin (`role="button"`, ≥ 44 pt dokunma kutusu). Çipi `Pressable` ile sarmayın,
   yoksa ekran okuyucuda iki durak oluşur.
+- RN `QuotaBadge` (0.6): yenilenme tarihi gibi ikinci bilgi için `detail` (ikinci satır, okunan cümleye eklenir); uzun
+  çevirilerde `numberOfLines={0}` (kırpmaz). Kullanım ekranda canlı değişiyorsa `live` (kibar duyuru). Metni `valueLabel`
+  ile birleştirip tek satıra sığdırmaya çalışmayın.
 - RN hero skor (tek, büyük puan): `ScoreBadge shape="circle" size="lg"` (72 pt). Liste içinde varsayılan hap.
 
 ### 1.4 Metrik: Stat · Stat hero (eski KpiTile)
@@ -133,6 +139,9 @@ Kurallar:
 - `DataTable` satırları **sanallaştırmaz**. ~500 satırın üstünde ya sayfalama (`pageSize`) ya da `VirtualList` kullanın.
 - Sıralama ve filtreleme `VirtualList`'te veride yapılır, sonuç `items`'a verilir.
 - Boş/yükleniyor durumlarını tabloya bırakın (`loading`, `emptyState`). Tablonun yerine ayrı spinner koymayın.
+- `ListRow` (0.6): uzun başlık/meta (çeviri, dar ekran) için `wrap`; satır bir form içindeyse ya da pasif olabiliyorsa
+  `as="button"` (yerel `<button>`, `disabled`). Satırı kendi `<button>`'ınızla sarmayın (iç içe etkileşim).
+- `CursorPagination` (0.6): API geri imleç vermiyorsa `showPrevious={false}` — hep pasif "Önceki" düğmesi bırakmayın.
 
 ### 1.6 Seçim girdileri: Select · Combobox · MultiSelect · TagInput
 
@@ -148,6 +157,11 @@ Kurallar:
 - Seçenekler önceden biliniyorsa `TagInput` değil `MultiSelect` kullanın. Serbest metin girişi veride tutarsızlık yaratır.
 - `SegmentedControl` görünümü değiştirir (sekme benzeri, tek seçim). Çoklu seçimli araç çubuğu için `ToggleGroup`.
 - Hepsi `value` / `defaultValue` / `onValueChange` üçlüsünü kullanır. `onChange` beklemeyin.
+- `Combobox` form alanıysa `FormControl` içine koyun: `aria-describedby` (açıklama/hata) 0.6'dan beri tetiğe iletilir.
+- Seçim kartında pasif seçeneğin nedeni varsa (`ToggleCard`, 0.6) `disabledReason` verin; nedeni tooltip'e koymayın
+  (pasif kart işaretçi olayı almaz).
+- RN `Chip` grubu (0.6): çoklu filtre `role="checkbox"`, tek seçim `role="radio"` + kap `role="radiogroup"`; seçim
+  `aria-checked` ile okunur. Varsayılan (`button` + basılı durum) aç/kapa düğmesi içindir.
 
 ### 1.7 Adımlar: Steps · QuantityStepper · FormWizard · SetupProgress
 
@@ -175,6 +189,10 @@ Kurallar:
 - `Scheduler`'da `events` bir veri prop'udur: `onEventChange` gelen yeni zamanı üst bileşende yazın.
   Bileşen kendi kopyasını tutmaz.
 - `WeeklyHoursEditor` çıktısı doğrudan `Scheduler businessHours`'a verilir. İki ayrı saat biçimi tutmayın.
+- `DatePicker` / `DateRangePicker` dili (0.6): sağlayıcısız `tr`, `DsLocaleProvider locale="en"` → İngilizce; diğer
+  dillerde tetik ve başlık `Intl` ile çevrilir ama hafta pazar başlar. Bu dillerde `locale={de}`
+  (`import { de } from "react-day-picker/locale"`) verin. Tüm date-fns dillerini kendiniz pakete eklemeyin, yalnız
+  kullandığınızı import edin.
 
 ### 1.9 Durum ekranları: StateView · Skeleton · Spinner
 
@@ -202,6 +220,14 @@ Kurallar:
   RN `Tooltip` dokunma ile açılır.
 - **AccountSwitcher (web) · ContextSwitcher (RN):** aynı iş (hesap/aile/defter bağlamı). Web'de ayrı `ContextSwitcher` yoktur.
 - **Text · Heading:** `Heading level` anlamsal düzeyi, `size` görseli belirler. Görsel için düzey atlamayın (h2'den h4'e).
+- **NavTabs `tabs` · `links` (0.6):** aynı sayfada içerik panelleri değişiyorsa varsayılan sekme kipi (`tablist`,
+  ok tuşları). Her sekme ayrı URL'ye gidiyorsa `mode="links"` (`<nav>` + `aria-current="page"`, router için `asChild`).
+  Sayfa gezinmesine sekme rolü vermeyin: ekran okuyucu "sekme 2/4" der ve ok tuşu bekletir.
+- **SidebarShell `collapsible` · Sidebar (0.6):** basit yönetim iskeletinde masaüstü daraltma için `SidebarShell
+  collapsible`; mobil çekmece, klavye kısayolu ve çerezde kalıcı durum gerekiyorsa `SidebarProvider` + `Sidebar`.
+- **RN KeyboardAwareScreen `behavior` (0.6):** Android edge-to-edge / `softwareKeyboardLayoutMode: "resize"` kullanan
+  uygulamada çift kaydırmayı `behavior="none"` ile kapatın. `scroll={false}` kipinde boşluk ve azami genişlik için
+  `padded` / `maxContentWidth` açıkça verin.
 
 ### 1.11 Araç sayfaları ve gezinme (0.2–0.3 ile gelenler): MegaMenu · TextWorkspace · SplitWorkspace · OptionForm · LanguageSelector
 
@@ -285,6 +311,9 @@ Kurallar:
 **`variant`** bileşene özgü görünüm eksenidir (ör. Button `default · secondary · outline · ghost · link · destructive`).
 Ekranda tek bir `default` (dolu) birincil eylem olsun, diğerleri `secondary` / `outline` / `ghost` olsun.
 
+Web `Button` yükleniyor durumu (0.6): `disabled` değil `loading` verin — düğme odakta kalır (`aria-busy`), tık ve form
+gönderimi engellenir; metni `pendingLabel` ile değiştirin ("Kaydediliyor…"). İşlem bitene kadar `loading`'i siz yönetin.
+
 RN `Button` yerleşimi ve metni (0.5.1):
 
 - Dış kutu varsayılan olarak `alignSelf: "flex-start"` alır: buton içerik genişliğindedir, üst kabın
@@ -296,6 +325,14 @@ RN `Button` yerleşimi ve metni (0.5.1):
 - Basma geri bildirimi isteğe bağlıdır: `pressScale`. Hareketi azalt açıkken uygulanmaz.
 - Erişilebilir ad: `accessibilityLabel` ya da `aria-label` verirseniz bileşenin sözlük adını ezer (ScoreBadge,
   StatusChip, MetricBar, Badge, StatCard, BudgetBar, QuotaBadge, SkinMetricCard, MoneyText ve Button).
+
+RN `Button` (0.6):
+
+- Android 48 dp önerisi gereken ekranda `minHeight={48}`; `style={{ height: 48 }}` yazmayın (yüzey ve dokunma kutusu ayrışır).
+- Geri alınamaz ama ikincil eylem (ör. "Hesabı sil" ayarlar listesinin sonunda): `variant="destructiveOutline"`. Ekranın
+  tek ana eylemi silmeyse dolu `destructive`.
+- Tam genişlik liste eylemi (ikon + metin solda): `fullWidth align="start"`.
+- Yüklenirken metin gerekiyorsa `pendingLabel` ("Kaydediliyor…"); ad da bu olur.
 
 ## 4. Metinler (i18n) ve ikonlar
 
@@ -359,6 +396,8 @@ Her ekran / PR için:
 - [ ] Kontrast: metin ≥ 4,5:1, metin dışı ≥ 3:1. Token çiftleri testlidir; kendi renk kombinasyonunuz değilse sorun çıkmaz.
 - [ ] Renk tek başına anlam taşımıyor (ikon, metin ya da desen de var).
 - [ ] Dokunma hedefi ≥ 44 px / 44 pt.
+- [ ] Süren işlemde düğme `disabled` değil `loading` (web 0.6; RN `loading`): odak kaybolmaz, durum `aria-busy` ile okunur.
+- [ ] Sayfa gezinmesi `nav` + `aria-current="page"` (NavTabs `mode="links"`), sekme deseni yalnız panel değiştiren sekmelerde.
 - [ ] Hareket: sürekli animasyonlar `motion-safe:` ile. RN'de `useReducedMotion` ile kontrol edilir.
 - [ ] Canlı bölgeler: toast, `OfflineBanner`, `QueueStatus` ve sürükle-bırak duyuruları zaten bağlı.
       Kendi durum mesajınız için `role="status"` (kibar) ya da `role="alert"` (acil) kullanın.

@@ -49,6 +49,21 @@ export interface QuotaBadgeProps {
   valueLabel?: string;
   /** Verilirse çip basılabilir olur (`role="button"`, ≥ 44pt dokunma kutusu). */
   onPress?: (event: GestureResponderEvent) => void;
+  /**
+   * İkinci satır (0.6), ör. yenilenme tarihi "1 Ocak'ta yenilenir". Çip iki satır olur
+   * (sabit yükseklik yerine `minHeight`); erişilebilir cümlenin sonuna eklenir.
+   */
+  detail?: string;
+  /**
+   * Satır sınırı (0.6); varsayılan 1 (tek satır, kırpılır — önceki görünüm). 0 sınırsız:
+   * uzun çevirilerde ("Noch 2 KI-Analysen übrig") metin kesilmeden sarar.
+   */
+  numberOfLines?: number;
+  /**
+   * Kibar canlı bölge (0.6); varsayılan false. `true`: kullanım değişince ekran okuyucu yeni
+   * cümleyi duyurur (`aria-live="polite"`). Basılabilir çipte kap üzerindedir.
+   */
+  live?: boolean;
   /** Basılabilir çipte ek ipucu (ör. "Planları gösterir"). */
   accessibilityHint?: string;
   disabled?: boolean;
@@ -72,6 +87,9 @@ export function QuotaBadge({
   format = (v) => String(Math.round(v)),
   mode = "used",
   valueLabel,
+  detail,
+  numberOfLines = 1,
+  live = false,
   onPress,
   accessibilityHint,
   disabled,
@@ -93,17 +111,31 @@ export function QuotaBadge({
   const a11y = consumerLabel(
     ariaLabel,
     accessibilityLabel,
-    `${label ? `${label}: ` : ""}${sentence}${level === "over" ? `, ${m.quotaBadge.exhausted}` : ""}`,
+    `${label ? `${label}: ` : ""}${sentence}${level === "over" ? `, ${m.quotaBadge.exhausted}` : ""}${detail ? `, ${detail}` : ""}`,
   );
   const value =
     valueLabel ?? (mode === "remaining" ? m.quotaBadge.remaining(format(remaining)) : `${format(used)}/${format(limit)}`);
   const text = `${label ? `${label} ` : ""}${value}`;
 
   if (onPress === undefined) {
-    return <ToneChip testID={testID} tone={activeTone} size={size} label={text} accessibilityLabel={a11y} style={style} />;
+    return (
+      <ToneChip
+        testID={testID}
+        tone={activeTone}
+        size={size}
+        label={text}
+        detail={detail}
+        numberOfLines={numberOfLines}
+        live={live}
+        accessibilityLabel={a11y}
+        style={style}
+      />
+    );
   }
 
-  const overhang = touchOverhang(CHIP_HEIGHT[size]);
+  // Çok satırlı çipin yüksekliği sabit değil: dokunma kutusu taşması yalnız tek satırda.
+  const multiline = detail !== undefined || numberOfLines !== 1;
+  const overhang = multiline ? 0 : touchOverhang(CHIP_HEIGHT[size]);
   return (
     <Pressable
       testID={testID}
@@ -111,6 +143,7 @@ export function QuotaBadge({
       aria-label={a11y}
       aria-disabled={disabled === true ? true : undefined}
       accessibilityHint={accessibilityHint}
+      {...(live ? { "aria-live": "polite" as const, accessibilityLiveRegion: "polite" as const } : null)}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -126,7 +159,14 @@ export function QuotaBadge({
         style,
       ]}
     >
-      <ToneChip tone={activeTone} size={size} label={text} accessible={false} />
+      <ToneChip
+        tone={activeTone}
+        size={size}
+        label={text}
+        detail={detail}
+        numberOfLines={numberOfLines}
+        accessible={false}
+      />
     </Pressable>
   );
 }

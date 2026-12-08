@@ -169,3 +169,25 @@ export const RandevuBildirimTercihleri: Story = {
     );
   },
 };
+
+/** 0.6 — `disabledReason`: pasif kartın gerekçesi kartta tam kontrastla görünür ve `aria-describedby` ile okunur. */
+export const PasifGerekce: Story = {
+  render: function Render() {
+    const [plan, setPlan] = React.useState("temel");
+    return (
+      <div className="w-[26rem] max-w-full">
+        <ToggleCardGroup value={plan} onValueChange={(v) => setPlan(v as string)} aria-label="Analiz türü">
+          <ToggleCard value="temel" icon={<Sun />} title="Temel analiz" description="Günlük cilt durumu" />
+          <ToggleCard
+            value="detayli"
+            icon={<Sparkles />}
+            title="Detaylı analiz"
+            description="Bölge bazlı skor ve öneriler"
+            disabled
+            disabledReason="Pro planda kullanılabilir"
+          />
+        </ToggleCardGroup>
+      </div>
+    );
+  },
+};

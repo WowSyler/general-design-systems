@@ -21,6 +21,10 @@
  *   hareketi azalt açıkken uygulanmaz.
  * - `cta` varyantı temanın isteğe bağlı `cta` / `ctaForeground` çiftini kullanır,
  *   tanımlamayan temada `accent` / `accentForeground`'a düşer.
+ *
+ * 0.6 (hepsi isteğe bağlı): `minHeight` (≥ 44; ör. 48 Android önerisi), `destructiveOutline`
+ * varyantı (zeminsiz, destructive kenarlık + metin), `align="start"` (içerik başa yaslı) ve
+ * `pendingLabel` (yüklenirken spinner yanında görünen metin + erişilebilir ad).
  */
 import * as React from "react";
 import {
@@ -47,6 +51,7 @@ export type ButtonVariant =
   | "outline"
   | "ghost"
   | "destructive"
+  | "destructiveOutline"
   | "cta";
 
 export type ButtonSize = "sm" | "md" | "lg";
@@ -92,6 +97,18 @@ export interface ButtonProps
    * Hareketi azalt açıkken uygulanmaz.
    */
   pressScale?: boolean | number;
+  /**
+   * Asgari yükseklik (0.6), ör. 48 (Android dokunma önerisi). Görsel yüzey `size` yüksekliğinin
+   * altına inmez; dokunma kutusu da en az bu kadardır (her durumda ≥ 44pt).
+   */
+  minHeight?: number;
+  /** İçerik hizası (0.6); varsayılan "center". "start": ikon + metin başa yaslanır (tam genişlik liste eylemleri). */
+  align?: "center" | "start";
+  /**
+   * Yüklenirken spinner'ın yanında görünen metin (0.6), ör. "Kaydediliyor…". Erişilebilir ad da bu
+   * olur (tüketicinin `aria-label` / `accessibilityLabel`'ı yine önceliklidir). Verilmezse yalnız spinner.
+   */
+  pendingLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -129,6 +146,14 @@ function variantColors(
         background: colors.destructive,
         text: colors.destructiveForeground,
       };
+    case "destructiveOutline":
+      // Metin destructiveSubtleForeground: zemin/kart üzerinde ≥ 4.5 (destructive yalnız ≥ 3 garantili);
+      // kenarlık destructive (metin dışı ≥ 3).
+      return {
+        background: "transparent",
+        text: colors.destructiveSubtleForeground,
+        borderColor: colors.destructive,
+      };
     case "cta":
       return { background: colors.cta ?? colors.accent, text: colors.ctaForeground ?? colors.accentForeground };
     case "primary":
@@ -151,6 +176,9 @@ export function Button({
   tone,
   layout = "start",
   pressScale = false,
+  minHeight,
+  align = "center",
+  pendingLabel,
   style,
   accessibilityLabel,
   "aria-label": ariaLabel,
@@ -160,7 +188,7 @@ export function Button({
 }: ButtonProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const palette = variantColors(theme, variant, tone);
-  const height = SIZE_HEIGHT[size];
+  const height = Math.max(SIZE_HEIGHT[size], minHeight ?? 0);
   const isDisabled = disabled === true || loading;
   const wraps = numberOfLines !== 1;
   const reducedMotion = useReducedMotion();
@@ -207,7 +235,7 @@ export function Button({
   return (
     <Pressable
       role="button"
-      aria-label={consumerLabel(ariaLabel, accessibilityLabel, title)}
+      aria-label={consumerLabel(ariaLabel, accessibilityLabel, loading && pendingLabel ? pendingLabel : title)}
       {...ariaState({ disabled: isDisabled, busy: loading })}
       disabled={isDisabled}
       onPressIn={scaleOn || onPressIn !== undefined ? handlePressIn : undefined}
@@ -215,6 +243,7 @@ export function Button({
       {...rest}
       style={[
         styles.target,
+        minHeight !== undefined && minHeight > MIN_TOUCH_TARGET ? { minHeight } : null,
         layout === "auto" ? styles.layoutAuto : null,
         fullWidth ? styles.fullWidth : null,
         style,
@@ -225,6 +254,7 @@ export function Button({
         <View
           style={[
             styles.face,
+            align === "start" ? styles.faceStart : null,
             {
               ...(wraps
                 ? { minHeight: height, paddingVertical: size === "sm" ? theme.space.xs : theme.space.sm }
@@ -245,10 +275,24 @@ export function Button({
           ]}
         >
           {loading ? (
-            // Durum butonun aria-busy'sinden okunur; gösterge dekoratiftir.
-            <View aria-hidden importantForAccessibility="no-hide-descendants">
-              <ActivityIndicator size="small" color={palette.text} />
-            </View>
+            <>
+              {/* Durum butonun aria-busy'sinden okunur; gösterge dekoratiftir. */}
+              <View aria-hidden importantForAccessibility="no-hide-descendants">
+                <ActivityIndicator size="small" color={palette.text} />
+              </View>
+              {pendingLabel !== undefined ? (
+                <RNText
+                  style={
+                    wraps
+                      ? { color: palette.text, fontSize, fontWeight: "600", flexShrink: 1, textAlign: align === "start" ? "auto" : "center" }
+                      : { color: palette.text, fontSize, fontWeight: "600" }
+                  }
+                  numberOfLines={numberOfLines}
+                >
+                  {pendingLabel}
+                </RNText>
+              ) : null}
+            </>
           ) : (
             <>
               {leftIcon !== undefined && leftIcon !== null ? (
@@ -257,7 +301,7 @@ export function Button({
               <RNText
                 style={
                   wraps
-                    ? { color: palette.text, fontSize, fontWeight: "600", flexShrink: 1, textAlign: "center" }
+                    ? { color: palette.text, fontSize, fontWeight: "600", flexShrink: 1, textAlign: align === "start" ? "auto" : "center" }
                     : { color: palette.text, fontSize, fontWeight: "600" }
                 }
                 numberOfLines={numberOfLines}
@@ -292,6 +336,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+  },
+  // align="start": içerik başa (RTL'de sağa) yaslanır.
+  faceStart: {
+    justifyContent: "flex-start",
   },
   // layout="auto": üst kabın alignItems'ını izler (alignSelf yok).
   layoutAuto: {

@@ -46,6 +46,11 @@ export interface CursorPaginationProps
   iconOnly?: boolean;
   /** true iken tum kontroller pasiflesir (agdan yukleme). */
   loading?: boolean;
+  /**
+   * "Önceki" düğmesini göster (0.6); varsayılan true. `false`: yalnız-ileri kip — geri imleci
+   * olmayan akış API'leri için düğme hiç render edilmez (pasif düğme yerine).
+   */
+  showPrevious?: boolean;
 }
 
 const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
@@ -62,6 +67,7 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
       pageSizeLabel: pageSizeLabelProp,
       iconOnly = false,
       loading = false,
+      showPrevious = true,
       className,
       ...props
     },
@@ -121,17 +127,19 @@ const CursorPagination = React.forwardRef<HTMLElement, CursorPaginationProps>(
         )}
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size={iconOnly ? "icon" : "sm"}
-            onClick={onPrevious}
-            disabled={prevDisabled}
-            aria-label={m.cursorPagination.previousLabel}
-          >
-            <ChevronLeft className="rtl:-scale-x-100" aria-hidden="true" />
-            {iconOnly ? null : <span>{m.cursorPagination.previous}</span>}
-          </Button>
+          {showPrevious ? (
+            <Button
+              type="button"
+              variant="outline"
+              size={iconOnly ? "icon" : "sm"}
+              onClick={onPrevious}
+              disabled={prevDisabled}
+              aria-label={m.cursorPagination.previousLabel}
+            >
+              <ChevronLeft className="rtl:-scale-x-100" aria-hidden="true" />
+              {iconOnly ? null : <span>{m.cursorPagination.previous}</span>}
+            </Button>
+          ) : null}
 
           {pageLabel != null ? (
             <span

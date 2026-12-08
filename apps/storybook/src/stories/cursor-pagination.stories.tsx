@@ -115,3 +115,8 @@ export const Yukleniyor: Story = {
     </div>
   ),
 };
+
+/** 0.6 — `showPrevious={false}`: yalnız-ileri akış (geri imleci olmayan API'ler). */
+export const YalnizIleri: Story = {
+  render: () => <CursorPagination showPrevious={false} pageLabel="Sayfa 2" onNext={() => {}} />,
+};

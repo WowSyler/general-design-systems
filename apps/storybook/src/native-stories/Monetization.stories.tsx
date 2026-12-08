@@ -110,3 +110,17 @@ export const KilitliIcerik: StoryObj<typeof meta> = {
     </LockedOverlay>
   ),
 };
+
+/**
+ * 0.6 — QuotaBadge: `detail` (ikinci satır: yenilenme tarihi), `numberOfLines={0}` (uzun
+ * çeviriler kesilmez) ve `live` (kullanım değişince kibar duyuru).
+ */
+export const KotaIkinciSatir: StoryObj<typeof meta> = {
+  render: () => (
+    <VStack gap="md">
+      <QuotaBadge used={3} limit={5} label="AI" detail="1 Ocak'ta yenilenir" live />
+      <QuotaBadge used={2} limit={5} mode="remaining" label="KI-Analysen" valueLabel="Noch 3 KI-Analysen in diesem Monat übrig" numberOfLines={0} />
+      <QuotaBadge used={5} limit={5} label="AI" detail="Yenilenme: 1 Ocak" onPress={() => undefined} />
+    </VStack>
+  ),
+};

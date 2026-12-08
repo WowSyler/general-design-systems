@@ -105,6 +105,7 @@ export const nl: DsMessages = {
     apply: "Toepassen",
     selected: (range) => `Geselecteerd bereik: ${range}`,
     presets: "Snelle selectie",
+    presetLabels: { today: "Vandaag", last7: "Afgelopen 7 dagen", last30: "Afgelopen 30 dagen", thisMonth: "Deze maand", lastMonth: "Vorige maand" },
   },
   monthYearPicker: {
     placeholder: "Kies een periode…",

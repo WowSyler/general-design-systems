@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -45,17 +46,76 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  /**
+   * Yükleniyor durumu (0.6). `disabled`'dan farkı: düğme odakta kalır (`aria-disabled` +
+   * `aria-busy`), tıklama `onClick`'e ulaşmaz ve `type="submit"` formu yeniden göndermez
+   * (yükleme süresince `type="button"`). Metnin önünde dekoratif spinner gösterilir.
+   * `asChild` ile yalnız aria durumu verilir (spinner eklenmez, bağlantı gezinmesi engellenmez).
+   */
+  loading?: boolean
+  /** `loading` iken çocukların yerine gösterilen metin (ör. "Kaydediliyor…"); erişilebilir ad da bu olur. */
+  pendingLabel?: React.ReactNode
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading = false,
+      pendingLabel,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     const Comp = asChild ? Slot : "button"
+    if (!loading) {
+      return (
+        <Comp
+          className={cn(buttonVariants({ variant, size, className }))}
+          ref={ref}
+          {...props}
+        >
+          {children}
+        </Comp>
+      )
+    }
+    const busy = {
+      "aria-disabled": true,
+      "aria-busy": true,
+      "data-loading": "",
+    } as const
+    if (asChild) {
+      // Slot tek çocuk ister: spinner eklenmez, yalnız aria durumu verilir.
+      return (
+        <Slot
+          className={cn(buttonVariants({ variant, size, className }), "cursor-progress")}
+          ref={ref}
+          {...props}
+          {...busy}
+        >
+          {children}
+        </Slot>
+      )
+    }
+    // Yükleniyor: odak korunur (disabled değil). Tık engeli olay işleyicisi yazmadan:
+    // tüketicinin onClick'i bağlanmaz, submit düğmesi geçici olarak type="button" olur
+    // (modül sunucu bileşeninde de kullanılabilir kalsın diye işleyici üretilmez).
+    const { onClick: _ignoredWhileLoading, type: _ignoredType, ...rest } = props
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+      <button
+        className={cn(buttonVariants({ variant, size, className }), "cursor-progress")}
         ref={ref}
-        {...props}
-      />
+        type="button"
+        {...rest}
+        {...busy}
+      >
+        <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />
+        {pendingLabel ?? children}
+      </button>
     )
   }
 )

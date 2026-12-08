@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 
-import { DateRangePicker } from "@wowsyler/ds-ui";
+import { DateRangePicker, DsLocaleProvider } from "@wowsyler/ds-ui";
 
 type RangeValue = React.ComponentProps<typeof DateRangePicker>["value"];
 
@@ -79,5 +79,14 @@ export const AcikPanel: Story = {
     <div className="flex h-[26rem] flex-col">
       <DateRangePicker defaultOpen numberOfMonths={1} />
     </div>
+  ),
+};
+
+/** 0.6 — ön ayar adları ve tarih biçimi sağlayıcı dilinden (`presets` verilmeyince). */
+export const IngilizceSaglayici: Story = {
+  render: () => (
+    <DsLocaleProvider locale="en">
+      <DateRangePicker defaultValue={{ from: new Date(2026, 6, 1), to: new Date(2026, 6, 14) }} />
+    </DsLocaleProvider>
   ),
 };

@@ -657,7 +657,10 @@ import { DsLocaleProvider } from "@wowsyler/ds-ui"; // RN: "@wowsyler/ds-ui-nati
 - Tarih adları (`MonthCalendar`, `Scheduler`, `MonthYearPicker`; RN `Calendar`, `WeekCalendar`, `DatePicker`) ve sayı
   biçimleri **istenen** dilden `Intl` ile üretilir (0.5.2): sözlüğü olmayan `locale="ko"` metinde `en`e düşer ama ay
   adları/sayılar Korece biçimlenir; `zh-TW` `zh` metinleriyle `zh-TW` biçimini kullanır. Web `Calendar`
-  (react-day-picker) ay başlığını tarayıcı dilinden alır (sağlayıcıdan bağımsız; değişmedi).
+  (react-day-picker) date-fns `locale` verilmezse ay başlığını, ay listesini ve gün adlarını da DS dilinden (Intl)
+  üretir (0.6.0; önceden İngilizce/tarayıcı dili). `DatePicker` / `DateRangePicker` date-fns dili: sağlayıcısız `tr`,
+  `en` → en-US, diğer dillerde Intl yedeği; tam yerelleştirme için `locale={de}` (`react-day-picker/locale`) verin —
+  eşleme tablosu [migration § 0.6.0](migration-0.2.md#060--proje-istekleri-yeni-isteğe-bağlı-apiler).
 - 0.2–0.3 ile gelen bileşenler de aynı kurala bağlandı: `NoticeStack` (`label`), `TextWorkspace`
   (`labels`, `downloadFileName`), `SplitWorkspace` (`tabLabels`, `handleLabel`), `OptionForm` (`labels`),
   `LanguageSelector` (`label`, `triggerAriaLabel`), `DiffViewer` (`labels`), `UserAccountMenu` (`*Label`),

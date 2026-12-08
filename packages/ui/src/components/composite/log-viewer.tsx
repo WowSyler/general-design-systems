@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useDsMessagesFor } from "@/lib/i18n-core";
+import { useDsIntlLocale, useDsMessagesFor } from "@/lib/i18n-core";
 import { logViewerMessages } from "@/lib/dict/logViewer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,10 +89,11 @@ const levelMeta: Record<
   },
 };
 
-function formatTimestamp(ts: Date | string | undefined): string {
+function formatTimestamp(ts: Date | string | undefined, locale: string): string {
   if (ts == null) return "";
   if (ts instanceof Date) {
-    return ts.toLocaleTimeString("tr-TR", { hour12: false });
+    // 0.6: saat biçimi etkin dilde (önceden sabit "tr-TR"); 24 saat korunur
+    return ts.toLocaleTimeString(locale, { hour12: false });
   }
   return ts;
 }
@@ -170,6 +171,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
     ref
   ) => {
     const m = useDsMessagesFor({ logViewer: logViewerMessages });
+    const intlLocale = useDsIntlLocale();
     const searchPlaceholder = searchPlaceholderProp ?? m.logViewer.searchPlaceholder;
     const emptyMessage = emptyMessageProp ?? m.logViewer.empty;
     const [query, setQuery] = React.useState("");
@@ -242,7 +244,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
     const handleCopy = async () => {
       const text = filtered
         .map(({ entry, lineNo }) => {
-          const ts = formatTimestamp(entry.timestamp);
+          const ts = formatTimestamp(entry.timestamp, intlLocale);
           const parts = [
             showLineNumbers ? String(lineNo).padStart(lineNoWidth) : null,
             showTimestamp && ts ? ts : null,
@@ -427,7 +429,7 @@ const LogViewer = React.forwardRef<HTMLDivElement, LogViewerProps>(
             >
               {filtered.map(({ entry, lineNo }, index) => {
                 const meta = { ...levelMeta[entry.level], ...m.logViewer.levels[entry.level] };
-                const ts = formatTimestamp(entry.timestamp);
+                const ts = formatTimestamp(entry.timestamp, intlLocale);
                 return (
                   <div
                     key={entry.id ?? `${lineNo}-${index}`}
