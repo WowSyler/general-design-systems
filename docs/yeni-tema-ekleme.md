@@ -89,6 +89,7 @@ Tüm çıktılar (CSS, native, DTCG, v4 köprüsü) bu fonksiyonu kullanır.
 | `{primary,success,warning,destructive,info}Subtle` | ton ile zeminin karışımı (light %10, dark %18) |
 | `…SubtleForeground` | ton rengi, subtle zemine **≥ 4,5:1 olana kadar** koyulaştırılır/açılır (`ensureContrast`) |
 | `…Border` | ton ile zeminin karışımı (light %35, dark %45) |
+| `destructiveText` (0.7.4) | `destructive`, background/card/popover + bunların `/10`–`/15` destructive tint'i, `muted` ve `destructiveSubtle` üzerinde **≥ 4,5:1 olana kadar** zeminin tersine itilir (`ensureContrastOnAll`); yetiyorsa aynı kalır. `text-destructive` (v3 preset), `--destructive-text`, v4 `--color-destructive-text`, native `colors.destructiveText` buna bağlıdır |
 | `borderStrong` | `input`, zemine ≥ 3:1'e çekilir (form kontrol kenarlığı) |
 | `placeholder` | `mutedForeground`, zemine ≥ 4,5:1'e çekilir |
 | `link` | `primary`, zemine ≥ 4,5:1'e çekilir |
@@ -116,7 +117,7 @@ Yeni tema `themes` dizisine girdiği anda aşağıdaki testlerin hepsi onu kapsa
 | Dosya | Kontrol |
 |---|---|
 | `test/themes.test.ts` | `src/themes/*.ts` dosyaları = kayıt defteri adları (otomatik keşif). Adlar benzersiz, kebab-case. Her modda 41 anahtar tam ve geçerli hex. Light/dark `background` ve `foreground` farklı. Tipografi dolu, `radius.base` 0–32. |
-| `test/contrast.test.ts` | **Metin ≥ 4,5:1:** `foreground/background`, `cardForeground/card`, `popoverForeground/popover`, her `xForeground/x` (primary, secondary, accent, destructive, success, warning, info), `mutedForeground` → `muted`, `background`, `card`; sidebar çiftleri. **Metin dışı ≥ 3:1:** `ring`, `primary`, `destructive`, `success`, `warning`, `info` → `background`; `sidebarRing/sidebar`. |
+| `test/contrast.test.ts` | **Metin ≥ 4,5:1:** `foreground/background`, `cardForeground/card`, `popoverForeground/popover`, her `xForeground/x` (primary, secondary, accent, destructive, success, warning, info), `mutedForeground` → `muted`, `background`, `card`; sidebar çiftleri. **`destructiveText`** (0.7.4) yukarıdaki tüm hata metni yüzeylerinde ≥ 4,5:1. **Metin dışı ≥ 3:1:** `ring`, `primary`, `destructive`, `success`, `warning`, `info` → `background`; `sidebarRing/sidebar`. |
 | `test/tokens-v2.test.ts` | **Türetilmişler:** `…SubtleForeground/…Subtle` ve `placeholder`, `link` ≥ 4,5:1. `borderStrong`, `focusRing` ve **`chart1`–`chart8` zemine ≥ 3:1**. `surface1/2/3` birbirinden ayırt edilebilir. 8 grafik rengi benzersiz. DTCG JSON geçerli. |
 | `test/outputs.test.ts` | Her token light ve dark CSS bloğunda var. Derlenmişse `themes.css` her temayı import ediyor. Native tema çözülüyor. |
 
@@ -125,6 +126,8 @@ En sık takılan noktalar:
 - **`chart1`–`chart5` zemine karşı ≥ 3:1 olmalı.** Light temalarda pastel grafik renkleri kalır (Faz 1'de beş temada
   bu yüzden koyulaştırma yapıldı). Türetilen `chart6–8` otomatik düzeltilir, çekirdek beş renk düzeltilmez.
 - `warning` + beyaz metin çoğu sarıda 4,5:1'i tutmaz. Light'ta koyu amber (`#B45309`), dark'ta açık amber ve koyu ön plan kullanın.
+- `destructive` bir **dolgu** rengidir; metin olarak AA tutması gerekmez (yalnız zemine ≥ 3:1). Hata metni için
+  `destructiveText` otomatik türetilir; elle ezerseniz (`extended`) aynı kontrast testine girer.
 - Dark modda `primaryForeground` genellikle koyu renktir (açık primary üstünde beyaz metin tutmaz).
 - `mutedForeground` üç zemine birden (`muted`, `background`, `card`) karşı ≥ 4,5:1 olmalı.
 

@@ -101,6 +101,8 @@ export function ToastCard({
 }: ToastCardProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const accent = accentFor(theme, variant, tone);
+  // 0.7.4: ikon glifi metindir — hata tonunda dolgu yerine metin-güvenli destructiveText.
+  const accentText = accent === theme.colors.destructive ? theme.colors.destructiveText : accent;
   const liveRegion = variant === "error" || variant === "warning" ? "assertive" : "polite";
   const label = [title, message].filter((s) => s !== undefined && s !== "").join(". ");
 
@@ -137,7 +139,7 @@ export function ToastCard({
       >
         <RNText
           style={{
-            color: accent,
+            color: accentText,
             fontSize: theme.fontSize["base"] ?? 16,
             fontWeight: "700",
             lineHeight: 20,

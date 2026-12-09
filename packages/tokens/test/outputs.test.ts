@@ -121,6 +121,46 @@ describe("React Native teması", () => {
   });
 });
 
+describe("destructive metin/dolgu ayrımı (0.7.4)", () => {
+  it("v3 preset: text-destructive metin-güvenli --destructive-text'e, dolgu --destructive'e bağlı", () => {
+    const ext = dsPreset.theme.extend as unknown as {
+      colors: Record<string, unknown>;
+      textColor: Record<string, unknown>;
+    };
+    expect(ext.textColor.destructive).toEqual({
+      DEFAULT: "hsl(var(--destructive-text))",
+      foreground: "hsl(var(--destructive-foreground))",
+    });
+    // bg-/border-/ring-/fill-destructive değişmez
+    expect(ext.colors.destructive).toEqual({
+      DEFAULT: "hsl(var(--destructive))",
+      foreground: "hsl(var(--destructive-foreground))",
+    });
+    const vars = [...JSON.stringify(ext.textColor).matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1]);
+    const known = new Set(colorKeys.map((k) => tokenToCssVarName(k).slice(2)));
+    for (const v of vars) expect(known.has(v!), `--${v}`).toBe(true);
+  });
+
+  it("her temanın CSS'i iki modda da --destructive-text tanımlar", () => {
+    for (const t of themes) expect(themeToCss(t).split("--destructive-text:").length - 1, t.name).toBe(2);
+  });
+
+  it("native tema destructiveText'i hex olarak taşır", () => {
+    for (const t of themes) {
+      for (const m of ["light", "dark"] as const) {
+        expect(resolveNativeTheme(t, m).colors.destructiveText, `${t.name}/${m}`).toMatch(/^#[0-9A-F]{6}$/);
+      }
+    }
+  });
+
+  const built = existsSync(join(dist, "css", "v4-bridge.css"));
+  it.runIf(built)("v4 köprüsü --color-destructive-text'i ayrı yardımcı olarak sunar, --color-destructive dolgu kalır", () => {
+    const v4 = readFileSync(join(dist, "css", "v4-bridge.css"), "utf8");
+    expect(v4).toContain("--color-destructive-text: hsl(var(--destructive-text));");
+    expect(v4).toContain("--color-destructive: hsl(var(--destructive));");
+  });
+});
+
 describe("cta çıktıları (0.5.1)", () => {
   it("her temanın CSS'i iki modda da --cta ve --cta-foreground tanımlar", () => {
     for (const t of themes) {

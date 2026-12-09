@@ -290,7 +290,7 @@ function ActionButton({
   onPress: () => void;
 }): React.JSX.Element {
   const { theme } = useNativeTheme();
-  const color = action.tone === "destructive" ? theme.colors.destructive : theme.colors.foreground;
+  const color = action.tone === "destructive" ? theme.colors.destructiveText : theme.colors.foreground;
   const icon =
     typeof action.icon === "string" ? <Icon name={action.icon} size="md" color={color} /> : action.icon;
   const disabled = action.disabled === true;

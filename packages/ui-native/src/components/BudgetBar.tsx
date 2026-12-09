@@ -82,7 +82,7 @@ function BudgetBarImpl({
       <View style={{ height: 8, borderRadius: theme.radius.pill, backgroundColor: theme.colors.muted, overflow: "hidden" }}>
         <View style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%`, height: "100%", borderRadius: theme.radius.pill, backgroundColor: fill }} />
       </View>
-      <DsText style={{ color: over ? theme.colors.destructive : warn ? theme.colors.warning : theme.colors.mutedForeground, fontSize: theme.fontSize["xs"] ?? 12, fontWeight: over || warn ? "600" : "400" }}>
+      <DsText style={{ color: over ? theme.colors.destructiveText : warn ? theme.colors.warning : theme.colors.mutedForeground, fontSize: theme.fontSize["xs"] ?? 12, fontWeight: over || warn ? "600" : "400" }}>
         {`${pctText} · ${status}`}
       </DsText>
     </View>

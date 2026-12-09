@@ -57,7 +57,7 @@ function PriceTagImpl({
       aria-label={was ? m.priceTag.discounted(now, was, pct) : m.priceTag.price(now)}
       style={[{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: theme.space.sm, rowGap: 2 }, style]}
     >
-      <DsText style={{ color: discounted ? theme.colors.destructive : theme.colors.foreground, fontSize: FONT[size], fontWeight: "700", fontVariant: ["tabular-nums"] }}>
+      <DsText style={{ color: discounted ? theme.colors.destructiveText : theme.colors.foreground, fontSize: FONT[size], fontWeight: "700", fontVariant: ["tabular-nums"] }}>
         {now}
       </DsText>
       {was !== null ? (
@@ -67,7 +67,7 @@ function PriceTagImpl({
       ) : null}
       {discounted && !hideDiscount ? (
         <View style={{ backgroundColor: withAlpha(theme.colors.destructive, 0.12), borderRadius: theme.radius.pill, paddingHorizontal: 6, paddingVertical: 1 }}>
-          <DsText style={{ color: theme.colors.destructive, fontSize: 11, fontWeight: "700" }}>{formatPercent(pct, locale ?? intlLocale(dsLocale))}</DsText>
+          <DsText style={{ color: theme.colors.destructiveText, fontSize: 11, fontWeight: "700" }}>{formatPercent(pct, locale ?? intlLocale(dsLocale))}</DsText>
         </View>
       ) : null}
     </View>

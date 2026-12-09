@@ -7,6 +7,7 @@ export {
   luminance,
   mix,
   ensureContrast,
+  ensureContrastOnAll,
   isDark,
   hexToRgb,
   rgbToHex,

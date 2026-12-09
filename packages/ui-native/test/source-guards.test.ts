@@ -236,3 +236,38 @@ describe("native kaynak koruyucuları — JSX metni ve birleştirilmiş a11y met
     expect(hits).toEqual([]);
   });
 });
+
+/**
+ * 0.7.4 — `colors.destructive` bir DOLGU rengidir (zemin/kenarlık/çubuk); koyu modda metin
+ * olarak AA'nın altında kalabilir (dolap/dark 3.07:1). Metin ve ikon rengi
+ * `colors.destructiveText` kullanır. `color:` / `color={…}` içinde ham destructive yasak.
+ */
+const DESTRUCTIVE_AS_TEXT = /\bcolor(?::|=\{)\s*[^,}\n]*\bcolors\.destructive\b(?!Text|Foreground|Subtle|Border)/g;
+/** Bilinçli istisnalar: metin olmayan `color` alanları (dosya → adet). Yalnızca AZALABİLİR. */
+const ALLOWED_DESTRUCTIVE_COLOR: Record<string, number> = {
+  // Badge variantColors: `color` zemin rengidir; soft metin `softText: destructiveText`.
+  "components/Badge.tsx": 1,
+};
+
+describe("native kaynak koruyucuları — destructive metin rengi (0.7.4)", () => {
+  it("dedektör örnekleri yakalar, metin-güvenli tokenları yok sayar", () => {
+    const hits = (s: string) => [...s.matchAll(DESTRUCTIVE_AS_TEXT)].length;
+    expect(hits("style={{ color: theme.colors.destructive, fontSize: 12 }}")).toBe(1);
+    expect(hits("color: err ? theme.colors.destructive : theme.colors.foreground")).toBe(1);
+    expect(hits("<Icon color={theme.colors.destructive} />")).toBe(1);
+    expect(hits("color: theme.colors.destructiveText")).toBe(0);
+    expect(hits("color: theme.colors.destructiveForeground")).toBe(0);
+    expect(hits("color: c.destructiveSubtleForeground")).toBe(0);
+    expect(hits("backgroundColor: theme.colors.destructive")).toBe(0);
+    expect(hits("borderColor: theme.colors.destructive")).toBe(0);
+  });
+
+  it("bileşenler metin/ikon için colors.destructiveText kullanır", () => {
+    const counts: Record<string, number> = {};
+    for (const { file, text } of sources) {
+      const n = [...text.matchAll(DESTRUCTIVE_AS_TEXT)].length;
+      if (n > 0) counts[file] = n;
+    }
+    expect(counts).toEqual(ALLOWED_DESTRUCTIVE_COLOR);
+  });
+});

@@ -269,7 +269,7 @@ export const TagInput = React.forwardRef<TextInput, TagInputProps>(function TagI
         <DsText
           aria-live="polite"
           style={{
-            color: theme.colors.destructive,
+            color: theme.colors.destructiveText,
             fontSize: theme.fontSize["xs"] ?? 12,
             lineHeight: 16,
             marginTop: theme.space.xs,

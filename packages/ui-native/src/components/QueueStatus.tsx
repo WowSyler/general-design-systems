@@ -104,7 +104,7 @@ export function QueueStatus({ items, title, onRetry, onDiscard, onRetryAll, empt
               ) : (
                 <DsText
                   aria-hidden
-                  style={{ width: 16, textAlign: "center", fontWeight: "800", color: item.status === "error" ? theme.colors.destructive : theme.colors.mutedForeground }}
+                  style={{ width: 16, textAlign: "center", fontWeight: "800", color: item.status === "error" ? theme.colors.destructiveText : theme.colors.mutedForeground }}
                 >
                   {item.status === "error" ? "!" : "•"}
                 </DsText>
@@ -117,7 +117,7 @@ export function QueueStatus({ items, title, onRetry, onDiscard, onRetryAll, empt
                   <DsText numberOfLines={1} style={{ color: theme.colors.mutedForeground, fontSize: theme.fontSize["xs"] ?? 12 }}>{item.description}</DsText>
                 ) : null}
                 {item.status === "error" && item.error ? (
-                  <DsText style={{ color: theme.colors.destructive, fontSize: theme.fontSize["xs"] ?? 12 }}>{item.error}</DsText>
+                  <DsText style={{ color: theme.colors.destructiveText, fontSize: theme.fontSize["xs"] ?? 12 }}>{item.error}</DsText>
                 ) : null}
               </View>
               {item.status === "error" && onRetry ? (

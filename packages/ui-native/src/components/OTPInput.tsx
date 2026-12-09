@@ -123,7 +123,7 @@ export function OTPInput({
         />
       </Pressable>
       {hasError ? (
-        <DsText aria-live="polite" style={{ color: theme.colors.destructive, fontSize: theme.fontSize["xs"] ?? 12 }}>
+        <DsText aria-live="polite" style={{ color: theme.colors.destructiveText, fontSize: theme.fontSize["xs"] ?? 12 }}>
           {error}
         </DsText>
       ) : null}

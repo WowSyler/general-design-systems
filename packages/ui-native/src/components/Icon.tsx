@@ -88,7 +88,7 @@ export function Icon({
     primary: theme.colors.primary,
     success: theme.colors.success,
     warning: theme.colors.warning,
-    destructive: theme.colors.destructive,
+    destructive: theme.colors.destructiveText,
     info: theme.colors.info,
   };
   const node = render(name, { size: px, color: color ?? toneColor[tone] });

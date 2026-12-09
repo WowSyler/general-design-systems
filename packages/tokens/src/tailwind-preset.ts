@@ -130,6 +130,18 @@ export const dsPreset = {
         "on-media": v("on-media"),
         surface: { "1": v("surface1"), "2": v("surface2"), "3": v("surface3") },
       },
+      // 0.7.4: `destructive` bir DOLGU rengidir (bg/border/ring/fill/stroke değişmez). Yalnız
+      // METİN rengi (`text-destructive`) metin-güvenli `--destructive-text`'e bağlanır: tüm
+      // temalarda background/card/popover/muted ve destructive tint'lerinde ≥ 4.5:1. Sınıf adı
+      // aynı kalır (tailwind-merge etkilenmez). İç içe var() yedeği BİLİNÇLİ olarak yok:
+      // Tailwind v3 onu ayrıştıramaz ve `text-destructive/50` gibi opaklık sınıfları üretilmez.
+      // Preset ile themes.css aynı pakette yayınlanır, --destructive-text her zaman tanımlıdır.
+      textColor: {
+        destructive: {
+          DEFAULT: v("destructive-text"),
+          foreground: v("destructive-foreground"),
+        },
+      },
       // Çıplak `border` (ve preflight'ın `*` kuralı) Tailwind'in gray-200'ü
       // (#e5e7eb) yerine tema kenar rengini kullansın; dark mode'da da doğru.
       borderColor: { DEFAULT: v("border") },

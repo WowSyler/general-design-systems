@@ -49,7 +49,7 @@ export function TextButton({
     tone === "muted"
       ? theme.colors.mutedForeground
       : tone === "destructive"
-        ? theme.colors.destructive
+        ? theme.colors.destructiveText
         : tone === "foreground"
           ? theme.colors.foreground
           : theme.colors.primary;

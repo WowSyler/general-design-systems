@@ -59,6 +59,24 @@ export function ensureContrast(color: string, against: string, min: number): str
   return target;
 }
 
+/**
+ * `ensureContrast`'ın çok-zeminli hâli: `color`'ı verilen TÜM zeminlerde en az `min`
+ * kontrasta ulaşana dek zeminlerin tersi yönde iter (ilk zemin koyuysa beyaza, açıksa
+ * siyaha). Zeminler aynı açıklık sınıfında olmalıdır (ör. bir modun tüm yüzeyleri).
+ * Tüm zeminlerde zaten yeterliyse rengi değiştirmeden döndürür.
+ */
+export function ensureContrastOnAll(color: string, against: readonly string[], min: number): string {
+  if (against.length === 0) throw new Error("ensureContrastOnAll: en az bir zemin gerekir");
+  const ok = (c: string) => against.every((bg) => contrastRatio(c, bg) >= min);
+  if (ok(color)) return color.toUpperCase();
+  const target = isDark(against[0]!) ? "#FFFFFF" : "#000000";
+  for (let t = 0.02; t <= 1.0001; t += 0.02) {
+    const c = mix(target, color, t);
+    if (ok(c)) return c;
+  }
+  return target;
+}
+
 /** HSL dönüşümleri — ton döndürme (chart genişletme) için */
 export function hexToHsl(hex: string): [number, number, number] {
   const [r, g, b] = hexToRgb(hex).map((v) => v / 255) as Rgb;

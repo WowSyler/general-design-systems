@@ -67,7 +67,7 @@ export function MoneyText({
     ? amount > 0
       ? theme.colors.success
       : amount < 0
-        ? theme.colors.destructive
+        ? theme.colors.destructiveText
         : theme.colors.foreground
     : tone === "muted"
       ? theme.colors.mutedForeground

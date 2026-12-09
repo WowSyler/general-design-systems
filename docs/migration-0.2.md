@@ -1931,6 +1931,40 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 - `FormWizard` başlık düzeyi prop'u (`h3` sabit) ve "İleri"de doğrulama: denetimli `step` + `onStepChange` ile
   uygulama doğrular.
 
+## 0.7.4 — hata metni kontrastı (`--destructive-text`)
+
+Kırıcı değişiklik yok; sınıf adları aynı (`text-destructive` tailwind-merge'de değişmez). **Görünür değişiklik:**
+hata metni (`text-destructive`: FormMessage, Alert, menü "Sil" öğeleri, `bg-destructive/10`–`/15` chip ve rozetleri,
+native `Text color="destructive"`, alan hataları) **koyu modda belirgin biçimde açılır**, açık modda **biraz koyulaşır**.
+Dolgular (`bg-destructive`, `border-destructive`, `ring-destructive`, `fill-`/`stroke-destructive`, dolu destructive
+Button/Badge) değişmez.
+
+- **Neden:** `destructive` bir dolgu rengidir. Metin olarak koyu modda AA'nın altındaydı (dolap/dark `#B91C1C` /
+  `#09090B` = 3,07:1, en düşük `muted` üzerinde 2,30:1). Yeni türetilmiş token `destructiveText` (`--destructive-text`)
+  her temada background/card/popover, bunların `/10`–`/15` destructive tint'i, `muted` ve `destructiveSubtle`
+  üzerinde ≥ 4,5:1'dir (en düşük 4,52:1). Zaten yeten yerde `destructive` ile aynı kalır (textmanipulator/dark).
+- **Tailwind v3 preset:** `textColor.destructive` → `hsl(var(--destructive-text))`; `colors.destructive` (dolgu)
+  aynı. Preset'i kullanan tüm tüketiciler ve `@wowsyler/ds-ui/styles.css` düzeltmeyi otomatik alır.
+- **Tailwind v4:** v4 tek bir ad için metin/dolgu ayıramaz; `text-destructive` v4'te hâlâ dolgu rengidir.
+  Hata metni için `text-destructive-text` (`--color-destructive-text`) kullanın.
+- **Native:** `theme.colors.destructiveText` eklendi; DS bileşenleri metin ve ikon için onu kullanır. Kendi
+  bileşenlerinizde `color: colors.destructive` yazdıysanız `colors.destructiveText`'e geçin (zemin/kenarlık için
+  `destructive` kalır).
+- **Özel CSS:** `color: hsl(var(--destructive))` yerine `hsl(var(--destructive-text))`.
+
+| Tema | light `destructive` → metin | dark `destructive` → metin |
+|---|---|---|
+| deploylens | `#E31313` → `#C81111` | `#DC2626` → `#E66363` |
+| dolap | `#E31313` → `#C81111` | `#B91C1C` → `#D47272` |
+| randevu | `#DC2626` → `#C62222` | `#E31313` → `#EC5F5F` |
+| glowscan | `#E7000B` → `#C20009` | `#E81713` → `#EE5855` |
+| fisly | `#DC2626` → `#C22121` | `#EF4444` → `#F15E5E` |
+| textmanipulator | `#DC2626` → `#C62222` | `#F87171` (aynı) |
+| inspectrelease | `#D81313` → `#C71111` | `#E7556E` (aynı) |
+
+Açık moddaki koyulaşma, `bg-destructive/15` chip'leri ve `destructiveSubtle` üzerindeki metnin (önceden ~3,8–4,1:1)
+AA'ya çıkması içindir.
+
 ## 0.7.3
 
 - **Native, ortalanmış kaplarda düğme hizası (hata düzeltmesi):** `ErrorState` "Tekrar dene", `LockedOverlay` kilit açma

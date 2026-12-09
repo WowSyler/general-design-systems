@@ -108,7 +108,7 @@ function ProductCardImpl({
             onPress={() => onToggleFavorite(!favorite)}
             contentStyle={{ backgroundColor: theme.colors.background }}
             icon={
-              <DsText allowFontScaling={false} style={{ color: favorite ? theme.colors.destructive : theme.colors.foreground, fontSize: 16, lineHeight: 18 }}>
+              <DsText allowFontScaling={false} style={{ color: favorite ? theme.colors.destructiveText : theme.colors.foreground, fontSize: 16, lineHeight: 18 }}>
                 {favorite ? "♥" : "♡"}
               </DsText>
             }

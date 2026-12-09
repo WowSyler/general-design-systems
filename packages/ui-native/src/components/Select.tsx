@@ -175,7 +175,7 @@ export function Select<T extends string = string>({
           style={{
             fontSize: theme.fontSize["xs"] ?? 12,
             lineHeight: 16,
-            color: theme.colors.destructive,
+            color: theme.colors.destructiveText,
             marginTop: theme.space.xs,
           }}
         >

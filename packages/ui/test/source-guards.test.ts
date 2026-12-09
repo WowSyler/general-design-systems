@@ -12,7 +12,7 @@
  *   ve `fooLabel = "…"` biçiminde metin varsayılan parametresi yazılmaz →
  *   `prop ?? m.grup.anahtar` (docs/api-sozlesmesi.md "Metinler ve i18n").
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -143,5 +143,26 @@ describe("bileşen kaynak koruyucuları", () => {
 
   it("kullanıcıya dönük metin öz nitelikleri sabit yazılmaz — sözlüğü kullanın", () => {
     expect(overBudget(countHardcodedText(), ALLOWED_HARDCODED_TEXT)).toEqual([]);
+  });
+});
+
+/**
+ * 0.7.4 — `text-destructive` preset'te metin-güvenli `--destructive-text`'e bağlıdır; ham
+ * `--destructive` dolgusunu metin rengi olarak keyfi değerle yazmak bu düzeltmeyi atlar.
+ */
+describe("destructive metin rengi (0.7.4)", () => {
+  it("text-[…destructive…] / [color:…destructive…] keyfi değerleri kullanılmaz — text-destructive kullanın", () => {
+    expect(countMatches(/(?:text-\[|\[color:)[^\]]*--destructive\)/)).toEqual({});
+  });
+
+  const css = resolve(__dirname, "../dist/styles.css");
+  it.runIf(existsSync(css))("derlenmiş styles.css: text-destructive → --destructive-text, dolgular → --destructive", () => {
+    const out = readFileSync(css, "utf8");
+    expect(out).toContain(".text-destructive{color:hsl(var(--destructive-text))}");
+    expect(out).toContain(".focus\\:text-destructive:focus{color:hsl(var(--destructive-text))}");
+    expect(out).toContain(".bg-destructive{background-color:hsl(var(--destructive))}");
+    expect(out).toContain(".border-destructive{border-color:hsl(var(--destructive))}");
+    expect(out).toContain(".text-destructive-foreground{color:hsl(var(--destructive-foreground))}");
+    expect(out).not.toMatch(/\.text-destructive\{color:hsl\(var\(--destructive\)\)/);
   });
 });

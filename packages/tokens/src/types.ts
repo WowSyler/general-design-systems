@@ -85,6 +85,13 @@ export type ExtendedColorTokens = {
   /** Tonlu kenarlık */
   [K in `${ToneName}Border`]: string;
 } & {
+  /**
+   * 0.7.4 — Hata METNİ (`text-destructive`, native `colors.destructiveText`). `destructive`
+   * dolgu rengidir; bu token background/card/popover/muted üzerinde, `bg-destructive/10`–`/15`
+   * tint'lerinde ve `destructiveSubtle` üzerinde ≥ 4.5:1 garantilidir. Zaten yetiyorsa
+   * `destructive` ile aynıdır.
+   */
+  destructiveText: string;
   /** Form kontrol kenarlığı — zemine ≥ 3:1 (WCAG 1.4.11) */
   borderStrong: string;
   /** Placeholder metni — zemine ≥ 4.5:1 */

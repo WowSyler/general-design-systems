@@ -116,7 +116,7 @@ export function ErrorState({
           importantForAccessibility="no"
           style={[styles.circle, { backgroundColor: withAlpha(theme.colors.destructive, 0.12) }]}
         >
-          <DsText allowFontScaling={false} style={{ color: theme.colors.destructive, fontSize: 26, fontWeight: "800", lineHeight: 30 }}>
+          <DsText allowFontScaling={false} style={{ color: theme.colors.destructiveText, fontSize: 26, fontWeight: "800", lineHeight: 30 }}>
             !
           </DsText>
         </View>

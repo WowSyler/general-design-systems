@@ -45,7 +45,7 @@ function trendColor(theme: NativeTheme, trend: StatTrend): string {
     case "up":
       return theme.colors.success;
     case "down":
-      return theme.colors.destructive;
+      return theme.colors.destructiveText;
     case "neutral":
     default:
       return theme.colors.mutedForeground;

@@ -85,7 +85,7 @@ export function ActionSheet({
       ) : null}
       <View>
         {actions.map((action) => {
-          const tone = action.destructive ? theme.colors.destructive : theme.colors.foreground;
+          const tone = action.destructive ? theme.colors.destructiveText : theme.colors.foreground;
           const icon =
             typeof action.icon === "string" ? (
               <Icon name={action.icon} size="md" color={tone} />

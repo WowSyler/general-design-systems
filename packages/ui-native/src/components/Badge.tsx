@@ -40,6 +40,8 @@ export interface BadgeProps extends ViewProps {
 interface BadgeColors {
   color: string;
   onColor: string;
+  /** soft modda metin rengi; verilmezse `color` (0.7.4: destructive → metin-güvenli destructiveText) */
+  softText?: string;
 }
 
 function variantColors(theme: NativeTheme, variant: BadgeVariant): BadgeColors {
@@ -57,6 +59,7 @@ function variantColors(theme: NativeTheme, variant: BadgeVariant): BadgeColors {
       return {
         color: colors.destructive,
         onColor: colors.destructiveForeground,
+        softText: colors.destructiveText,
       };
     case "default":
     default:
@@ -75,10 +78,10 @@ export function Badge({
   ...rest
 }: BadgeProps): React.JSX.Element {
   const { theme } = useNativeTheme();
-  const { color, onColor } = variantColors(theme, variant);
+  const { color, onColor, softText } = variantColors(theme, variant);
 
   const backgroundColor = soft ? withAlpha(color, 0.15) : color;
-  const textColor = soft ? color : onColor;
+  const textColor = soft ? (softText ?? color) : onColor;
 
   return (
     <View

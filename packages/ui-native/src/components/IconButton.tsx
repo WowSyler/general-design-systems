@@ -67,17 +67,19 @@ function palette(
   const { colors } = theme;
   const tone = destructive ? colors.destructive : colors.primary;
   const onTone = destructive ? colors.destructiveForeground : colors.primaryForeground;
-  if (selected) return { bg: withAlpha(tone, 0.15), fg: tone };
+  // 0.7.4: zemin/tint üzerindeki ikon rengi metin-güvenli destructiveText (dolgu `tone` kalır).
+  const toneFg = destructive ? colors.destructiveText : colors.primary;
+  if (selected) return { bg: withAlpha(tone, 0.15), fg: toneFg };
   switch (variant) {
     case "solid":
       return { bg: tone, fg: onTone };
     case "soft":
-      return { bg: withAlpha(tone, 0.12), fg: tone };
+      return { bg: withAlpha(tone, 0.12), fg: toneFg };
     case "outline":
-      return { bg: "transparent", fg: destructive ? tone : colors.foreground, border: colors.input };
+      return { bg: "transparent", fg: destructive ? toneFg : colors.foreground, border: colors.input };
     case "ghost":
     default:
-      return { bg: "transparent", fg: destructive ? tone : colors.foreground };
+      return { bg: "transparent", fg: destructive ? toneFg : colors.foreground };
   }
 }
 

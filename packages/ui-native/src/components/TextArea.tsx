@@ -141,14 +141,14 @@ export const TextArea = React.forwardRef<TextInput, TextAreaProps>(function Text
         <View style={{ flexDirection: "row", columnGap: theme.space.sm }}>
           <DsText
             aria-live={hasError ? "polite" : undefined}
-            style={{ flex: 1, fontSize: theme.fontSize["xs"] ?? 12, lineHeight: 16, color: hasError ? theme.colors.destructive : theme.colors.mutedForeground }}
+            style={{ flex: 1, fontSize: theme.fontSize["xs"] ?? 12, lineHeight: 16, color: hasError ? theme.colors.destructiveText : theme.colors.mutedForeground }}
           >
             {hasError ? error : (helperText ?? "")}
           </DsText>
           {showCount && maxLength !== undefined ? (
             <DsText
               aria-label={m.textArea.count(text.length, maxLength)}
-              style={{ fontSize: theme.fontSize["xs"] ?? 12, lineHeight: 16, color: text.length >= maxLength ? theme.colors.destructive : theme.colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+              style={{ fontSize: theme.fontSize["xs"] ?? 12, lineHeight: 16, color: text.length >= maxLength ? theme.colors.destructiveText : theme.colors.mutedForeground, fontVariant: ["tabular-nums"] }}
             >
               {`${text.length}/${maxLength}`}
             </DsText>

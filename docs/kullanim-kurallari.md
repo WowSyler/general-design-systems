@@ -332,6 +332,12 @@ Kurallar:
   alan değeridir. Bileşen bunları içte tona çevirir.
 - Ton anlam taşır, süs değildir. "Kırmızı olsun" diye `destructive` vermeyin.
 - Renk tek başına anlam taşımamalıdır. Tonlu öğede ikon ya da metin de olmalı (`Alert` ikonu, `Meter` `aria-valuetext`).
+- **`destructive` yalnız dolgudur (0.7.4).** Zemin, kenarlık, halka, grafik çizgisi için `destructive`; hata
+  **metni** için `text-destructive` kullanın. 0.7.4'ten beri `text-destructive` (v3 preset ve `styles.css`) metin-güvenli
+  `--destructive-text`'e bağlıdır: tüm temalarda background/card/popover/muted ve `bg-destructive/10`–`/15`
+  üzerinde ≥ 4,5:1. Özel CSS'te `color: hsl(var(--destructive))` **yazmayın**, `hsl(var(--destructive-text))` yazın.
+  Tailwind v4'te `text-destructive` dolgu rengidir; metin için `text-destructive-text` kullanın. RN'de metin/ikon için
+  `colors.destructiveText`, zemin/kenarlık için `colors.destructive` (`source-guards` testi denetler).
 
 **`size`**: `sm · md · lg` (+ bileşene özgü `icon`, `touch`). Varsayılan her zaman `md`. `default` boyut adı yoktur.
 

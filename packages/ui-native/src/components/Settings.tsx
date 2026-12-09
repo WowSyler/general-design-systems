@@ -126,7 +126,7 @@ export function SettingsRow({
         <View style={[styles.iconBadge, { backgroundColor: withAlpha(tone, 0.14), borderRadius: theme.radius.md }]}>{icon}</View>
       ) : null}
       <View style={{ flex: 1, rowGap: 2 }}>
-        <DsText style={{ color: destructive ? theme.colors.destructive : theme.colors.foreground, fontSize: theme.fontSize["base"] ?? 16, fontWeight: "500" }}>
+        <DsText style={{ color: destructive ? theme.colors.destructiveText : theme.colors.foreground, fontSize: theme.fontSize["base"] ?? 16, fontWeight: "500" }}>
           {title}
         </DsText>
         {description !== undefined ? (

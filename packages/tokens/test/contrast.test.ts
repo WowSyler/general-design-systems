@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { resolveColors, themes, type ColorTokens } from "../src/index.js";
+import { ensureContrastOnAll, mix, resolveColors, themes, type ColorTokens } from "../src/index.js";
+import { DESTRUCTIVE_TEXT_SURFACES, DESTRUCTIVE_TEXT_TINTS } from "../src/derive.js";
 import { contrastRatio } from "./contrast.js";
 
 /** Zorunlu çekirdek token adları (isteğe bağlı cta/ctaForeground ayrı denetlenir). */
@@ -87,10 +88,11 @@ describe("CTA çifti (çözümlenmiş)", () => {
 });
 
 /**
- * textmanipulator: `text-destructive` hata metni olarak kart üzerinde kullanılır
- * (FormMessage, PipelineStep mesajı), bu yüzden bu temada metin eşiği (4.5)
- * aranır. Diğer temalar şimdilik yalnızca metin dışı eşiğe (3) tabidir.
- * (`destructiveForeground / destructive` dinlenme çifti genel TEXT_PAIRS'te.)
+ * textmanipulator: ham `destructive` dolgusu bu temada metin eşiğini (4.5) de tutar
+ * (0.7.4 öncesinden kalan tema-özel garanti). 0.7.4'ten beri `text-destructive` tüm
+ * temalarda `destructiveText`'e bağlıdır; genel metin garantisi aşağıdaki
+ * "destructiveText" bloğundadır. (`destructiveForeground / destructive` dinlenme çifti
+ * genel TEXT_PAIRS'te.)
  */
 const TEXTMANIPULATOR_TEXT_PAIRS: Pair[] = [
   ["destructive", "card"],
@@ -157,5 +159,57 @@ describe("textmanipulator — okunur destructive", () => {
 
   it.each(hoverRows)("hover metni ≥ 4.5 — %s", (_id, ratio) => {
     expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/**
+ * 0.7.4 — `text-destructive` metin-güvenli değeri (`--destructive-text`, native
+ * `colors.destructiveText`). `destructive` dolgu rengi koyu modda metin olarak AA'nın
+ * altındaydı (dolap/dark 3.07:1). Metin; düz yüzeylerde, `bg-destructive/10`–`/15`
+ * tint'lerinde (chip/rozet/menü odağı), `muted`'da ve `destructiveSubtle`'da ≥ 4.5 olmalı.
+ */
+describe("destructiveText (0.7.4) — hata metni her yüzeyde ≥ 4.5", () => {
+  const rows = themes.flatMap((t) =>
+    MODES.flatMap((mode) => {
+      const c = resolveColors(t, mode);
+      const surfaces: [string, string][] = [
+        ...DESTRUCTIVE_TEXT_SURFACES.flatMap((s) =>
+          DESTRUCTIVE_TEXT_TINTS.map((a): [string, string] => [a === 0 ? s : `${s} + destructive/${a * 100}`, mix(c.destructive, c[s], a)]),
+        ),
+        ["muted", c.muted],
+        ["destructiveSubtle", c.destructiveSubtle],
+      ];
+      return surfaces.map(([name, bg]) => [`${t.name}/${mode}: destructiveText / ${name}`, contrastRatio(c.destructiveText, bg)] as const);
+    }),
+  );
+
+  it("7 tema × 2 mod × (3 yüzey × 3 tint + muted + subtle) satırı", () => {
+    expect(themes.length).toBeGreaterThanOrEqual(7);
+    expect(rows.length).toBe(themes.length * 2 * (DESTRUCTIVE_TEXT_SURFACES.length * DESTRUCTIVE_TEXT_TINTS.length + 2));
+    expect(DESTRUCTIVE_TEXT_SURFACES).toEqual(expect.arrayContaining(["background", "card", "popover"]));
+    expect(DESTRUCTIVE_TEXT_TINTS).toEqual(expect.arrayContaining([0, 0.1, 0.15]));
+  });
+
+  it.each(rows)("metin ≥ 4.5 — %s", (_id, ratio) => {
+    expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("zaten yeten temada dolgu rengiyle aynı kalır (gereksiz görsel değişim yok)", () => {
+    const tm = resolveColors(themes.find((t) => t.name === "textmanipulator")!, "dark");
+    expect(tm.destructiveText).toBe(tm.destructive.toUpperCase());
+  });
+
+  it("regresyon kanıtı: ham destructive dolgusu en az bir temada metin olarak AA'nın altında", () => {
+    const min = Math.min(
+      ...themes.flatMap((t) => MODES.map((m) => contrastRatio(t.colors[m].destructive, t.colors[m].background))),
+    );
+    expect(min).toBeLessThan(4.5);
+  });
+
+  it("ensureContrastOnAll: yeten rengi korur, yetmeyeni tüm zeminlerde eşiğe taşır", () => {
+    expect(ensureContrastOnAll("#000000", ["#FFFFFF", "#F4F4F5"], 4.5)).toBe("#000000");
+    const out = ensureContrastOnAll("#B91C1C", ["#09090B", "#18181B", "#27272A"], 4.5);
+    for (const bg of ["#09090B", "#18181B", "#27272A"]) expect(contrastRatio(out, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(() => ensureContrastOnAll("#000000", [], 4.5)).toThrow();
   });
 });

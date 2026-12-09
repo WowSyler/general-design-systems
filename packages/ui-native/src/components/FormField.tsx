@@ -81,7 +81,7 @@ export function FormField({
               style={{ flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize["sm"] ?? 14, fontWeight: "500" }}
             >
               {label}
-              {required ? <DsText style={{ color: theme.colors.destructive }}> *</DsText> : null}
+              {required ? <DsText style={{ color: theme.colors.destructiveText }}> *</DsText> : null}
             </DsText>
             {labelAccessory}
           </View>
@@ -91,7 +91,7 @@ export function FormField({
           <DsText
             aria-live="polite"
             role="alert"
-            style={{ color: theme.colors.destructive, fontSize: theme.fontSize["xs"] ?? 12, lineHeight: 16 }}
+            style={{ color: theme.colors.destructiveText, fontSize: theme.fontSize["xs"] ?? 12, lineHeight: 16 }}
           >
             {error}
           </DsText>

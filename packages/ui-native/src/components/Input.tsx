@@ -146,7 +146,7 @@ export const Input = React.forwardRef<TextInput, InputProps>(function Input(
           style={{
             fontSize: theme.fontSize["xs"] ?? 12,
             lineHeight: 16,
-            color: theme.colors.destructive,
+            color: theme.colors.destructiveText,
             marginTop: theme.space.xs,
           }}
         >

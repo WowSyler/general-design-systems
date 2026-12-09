@@ -109,7 +109,7 @@ function colorOverride(
     case "primary":
       return theme.colors.primary;
     case "destructive":
-      return theme.colors.destructive;
+      return theme.colors.destructiveText;
     case "success":
       return theme.colors.success;
     case "warning":

@@ -89,7 +89,7 @@ function SkinMetricCardImpl({
         <DsText style={{ color: theme.colors.mutedForeground, fontSize: theme.fontSize["sm"] ?? 14 }}>/100</DsText>
         <View style={{ flex: 1 }} />
         {deltaText !== null ? (
-          <DsText style={{ color: delta! > 0 ? theme.colors.success : delta! < 0 ? theme.colors.destructive : theme.colors.mutedForeground, fontSize: theme.fontSize["sm"] ?? 14, fontWeight: "600", fontVariant: ["tabular-nums"] }}>
+          <DsText style={{ color: delta! > 0 ? theme.colors.success : delta! < 0 ? theme.colors.destructiveText : theme.colors.mutedForeground, fontSize: theme.fontSize["sm"] ?? 14, fontWeight: "600", fontVariant: ["tabular-nums"] }}>
             {deltaText}
           </DsText>
         ) : null}
