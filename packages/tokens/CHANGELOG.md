@@ -1,5 +1,18 @@
 # @wowsyler/ds-tokens
 
+## 0.7.1
+
+### Patch Changes
+
+- faec265: 0.7.1 — erişilebilirlik yaması (contents-automation 2026-12-09). Kırıcı değişiklik yok; yeni her şey isteğe bağlı, görünüm aynı.
+
+  - ui (a11y): MultiSelect seçenek satırı seçili durumu `aria-checked` ile duyurur (cmdk `aria-selected` vurgu olarak kalır; ad değişmez).
+  - ui (davranış): FormWizard `loading` artık Button `loading`/`pendingLabel` — İleri/Tamamla düğmesi `disabled` olmaz, odak korunur (`aria-busy` + `aria-disabled`); yeni örnek başına `loadingLabel` (varsayılan sözlük).
+  - ui (davranış): MonthCalendar `renderDay` içeriğindeki etkileşimli öğelere (düğme, bağlantı, giriş…) tıklama hücrenin seçimine kabarmaz.
+  - ui: Combobox `allowDeselect` (varsayılan `true`, önceki davranış; `false` seçili seçeneği yeniden seçince değeri korur) ve `listLabel` (liste kutusu adı).
+  - ui: HeatCalendar `formatSummary(summary, { label, weeks, days, activeDays, total })` — özete ek değer (ör. toplam yayın).
+  - tokens, native: değişiklik yok (sabit grup).
+
 ## 0.7.0
 
 ### Minor Changes
