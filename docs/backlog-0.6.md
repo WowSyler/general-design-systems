@@ -66,3 +66,13 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 | PasswordInput `inputClassName` | contents-automation | ✅ |
 | IntegrationCard: eylemsiz kartta etkisiz düğme | contents-automation | ✅ düğme yalnız `onAction` / `action` ile (davranış düzeltmesi) |
 | CountdownTimer `inline` sabit "g" gün eki | contents-automation | ✅ `m.countdownTimer.daysShort` (13 dil) |
+
+## 0.7.1 adayları (0.7.0 sonrası geri bildirim, contents-automation 2026-12-09)
+
+| İstek | Tür |
+|---|---|
+| MultiSelect: listede seçili satır ekran okuyucuya duyurulmuyor (yalnız ikon; cmdk `aria-selected` vurgu). Satır başına seçili durumu (`aria-checked` ya da sr-only metin) | a11y hatası |
+| FormWizard `loading`: İleri düğmesi `disabled` olup odağı düşürüyor; 0.6 Button `loading`/`pendingLabel` kullanılmalı + örnek başına `loadingLabel` | a11y hatası |
+| MonthCalendar `renderDay`: içerikteki tıklama hücrenin seçimine kabarıyor | hata |
+| Combobox: seçili seçeneği yeniden seçmek değeri temizliyor (`allowDeselect` seçeneği); liste adı örnek başına | iyileştirme |
+| HeatCalendar: özete ek değer (ör. toplam yayın sayısı) | iyileştirme |
