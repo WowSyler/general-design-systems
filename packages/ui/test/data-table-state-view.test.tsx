@@ -214,6 +214,14 @@ describe("Steps", () => {
     expect(screen.getByText("İsteğe bağlı")).toBeInTheDocument();
   });
 
+  it("emphasis yatayda dar ekran düzeni default ile aynı (0.7.5): kelime kırılır, açıklama <sm gizli", () => {
+    render(<Steps steps={[{ label: "Bir", description: "Uzun açıklama" }, { label: "İki" }]} current={0} variant="emphasis" />);
+    const desc = screen.getByText("Uzun açıklama");
+    expect(desc.className).toMatch(/\bhidden\b/);
+    expect(desc.className).toMatch(/sm:block/);
+    expect(desc.parentElement!.className).toContain("[overflow-wrap:anywhere]");
+  });
+
   it("FormWizard ortak Steps göstergesini kullanır", () => {
     render(
       <FormWizard

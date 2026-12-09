@@ -217,10 +217,11 @@ export const Steps = React.forwardRef<HTMLOListElement, StepsProps>(
                 ) : null}
               </div>
               {emphasis ? (
-                <div className="mt-2 pe-4">
+                /* Dar ekranda (0.7.5) default ile aynı: kelime kırılır, açıklama <sm'de gizlenir */
+                <div className="mt-2 pe-2 [overflow-wrap:anywhere] sm:pe-4">
                   {renderLabel(step, state)}
                   {step.description ? (
-                    <div className="text-xs text-muted-foreground">{step.description}</div>
+                    <div className="hidden text-xs text-muted-foreground sm:block">{step.description}</div>
                   ) : null}
                 </div>
               ) : (

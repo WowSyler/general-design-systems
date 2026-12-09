@@ -24,6 +24,8 @@ export interface BudgetBarProps {
   color?: string;
   /** Uyarı eşiği (0-1); varsayılan 0.8. */
   warnAt?: number;
+  /** Üst satırdaki (harcanan / limit) tutarların ondalık hanesi (0.7.5); varsayılan 0. Finans uygulamaları için 2. */
+  fractionDigits?: number;
   style?: StyleProp<ViewStyle>;
   /** Kök öğenin test kimliği. */
   testID?: string;
@@ -40,6 +42,7 @@ function BudgetBarImpl({
   locale,
   color,
   warnAt = 0.8,
+  fractionDigits = 0,
   style,
   testID,
   accessibilityLabel,
@@ -76,7 +79,7 @@ function BudgetBarImpl({
           {label}
         </DsText>
         <DsText style={{ color: theme.colors.mutedForeground, fontSize: theme.fontSize["xs"] ?? 12, fontVariant: ["tabular-nums"] }}>
-          {`${formatMoney(spent, currency, locale, 0)} / ${formatMoney(limit, currency, locale, 0)}`}
+          {`${formatMoney(spent, currency, locale, fractionDigits)} / ${formatMoney(limit, currency, locale, fractionDigits)}`}
         </DsText>
       </View>
       <View style={{ height: 8, borderRadius: theme.radius.pill, backgroundColor: theme.colors.muted, overflow: "hidden" }}>

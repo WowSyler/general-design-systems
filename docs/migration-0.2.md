@@ -1931,6 +1931,15 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 - `FormWizard` başlık düzeyi prop'u (`h3` sabit) ve "İleri"de doğrulama: denetimli `step` + `onStepChange` ile
   uygulama doğrular.
 
+## 0.7.5
+
+- **Steps `variant="emphasis"` dar ekran düzeni (hata düzeltmesi; FormWizard adım listesi bunu kullanır):** yatay
+  düzende başlıklar artık kelime sınırında kırılıyor ve açıklamalar `sm` altında gizleniyor (default varyantla aynı).
+  Önceden 375 px'te ve dar kaplarda (ör. kenar çubuğu yanında 9 adım) başlık/açıklamalar üst üste biniyordu. Çok adımlı
+  sihirbazı dar bir kapta gösteriyorsanız `showStepList={false}` ya da kap genişliğine göre gizleme hâlâ önerilir.
+- **Native BudgetBar `fractionDigits`** (varsayılan 0, önceki davranış): üst satırdaki "harcanan / limit" tutarlarının
+  ondalık hanesi. Finans uygulamaları `fractionDigits={2}` verir ("397,50 € / 500,00 €").
+
 ## 0.7.4 — hata metni kontrastı (`--destructive-text`)
 
 Kırıcı değişiklik yok; sınıf adları aynı (`text-destructive` tailwind-merge'de değişmez). **Görünür değişiklik:**

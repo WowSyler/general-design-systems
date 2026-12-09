@@ -65,3 +65,14 @@ describe("ortalanmış kaplarda düğme hizası (0.7.3)", () => {
     notStart("İleri");
   });
 });
+
+describe("BudgetBar fractionDigits (0.7.5)", () => {
+  it("varsayılan 0 hane; fractionDigits=2 ile ondalıklar görünür", async () => {
+    const { BudgetBar } = await import("../src/index");
+    const { unmount } = renderWithTheme(<BudgetBar label="Market" spent={397.5} limit={500} currency="EUR" locale="de-DE" />);
+    expect(screen.getByText(/398\s?€ \/ 500\s?€/)).toBeTruthy();
+    unmount();
+    renderWithTheme(<BudgetBar label="Market" spent={397.5} limit={500} currency="EUR" locale="de-DE" fractionDigits={2} />);
+    expect(screen.getByText(/397,50\s?€ \/ 500,00\s?€/)).toBeTruthy();
+  });
+});
