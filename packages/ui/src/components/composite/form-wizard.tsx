@@ -12,7 +12,7 @@
  */
 
 import * as React from "react";
-import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Steps } from "@/components/composite/stepper";
@@ -56,8 +56,13 @@ export interface FormWizardProps
   completeLabel?: React.ReactNode;
   /** Ilerleme cubugunu goster. */
   showProgress?: boolean;
-  /** Tamamlama sirasinda butonu yukleniyor durumuna al. */
+  /**
+   * Tamamlama sirasinda Ileri/Tamamla dugmesini yukleniyor durumuna al. 0.7.1: Button `loading`
+   * (`aria-busy` + `aria-disabled`, odak dugmede kalir; `disabled` degil). Geri dugmesi pasif kalir.
+   */
   loading?: boolean;
+  /** `loading` iken dugme metni ve erisilebilir adi (0.7.1; ornek basina). Verilmezse sozluk (`m.formWizard.submitting`). */
+  loadingLabel?: React.ReactNode;
   /**
    * Grubun erisilebilir adi (0.7; ornek basina, orn. "Proje olusturma"). Verilmezse sozluk
    * (`m.formWizard.label`). `aria-label` / `aria-labelledby` de verilebilir; onlar onceliklidir.
@@ -90,6 +95,7 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
       completeLabel: completeLabelProp,
       showProgress = true,
       loading = false,
+      loadingLabel,
       label,
       stepListLabel,
       showStepList = true,
@@ -243,15 +249,13 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
           <Button
             type="button"
             onClick={handleNext}
-            disabled={!canProceed || loading}
+            // 0.7.1: yukleniyorken `disabled` degil Button `loading` — odak korunur.
+            loading={loading}
+            pendingLabel={loadingLabel ?? m.formWizard.submitting}
+            disabled={!canProceed && !loading}
             aria-disabled={!canProceed || loading}
           >
-            {loading ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                {m.formWizard.submitting}
-              </>
-            ) : isLast ? (
+            {isLast ? (
               <>
                 <Check className="size-4" aria-hidden="true" />
                 {completeLabel}

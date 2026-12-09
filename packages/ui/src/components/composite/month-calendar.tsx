@@ -66,6 +66,12 @@ export interface MonthCalendarProps
   maxEvents?: number;
   /** "Bugün" vurgusu için zaman. */
   now?: Date;
+  /**
+   * Gün hücresinin içeriği. 0.7.1: içerikteki etkileşimli öğelere (`button`, `a[href]`, `input`, `select`,
+   * `textarea`, `label`, `[role=button]`, `[role=link]`, `[contenteditable]`) tıklama hücrenin seçimine kabarmaz;
+   * öğe kendi işleyicisini çalıştırır, gün seçilmez. Düz metne tıklama günü seçer. Klavye gezinmesi hücrede
+   * kaldığı için içerikteki düğmelere `tabIndex={-1}` verin (yerleşik etkinlik düğmeleri gibi).
+   */
   renderDay?: (date: Date, context: MonthCalendarDayContext) => React.ReactNode;
   onEventClick?: (event: MonthCalendarEvent) => void;
   /** "+N daha" tıklanınca (verilmezse gün seçilir). */
@@ -110,6 +116,10 @@ export function getDayKey(date: Date, timeZone?: string): string {
     return dayKey(date);
   }
 }
+
+/** Hücre seçimine kabarmayan etkileşimli içerik (0.7.1, `renderDay`). */
+const INTERACTIVE_IN_CELL =
+  'button, a[href], input, select, textarea, label, [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';
 
 /** `YYYY-MM-DD` → yerel gece yarısı. */
 function dateFromDayKey(key: string): Date {
@@ -364,7 +374,12 @@ export const MonthCalendar = React.forwardRef<HTMLDivElement, MonthCalendarProps
                     data-outside={outside || undefined}
                     data-drop-target={dragOver === k || undefined}
                     onKeyDown={(e) => onKeyDown(e, d)}
-                    onClick={() => select(d)}
+                    onClick={(e) => {
+                      // 0.7.1: renderDay içeriğindeki etkileşimli öğeye tıklama seçime kabarmaz.
+                      const hit = (e.target as Element).closest?.(INTERACTIVE_IN_CELL);
+                      if (hit && hit !== e.currentTarget && e.currentTarget.contains(hit)) return;
+                      select(d);
+                    }}
                     onFocus={(e) => {
                       if (e.target === e.currentTarget && !isSameDay(focused, d)) setFocused(startOfDay(d));
                     }}

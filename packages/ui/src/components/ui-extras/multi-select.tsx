@@ -278,6 +278,9 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                         key={option.value}
                         value={option.value}
                         disabled={isDisabled}
+                        // 0.7.1: secili durum ekran okuyucuya. cmdk `aria-selected`i vurgu (aktif satir)
+                        // icin kullandigindan secim `aria-checked` ile verilir (ad degismez).
+                        aria-checked={isSelected}
                         onSelect={() => toggle(option.value)}
                         className={cn(isDisabled && "opacity-50")}
                       >

@@ -69,10 +69,10 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 
 ## 0.7.1 adayları (0.7.0 sonrası geri bildirim, contents-automation 2026-12-09)
 
-| İstek | Tür |
-|---|---|
-| MultiSelect: listede seçili satır ekran okuyucuya duyurulmuyor (yalnız ikon; cmdk `aria-selected` vurgu). Satır başına seçili durumu (`aria-checked` ya da sr-only metin) | a11y hatası |
-| FormWizard `loading`: İleri düğmesi `disabled` olup odağı düşürüyor; 0.6 Button `loading`/`pendingLabel` kullanılmalı + örnek başına `loadingLabel` | a11y hatası |
-| MonthCalendar `renderDay`: içerikteki tıklama hücrenin seçimine kabarıyor | hata |
-| Combobox: seçili seçeneği yeniden seçmek değeri temizliyor (`allowDeselect` seçeneği); liste adı örnek başına | iyileştirme |
-| HeatCalendar: özete ek değer (ör. toplam yayın sayısı) | iyileştirme |
+| İstek | Tür | Durum (0.7.1) |
+|---|---|---|
+| MultiSelect: listede seçili satır ekran okuyucuya duyurulmuyor (yalnız ikon; cmdk `aria-selected` vurgu). Satır başına seçili durumu (`aria-checked` ya da sr-only metin) | a11y hatası | ✅ 0.7.1 seçenek `aria-checked` (vurgu `aria-selected` ayrı; ad değişmez) |
+| FormWizard `loading`: İleri düğmesi `disabled` olup odağı düşürüyor; 0.6 Button `loading`/`pendingLabel` kullanılmalı + örnek başına `loadingLabel` | a11y hatası | ✅ 0.7.1 Button `loading` + `pendingLabel`, `loadingLabel` (davranış) |
+| MonthCalendar `renderDay`: içerikteki tıklama hücrenin seçimine kabarıyor | hata | ✅ 0.7.1 etkileşimli öğe hedef denetimi (davranış) |
+| Combobox: seçili seçeneği yeniden seçmek değeri temizliyor (`allowDeselect` seçeneği); liste adı örnek başına | iyileştirme | ✅ 0.7.1 `allowDeselect` (varsayılan `true`), `listLabel` |
+| HeatCalendar: özete ek değer (ör. toplam yayın sayısı) | iyileştirme | ✅ 0.7.1 `formatSummary(summary, { …, total })` |

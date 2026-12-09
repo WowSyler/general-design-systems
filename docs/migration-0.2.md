@@ -1930,3 +1930,46 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
   verir.
 - `FormWizard` başlık düzeyi prop'u (`h3` sabit) ve "İleri"de doğrulama: denetimli `step` + `onStepChange` ile
   uygulama doğrular.
+
+## 0.7.1 — erişilebilirlik yaması (contents-automation 2026-12-09)
+
+Kırıcı değişiklik yok; yeni prop'lar isteğe bağlıdır, varsayılan görünüm ve sözlük değişmez (yeni metin anahtarı yok).
+**Davranış** satırları erişilebilirlik / olay hatası düzeltmeleridir. Kaynak:
+[`backlog-0.6.md` § 0.7.1 adayları](backlog-0.6.md#071-adayları-070-sonrası-geri-bildirim-contents-automation-2026-12-09),
+[`geri-bildirim-contents-automation.md` § 0.7.1](geri-bildirim-contents-automation.md#071--2026-12-09-satırları).
+Testler: `packages/ui/test/backlog-0.7.1.test.tsx`.
+
+### Web (`@wowsyler/ds-ui`)
+
+- **MultiSelect — seçili satır duyurulur.** Her seçenek `aria-checked` taşır (seçiliyse `true`, değilse `false`).
+  cmdk `aria-selected`'ı klavye vurgusu (aktif satır) için kullandığından seçim ayrı öznitelikle verilir; liste
+  `aria-multiselectable` almaz, seçeneğin adı değişmez (`getByRole("option", { name })` sorguları etkilenmez). Görünür
+  onay işareti korunur. "Ekle" (`creatable`) satırı bir eylemdir, `aria-checked` almaz.
+- **Davranış — FormWizard `loading`.** İleri/Tamamla düğmesi artık 0.6 Button `loading` + `pendingLabel` ile çizilir:
+  `disabled` değil, `aria-busy="true"` + `aria-disabled="true"`, odak düğmede kalır, tıklama `onComplete`'e ulaşmaz.
+  Metin ve ad örnek başına **`loadingLabel`** (verilmezse sözlük `m.formWizard.submitting`). Geri düğmesi yüklenirken
+  önceki gibi pasiftir; `canProceed={false}` yine `disabled`. Testlerinizde yükleniyor durumunda `toBeDisabled()` yerine
+  `toHaveAttribute("aria-busy", "true")` kullanın.
+
+  ```tsx
+  <FormWizard steps={steps} loading={saving} loadingLabel="Proje oluşturuluyor…" onComplete={save} />
+  ```
+- **Davranış — MonthCalendar `renderDay`.** Gün içeriğindeki etkileşimli öğelere (`button`, `a[href]`, `input`,
+  `select`, `textarea`, `label`, `[role=button]`, `[role=link]`, `[contenteditable]`) — ya da içlerindeki ikon/metne —
+  tıklama artık hücrenin seçimine kabarmaz: öğenin işleyicisi çalışır, `onValueChange` çağrılmaz. Hücredeki düz metne
+  tıklama günü önceki gibi seçer. `e.stopPropagation()` geçici çözümü gereksiz (zararsız). Klavye gezinmesi hücrede
+  kaldığı için içerikteki düğmelere `tabIndex={-1}` verin (yerleşik etkinlik düğmeleri gibi).
+- **Combobox `allowDeselect`** — varsayılan `true` (önceki davranış: seçili seçeneği yeniden seçmek değeri `""` yapar).
+  `allowDeselect={false}`: değer korunur, liste kapanır, `onValueChange` çağrılmaz. **`listLabel`** liste kutusunun
+  (`listbox`) erişilebilir adı (örnek başına; verilmezse sözlük `m.commandPalette.suggestions`).
+- **HeatCalendar `formatSummary(summary, stats)`** — ızgaranın özet adını (`role="img"` `aria-label`) değiştirir.
+  `stats`: `{ label, weeks, days, activeDays, total }` (`total` aralıktaki ham değerlerin toplamı, iki kipte de).
+  Verilmezse özet değişmez. Yeni tip `HeatCalendarSummaryStats`.
+
+  ```tsx
+  <HeatCalendar days={days} formatSummary={(s, { total }) => `${s}, ${total} yayın`} />
+  ```
+
+### Native (`@wowsyler/ds-ui-native`) ve tokens
+
+Değişiklik yok (sabit sürüm grubu).

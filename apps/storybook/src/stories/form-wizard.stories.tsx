@@ -250,6 +250,7 @@ export const DeployLensKurulumu: Story = {
       <FormWizard
         steps={steps}
         loading={loading}
+        loadingLabel="Dağıtım başlatılıyor…"
         completeLabel="Dağıtımı başlat"
         onComplete={() => {
           setLoading(true);

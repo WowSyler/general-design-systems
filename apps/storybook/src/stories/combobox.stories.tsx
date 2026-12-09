@@ -90,12 +90,14 @@ export const Aciklamali: Story = {
   ),
 };
 
-/** 0.7 — seçenek `description`: ikinci, soluk satır; seçeneğin erişilebilir açıklaması. */
+/** 0.7 — seçenek `description`: ikinci, soluk satır; seçeneğin erişilebilir açıklaması. 0.7.1 — `listLabel`, `allowDeselect={false}`. */
 export const SecenekAciklamasi: Story = {
   render: () => (
     <div className="w-80 max-w-full">
       <Combobox
         aria-label="Model"
+        listLabel="Modeller"
+        allowDeselect={false}
         options={[
           { value: "opus", label: "Claude Opus", description: "claude-opus-5-5" },
           { value: "sonnet", label: "Claude Sonnet", description: "claude-sonnet-5" },

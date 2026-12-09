@@ -59,6 +59,25 @@ export interface HeatCalendarProps
    * dort esit dilim (0 disindaki her deger en az kademe 1). Verilmezse degerler 0-4 kademedir.
    */
   thresholds?: readonly number[] | "auto";
+  /**
+   * Izgaranin ozet adini (`role="img"` `aria-label`) degistirir (0.7.1). Varsayilan ozet ve sayilarla cagrilir;
+   * ek deger eklemek icin: `(summary, { total }) => \`${summary}, ${total} yayin\``. Verilmezse ozet degismez.
+   */
+  formatSummary?: (summary: string, stats: HeatCalendarSummaryStats) => string;
+}
+
+/** `formatSummary` sayilari (0.7.1). */
+export interface HeatCalendarSummaryStats {
+  /** Gorunen ad (`label` ya da sozluk). */
+  label: string;
+  /** Hafta (sutun) sayisi. */
+  weeks: number;
+  /** Araliktaki gun sayisi. */
+  days: number;
+  /** Kademesi 0'dan buyuk gun sayisi. */
+  activeDays: number;
+  /** Araliktaki ham degerlerin toplami (orn. toplam yayin). */
+  total: number;
 }
 
 const levelClasses: Record<HeatLevel, string> = {
@@ -118,6 +137,7 @@ const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
       end,
       weekStartsOn = 1,
       thresholds,
+      formatSummary,
       className,
       ...props
     },
@@ -135,6 +155,7 @@ const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
           end={end}
           weekStartsOn={weekStartsOn}
           thresholds={thresholds}
+          formatSummary={formatSummary}
           label={label}
           intlLocale={intlLocale}
           m={m}
@@ -155,12 +176,21 @@ const HeatCalendar = React.forwardRef<HTMLDivElement, HeatCalendarProps>(
     }
 
     const activeDays = cells.filter((level) => level > 0).length;
-    const summary = m.heatCalendar.summary(
+    const baseSummary = m.heatCalendar.summary(
       label ?? m.heatCalendar.label,
       columns.length,
       cells.length,
       activeDays
     );
+    const summary = formatSummary
+      ? formatSummary(baseSummary, {
+          label: label ?? m.heatCalendar.label,
+          weeks: columns.length,
+          days: cells.length,
+          activeDays,
+          total: raw.reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0),
+        })
+      : baseSummary;
 
     return (
       <div ref={ref} className={cn("inline-flex flex-col gap-2", className)} {...props}>
@@ -227,13 +257,14 @@ interface DatedHeatCalendarProps
   end?: Date | string;
   weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   thresholds?: readonly number[] | "auto";
+  formatSummary?: HeatCalendarProps["formatSummary"];
   label?: string;
   intlLocale: string;
   m: HeatMessages;
 }
 
 const DatedHeatCalendar = React.forwardRef<HTMLDivElement, DatedHeatCalendarProps>(
-  ({ days, start, end, weekStartsOn, thresholds, label, intlLocale, m, className, ...props }, ref) => {
+  ({ days, start, end, weekStartsOn, thresholds, formatSummary, label, intlLocale, m, className, ...props }, ref) => {
     const byKey = new Map<string, HeatCalendarDay>();
     for (const d of days) byKey.set(dayKey(toDay(d.date)), d);
     const dates = [...byKey.keys()].sort();
@@ -250,6 +281,7 @@ const DatedHeatCalendar = React.forwardRef<HTMLDivElement, DatedHeatCalendarProp
     const columns: DatedCell[][] = [];
     let inRange = 0;
     let activeDays = 0;
+    let total = 0;
     for (let w = 0; w < weekCount; w += 1) {
       const column: DatedCell[] = [];
       for (let i = 0; i < 7; i += 1) {
@@ -262,6 +294,7 @@ const DatedHeatCalendar = React.forwardRef<HTMLDivElement, DatedHeatCalendarProp
         inRange += 1;
         const entry = byKey.get(key);
         const value = entry?.value ?? 0;
+        if (Number.isFinite(value)) total += value;
         const level = heatCalendarLevel(value, thresholds, max);
         if (level > 0) activeDays += 1;
         column.push({ key, date, level, value, tooltip: entry?.tooltip });
@@ -271,7 +304,16 @@ const DatedHeatCalendar = React.forwardRef<HTMLDivElement, DatedHeatCalendarProp
 
     const tooltipOf = (cell: DatedCell) =>
       cell.tooltip ?? `${fullDate.format(cell.date)}: ${number.format(cell.value ?? 0)}`;
-    const summary = m.heatCalendar.summary(label ?? m.heatCalendar.label, weekCount, inRange, activeDays);
+    const baseSummary = m.heatCalendar.summary(label ?? m.heatCalendar.label, weekCount, inRange, activeDays);
+    const summary = formatSummary
+      ? formatSummary(baseSummary, {
+          label: label ?? m.heatCalendar.label,
+          weeks: weekCount,
+          days: inRange,
+          activeDays,
+          total,
+        })
+      : baseSummary;
     const rows = columns
       .flat()
       .filter((cell) => cell.level !== null)

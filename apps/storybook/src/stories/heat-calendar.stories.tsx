@@ -48,6 +48,12 @@ const gunler = Array.from({ length: 45 }, (_, i) => {
 
 export const TarihliGunler: Story = {
   render: () => (
-    <HeatCalendar label="Yayın yoğunluğu" days={gunler} thresholds={[1, 4, 8, 11]} weekStartsOn={0} />
+    <HeatCalendar
+      label="Yayın yoğunluğu"
+      days={gunler}
+      thresholds={[1, 4, 8, 11]}
+      weekStartsOn={0}
+      formatSummary={(summary, { total }) => `${summary}, ${total} gönderi`}
+    />
   ),
 };

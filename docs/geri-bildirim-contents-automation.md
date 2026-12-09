@@ -32,6 +32,9 @@ hepsi 0.7.0'da çözüldü. Önceki satırlardan 17 (QrCode), 18 (TimezoneSelect
 `description`), 47 (FormWizard odağı), 56 (LightboxViewer video) ve 64 (HeatCalendar tarih/hafta başlangıcı) da
 bununla kapandı.
 
+**0.7.1 güncellemesi:** 2026-12-09 geri bildiriminin 5 satırı (88–92) [aşağıda](#071--2026-12-09-satırları); hepsi
+0.7.1'de (yama) çözüldü.
+
 Yinelenen satırlar: 4 = 8 (ThemeModeToggle), 12 = 33 (CopyButton), 35 = 43 (CursorPagination), 37 ⊂ 47 (MultiSelect),
 22 ⊂ 70 (PlanCard), 19 ≈ 53 (Dialog / Sheet kapatma adı).
 
@@ -135,6 +138,20 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 | 85 | Form alanı eksikleri | MultiSelect, Combobox, TimezoneSelect, TagInput | **0.7.0'da düzeltildi** | MultiSelect `aria-describedby`, `removeLabel`, `selectedLabel`. Combobox seçenek `description` (ikinci satır, `aria-describedby`). TimezoneSelect `id` / `aria-label` / `aria-labelledby` / `aria-describedby`. TagInput `removeLabel`, `addLabel`, `showAddButton`. `ds-candidates/` sarmalayıcıları (`multi-select`, `search-select`, `time-zone-combobox`, `tag-list-input`) kaldırılabilir |
 | 86 | FormWizard odak/ad/adım listesi; MonthCalendar saat dilimi ve hücre adı; LightboxViewer video; HeatCalendar tarihli kip | FormWizard, MonthCalendar, LightboxViewer, HeatCalendar | **0.7.0'da düzeltildi** | FormWizard: adım değişince odak başlıkta (varsayılan; `focusHeadingOnStepChange={false}`), `label`, `stepListLabel` (`<ol>` zaten `aria-current="step"`), `showStepList`. MonthCalendar: `timeZone`, `getDayKey`, etkinlik `dayKey`, `getDayLabel`. LightboxViewer: `{ type: "video", src, poster, tracks }` (yerel `<video controls>`). HeatCalendar: `days` (`date`, `value`, `tooltip`), `thresholds`, `start`/`end` (dışı boş hücre), `weekStartsOn`, tarih satırlı tablo. Kalan fark: `month-grid` sarmalayıcısı ızgarayı tamamen uygulamaya bırakıyor (`onMove`); DS kendi gezinmesini yapar |
 | 87 | QrCode gerçek QR kodlamıyor (satır 17, 0.6.0 geri taşımada yeniden) | QrCode | **0.7.0'da düzeltildi** | `scannable` (+ `errorCorrection`, `quietZone`); `uqr` bağımlılığı ve `qr-code.tsx` sarmalayıcısı kaldırılabilir. Doğrulama: başvuru kodlayıcıyla 3200 matris birebir, jsQR 360/360 |
+
+## 0.7.1 — 2026-12-09 satırları
+
+0.7.0 sonrası geri bildirim (contents-automation, 2026-12-09). Hepsi 0.7.1 yamasında ele alındı; ayrıntı:
+[migration § 0.7.1](migration-0.2.md#071--erişilebilirlik-yaması-contents-automation-2026-12-09).
+Testler: `packages/ui/test/backlog-0.7.1.test.tsx`.
+
+| # | Talep | Bileşen | Durum | Not |
+|---|---|---|---|---|
+| 88 | Listede seçili satır ekran okuyucuya duyurulmuyor (yalnız ikon) | MultiSelect | **0.7.1'de düzeltildi** | Seçenek `aria-checked` (cmdk `aria-selected` vurgu olarak kalır; ad ve görünüm aynı) |
+| 89 | `loading` İleri düğmesini `disabled` yapıp odağı düşürüyor; örnek başına metin yok | FormWizard | **0.7.1'de düzeltildi** (davranış) | Button `loading` + `pendingLabel` (`aria-busy`, odak korunur); `loadingLabel` (varsayılan sözlük) |
+| 90 | `renderDay` içeriğindeki tıklama hücrenin seçimine kabarıyor | MonthCalendar | **0.7.1'de düzeltildi** (davranış) | Etkileşimli öğe (düğme, bağlantı, giriş…) hedef denetimi; `stopPropagation` geçici çözümü gereksiz |
+| 91 | Seçili seçeneği yeniden seçmek değeri temizliyor; liste adı örnek başına değil | Combobox | **0.7.1'de düzeltildi** | `allowDeselect` (varsayılan `true`, önceki davranış), `listLabel` |
+| 92 | Özete ek değer (ör. toplam yayın sayısı) | HeatCalendar | **0.7.1'de düzeltildi** | `formatSummary(summary, { label, weeks, days, activeDays, total })` |
 
 ## 0.5.3'teki diğer düzeltmeler (listede yok, aynı denetimde bulundu)
 

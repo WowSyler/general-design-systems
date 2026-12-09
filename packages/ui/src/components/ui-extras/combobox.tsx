@@ -60,6 +60,13 @@ export interface ComboboxProps {
   id?: string;
   /** Gecersiz durum: tetikleyicide aria-invalid + destructive cerceve/odak halkasi (FormControl bunu otomatik verir). */
   "aria-invalid"?: boolean | "true" | "false";
+  /**
+   * Seçili seçeneği yeniden seçmek değeri temizler mi (0.7.1). Varsayılan `true` (önceki davranış: `""`).
+   * `false`: değer korunur, liste kapanır, `onValueChange` çağrılmaz.
+   */
+  allowDeselect?: boolean;
+  /** Liste kutusunun (`listbox`) erişilebilir adı (0.7.1; örnek başına). Verilmezse sözlük (`m.commandPalette.suggestions`). */
+  listLabel?: string;
 }
 
 const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
@@ -79,6 +86,8 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       "aria-describedby": ariaDescribedby,
       "aria-invalid": ariaInvalid,
       id,
+      allowDeselect = true,
+      listLabel,
     },
     ref
   ) => {
@@ -93,6 +102,10 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     const uid = React.useId();
 
     const handleSelect = (next: string) => {
+      if (next === currentValue && !allowDeselect) {
+        setOpen(false);
+        return;
+      }
       const resolved = next === currentValue ? "" : next;
       setInternalValue(resolved);
       onValueChange?.(resolved);
@@ -132,7 +145,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
           <Command>
             <CommandInput placeholder={searchPlaceholder} />
-            <CommandList>
+            <CommandList label={listLabel}>
               <CommandEmpty>{emptyMessage}</CommandEmpty>
               <CommandGroup>
                 {options.map((option, index) => {
