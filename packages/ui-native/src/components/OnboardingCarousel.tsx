@@ -104,6 +104,7 @@ export function OnboardingCarousel({
         </DsText>
         <View style={[styles.side, styles.end]}>
           <Button
+            layout="auto"
             title={isLast ? (ctaLabel ?? m.onboardingCarousel.cta) : (nextLabel ?? m.onboardingCarousel.next)}
             onPress={() => (isLast ? onComplete?.() : setIndex(index + 1))}
           />

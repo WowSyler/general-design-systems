@@ -1931,6 +1931,13 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 - `FormWizard` başlık düzeyi prop'u (`h3` sabit) ve "İleri"de doğrulama: denetimli `step` + `onStepChange` ile
   uygulama doğrular.
 
+## 0.7.3
+
+- **Native, ortalanmış kaplarda düğme hizası (hata düzeltmesi):** `ErrorState` "Tekrar dene", `LockedOverlay` kilit açma
+  ve `OnboardingCarousel` ileri düğmeleri artık `layout="auto"` ile kabı izliyor. Önceden Button'ın varsayılan
+  `alignSelf: flex-start`'ı kabın `alignItems: center`'ını ezip düğmeyi sola yaslıyordu. Kendi ortalanmış kabınıza
+  koyduğunuz Button'larda da `layout="auto"` verin.
+
 ## 0.7.2
 
 - **FormWizard `headingLevel`** (2–6, varsayılan 3): adım başlığının seviyesi. Sayfada `h1`'den sonra doğrudan

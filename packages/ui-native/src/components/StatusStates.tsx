@@ -136,6 +136,7 @@ export function ErrorState({
           variant="outline"
           loading={retrying}
           onPress={onRetry}
+          layout="auto"
           fullWidth={actionLayout === "stretch"}
         />
       ) : null}

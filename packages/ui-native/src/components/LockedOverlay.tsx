@@ -53,7 +53,7 @@ export function LockedOverlay({
   const m = useDsMessages();
   const renderIcon = useIconRenderer();
   const fg = theme.colors.primarySubtleForeground;
-  const cta = action ?? (onUnlock ? <Button size="sm" title={ctaLabel ?? m.lockedOverlay.unlock} onPress={onUnlock} /> : null);
+  const cta = action ?? (onUnlock ? <Button size="sm" layout="auto" title={ctaLabel ?? m.lockedOverlay.unlock} onPress={onUnlock} /> : null);
 
   return (
     <View testID={testID} style={[locked ? { minHeight: 192, overflow: "hidden", borderRadius: theme.radius.lg } : null, style]}>
