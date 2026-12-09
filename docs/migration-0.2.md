@@ -1965,6 +1965,12 @@ Button/Badge) değişmez.
 Açık moddaki koyulaşma, `bg-destructive/15` chip'leri ve `destructiveSubtle` üzerindeki metnin (önceden ~3,8–4,1:1)
 AA'ya çıkması içindir.
 
+- **Kendi `--destructive` değerini tanımlayan tüketiciler:** preset `text-destructive`'i `--destructive-text`'e bağlar.
+  Paletinizde `--destructive`'i ezip `--destructive-text`'i tanımlamazsanız hata metni DS tema değerini alır ve
+  paletinizle uyuşmayabilir. Kendi `--destructive`'iniz zaten metin olarak AA ise `--destructive-text: var(--destructive);`
+  yazın (InspectRelease böyle yapıyor); değilse AA bir değer verin. `.dark` sınıfı yerine `prefers-color-scheme` kullanan
+  uygulamalar koyu değeri kendi koyu bloklarına da koymalı.
+
 ## 0.7.3
 
 - **Native, ortalanmış kaplarda düğme hizası (hata düzeltmesi):** `ErrorState` "Tekrar dene", `LockedOverlay` kilit açma
