@@ -1,5 +1,12 @@
 # @wowsyler/ds-tokens
 
+## 0.7.5
+
+### Patch Changes
+
+- 61495b5: ui: Steps `variant="emphasis"` (FormWizard adım listesi) dar ekranda üst üste binmiyor — kelime kırılır, açıklama <sm gizli.
+  native: BudgetBar `fractionDigits` (üst satır tutarlarının ondalık hanesi; varsayılan 0).
+
 ## 0.7.4
 
 ### Patch Changes
