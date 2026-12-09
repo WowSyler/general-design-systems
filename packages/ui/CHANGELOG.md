@@ -1,5 +1,13 @@
 # @wowsyler/ds-ui
 
+## 0.7.3
+
+### Patch Changes
+
+- 1471dd2: native: ErrorState yeniden dene, LockedOverlay ve OnboardingCarousel düğmeleri ortalanmış kapta sola yaslanmıyor (`layout="auto"`).
+- Updated dependencies [1471dd2]
+  - @wowsyler/ds-tokens@0.7.3
+
 ## 0.7.2
 
 ### Patch Changes
