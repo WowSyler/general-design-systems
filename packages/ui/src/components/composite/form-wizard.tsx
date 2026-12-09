@@ -80,6 +80,11 @@ export interface FormWizardProps
    * okuyucu yeni adimi duyurur, klavye kullanicisi formun basindan devam eder. `false` eski davranis.
    */
   focusHeadingOnStepChange?: boolean;
+  /**
+   * Adim basliginin seviyesi (0.7.2; varsayilan 3). Sayfa basligi hiyerarsisine uydurun — ornegin
+   * sayfada `h1`den sonra dogrudan sihirbaz geliyorsa `2` (WCAG 1.3.1 / axe heading-order).
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
 }
 
 const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
@@ -100,12 +105,14 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
       stepListLabel,
       showStepList = true,
       focusHeadingOnStepChange = true,
+      headingLevel = 3,
       className,
       ...props
     },
     ref,
   ) => {
     const m = useDsMessagesFor({ formWizard: formWizardMessages });
+    const StepHeading = `h${headingLevel}` as "h2" | "h3" | "h4" | "h5" | "h6";
     const backLabel = backLabelProp === undefined ? m.formWizard.back : backLabelProp;
     const nextLabel = nextLabelProp === undefined ? m.formWizard.next : nextLabelProp;
     const completeLabel = completeLabelProp === undefined ? m.formWizard.complete : completeLabelProp;
@@ -214,14 +221,14 @@ const FormWizard = React.forwardRef<HTMLDivElement, FormWizardProps>(
           aria-labelledby={headingId}
           className="animate-fade-up p-5"
         >
-          <h3
+          <StepHeading
             id={headingId}
             ref={headingRef}
             tabIndex={-1}
             className="text-base font-semibold text-foreground outline-none"
           >
             {activeStep.title}
-          </h3>
+          </StepHeading>
           {activeStep.description ? (
             <p className="mt-0.5 text-sm text-muted-foreground">
               {activeStep.description}

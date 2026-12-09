@@ -1931,6 +1931,12 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 - `FormWizard` başlık düzeyi prop'u (`h3` sabit) ve "İleri"de doğrulama: denetimli `step` + `onStepChange` ile
   uygulama doğrular.
 
+## 0.7.2
+
+- **FormWizard `headingLevel`** (2–6, varsayılan 3): adım başlığının seviyesi. Sayfada `h1`'den sonra doğrudan
+  sihirbaz geliyorsa `headingLevel={2}` verin; aksi halde axe `heading-order` (WCAG 1.3.1) uyarır. Varsayılan
+  değişmedi.
+
 ## 0.7.1 — erişilebilirlik yaması (contents-automation 2026-12-09)
 
 Kırıcı değişiklik yok; yeni prop'lar isteğe bağlıdır, varsayılan görünüm ve sözlük değişmez (yeni metin anahtarı yok).

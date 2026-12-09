@@ -177,3 +177,13 @@ describe("HeatCalendar — formatSummary", () => {
     expect(container.querySelector('[role="img"]')!.getAttribute("aria-label")).toMatch(/ \| 15 \| 7$/);
   });
 });
+
+describe("FormWizard — headingLevel (0.7.2)", () => {
+  it("varsayılan h3; headingLevel ile seviye değişir", () => {
+    const { rerender } = render(<FormWizard steps={wizardSteps} />);
+    expect(screen.getByRole("heading", { level: 3, name: wizardSteps[0]!.title as string })).toBeTruthy();
+    rerender(<FormWizard steps={wizardSteps} headingLevel={2} />);
+    expect(screen.getByRole("heading", { level: 2, name: wizardSteps[0]!.title as string })).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+  });
+});
