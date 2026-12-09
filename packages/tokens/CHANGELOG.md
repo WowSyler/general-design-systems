@@ -1,5 +1,11 @@
 # @wowsyler/ds-tokens
 
+## 0.7.2
+
+### Patch Changes
+
+- 60795b6: ui: FormWizard `headingLevel` (2–6, varsayılan 3) — adım başlığı sayfa başlık hiyerarşisine uyar (WCAG 1.3.1).
+
 ## 0.7.1
 
 ### Patch Changes
