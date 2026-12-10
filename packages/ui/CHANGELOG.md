@@ -1,5 +1,12 @@
 # @wowsyler/ds-ui
 
+## 0.8.0
+
+### Patch Changes
+
+- Updated dependencies [0b6ff6b]
+  - @wowsyler/ds-tokens@0.8.0
+
 ## 0.7.5
 
 ### Patch Changes

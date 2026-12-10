@@ -1,5 +1,11 @@
 # @wowsyler/ds-tokens
 
+## 0.8.0
+
+### Minor Changes
+
+- 0b6ff6b: SEOLoader teması eklendi (`seoloader`, proje `seo-world`): teal primary (`#0F766E` / dark `#2DD4BF`), teal → sky gradyan, slate nötrler, Plus Jakarta Sans + JetBrains Mono, radius 10.
+
 ## 0.7.5
 
 ### Patch Changes
