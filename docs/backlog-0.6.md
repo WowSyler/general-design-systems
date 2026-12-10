@@ -76,3 +76,9 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 | MonthCalendar `renderDay`: içerikteki tıklama hücrenin seçimine kabarıyor | hata | ✅ 0.7.1 etkileşimli öğe hedef denetimi (davranış) |
 | Combobox: seçili seçeneği yeniden seçmek değeri temizliyor (`allowDeselect` seçeneği); liste adı örnek başına | iyileştirme | ✅ 0.7.1 `allowDeselect` (varsayılan `true`), `listLabel` |
 | HeatCalendar: özete ek değer (ör. toplam yayın sayısı) | iyileştirme | ✅ 0.7.1 `formatSummary(summary, { …, total })` |
+
+## Sonraki sürüm adayları (0.7.5 sonrası)
+
+| İstek | Kaynak |
+|---|---|
+| Steps (default + emphasis): `[overflow-wrap:anywhere]` dar adımda kelimeyi ortadan böler ("Zamanlam a"). `break-word` + `hyphens-auto` (lang ile) ya da adım başına min. genişlik altında listeyi gizleme/dikey yığma seçeneği (FormWizard `stepListMinStepWidth` vb.) | contents-automation (geçici çözüm: kap sorgusu, adım sayısına göre) |
