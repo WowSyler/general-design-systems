@@ -37,3 +37,7 @@ export const TextManipulator: Story = {
 export const InspectRelease: Story = {
   args: { theme: "inspectrelease", label: "InspectRelease" },
 };
+
+export const SeoLoader: Story = {
+  args: { theme: "seoloader", label: "SEOLoader" },
+};

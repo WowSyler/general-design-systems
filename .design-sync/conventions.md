@@ -22,7 +22,7 @@ panels).
   #0B5CFF), `"dolap"` (wardrobe app, violet), `"randevu"` (booking platform,
   indigo), `"glowscan"` (beauty/spa, rose+cream, serif typography), `"fisly"`
   (finance, emerald), `"textmanipulator"` (online text tools, violet→blue),
-  `"inspectrelease"` (visual regression tool, near-black primary, neutral greys). Pick the theme matching the product you're designing for.
+  `"inspectrelease"` (visual regression tool, near-black primary, neutral greys), `"seoloader"` (SEO audit tool, teal primary, slate neutrals). Pick the theme matching the product you're designing for.
 - `defaultMode` — `"light"` or `"dark"`. Every theme fully supports both.
 
 ## 2. Styling idiom: semantic Tailwind tokens ONLY

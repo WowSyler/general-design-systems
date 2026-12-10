@@ -26,6 +26,7 @@ export {
   fisly,
   textmanipulator,
   inspectrelease,
+  seoloader,
   type ThemeName,
 } from "./themes/index.js";
 export { dsPreset } from "./tailwind-preset.js";

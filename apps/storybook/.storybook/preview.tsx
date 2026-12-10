@@ -38,6 +38,7 @@ const preview: Preview = {
           { value: "fisly", title: "Fisly" },
           { value: "textmanipulator", title: "Text Manipulator" },
           { value: "inspectrelease", title: "InspectRelease" },
+          { value: "seoloader", title: "SEOLoader" },
         ],
         dynamicTitle: true,
       },

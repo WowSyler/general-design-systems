@@ -31,7 +31,7 @@ describe("tema kayıt defteri", () => {
   });
 
   it("7 proje temasını içerir (sıra korunur)", () => {
-    expect(themes.map((t) => t.name)).toEqual(["deploylens", "dolap", "randevu", "glowscan", "fisly", "textmanipulator", "inspectrelease"]);
+    expect(themes.map((t) => t.name)).toEqual(["deploylens", "dolap", "randevu", "glowscan", "fisly", "textmanipulator", "inspectrelease", "seoloader"]);
   });
 
   it("tema adları benzersiz ve kebab-case", () => {

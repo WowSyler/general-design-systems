@@ -5,7 +5,7 @@ token ya da `.npmrc` gerekmez. Üçü her zaman **aynı sürümle** yayınlanır
 
 | Paket | İçerik | Kimler kullanır |
 |---|---|---|
-| `@wowsyler/ds-tokens` | Temalar (7 proje × light/dark: deploylens, dolap, randevu, glowscan, fisly, textmanipulator, inspectrelease), CSS değişkenleri, Tailwind v3 preset'i, Tailwind v4 köprüsü, fontlar, React Native tema objeleri | Hepsi (diğer iki paket bağımlılık olarak getirir) |
+| `@wowsyler/ds-tokens` | Temalar (8 proje × light/dark: deploylens, dolap, randevu, glowscan, fisly, textmanipulator, inspectrelease, seoloader), CSS değişkenleri, Tailwind v3 preset'i, Tailwind v4 köprüsü, fontlar, React Native tema objeleri | Hepsi (diğer iki paket bağımlılık olarak getirir) |
 | `@wowsyler/ds-ui` | React web bileşenleri (Radix + Tailwind), `DsThemeProvider`, hazır `styles.css` / `styles.layered.css`, alan alt girişleri (`/charts`, `/form` …) | Next.js / Vite web uygulamaları |
 | `@wowsyler/ds-ui-native` | React Native bileşenleri (StyleSheet, NativeWind yok), `NativeThemeProvider`, `./charts` | Expo / React Native uygulamaları |
 
@@ -598,7 +598,7 @@ export default function Root() {
 
 | Prop | Varsayılan | Açıklama |
 |---|---|---|
-| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` · `textmanipulator` · `inspectrelease` |
+| `defaultTheme` / `theme` | `"deploylens"` | `deploylens` · `dolap` · `randevu` · `glowscan` · `fisly` · `textmanipulator` · `inspectrelease` · `seoloader` |
 | `defaultMode` / `mode` | `"system"` | `light` · `dark` · `system` |
 | `defaultDir` / `dir` | `"ltr"` | `ltr` · `rtl` — Radix bileşenlerine de iletilir |
 | `applyTo` | `"root"` | `root`: `<html>`'e sınıf/`dir` yazar (uygulamalar). `self`: sarmalayıcı `div`'e uygular (önizleme, iç içe tema) |
@@ -632,6 +632,9 @@ const { theme, setTheme, mode, setMode, resolvedMode, dir, setDir } = useDsTheme
   (`fonts.css` içinde), radius 8px. `DsThemeProvider theme="inspectrelease"` / `<html class="theme-inspectrelease">`;
   RN'de `NativeThemeProvider theme="inspectrelease"`. Uygulamaya özgü `--brand*`, `--signal-*`, `--risk-*` token'ları
   DS'te yoktur, uygulamanın Tailwind `extend`'inde kalır.
+- **`seoloader`** (SEOLoader, seo-world): teal primary `#0F766E` (dark'ta `#2DD4BF`), teal → sky gradyan
+  (`#0F766E` → `#0369A1`), slate nötrler, Plus Jakarta Sans + JetBrains Mono (`fonts.css` içinde), radius 10px.
+  `DsThemeProvider theme="seoloader"` / `<html class="theme-seoloader">`; RN'de `NativeThemeProvider theme="seoloader"`.
 
 Yeni bir proje teması eklemek için: [`yeni-tema-ekleme.md`](yeni-tema-ekleme.md).
 
