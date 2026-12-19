@@ -69,6 +69,8 @@ export interface MegaMenuProps {
   columns?: 2 | 3 | 4;
   /** Framework baglantisi (ornegin next/link) icin. Varsayilan <a>. */
   renderLink?: (p: MegaMenuLinkRenderProps) => React.ReactElement;
+  /** Acilan panelin erisilebilir adi. Varsayilan: tetikleyicinin adi. */
+  "aria-label"?: string;
   className?: string;
 }
 
@@ -85,7 +87,10 @@ const gridVariants = cva("grid grid-cols-1 gap-x-6 gap-y-5", {
   defaultVariants: { columns: 3 },
 });
 
-const widthVariants = cva("max-h-[70vh] w-[calc(100vw-2rem)] overflow-y-auto p-4 sm:p-5", {
+/** Panel ile gorunum alani arasindaki en az bosluk (px); max-w'deki 2rem'in yarisi. */
+const VIEWPORT_MARGIN = 16;
+
+const widthVariants = cva("max-h-[70vh] w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto p-4 sm:p-5", {
   variants: {
     columns: {
       2: "sm:w-[36rem]",
@@ -119,13 +124,25 @@ function TaggedLink({
 }
 
 const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
-  ({ label, sections, footer, columns = 3, renderLink = defaultRenderLink, className }, ref) => {
+  (
+    { label, sections, footer, columns = 3, renderLink = defaultRenderLink, "aria-label": panelLabel, className },
+    ref,
+  ) => {
     const [open, setOpen] = React.useState(false);
     const sourceRef = React.useRef<OpenSource>("pointer");
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
     const baseId = React.useId();
     const triggerId = `${baseId}-trigger`;
+    // Panelin adi tetikleyicinin DOM'daki id'sinden gelir: hidrasyon oznitelikleri
+    // duzeltmez, useId sunucudan ayrisirsa DOM'da sunucunun id'si kalir.
+    const triggerRef = React.useRef<HTMLButtonElement>(null);
+    React.useImperativeHandle(ref, () => triggerRef.current as HTMLButtonElement);
+    const [labelledBy, setLabelledBy] = React.useState(triggerId);
+    const show = () => {
+      setLabelledBy(triggerRef.current?.id || triggerId);
+      setOpen(true);
+    };
 
     const clearTimer = React.useCallback(() => {
       if (timerRef.current) {
@@ -148,7 +165,7 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
       if (open) return;
       timerRef.current = setTimeout(() => {
         sourceRef.current = "hover";
-        setOpen(true);
+        show();
       }, HOVER_DELAY_MS);
     };
 
@@ -162,7 +179,8 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
     const handleOpenChange = (next: boolean) => {
       clearTimer();
       if (next && !open) sourceRef.current = "pointer";
-      setOpen(next);
+      if (next) show();
+      else setOpen(false);
     };
 
     const getSectionLinks = () =>
@@ -229,7 +247,7 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
-            ref={ref}
+            ref={triggerRef}
             id={triggerId}
             type="button"
             className={cn(
@@ -246,7 +264,7 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
                 if (open) {
                   contentRef.current?.querySelector<HTMLElement>("[data-mega-link]")?.focus();
                 } else {
-                  setOpen(true);
+                  show();
                 }
               } else if (e.key === "Enter" || e.key === " ") {
                 sourceRef.current = "keyboard";
@@ -262,8 +280,10 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
         </PopoverTrigger>
         <PopoverContent
           ref={contentRef}
-          aria-labelledby={triggerId}
+          aria-label={panelLabel}
+          aria-labelledby={panelLabel ? undefined : labelledBy}
           align="start"
+          collisionPadding={VIEWPORT_MARGIN}
           className={widthVariants({ columns })}
           onPointerEnter={() => clearTimer()}
           onPointerLeave={handleHoverLeave}

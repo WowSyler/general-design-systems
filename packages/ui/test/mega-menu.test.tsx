@@ -255,3 +255,46 @@ describe("MegaMenu", () => {
     expect(open.violations).toEqual([]);
   });
 });
+
+describe("MegaMenu — panel adı ve genişliği", () => {
+  const openPanel = async (trigger: HTMLElement) => {
+    await userEvent.setup().click(trigger);
+    return screen.findByRole("dialog");
+  };
+
+  it("panel, tetikleyicinin DOM'daki id'sinden adlandırılır (hidrasyon sunucunun id'sini bırakmış olsa da)", async () => {
+    const ref = React.createRef<HTMLButtonElement>();
+    setup({ ref });
+    const trigger = screen.getByRole("button", { name: /tools/i });
+    expect(ref.current).toBe(trigger);
+    // React hidrasyonda öznitelikleri düzeltmez: useId ayrışınca DOM'da sunucunun id'si kalır.
+    trigger.id = "sunucu-id";
+    const panel = await openPanel(trigger);
+    expect(panel).toHaveAttribute("aria-labelledby", "sunucu-id");
+    expect(panel).toHaveAccessibleName("Tools");
+  });
+
+  it("klavyeyle açılınca da tetikleyiciden adlandırılır", async () => {
+    setup();
+    const trigger = screen.getByRole("button", { name: /tools/i });
+    trigger.id = "sunucu-id";
+    trigger.focus();
+    await userEvent.setup().keyboard("{ArrowDown}");
+    expect(await screen.findByRole("dialog")).toHaveAccessibleName("Tools");
+  });
+
+  it("aria-label verilirse paneli o adlandırır, tetikleyicinin adı değişmez", async () => {
+    setup({ "aria-label": "Araç listesi" });
+    const trigger = screen.getByRole("button", { name: "Tools" });
+    const panel = await openPanel(trigger);
+    expect(panel).toHaveAccessibleName("Araç listesi");
+    expect(panel).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it.each([2, 3, 4] as const)("columns=%s: panel görünüm alanından iki yanda 1rem dar kalır", async (columns) => {
+    // lg'de 4 sütun 68rem (1088px) ister; 1024 px ekranda taşıyordu.
+    setup({ columns });
+    const panel = await openPanel(screen.getByRole("button", { name: /tools/i }));
+    expect(panel).toHaveClass("max-w-[calc(100vw-2rem)]");
+  });
+});
