@@ -420,3 +420,143 @@ describe("TextWorkspace sözlük varsayılanları (API sözleşmesi: labels → 
     expect(screen.getByText("1 character")).toBeInTheDocument();
   });
 });
+
+/**
+ * Hidrasyon dilimlere bölünür: React sunucu metnini textarea'ya render sırasında geri yazar,
+ * bileşenin mount efekti ise sonra çalışır. Arada olanlar, textarea'dan SONRA render edilen bir
+ * kardeşin render'ında (tek seferlik) canlandırılır.
+ */
+describe("TextWorkspace — hidrasyon sırasında yazılan metin", () => {
+  function Between({ run }: { run?: () => void }) {
+    run?.();
+    return <i>son</i>;
+  }
+
+  async function hydrateTyped({
+    defaultValue,
+    typed,
+    between,
+    serverTail = "son",
+  }: {
+    defaultValue?: string;
+    typed: string;
+    between?: (ta: HTMLTextAreaElement) => void;
+    serverTail?: string;
+  }) {
+    const onValueChange = vi.fn();
+    const container = document.createElement("div");
+    const element = (run?: () => void) => (
+      <div>
+        <TextWorkspace label="Input" textareaId="in" labels={labels} defaultValue={defaultValue} onValueChange={onValueChange} />
+        <Between run={run} />
+      </div>
+    );
+    container.innerHTML = renderToString(element()).replace("<i>son</i>", `<i>${serverTail}</i>`);
+    document.body.appendChild(container);
+    const ta = container.querySelector("textarea")!;
+    ta.focus();
+    ta.value = typed;
+    ta.setSelectionRange(typed.length, typed.length);
+    let done = false;
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(
+        container,
+        element(() => {
+          if (done) return;
+          done = true;
+          between?.(ta);
+        }),
+        { onRecoverableError: () => {} }
+      );
+    });
+    const now = container.querySelector("textarea")!;
+    const result = { value: now.value, caret: now.selectionStart, sameNode: now === ta, calls: onValueChange.mock.calls.map((c) => c[0]) };
+    act(() => root?.unmount());
+    container.remove();
+    return result;
+  }
+
+  /** Tarayıcının bir tuş için yaptığı: beforeinput → imlece ekle → input. */
+  function press(ta: HTMLTextAreaElement, key: string) {
+    ta.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: key }));
+    const at = ta.selectionStart;
+    ta.value = ta.value.slice(0, at) + key + ta.value.slice(ta.selectionEnd);
+    ta.setSelectionRange(at + key.length, at + key.length);
+    ta.dispatchEvent(new InputEvent("input", { inputType: "insertText", data: key }));
+  }
+
+  it("render ile mount efekti arasında basılan tuş kaybolmaz (boş varsayılan)", async () => {
+    const r = await hydrateTyped({ typed: "type", between: (ta) => press(ta, "d") });
+    expect(r).toEqual({ value: "typed", caret: 5, sameNode: true, calls: ["typed"] });
+  });
+
+  it("React sunucu metnini geri yazdıktan sonra basılan tuş kullanıcının metnine eklenir", async () => {
+    let reset = "";
+    const r = await hydrateTyped({
+      defaultValue: "example",
+      typed: "type",
+      between: (ta) => {
+        reset = ta.value;
+        press(ta, "d");
+      },
+    });
+    expect(reset).toBe("example");
+    expect(r).toEqual({ value: "typed", caret: 5, sameNode: true, calls: ["typed"] });
+  });
+
+  it("arada programla yazılan değer (ör. uygulamanın kendi onarımı) ezilmez", async () => {
+    const r = await hydrateTyped({
+      defaultValue: "example",
+      typed: "old",
+      between: (ta) => {
+        ta.value = "newer";
+      },
+    });
+    expect(r.value).toBe("newer");
+    expect(r.calls).toEqual(["newer"]);
+  });
+
+  it("hidrasyon render'ı yarıda kalıp baştan başlarsa metin korunur", async () => {
+    let suspended = false;
+    const r = await hydrateTyped({
+      defaultValue: "example",
+      typed: "typed",
+      between: () => {
+        suspended = true;
+        throw Promise.resolve();
+      },
+    });
+    expect(suspended).toBe(true);
+    expect(r.value).toBe("typed");
+    expect(r.calls).toEqual(["typed"]);
+  });
+
+  it("React sunucu HTML'ini atıp sayfayı baştan çizerse metin yeni textarea'ya geçer", async () => {
+    const r = await hydrateTyped({ defaultValue: "example", typed: "typed", serverTail: "uyusmayan" });
+    expect(r.sameNode).toBe(false);
+    expect(r.value).toBe("typed");
+    expect(r.calls).toEqual(["typed"]);
+  });
+
+  it("IME birleştirmesi sürerken textarea'ya dokunulmaz", async () => {
+    const writes: string[] = [];
+    await hydrateTyped({
+      defaultValue: "example",
+      typed: "typed",
+      between: (ta) => {
+        ta.dispatchEvent(new CompositionEvent("compositionstart"));
+        ta.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertCompositionText", isComposing: true }));
+        writes.push(ta.value);
+      },
+    });
+    expect(writes).toEqual(["example"]);
+  });
+
+  it("readOnly çıktı alanı `value` değişince yeni değeri gösterir", () => {
+    const pane = (value: string) => <TextWorkspace label="Output" textareaId="out" labels={labels} readOnly value={value} />;
+    const { rerender } = render(pane("bir"));
+    rerender(pane("iki"));
+    expect((screen.getByLabelText("Output") as HTMLTextAreaElement).value).toBe("iki");
+  });
+});

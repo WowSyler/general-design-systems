@@ -4,8 +4,8 @@
  * TextWorkspace — Etiketli metin alani + eylem cubugu (Yapistir, Yukle,
  * Kopyala, Temizle, Indir) + karakter/kelime/satir sayac seridi.
  * Duzenlenebilir modda KONTROLSUZ `<textarea defaultValue>` kullanir; boylece
- * JS yuklenmeden yazilan metin hidrasyonda kaybolmaz: mount'ta DOM degeri
- * `defaultValue`'dan farkliysa `onValueChange` bir kez cagrilir.
+ * JS yuklenmeden ya da hidrasyon surerken yazilan metin kaybolmaz: mount'ta DOM
+ * degeri `defaultValue`'dan farkliysa `onValueChange` bir kez cagrilir.
  * readOnly modda `value` gosterilir (cikti alani).
  * Sayaclar `useDeferredValue` ile hesaplanir ve aria-live DEGILDIR.
  * Metinler `labels` prop'undan, verilmeyen anahtarlar `useDsMessages().textWorkspace`
@@ -18,6 +18,7 @@ import { ClipboardPaste, Download, Eraser, Upload } from "lucide-react";
 
 import { useDsMessagesFor } from "@/lib/i18n-core";
 import { textWorkspaceMessages } from "@/lib/dict/textWorkspace";
+import { restoreEarlyText, trackEarlyText } from "@/lib/pre-hydration-text";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui-extras/copy-button";
@@ -211,43 +212,29 @@ const TextWorkspace = React.forwardRef<HTMLTextAreaElement, TextWorkspaceProps>(
       onValueChangeRef.current = onValueChange;
     });
 
+    const reported = React.useRef<string | null>(null);
     const commit = React.useCallback((next: string) => {
+      reported.current = next;
       setEditableText(next);
       onValueChangeRef.current?.(next);
     }, []);
 
-    // React 19 hidrasyonda (react-dom `initTextarea`) textContent === defaultValue
-    // ve bos degilse `textarea.value`'yu textContent'e geri yazar; JS'den once
-    // yazilan metin silinir. Effect'ler bundan sonra calisir, bu yuzden DOM
-    // degeri SADECE hidrasyon render'inda (host textarea tamamlanmadan once)
-    // okunur. State'e yazilmaz (sayaclar SSR HTML'iyle uyusmazdi). Taze istemci
-    // mount'unda okunmaz: ayni id'li eski sayfa textarea'si hala DOM'da olabilir.
+    // Hidrasyondan once (ve hidrasyon surerken) yazilan metin: render'da izlenmeye baslanir,
+    // mount'ta geri verilir (bkz. lib/pre-hydration-text). State'e yazilmaz: sayaclar SSR
+    // HTML'iyle uyusmazdi. Taze istemci mount'unda okunmaz: ayni id'li eski sayfa
+    // textarea'si hala DOM'da olabilir.
     const isHydrating = !useIsClientRender();
-    const preHydrationValue = React.useRef<string | null | undefined>(undefined);
-    if (preHydrationValue.current === undefined) {
-      preHydrationValue.current = null;
-      if (isHydrating && !readOnly && typeof document !== "undefined") {
-        const existing = document.getElementById(textareaId);
-        if (existing instanceof HTMLTextAreaElement) preHydrationValue.current = existing.value;
-      }
-    }
+    if (isHydrating && !readOnly) trackEarlyText(textareaId, defaultValue ?? "");
 
-    // Hidrasyondan once yazilan/yapistirilan metni yakala (bir kez).
     React.useEffect(() => {
       if (readOnly || mountChecked.current) return;
       mountChecked.current = true;
       const el = textareaRef.current;
       if (!el) return;
       const initial = defaultValue ?? "";
-      const captured = preHydrationValue.current;
-      const next = captured != null && captured !== initial ? captured : el.value;
-      if (next === initial) return;
-      if (el.value !== next) {
-        const focused = document.activeElement === el;
-        el.value = next;
-        if (focused) el.setSelectionRange(next.length, next.length);
-      }
-      commit(next);
+      restoreEarlyText(textareaId, el, initial);
+      // `reported`: commit ile bu efekt arasinda basilan tusu React zaten bildirdi.
+      if (el.value !== initial && el.value !== reported.current) commit(el.value);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
