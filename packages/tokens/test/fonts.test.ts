@@ -39,10 +39,10 @@ describe("Plus Jakarta Sans yedeği — ölçüleri eşlenmiş yerel Arial", () 
     expect(face.src).toBe("local('Arial')");
   });
 
-  it("ölçüler plus-jakarta-sans-400-latin.woff2'den (Next'in yedek yazı tipi algoritması)", () => {
-    expect(face["size-adjust"]).toBe("105.75%");
-    expect(face["ascent-override"]).toBe("98.16%");
-    expect(face["descent-override"]).toBe("20.99%");
+  it("ölçüler plus-jakarta-sans-400-latin.woff2'den, size-adjust 104.5% için", () => {
+    expect(face["size-adjust"]).toBe("104.5%");
+    expect(face["ascent-override"]).toBe("99.33%");
+    expect(face["descent-override"]).toBe("21.24%");
     expect(face["line-gap-override"]).toBe("0%");
   });
 
