@@ -5,6 +5,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { cva, type VariantProps } from "class-variance-authority"
 import { X } from "lucide-react"
 
+import { useModalContentRef } from "@/lib/modal-inert"
 import { cn } from "@/lib/utils"
 import { useDsMessagesFor } from "@/lib/i18n-core";
 import { sheetMessages } from "@/lib/dict/sheet";
@@ -63,11 +64,12 @@ const SheetContent = React.forwardRef<
   SheetContentProps
 >(({ side = "right", className, children, closeLabel, ...props }, ref) => {
   const m = useDsMessagesFor({ sheet: sheetMessages })
+  const contentRef = useModalContentRef(ref)
   return (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
-      ref={ref}
+      ref={contentRef}
       className={cn(sheetVariants({ side }), className)}
       {...props}
     >

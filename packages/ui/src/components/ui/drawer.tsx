@@ -19,6 +19,7 @@ import * as React from "react"
 import { X } from "lucide-react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
+import { useModalContentRef } from "@/lib/modal-inert"
 import { cn } from "@/lib/utils"
 import { useDsMessagesFor } from "@/lib/i18n-core";
 import { drawerMessages } from "@/lib/dict/drawer";
@@ -205,11 +206,12 @@ const DrawerContent = React.forwardRef<
     ref
   ) => {
     const m = useDsMessagesFor({ drawer: drawerMessages })
+    const contentRef = useModalContentRef(ref)
     return (
     <DrawerPortal>
       <DrawerOverlay />
       <DrawerPrimitive.Content
-        ref={ref}
+        ref={contentRef}
         className={cn(
           variant === "sheet"
             ? cn(
