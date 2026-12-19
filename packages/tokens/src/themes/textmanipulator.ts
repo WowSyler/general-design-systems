@@ -105,10 +105,10 @@ export const textmanipulator: ThemeDefinition = {
     },
   },
   typography: {
-    fontSans: '"Plus Jakarta Sans", system-ui, "Segoe UI", "Noto Sans", sans-serif',
-    fontSerif: '"Plus Jakarta Sans", system-ui, "Segoe UI", "Noto Sans", sans-serif',
+    fontSans: '"Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, "Segoe UI", "Noto Sans", sans-serif',
+    fontSerif: '"Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, "Segoe UI", "Noto Sans", sans-serif',
     fontMono: '"JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace',
-    fontDisplay: '"Plus Jakarta Sans", system-ui, "Segoe UI", "Noto Sans", sans-serif',
+    fontDisplay: '"Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, "Segoe UI", "Noto Sans", sans-serif',
   },
   radius: { base: 8 },
 };
