@@ -137,7 +137,7 @@ const MegaMenu = React.forwardRef<HTMLButtonElement, MegaMenuProps>(
     // Panelin adi tetikleyicinin DOM'daki id'sinden gelir: hidrasyon oznitelikleri
     // duzeltmez, useId sunucudan ayrisirsa DOM'da sunucunun id'si kalir.
     const triggerRef = React.useRef<HTMLButtonElement>(null);
-    React.useImperativeHandle(ref, () => triggerRef.current as HTMLButtonElement);
+    React.useImperativeHandle(ref, () => triggerRef.current as HTMLButtonElement, []);
     const [labelledBy, setLabelledBy] = React.useState(triggerId);
     const show = () => {
       setLabelledBy(triggerRef.current?.id || triggerId);

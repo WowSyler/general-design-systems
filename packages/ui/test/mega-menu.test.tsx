@@ -274,6 +274,13 @@ describe("MegaMenu — panel adı ve genişliği", () => {
     expect(panel).toHaveAccessibleName("Tools");
   });
 
+  it("fonksiyon ref yeniden render'da bırakılıp yeniden bağlanmaz", async () => {
+    const ref = vi.fn();
+    const { rerender } = setup({ ref });
+    rerender(<MegaMenu ref={ref} label="Tools" sections={sections} columns={4} />);
+    expect(ref.mock.calls).toEqual([[screen.getByRole("button", { name: /tools/i })]]);
+  });
+
   it("klavyeyle açılınca da tetikleyiciden adlandırılır", async () => {
     setup();
     const trigger = screen.getByRole("button", { name: /tools/i });
