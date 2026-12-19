@@ -47,7 +47,11 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
             </span>
           ) : null}
           {language ? (
-            <span className="ms-auto rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            // lang="en": Türkçe sayfada CSS büyük harfi "JAVASCRİPT" yazmasın.
+            <span
+              lang="en"
+              className="ms-auto rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground"
+            >
               {language}
             </span>
           ) : null}
