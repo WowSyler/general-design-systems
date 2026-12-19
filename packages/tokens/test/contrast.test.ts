@@ -109,12 +109,6 @@ const HOVER_ALPHAS = [
   ["Badge /80", 0.8],
 ] as const;
 const SURFACES = ["background", "card"] as const;
-/**
- * Yalnız koyu mod: açık modda beyaz metin, beyaz zemine karışan #DC2626 üzerinde
- * /90'da 4.30, /80'de 3.78 (origin/main'den beri, bu düzeltmenin kapsamı dışında).
- */
-const HOVER_MODES = ["dark"] as const;
-
 /** sRGB'de alfa karışımı: `fg`, `alpha` opaklıkla `bg` üzerine. */
 function blend(fg: string, alpha: number, bg: string): string {
   const ch = (hex: string, shift: number) => (parseInt(hex.replace("#", ""), 16) >> shift) & 255;
@@ -131,7 +125,7 @@ describe("textmanipulator — okunur destructive", () => {
       theme ? contrastRatio(theme.colors[mode][fg], theme.colors[mode][bg]) : 0,
     ] as const),
   );
-  const hoverRows = HOVER_MODES.flatMap((mode) =>
+  const hoverRows = MODES.flatMap((mode) =>
     HOVER_ALPHAS.flatMap(([name, alpha]) =>
       SURFACES.map((surface) => {
         const c = theme?.colors[mode];

@@ -31,7 +31,8 @@ export const textmanipulator: ThemeDefinition = {
       mutedForeground: "#52525B",
       accent: "#F5F0FE",
       accentForeground: "#4C1FAD",
-      destructive: "#DC2626",
+      // Beyaz metin, hover'da (/90 Button, /80 Badge) beyaz zemine karışınca da ≥ 4.5: 5.58 / 4.69
+      destructive: "#B91C1C",
       destructiveForeground: "#FFFFFF",
       success: "#15803D",
       successForeground: "#FFFFFF",
