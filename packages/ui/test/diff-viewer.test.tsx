@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import * as React from "react";
 import { describe, expect, it } from "vitest";
-import { DiffViewer, type DiffViewerLine } from "../src";
+import { DiffViewer, DsLocaleProvider, type DiffViewerLine } from "../src";
 
 const lines: DiffViewerLine[] = [
   { type: "context", oldLineNumber: 1, newLineNumber: 1, content: "a" },
@@ -53,6 +53,35 @@ describe("DiffViewer labels", () => {
     );
     const sr = Array.from(container.querySelectorAll(".sr-only")).map((e) => e.textContent);
     expect(sr).toEqual(expect.arrayContaining(["eklendi: ", "silindi: ", "değişmedi: "]));
+  });
+
+  it("split: her satır, unified görünümdeki gibi ekran okuyucu öneki taşır", () => {
+    const { container } = render(
+      <DiffViewer lines={lines} view="split" labels={{ added: "added", removed: "removed", unchanged: "unchanged" }} />
+    );
+    const [left, right] = Array.from(screen.getByRole("group").children).map((column) =>
+      Array.from(column.children).map((row) => row.querySelector(".sr-only")?.textContent ?? null)
+    );
+    // Eşi olmayan taraf boş hücredir ve önek taşımaz.
+    expect(left).toEqual(["unchanged: ", "removed: ", null]);
+    expect(right).toEqual(["unchanged: ", "added: ", "added: "]);
+    expect(container.querySelectorAll(".whitespace-pre")[1]?.textContent).toBe("b");
+  });
+
+  it("split: önekler sözlükten gelir (tr, en)", () => {
+    const prefixes = (c: HTMLElement) => Array.from(c.querySelectorAll(".sr-only")).map((e) => e.textContent);
+    expect(prefixes(render(<DiffViewer lines={lines} view="split" />).container)).toEqual(
+      expect.arrayContaining(["silindi: ", "eklendi: "])
+    );
+    expect(
+      prefixes(
+        render(
+          <DsLocaleProvider locale="en">
+            <DiffViewer lines={lines} view="split" />
+          </DsLocaleProvider>
+        ).container
+      )
+    ).toEqual(expect.arrayContaining(["removed: ", "added: "]));
   });
 
   it("has no axe violations", async () => {

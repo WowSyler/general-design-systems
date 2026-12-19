@@ -2,8 +2,7 @@
 
 /**
  * DiffViewer — Kod diff (fark) goruntuleyici.
- * Satir-satir ekleme (bg-success/10 text-success, +), silme (bg-destructive/10
- * text-destructive, -) ve degismeyen satirlari; eski/yeni iki kolon satir
+ * Satir-satir ekleme (bg-success/10, +), silme (bg-destructive/10, -) ve degismeyen satirlari; eski/yeni iki kolon satir
  * numarasiyla monospace olarak gosterir. Dosya basligi + degisim ozeti (+N -M)
  * ve unified/split gorunum destekler. DeployLens dagitim kod farki icin.
  */
@@ -62,14 +61,16 @@ export interface DiffViewerProps
   labels?: Partial<DiffViewerLabels>;
 }
 
+// Satır metni ve numarası da bu tint'in üstünde: `success` açık temalarda 4,24'e iniyordu,
+// `success-subtle-foreground` aynı tonun ≥ 4,5 olanı (test/diff-viewer-contrast).
 const rowStyles: Record<DiffViewerLineType, string> = {
-  add: "bg-success/10 text-success",
+  add: "bg-success/10 text-success-subtle-foreground",
   remove: "bg-destructive/10 text-destructive",
   context: "text-foreground",
 };
 
 const markerStyles: Record<DiffViewerLineType, string> = {
-  add: "text-success",
+  add: "text-success-subtle-foreground",
   remove: "text-destructive",
   context: "text-muted-foreground/40",
 };
@@ -121,13 +122,19 @@ function toSplitRows(lines: DiffViewerLine[]): SplitRow[] {
 function LineNumberCell({
   value,
   width,
+  type,
 }: {
   value?: number;
   width: number;
+  type: DiffViewerLineType;
 }) {
   return (
     <span
-      className="shrink-0 select-none border-e border-border/60 px-2 text-end tabular-nums text-muted-foreground/60"
+      className={cn(
+        "shrink-0 select-none border-e border-border/60 px-2 text-end tabular-nums",
+        // Eklenen/silinen satırda numara satırın rengini alır (muted-foreground tint üstünde AA'yı tutmaz).
+        type === "context" && "text-muted-foreground"
+      )}
       style={{ minWidth: `${width + 2}ch` }}
       aria-hidden="true"
     >
@@ -143,7 +150,7 @@ function DiffStat({ additions, deletions }: { additions: number; deletions: numb
   if (deletions > 0 && greens === 5) greens = 4;
   return (
     <div className="flex items-center gap-2 text-xs font-medium tabular-nums">
-      <span className="text-success">+{additions}</span>
+      <span className="text-success-subtle-foreground">+{additions}</span>
       <span className="text-destructive">-{deletions}</span>
       <span className="flex gap-0.5" aria-hidden="true">
         {Array.from({ length: 5 }).map((_, i) => (
@@ -218,7 +225,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
                 <span className="truncate text-muted-foreground line-through">
                   {renamedFrom}
                 </span>
-                <span className="text-muted-foreground/50" aria-hidden="true">
+                <span className="text-muted-foreground" aria-hidden="true">
                   &rarr;
                 </span>
               </>
@@ -238,7 +245,7 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
         </div>
 
         {view === "split" ? (
-          <SplitBody rows={toSplitRows(lines)} oldWidth={oldWidth} newWidth={newWidth} summary={summary} />
+          <SplitBody rows={toSplitRows(lines)} oldWidth={oldWidth} newWidth={newWidth} summary={summary} srText={srText} />
         ) : (
           <div
             tabIndex={0}
@@ -248,8 +255,8 @@ const DiffViewer = React.forwardRef<HTMLDivElement, DiffViewerProps>(
           >
             {lines.map((line, index) => (
               <div key={index} className={cn("flex w-max min-w-full", rowStyles[line.type])}>
-                <LineNumberCell value={line.oldLineNumber} width={oldWidth} />
-                <LineNumberCell value={line.newLineNumber} width={newWidth} />
+                <LineNumberCell value={line.oldLineNumber} width={oldWidth} type={line.type} />
+                <LineNumberCell value={line.newLineNumber} width={newWidth} type={line.type} />
                 <span
                   className={cn("shrink-0 select-none px-2", markerStyles[line.type])}
                   aria-hidden="true"
@@ -272,10 +279,12 @@ function SplitCell({
   line,
   side,
   width,
+  srText,
 }: {
   line?: DiffViewerLine;
   side: "left" | "right";
   width: number;
+  srText: Record<DiffViewerLineType, string>;
 }) {
   if (!line) {
     return <div className="flex h-6 bg-muted/30" aria-hidden="true" />;
@@ -283,13 +292,14 @@ function SplitCell({
   const value = side === "left" ? line.oldLineNumber : line.newLineNumber;
   return (
     <div className={cn("flex h-6 w-max min-w-full items-center", rowStyles[line.type])}>
-      <LineNumberCell value={value} width={width} />
+      <LineNumberCell value={value} width={width} type={line.type} />
       <span
         className={cn("shrink-0 select-none px-2", markerStyles[line.type])}
         aria-hidden="true"
       >
         {markerGlyph[line.type]}
       </span>
+      <span className="sr-only">{srText[line.type]}: </span>
       <span className="whitespace-pre pe-4">{line.content}</span>
     </div>
   );
@@ -300,11 +310,13 @@ function SplitBody({
   oldWidth,
   newWidth,
   summary,
+  srText,
 }: {
   rows: SplitRow[];
   oldWidth: number;
   newWidth: number;
   summary: string;
+  srText: Record<DiffViewerLineType, string>;
 }) {
   return (
     <div
@@ -317,7 +329,7 @@ function SplitBody({
         className="relative min-w-0 flex-1 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {rows.map((row, index) => (
-          <SplitCell key={index} line={row.left} side="left" width={oldWidth} />
+          <SplitCell key={index} line={row.left} side="left" width={oldWidth} srText={srText} />
         ))}
       </div>
       <div
@@ -325,7 +337,7 @@ function SplitBody({
         className="relative min-w-0 flex-1 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {rows.map((row, index) => (
-          <SplitCell key={index} line={row.right} side="right" width={newWidth} />
+          <SplitCell key={index} line={row.right} side="right" width={newWidth} srText={srText} />
         ))}
       </div>
     </div>
