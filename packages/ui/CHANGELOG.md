@@ -1,5 +1,31 @@
 # @wowsyler/ds-ui
 
+## 0.9.0
+
+### Minor Changes
+
+- 8e6686c: `CommandEmpty` metni artık listbox'ın içinde değil, `CommandList`'in hemen ardında çizilir (axe `aria-required-children`). Yazım aynı: `CommandEmpty` yine `CommandList`'in çocuğudur; CommandPalette, Combobox ve diğer seçiciler de düzelir. `CommandList`'in kendi dolgusu metni artık sarmaz.
+- fea8c1f: DiffViewer: görünen her metin tüm temalarda ≥ 4,5:1 (satır numaraları 2,2–3,4, eklenen satır metni 4,24 idi) ve yan yana görünümde her satır ekran okuyucu öneki taşıyor (`labels` / sözlükteki `added`, `removed`, `unchanged`; birleşik görünümdeki gibi).
+
+  Görünür değişiklik: satır numaraları koyulaşır; eklenen/silinen satırda numara satırın rengini alır. Eklenen satır metni ve `+N` özeti `success` yerine aynı tonun `success-subtle-foreground` değeridir (açık temalarda biraz koyu, koyu temalarda aynı). Tint'ler ve API değişmedi.
+
+- 7a7e8a4: MegaMenu: panel görünüm alanından taşmıyor ve her zaman adlı.
+
+  - Panel en çok `100vw - 2rem` genişliğinde ve kenarlardan en az 16 px içeride (`columns={4}`, 1024 px ekranda 1088 px istiyordu). Görünür değişiklik: yalnız kenara dayanan panel.
+  - Panel, tetikleyicinin DOM'daki `id`'sinden adlandırılır: hidrasyonda `useId` ayrışsa da (DOM'da sunucunun `id`'si kalır) ad kaybolmaz.
+  - Yeni isteğe bağlı `aria-label`: panelin adı.
+
+- 8678daa: Dialog, AlertDialog, Sheet, Drawer ve DropdownMenu (modal) açıkken arkadaki sayfa `aria-hidden`'a ek olarak `inert` taşır: gizli ağaçta odaklanabilir öğe kalmaz (axe `aria-hidden-focus`). Kapanınca hemen kalkar. Hangi ağaçların dışarıda kaldığını Radix belirler: canlı bölgeler (toast), iç içe katmanlar ve `modal={false}` önceki gibi. İçinde canlı bölge olan düğme (CopyButton) de kapsanır. Uygulamanın kendi koyduğu `inert`'e dokunulmaz. API, görünüm, odak tuzağı ve Escape aynı.
+- 447c19b: Tailwind v3 preset'i (`@wowsyler/ds-ui/tailwind-preset`) `styles.css`'teki `prefers-reduced-motion: reduce` kuralını da getirir (`@tailwind base` ile): Button, Switch, Dialog, menü, accordion geçiş ve animasyonları bu tercihi olan kullanıcıda kapanır; `.animate-spin` (durum bildirir) muaf. Kural uygulamanın kendi öğelerini de kapsar. Tercihi olmayan kullanıcıda görünüm ve davranış aynı.
+- 00aad4d: TextWorkspace: hidrasyon sürerken yazılan metin kaybolmuyor. Önceden mount efekti, render'da okuduğu eski değeri textarea'ya geri yazıyordu; arada basılan tuşlar siliniyor, hidrasyon render'ı baştan başlarsa ya da React sunucu HTML'ini atıp sayfayı yeniden çizerse metnin tamamı gidiyordu. Metin ve imleç artık ilk hidrasyon render'ından mount'a kadar izleniyor; DOM'daki daha yeni bir değer (sonradan basılan tuş, uygulamanın yazdığı metin) hiçbir zaman ezilmiyor. `onValueChange` yine bir kez çağrılır. API ve görünüm aynı. Kapsam dışı: React sunucu HTML'ini, bileşen hiç render edilmeden (ör. tembel yüklenen parçası gelmeden) atarsa.
+
+### Patch Changes
+
+- 866858e: CodeBlock: dil rozeti `lang="en"` taşıyor; Türkçe sayfada "JavaScript" artık "JAVASCRİPT" değil "JAVASCRIPT" yazıyor. Diğer dillerde görünüm aynı.
+- Updated dependencies [1aaedb4]
+- Updated dependencies [675ee50]
+  - @wowsyler/ds-tokens@0.9.0
+
 ## 0.8.0
 
 ### Patch Changes
