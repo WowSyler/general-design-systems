@@ -34,15 +34,25 @@ describe("Plus Jakarta Sans yedeği — ölçüleri eşlenmiş yerel Arial", () 
   const face = fallback[0] ?? {};
   const real = faces.filter((f) => f["font-family"] === "Plus Jakarta Sans" && f["font-weight"] === "400");
 
-  it("tek yüz: yerel Arial, indirme yok", () => {
-    expect(fallback).toHaveLength(1);
-    expect(face.src).toBe("local('Arial')");
+  it("iki yüz (harfler, boşluk): yerel Arial, indirme yok", () => {
+    expect(fallback).toHaveLength(2);
+    for (const f of fallback) expect(f.src).toBe("local('Arial')");
   });
 
-  it("ölçüler plus-jakarta-sans-400-latin.woff2'den, size-adjust 104.5% için", () => {
-    expect(face["size-adjust"]).toBe("104.5%");
-    expect(face["ascent-override"]).toBe("99.33%");
-    expect(face["descent-override"]).toBe("21.24%");
+  it("boşluğun kendi yüzü var: Plus Jakarta Sans'ın boşluğu dar (0,17em; Arial 0,278em)", () => {
+    const space = fallback[1] ?? {};
+    // Sonra bildirilen yüz aynı aralıkta öncekini ezer.
+    expect(ranges(space["unicode-range"] ?? "")).toEqual(["U+0020", "U+00A0"]);
+    expect(space["size-adjust"]).toBe("61.19%");
+    expect(space["ascent-override"]).toBe("169.64%");
+    expect(space["descent-override"]).toBe("36.28%");
+    expect(space["line-gap-override"]).toBe("0%");
+  });
+
+  it("ölçüler plus-jakarta-sans-400-latin.woff2'den, size-adjust 108.5% için", () => {
+    expect(face["size-adjust"]).toBe("108.5%");
+    expect(face["ascent-override"]).toBe("95.67%");
+    expect(face["descent-override"]).toBe("20.46%");
     expect(face["line-gap-override"]).toBe("0%");
   });
 
