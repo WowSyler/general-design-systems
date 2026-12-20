@@ -1,5 +1,12 @@
 # @wowsyler/ds-tokens
 
+## 0.9.0
+
+### Minor Changes
+
+- 1aaedb4: textmanipulator: Plus Jakarta Sans için ölçüleri eşlenmiş yedek yazı tipi (harfler ve boşluk için iki yüz). `fonts.css`'e `"Plus Jakarta Sans Fallback"` (yerel Arial, harfler `size-adjust` 108,5 %, boşluk 61,19 %, satır yüksekliği aynı; indirme yok) eklendi ve `--font-sans` / `--font-serif` / `--font-display` zincirinde ikinci sırada. Yazı tipi gelince çok daha az satır yeniden kırılıyor (CLS). `unicode-range` yalnız latin + latin-ext: Kiril, Devanagari ve CJK harfleri sistem yazı tipinde kalır, boşlukları gerçek yazı tipinin genişliğini alır. Arial'ı olmayan sistemlerde görünüm değişmez. Diğer temalar etkilenmez.
+- 675ee50: textmanipulator açık mod: `destructive` `#DC2626` → `#B91C1C`. Beyaz metin, hover'da zemine karışan kırmızı üzerinde AA'nın altındaydı (Button `/90` 4,30, Badge `/80` 3,78; şimdi 5,58 ve 4,69). Görünür değişiklik: yıkıcı düğme, rozet, hata metni ve hata kenarlığı açık modda biraz koyulaşır. Koyu mod ve marka renkleri aynı.
+
 ## 0.8.0
 
 ### Minor Changes
