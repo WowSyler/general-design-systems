@@ -129,10 +129,29 @@ export function dsUiContentFor(modules) {
   return [...seen].sort();
 }
 
+const REDUCED = "0.01ms !important";
+/**
+ * Azaltılmış hareket: styles.css'teki kural (src/styles/globals.css), preset'i kullanan
+ * uygulamaya da gelir; `@tailwind base` ile eklenir. İkisinin aynı kaldığını
+ * test/reduced-motion.test.ts denetler. Tercihi olmayan kullanıcıda hiçbir şey değişmez.
+ */
+const reducedMotion = ({ addBase }) =>
+  addBase({
+    "@media (prefers-reduced-motion: reduce)": {
+      "html:focus-within": { "scroll-behavior": "auto" },
+      "*:not(.animate-spin), *::before, *::after": {
+        "animation-duration": REDUCED,
+        "animation-iteration-count": "1 !important",
+        "transition-duration": REDUCED,
+        "scroll-behavior": "auto !important",
+      },
+    },
+  });
+
 const dsUiPreset = {
   presets: [dsPreset],
   darkMode: ["class"],
-  plugins: [animate],
+  plugins: [animate, reducedMotion],
   theme: {
     extend: {
       keyframes: {

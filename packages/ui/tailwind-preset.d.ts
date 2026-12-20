@@ -12,7 +12,7 @@ export declare const dsUiContent: string;
  */
 export declare function dsUiContentFor(modules: readonly string[]): string[];
 
-/** @wowsyler/ds-tokens preset'i + tailwindcss-animate + Radix accordion animasyonları */
+/** @wowsyler/ds-tokens preset'i + tailwindcss-animate + Radix accordion animasyonları + `prefers-reduced-motion` kuralı */
 export declare const dsUiPreset: Partial<Config>;
 
 export default dsUiPreset;
