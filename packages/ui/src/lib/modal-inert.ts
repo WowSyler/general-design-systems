@@ -11,6 +11,8 @@
 import * as React from "react";
 
 const MARKED = '[data-aria-hidden="true"]';
+/** İçinde canlı bölge olan denetimi (ör. CopyButton) Radix işaretlemez, yalnız içindekileri: düğme adsız ve odaklanabilir kalır. */
+const CONTROL = "button, a[href], summary, [role='button'], [role='link']";
 
 interface PageState {
   /** DOM'daki modal içerikler (çıkış animasyonundakiler dahil). */
@@ -31,6 +33,10 @@ function sync(doc: Document, page: PageState) {
   // Kapanan (çıkış animasyonundaki) modal sayfayı bekletmez.
   const open = [...page.contents].some((el) => el.dataset.state !== "closed");
   const marked = new Set<Element>(open ? doc.querySelectorAll(MARKED) : []);
+  for (const el of [...marked]) {
+    const control = el.parentElement?.closest(CONTROL);
+    if (control) marked.add(control);
+  }
   for (const el of page.owned) {
     if (marked.has(el)) continue;
     el.removeAttribute("inert");

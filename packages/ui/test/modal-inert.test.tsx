@@ -14,6 +14,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
   AlertDialogTrigger,
+  CopyButton,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -227,6 +228,21 @@ describe("modal açıkken arkadaki sayfa inert", () => {
     } finally {
       own.remove();
     }
+  });
+
+  it("içinde canlı bölge olan düğme (CopyButton) de inert: Radix yalnız içeriğini gizler, düğme adsız kalırdı", async () => {
+    const user = userEvent.setup();
+    render(
+      <Page>
+        <CopyButton value="x" label="Kopyala" />
+        {modals.Dialog}
+      </Page>,
+    );
+    const copy = screen.getByRole("button", { name: "Kopyala" });
+    await user.click(screen.getByRole("button", { name: "Aç" }));
+    await waitFor(() => expect(copy.closest("[inert]")).not.toBeNull());
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(inertElements()).toEqual([]));
   });
 
   it("açıkken DOM'dan kaldırılan modal sayfayı inert bırakmaz", async () => {
