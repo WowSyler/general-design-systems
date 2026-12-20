@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { type DialogProps } from "@radix-ui/react-dialog"
 import { Command as CommandPrimitive, useCommandState } from "cmdk"
 import { Search } from "lucide-react"
@@ -56,34 +57,46 @@ const CommandInput = React.forwardRef<
 
 CommandInput.displayName = CommandPrimitive.Input.displayName
 
+/** CommandList'in yanındaki boş durum yuvası: `undefined` = CommandList dışında, `null` = yuva henüz yok. */
+const EmptySlotContext = React.createContext<HTMLElement | null | undefined>(undefined)
+
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
->(({ className, label, ...props }, ref) => {
+>(({ className, label, children, ...props }, ref) => {
+  const [emptySlot, setEmptySlot] = React.useState<HTMLElement | null>(null)
   // 0.5.3: cmdk `label` verilmezse liste kutusuna İngilizce "Suggestions" adını verir; varsayılan sözlükten
   const m = useDsMessagesFor({ commandPalette: commandPaletteMessages })
   return (
-    <CommandPrimitive.List
-      ref={ref}
-      label={label ?? m.commandPalette.suggestions}
-      className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
-      {...props}
-    />
+    <EmptySlotContext.Provider value={emptySlot}>
+      <CommandPrimitive.List
+        ref={ref}
+        label={label ?? m.commandPalette.suggestions}
+        className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
+        {...props}
+      >
+        {children}
+      </CommandPrimitive.List>
+      <div ref={setEmptySlot} className="contents" />
+    </EmptySlotContext.Provider>
   )
 })
 
 CommandList.displayName = CommandPrimitive.List.displayName
 
+/**
+ * Sonuç yokken gösterilen metin. CommandList'in çocuğu yazılır ama listenin hemen ardına çizilir:
+ * listbox yalnız option/group taşıyabilir (axe `aria-required-children`).
+ */
 const CommandEmpty = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Empty>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
->((props, ref) => (
-  <CommandPrimitive.Empty
-    ref={ref}
-    className="py-6 text-center text-sm"
-    {...props}
-  />
-))
+>((props, ref) => {
+  const slot = React.useContext(EmptySlotContext)
+  const empty = <CommandPrimitive.Empty ref={ref} className="py-6 text-center text-sm" {...props} />
+  if (slot === undefined) return empty
+  return slot ? createPortal(empty, slot) : null
+})
 
 CommandEmpty.displayName = CommandPrimitive.Empty.displayName
 
