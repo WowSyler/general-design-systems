@@ -50,7 +50,7 @@ A schema-driven options form. Each option is described by an `OptionFieldSpec`, 
 - `NumberField` step buttons are named by `labels.increment` / `labels.decrement` (dictionary fallback `m.quantity`).
 
 ## Styling
-- Semantic tokens only. Layout is mobile first: one column, two from `sm`, three from `lg`. Each field stacks its label above the control; boolean fields put the label and switch on one row.
+- Semantic tokens only. Columns follow the form's own width, not the viewport: at most three, each at least 16rem, so a form in a narrow panel never overflows. Each field stacks its label above the control; boolean fields put the label and switch on one row.
 
 ## Example
 ```tsx

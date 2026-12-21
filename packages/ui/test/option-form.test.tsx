@@ -343,3 +343,16 @@ describe("OptionForm", () => {
     expect(screen.getByRole("button", { name: "More options" })).toBeInTheDocument();
   });
 });
+
+describe("OptionForm sütunları", () => {
+  it("ekran kırılımına değil kendi genişliğine bağlıdır", () => {
+    const { container } = render(<Harness primaryCount={2} />);
+    // Alan ızgaraları: fieldset'in doğrudan çocuğu ve "Daha fazla" içeriğinin doğrudan çocuğu.
+    const grids = [...container.querySelectorAll("fieldset > .grid, fieldset > div > [id] > .grid")];
+    expect(grids).toHaveLength(2);
+    for (const grid of grids) {
+      expect(grid.className).toContain("grid-cols-[repeat(auto-fill,");
+      expect(grid.className).not.toMatch(/\b(sm|md|lg|xl):grid-cols-/);
+    }
+  });
+});

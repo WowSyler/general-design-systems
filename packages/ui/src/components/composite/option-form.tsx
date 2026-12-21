@@ -110,7 +110,14 @@ const optionFieldVariants = cva("flex min-w-0 gap-2", {
   defaultVariants: { layout: "stacked" },
 });
 
-const optionGridVariants = cva("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3");
+/**
+ * Sütun sayısı ekranın değil formun kendi genişliğinden çıkar: en çok üç sütun,
+ * her biri en az 16rem. Dar bir panelde (ör. üç panelden biri) alanlar taşmaz.
+ * 2rem = iki sütun arası (gap-4).
+ */
+const optionGridVariants = cva(
+  "grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,max(16rem,calc((100%_-_2rem)/3))),1fr))]",
+);
 
 function clampNumber(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
