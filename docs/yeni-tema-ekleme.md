@@ -330,7 +330,8 @@ console.log(contrastRatio(c.primaryForeground, c.primary), contrastRatio(c.chart
 
 **Varsayılan yol budur.** Tek bir uygulamanın kullandığı tema bu pakete eklenmez; uygulama kendi `ThemeDefinition`
 nesnesini kendi reposunda tutar. Yeni proje için paket sürümü çıkmaz. Pakete tema (bu rehberin §1–§8'i) yalnızca
-birden çok uygulama aynı temayı kullanacaksa eklenir. Pakette bugün bulunan temalar yerinde kalır.
+birden çok uygulama aynı temayı kullanacaksa eklenir. Pakette bugün bulunan 8 tema yerinde kalır ve desteklenir; onları kullanan
+uygulamaların taşınması gerekmez (karar 2026-12-22). Renkleri sık değişecek bir uygulama isterse aşağıdaki yola geçer.
 
 ### Web
 
@@ -338,7 +339,7 @@ birden çok uygulama aynı temayı kullanacaksa eklenir. Pakette bugün bulunan 
 2. Küçük bir üretici betik, `@wowsyler/ds-tokens`'ın `themeToCss(theme)` çıktısını uygulamanın CSS'ine yazar
    (`.theme-<ad>` ve `.dark` blokları). Üretilen dosya commit edilir, CI'da `--check` ile karşılaştırılır.
 3. `<html class="theme-<ad>">`; koyu mod için `.dark` sınıfı eklenir.
-4. Uygulamanın testinde `expect(checkThemeContrast(theme)).toEqual([])` (`@wowsyler/ds-tokens`, 0.9.1'den sonraki sürüm).
+4. Uygulamanın testinde `expect(checkThemeContrast(theme)).toEqual([])` (`@wowsyler/ds-tokens` ≥ 0.10.0).
 
 Çalışan örnek: `all-in-observability` → `web/theme/`.
 
