@@ -326,11 +326,30 @@ const c = resolveColors(atlas, "light");
 console.log(contrastRatio(c.primaryForeground, c.primary), contrastRatio(c.chart3, c.background));
 ```
 
-## 9. Uygulamanın kendi teması varsa (köprü)
+## 9. Tema uygulamanın kendi reposunda
 
-Tema yalnızca tek bir uygulamada kullanılacaksa ve o uygulamanın zaten bir tema nesnesi varsa (NovaDermIQ,
-Fisly mobil), DS'e tema eklemek yerine RN'de **tema köprüsü** kullanılabilir:
+**Varsayılan yol budur.** Tek bir uygulamanın kullandığı tema bu pakete eklenmez; uygulama kendi `ThemeDefinition`
+nesnesini kendi reposunda tutar. Yeni proje için paket sürümü çıkmaz. Pakete tema (bu rehberin §1–§8'i) yalnızca
+birden çok uygulama aynı temayı kullanacaksa eklenir. Pakette bugün bulunan temalar yerinde kalır.
+
+### Web
+
+1. Uygulamada `theme/definition.mjs`: `ThemeDefinition` (light + dark renkler, `radius`, yazı tipleri).
+2. Küçük bir üretici betik, `@wowsyler/ds-tokens`'ın `themeToCss(theme)` çıktısını uygulamanın CSS'ine yazar
+   (`.theme-<ad>` ve `.dark` blokları). Üretilen dosya commit edilir, CI'da `--check` ile karşılaştırılır.
+3. `<html class="theme-<ad>">`; koyu mod için `.dark` sınıfı eklenir.
+4. Uygulamanın testinde `expect(checkThemeContrast(theme)).toEqual([])` (`@wowsyler/ds-tokens`, 0.9.1'den sonraki sürüm).
+
+Çalışan örnek: `all-in-observability` → `web/theme/`.
+
+**Tailwind 4 uyarısı.** DS stilleri Tailwind 3 ile derlenir ve `transform: translate(...)` yazar; Tailwind 4 aynı
+sınıf için ayrı `translate:` özelliğini yazar. Sınıf iki yerde de üretilirse kaydırma **iki kez** uygulanır (ortalanan
+diyalog ekran dışına kayar). Uygulama kaynağında `translate-*`, `scale-*`, `rotate-*` sınıflarını kullanmayın;
+ESLint ile yasaklayın.
+
+### React Native (köprü)
+
+Uygulamanın zaten bir tema nesnesi varsa (NovaDermIQ, Fisly mobil) **tema köprüsü** kullanın:
 `NativeThemeProvider overrides={{ light: createThemeBridge(appLight, mapping), dark: … }}`
-(ayrıntı: `docs/migration-0.2.md` → Faz 5f → "Tema köprüsü"). Köprüde kontrast testi çalışmaz; denetim
-uygulamanın sorumluluğundadır. Birden çok uygulamada kullanılacak ya da web'de de gereken temalar için bu
-rehberdeki yolu izleyin.
+(ayrıntı: `docs/migration-0.2.md` → Faz 5f → "Tema köprüsü"). Köprüde kontrast testi kendiliğinden çalışmaz;
+denetim uygulamanın sorumluluğundadır.

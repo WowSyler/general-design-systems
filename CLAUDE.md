@@ -9,7 +9,7 @@ Bu dosya, bu repoda çalışan AI ajanları ve geliştiriciler için **bağlayı
 - Birden çok ürüne hizmet eden **çok temalı, çok platformlu merkezi tasarım sistemi** (pnpm + Turborepo monorepo).
 - Tek semantik token şeması → proje başına tema (light + dark) → shadcn/Radix tabanlı web bileşenleri + React Native bileşenleri + Storybook kataloğu.
 - Hedef kitle: tüketici projelerin geliştiricileri (DeployLens/InspectRelease `browser-compare`, Dolap `myDolapApp`, Randevu/Greetside `appointment-global`, GlowScan/NovaDermIQ `face-analizy-app`, Fisly, Text Manipulator, SEOLoader `seo-world`, contents-automation).
-- Paketler npmjs.com'da herkese açık `@wowsyler/ds-*` olarak yayınlanır; mevcut sürüm **0.8.0** (üç paket aynı sürümde).
+- Paketler npmjs.com'da herkese açık `@wowsyler/ds-*` olarak yayınlanır; mevcut sürüm **0.9.1** (üç paket aynı sürümde).
 - GitHub: `WowSyler/general-design-systems` · Canlı Storybook: https://wowsyler.github.io/general-design-systems/
 
 ## Teknoloji yığını
@@ -109,6 +109,8 @@ pnpm format               # prettier --write .
 
 ## Tuzaklar
 
+- **Yeni proje için pakete tema ekleme.** Tek uygulamanın teması o uygulamanın reposunda durur (`docs/yeni-tema-ekleme.md` §9; örnek `all-in-observability/web/theme/`). Pakete tema yalnızca birden çok uygulama paylaşacaksa eklenir.
+- DS çıktısı Tailwind 3 `transform`, Tailwind 4 uygulaması `translate` yazar; aynı sınıf iki kez uygulanır. Tüketici uygulama kaynağında transform sınıfı kullanmaz.
 - Yeni tema eklerken tema adını elle listeleyen yerleri güncelle (`docs/yeni-tema-ekleme.md` §7): Storybook `preview.tsx` toolbar'ı, `theme-showcase-gallery.stories.tsx`, `theme-showcase.tsx` JSDoc'u, README, `docs/kurulum.md`, `.design-sync/conventions.md`.
 - `typecheck` ve `test` önce bağımlı paketlerin `build`'ini ister; `dist` eskiyse sonuçlar yanıltır.
 - Bileşen ve story sayıları (README: 284 web, 76 RN + 4 grafik, ~990 story) elle tutulur; değiştirirken yeniden say.

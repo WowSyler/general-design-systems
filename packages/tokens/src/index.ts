@@ -15,6 +15,14 @@ export {
   hslToHex,
   rotateHue,
 } from "./color.js";
+export {
+  checkThemeContrast,
+  TEXT_PAIRS,
+  NON_TEXT_PAIRS,
+  type ContrastPair,
+  type ContrastTokenKey,
+  type ContrastViolation,
+} from "./contrast-check.js";
 export { themeToDtcg } from "./dtcg.js";
 export {
   themes,

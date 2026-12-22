@@ -1,54 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { ensureContrastOnAll, mix, resolveColors, themes, type ColorTokens } from "../src/index.js";
+import {
+  checkThemeContrast,
+  ensureContrastOnAll,
+  mix,
+  NON_TEXT_PAIRS,
+  resolveColors,
+  TEXT_PAIRS,
+  themes,
+  type ContrastPair as Pair,
+} from "../src/index.js";
 import { DESTRUCTIVE_TEXT_SURFACES, DESTRUCTIVE_TEXT_TINTS } from "../src/derive.js";
 import { contrastRatio } from "./contrast.js";
 
-/** Zorunlu çekirdek token adları (isteğe bağlı cta/ctaForeground ayrı denetlenir). */
-type CoreKey = Exclude<keyof ColorTokens, "cta" | "ctaForeground">;
-type Pair = readonly [fg: CoreKey, bg: CoreKey];
-
-/**
- * WCAG 2.1 AA — normal boyutlu metin (1.4.3): ≥ 4.5:1.
- * Bu çiftler bileşenlerde gövde/buton/rozet metni olarak kullanılır
- * (text-sm/text-xs dahil), bu yüzden büyük-metin istisnası uygulanmaz.
- */
-const TEXT_PAIRS: Pair[] = [
-  ["foreground", "background"],
-  ["cardForeground", "card"],
-  ["popoverForeground", "popover"],
-  ["primaryForeground", "primary"],
-  ["secondaryForeground", "secondary"],
-  ["mutedForeground", "muted"],
-  ["mutedForeground", "background"],
-  ["mutedForeground", "card"],
-  ["accentForeground", "accent"],
-  ["destructiveForeground", "destructive"],
-  ["successForeground", "success"],
-  ["warningForeground", "warning"],
-  ["infoForeground", "info"],
-  ["sidebarForeground", "sidebar"],
-  ["sidebarPrimaryForeground", "sidebarPrimary"],
-  ["sidebarAccentForeground", "sidebarAccent"],
-];
-
-/**
- * WCAG 2.1 AA — metin dışı kontrast (1.4.11) ve büyük metin: ≥ 3:1.
- * Odak halkası, dolu buton/rozet yüzeyi, durum ikonları ve büyük rakamlar
- * zemin üzerinde ayırt edilebilir olmalı.
- */
-const NON_TEXT_PAIRS: Pair[] = [
-  ["ring", "background"],
-  ["primary", "background"],
-  ["destructive", "background"],
-  ["success", "background"],
-  ["warning", "background"],
-  ["info", "background"],
-  ["sidebarRing", "sidebar"],
-];
-
 const MODES = ["light", "dark"] as const;
 
-function cases(pairs: Pair[]) {
+function cases(pairs: readonly Pair[]) {
   return themes.flatMap((t) =>
     MODES.flatMap((mode) =>
       pairs.map(([fg, bg]) => [
@@ -205,5 +171,26 @@ describe("destructiveText (0.7.4) — hata metni her yüzeyde ≥ 4.5", () => {
     const out = ensureContrastOnAll("#B91C1C", ["#09090B", "#18181B", "#27272A"], 4.5);
     for (const bg of ["#09090B", "#18181B", "#27272A"]) expect(contrastRatio(out, bg)).toBeGreaterThanOrEqual(4.5);
     expect(() => ensureContrastOnAll("#000000", [], 4.5)).toThrow();
+  });
+});
+
+describe("checkThemeContrast", () => {
+  it.each(themes.map((t) => [t.name, t] as const))("paketteki tema temiz — %s", (_name, theme) => {
+    expect(checkThemeContrast(theme)).toEqual([]);
+  });
+
+  it("ihlali mod, çift, oran ve eşikle bildirir", () => {
+    const base = themes[0]!;
+    const broken = {
+      ...base,
+      colors: { ...base.colors, light: { ...base.colors.light, foreground: base.colors.light.background } },
+    };
+    expect(checkThemeContrast(broken)).toContainEqual({
+      mode: "light",
+      foreground: "foreground",
+      background: "background",
+      ratio: 1,
+      required: 4.5,
+    });
   });
 });
