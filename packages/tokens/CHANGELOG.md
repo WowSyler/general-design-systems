@@ -1,5 +1,11 @@
 # @wowsyler/ds-tokens
 
+## 0.10.0
+
+### Minor Changes
+
+- c601d84: `checkThemeContrast(theme)` dışa açıldı (`TEXT_PAIRS` ve `NON_TEXT_PAIRS` ile birlikte): temasını kendi reposunda tutan uygulama, paketteki temalarla aynı WCAG AA denetimini kendi testinde çalıştırır.
+
 ## 0.9.1
 
 ## 0.9.0
