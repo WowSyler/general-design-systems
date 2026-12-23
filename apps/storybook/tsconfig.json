@@ -1,7 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@wowsyler/ds-ui": [
         "../../packages/ui/src/index.ts"

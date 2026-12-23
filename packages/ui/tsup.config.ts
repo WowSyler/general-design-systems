@@ -119,8 +119,8 @@ function emitDeclarations() {
       noUncheckedIndexedAccess: true,
       rootDir: SRC,
       outDir: DIST,
-      baseUrl: __dirname,
-      paths: { "@/*": ["src/*"] },
+      // TS 6: baseUrl kullanımdan kalktı; yol mutlak yazılır.
+      paths: { "@/*": [join(SRC, "*")] },
       lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
     },
   );
