@@ -18,7 +18,7 @@ export default defineConfig({
     // react-native-svg pnpm'de başka bir React sürümüne bağlanabilir; tek kopya zorla.
     dedupe: ["react", "react-dom"],
     alias: [
-      // Mutlak yol: svg gibi paketler de bu paketin react-native-web (React 18) kopyasını kullanır.
+      // Mutlak yol: svg gibi paketler de bu paketin react-native-web kopyasını kullanır.
       { find: /^react-native$/, replacement: pkgDir("react-native-web") },
       { find: /^react$/, replacement: pkgDir("react") },
       { find: /^react\/(.*)$/, replacement: `${pkgDir("react")}/$1` },

@@ -27,7 +27,7 @@ export default defineConfig({
       { find: /^@wowsyler\/ds-ui-native$/, replacement: pkg("ui-native/src/index.ts") },
       { find: /^@\//, replacement: pkg("ui/src") + "/" },
       // ESM girişi: import'lar Vite çözümlemesinden (dedupe) geçer → tek React kopyası.
-      // (CJS girişi `require("react")`'i kendi konumundan çözüp ui-native'in React 18'ini yükler.)
+      // (CJS girişi `require("react")`'i kendi konumundan çözüp ikinci bir React kopyası yükler.)
       { find: /^react-native$/, replacement: join(pkgDir("react-native-web"), "dist/index.js") },
       { find: /^react-native-web$/, replacement: join(pkgDir("react-native-web"), "dist/index.js") },
       { find: /^react$/, replacement: pkgDir("react") },

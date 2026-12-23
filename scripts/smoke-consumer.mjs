@@ -17,7 +17,8 @@
  *      build), Next tüketicisi alan girişlerini server'da değerlendirir ve katmanlı CSS'i import eder.
  *      Next tüketicisi react-hook-form/zod KURMAZ: kök barrel'ın isteğe bağlı peer'lar olmadan çalıştığını kanıtlar.
  *      c) React Native (Expo tarzı tsconfig) — `tsc --noEmit` ile ui-native tipleri,
- *         hem `types` hem `react-native` export koşuluyla.
+ *         hem `types` hem `react-native` export koşuluyla; iki uçta: RN 0.76 + React 18 ve
+ *         RN 0.88 katı tipleri + React 19 (`react-native-legacy-deep-imports` koşulu olmadan).
  *      d) (0.5.3) Tailwind v4 + `styles.layered.css` katman sırası — kurulum §6'daki CSS birebir derlenir
  *         (`@tailwindcss/cli`), DS `Sidebar`/`Button`/`Card`/`Toggle` `react-dom/server` ile çizilir ve
  *         tüketicinin kendi `hidden`, `flex-col lg:flex-row` … öğeleriyle aynı sayfada Chromium'da (playwright-core,
@@ -28,7 +29,7 @@
  *   node scripts/smoke-consumer.mjs [--only vite,next,v4,native] [--skip-build] [--keep]
  *   SMOKE_DIR=/tmp/ds-smoke node scripts/smoke-consumer.mjs
  */
-import { execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -612,41 +613,70 @@ writeFileSync(process.argv[2], html);
 
 // ─── 2c. React Native (tip kontrolü) ────────────────────────────────────────
 if (wantNative) {
-  const app = join(WORK, "native-app");
-  log("Tüketici (c): React Native tip kontrolü");
   const nativePkg = JSON.parse(execSync(`tar -xzOf "${tgz.native}" package/package.json`).toString());
   const hasCharts = Boolean(nativePkg.exports?.["./charts"]);
-  write(join(app, "package.json"), {
-    name: "ds-smoke-native",
-    private: true,
-    dependencies: {
-      react: "18.3.1",
-      "react-native": "0.76.9",
-      "react-native-safe-area-context": "4.12.0",
-      "react-native-svg": "15.8.0",
-      ...localDeps(["tokens", "native"]),
+  // Eş bağımlılık aralığının iki ucu: en eski desteklenen RN + React 18 ve RN 0.87+ katı tipleri
+  // (Expo SDK 58'in sürümleri). Katı uç `react-native-legacy-deep-imports` koşulu OLMADAN derlenmeli.
+  const targets = [
+    {
+      name: "native-app",
+      title: "RN 0.76 + React 18 + TypeScript 5.8",
+      dependencies: {
+        react: "18.3.1",
+        "react-native": "0.76.9",
+        "react-native-safe-area-context": "4.12.0",
+        "react-native-svg": "15.8.0",
+      },
+      devDependencies: { "@types/react": "~18.3.12", typescript: "~5.8.0" },
     },
-    devDependencies: { "@types/react": "~18.3.12", typescript: "~5.8.0" },
-    overrides: localDeps(["tokens"]),
-  });
-  const base = {
-    target: "ESNext",
-    module: "ESNext",
-    moduleResolution: "bundler",
-    jsx: "react-jsx",
-    strict: true,
-    skipLibCheck: true,
-    noEmit: true,
-    allowImportingTsExtensions: true,
-    lib: ["ES2022"],
-    types: [],
-  };
-  write(join(app, "tsconfig.json"), { compilerOptions: base, include: ["App.tsx"] });
-  // Expo SDK 50+ tsconfig.base: customConditions ["react-native"] → paket src'si çözülür
-  write(join(app, "tsconfig.expo.json"), { compilerOptions: { ...base, customConditions: ["react-native"] }, include: ["App.tsx"] });
-  write(
-    join(app, "App.tsx"),
-    `import { NativeThemeProvider, Button, Card, Text, DsLocaleProvider, useNativeTheme } from "${N}";
+    {
+      name: "native-app-strict",
+      title: "RN 0.88 katı tipler + React 19 + TypeScript 6",
+      dependencies: {
+        react: "19.3.0",
+        "react-native": "0.88.2",
+        "react-native-safe-area-context": "5.11.1",
+        "react-native-svg": "15.16.0",
+      },
+      devDependencies: { "@types/react": "~19.3.0", typescript: "~6.0.3" },
+    },
+  ];
+  for (const target of targets) {
+    const app = join(WORK, target.name);
+    log(`Tüketici (c): React Native tip kontrolü — ${target.title}`);
+    write(join(app, "package.json"), {
+      name: `ds-smoke-${target.name}`,
+      private: true,
+      dependencies: { ...target.dependencies, ...localDeps(["tokens", "native"]) },
+      devDependencies: target.devDependencies,
+      overrides: localDeps(["tokens"]),
+    });
+    const base = {
+      target: "ESNext",
+      module: "ESNext",
+      moduleResolution: "bundler",
+      jsx: "react-jsx",
+      strict: true,
+      noUncheckedIndexedAccess: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      lib: ["ES2022"],
+      types: [],
+    };
+    write(join(app, "tsconfig.json"), { compilerOptions: base, include: ["App.tsx"] });
+    // Expo SDK 50+ tsconfig.base: customConditions ["react-native"] → paket src'si çözülür
+    write(join(app, "tsconfig.expo.json"), { compilerOptions: { ...base, customConditions: ["react-native"] }, include: ["App.tsx"] });
+    // Paketin .d.ts dosyaları: skipLibCheck kapalı; yalnız paketten gelen hatalar sayılır (RN'in kendi tipleri değil).
+    write(join(app, "tsconfig.dts.json"), { compilerOptions: { ...base, skipLibCheck: false }, include: ["App.tsx"] });
+    write(
+      join(app, "App.tsx"),
+      `import * as React from "react";
+import { ScrollView, TextInput } from "react-native";
+import {
+  Button, Card, CurrencyInput, DsLocaleProvider, Image, Input, NativeThemeProvider, PasswordInput, Screen,
+  SearchBar, TagInput, Text, TextArea, makeStyles, useNativeTheme,
+} from "${N}";
 import { de } from "${N}/locales/de";
 ${hasCharts ? `import * as Charts from "${N}/charts";\nvoid Charts;` : ""}
 
@@ -656,12 +686,41 @@ export const Localized = () => (
   </DsLocaleProvider>
 );
 
+const useStyles = makeStyles((t) => ({
+  box: { padding: t.space.lg, backgroundColor: t.colors.card },
+  title: { fontWeight: "600", color: t.colors.foreground },
+}));
+
+/** Ref'ler: tüketicinin kendi RN bileşeninden türettiği örnek tipi DS bileşenlerine verilebilmeli. */
+function Refs() {
+  const input = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const styles = useStyles();
+  React.useEffect(() => {
+    input.current?.focus();
+    scroll.current?.scrollTo({ y: 0 });
+  }, []);
+  return (
+    <Screen scroll scrollRef={scroll} style={styles.box}>
+      <Text style={styles.title}>Başlık</Text>
+      <Input ref={input} label="Ad" onFocus={() => {}} />
+      <PasswordInput ref={input} />
+      <SearchBar ref={input} value="" onChangeText={() => {}} />
+      <TagInput ref={input} />
+      <TextArea ref={input} onContentSizeChange={(e) => void e.nativeEvent.contentSize.height} />
+      <CurrencyInput ref={input} value={null} onChangeValue={() => {}} />
+      <Image source={{ uri: "https://example.com/a.png" }} alt="" onLoad={(e) => void e.nativeEvent} onError={(e) => void e.nativeEvent} />
+    </Screen>
+  );
+}
+
 function Inner() {
   const theme = useNativeTheme();
   return (
     <Card>
       <Text>{String(theme.theme?.name ?? "")}</Text>
       <Button title="Kaydet" onPress={() => {}} />
+      <Refs />
     </Card>
   );
 }
@@ -674,10 +733,16 @@ export default function App() {
   );
 }
 `,
-  );
-  npmInstall(app);
-  run("./node_modules/.bin/tsc -p tsconfig.json", app);
-  run("./node_modules/.bin/tsc -p tsconfig.expo.json", app);
+    );
+    npmInstall(app);
+    run("./node_modules/.bin/tsc -p tsconfig.json", app);
+    run("./node_modules/.bin/tsc -p tsconfig.expo.json", app);
+    const dts = spawnSync("./node_modules/.bin/tsc", ["-p", "tsconfig.dts.json"], { cwd: app, encoding: "utf8" });
+    if (dts.error) throw dts.error;
+    const own = dts.stdout.split("\n").filter((l) => /^(?:App\.tsx|node_modules\/@wowsyler\/)/.test(l));
+    if (own.length) throw new Error(`Paketin .d.ts dosyaları tüketicide derlenmiyor:\n  ${own.slice(0, 20).join("\n  ")}`);
+    console.log("  ✓ kaynak ve .d.ts tipleri derlendi; .d.ts skipLibCheck kapalıyken paket kaynaklı hata yok");
+  }
 }
 
 log("Tüketici smoke testi başarılı ✓");

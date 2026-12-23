@@ -160,7 +160,7 @@ describe("Chip announceSelected (radio)", () => {
 
 describe("Screen 0.7", () => {
   it("scrollRef ScrollView örneğini verir (scrollTo çağrılabilir)", () => {
-    const ref = React.createRef<ScrollView>();
+    const ref = React.createRef<React.ComponentRef<typeof ScrollView>>();
     renderWithTheme(
       <Screen scroll scrollRef={ref}>
         <Text>İçerik</Text>
@@ -209,7 +209,7 @@ describe("Screen 0.7", () => {
 
 describe("KeyboardAwareScreen 0.7", () => {
   it("scroll kipinde scrollRef ve edges Screen'e iletilir", () => {
-    const ref = React.createRef<ScrollView>();
+    const ref = React.createRef<React.ComponentRef<typeof ScrollView>>();
     renderWithTheme(
       <WithInsets>
         <KeyboardAwareScreen testID="k" scrollRef={ref} edges={["bottom"]}>
