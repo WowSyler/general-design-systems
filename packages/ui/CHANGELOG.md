@@ -1,5 +1,11 @@
 # @wowsyler/ds-ui
 
+## 0.10.1
+
+### Patch Changes
+
+- @wowsyler/ds-tokens@0.10.1
+
 ## 0.10.0
 
 ### Patch Changes
