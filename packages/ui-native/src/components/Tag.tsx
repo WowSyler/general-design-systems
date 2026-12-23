@@ -47,7 +47,7 @@ export interface TagProps {
 
 const HEIGHT: Record<TagSize, number> = { sm: 24, md: 32 };
 
-export const Tag = React.memo(function Tag({
+export const Tag: React.NamedExoticComponent<TagProps> = React.memo(function Tag({
   label,
   tone = "neutral",
   size = "md",

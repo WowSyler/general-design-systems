@@ -18,6 +18,7 @@ import {
   type FontFamilySource,
   type NativeFonts,
 } from "../theme/ThemeProvider";
+import type { TextRef } from "./rnTypes";
 
 export type FontRole = "body" | "heading" | "mono";
 
@@ -71,7 +72,10 @@ export function pickFont(fonts: NativeFonts, role: FontRole): FontFamilySource |
   return fonts.body;
 }
 
-export const DsText = React.forwardRef<RNText, DsTextProps>(function DsText(
+export const DsText: React.ForwardRefExoticComponent<DsTextProps & React.RefAttributes<TextRef>> = React.forwardRef<
+  TextRef,
+  DsTextProps
+>(function DsText(
   { fontRole, style, maxFontSizeMultiplier, role, accessibilityRole, ...rest },
   ref,
 ) {

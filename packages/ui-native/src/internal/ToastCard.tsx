@@ -20,6 +20,7 @@ import { withAlpha } from "./color";
 import { touchOverhang } from "./touch";
 import { elevationStyle } from "../components/Card";
 import { DsText as RNText } from "./DsText";
+import type { AnimatedViewStyle } from "./rnTypes";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import type { ToastTone } from "./toastStore";
 
@@ -82,7 +83,7 @@ export interface ToastCardProps {
   closeLabel: string;
   onClose?: () => void;
   /** Animated opaklık/transform. */
-  animatedStyle?: Animated.WithAnimatedObject<ViewStyle> | StyleProp<ViewStyle>;
+  animatedStyle?: AnimatedViewStyle | StyleProp<ViewStyle>;
   /** Ek erişilebilirlik / test özellikleri kart köküne. */
   testID?: string;
 }

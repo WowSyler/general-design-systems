@@ -98,7 +98,7 @@ export interface SkeletonListProps extends SkeletonTemplateBaseProps {
   hideTrailing?: boolean;
 }
 
-export const SkeletonList = React.memo(function SkeletonList({
+export const SkeletonList: React.NamedExoticComponent<SkeletonListProps> = React.memo(function SkeletonList({
   count = 5,
   showAvatar = true,
   hideTrailing = false,
@@ -130,7 +130,7 @@ export interface SkeletonCardProps extends SkeletonTemplateBaseProps {
   hideFooter?: boolean;
 }
 
-export const SkeletonCard = React.memo(function SkeletonCard({
+export const SkeletonCard: React.NamedExoticComponent<SkeletonCardProps> = React.memo(function SkeletonCard({
   lines = 3,
   showMedia = false,
   hideFooter = false,
@@ -177,7 +177,7 @@ export interface SkeletonProfileHeaderProps extends SkeletonTemplateBaseProps {
   centered?: boolean;
 }
 
-export const SkeletonProfileHeader = React.memo(function SkeletonProfileHeader({
+export const SkeletonProfileHeader: React.NamedExoticComponent<SkeletonProfileHeaderProps> = React.memo(function SkeletonProfileHeader({
   stats = 3,
   centered = true,
   style,
@@ -209,7 +209,7 @@ export interface SkeletonTransactionListProps extends SkeletonTemplateBaseProps 
   count?: number;
 }
 
-export const SkeletonTransactionList = React.memo(function SkeletonTransactionList({
+export const SkeletonTransactionList: React.NamedExoticComponent<SkeletonTransactionListProps> = React.memo(function SkeletonTransactionList({
   count = 5,
   ...base
 }: SkeletonTransactionListProps): React.JSX.Element {
@@ -244,7 +244,7 @@ export interface SkeletonThumbnailGridProps extends SkeletonTemplateBaseProps {
   aspectRatio?: number;
 }
 
-export const SkeletonThumbnailGrid = React.memo(function SkeletonThumbnailGrid({
+export const SkeletonThumbnailGrid: React.NamedExoticComponent<SkeletonThumbnailGridProps> = React.memo(function SkeletonThumbnailGrid({
   columns = 3,
   count = 9,
   gap,

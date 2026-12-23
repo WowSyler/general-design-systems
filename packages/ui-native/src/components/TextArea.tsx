@@ -8,9 +8,7 @@ import {
   TextInput,
   View,
   StyleSheet,
-  type NativeSyntheticEvent,
   type StyleProp,
-  type TextInputContentSizeChangeEventData,
   type TextInputProps,
   type TextStyle,
   type ViewStyle,
@@ -18,6 +16,7 @@ import {
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
+import type { ContentSizeEvt, TextInputRef } from "../internal/rnTypes";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { fieldBackground, type FieldTone } from "../internal/field";
 import { ariaState } from "../internal/a11y";
@@ -43,7 +42,10 @@ export interface TextAreaProps extends Omit<TextInputProps, "multiline"> {
 
 const LINE_HEIGHT = 22;
 
-export const TextArea = React.forwardRef<TextInput, TextAreaProps>(function TextArea(
+export const TextArea: React.ForwardRefExoticComponent<TextAreaProps & React.RefAttributes<TextInputRef>> = React.forwardRef<
+  TextInputRef,
+  TextAreaProps
+>(function TextArea(
   {
     label,
     error,
@@ -81,7 +83,7 @@ export const TextArea = React.forwardRef<TextInput, TextAreaProps>(function Text
   const maxH = maxRows * LINE_HEIGHT + pad * 2;
   const height = autoGrow ? Math.min(maxH, Math.max(minH, contentHeight + pad * 2)) : minH;
 
-  const handleSize = (e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>) => {
+  const handleSize = (e: ContentSizeEvt) => {
     setContentHeight(e.nativeEvent.contentSize.height);
     onContentSizeChange?.(e);
   };

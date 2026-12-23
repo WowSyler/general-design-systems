@@ -16,9 +16,7 @@ import {
   StyleSheet,
   TextInput,
   View,
-  type NativeSyntheticEvent,
   type StyleProp,
-  type TextInputKeyPressEventData,
   type ViewStyle,
 } from "react-native";
 
@@ -27,6 +25,7 @@ import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { CloseGlyph } from "../internal/Glyphs";
 import { DsText } from "../internal/DsText";
+import type { KeyPressEvt, TextInputRef } from "../internal/rnTypes";
 import { touchOverhang, touchSize } from "../internal/touch";
 import { useControllableState } from "../internal/useControllableState";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -69,7 +68,10 @@ export interface TagInputProps {
   testID?: string;
 }
 
-export const TagInput = React.forwardRef<TextInput, TagInputProps>(function TagInput(
+export const TagInput: React.ForwardRefExoticComponent<TagInputProps & React.RefAttributes<TextInputRef>> = React.forwardRef<
+  TextInputRef,
+  TagInputProps
+>(function TagInput(
   {
   value,
   defaultValue,
@@ -173,7 +175,7 @@ export const TagInput = React.forwardRef<TextInput, TagInputProps>(function TagI
     if (addTags(parts) > 0) setText("");
   };
 
-  const onKeyPress = (event: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+  const onKeyPress = (event: KeyPressEvt) => {
     if (event.nativeEvent.key === "Backspace" && text === "" && tags.length > 0) {
       removeAt(tags.length - 1);
     }

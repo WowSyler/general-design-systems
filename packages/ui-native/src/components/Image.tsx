@@ -16,9 +16,6 @@ import {
   View,
   type ImageSourcePropType,
   type ImageStyle,
-  type NativeSyntheticEvent,
-  type ImageErrorEventData,
-  type ImageLoadEventData,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -26,6 +23,7 @@ import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { MediaIcon } from "../internal/MediaIcon";
+import type { ImageErrorEvt, ImageLoadEvt } from "../internal/rnTypes";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
 export type ImageStatus = "loading" | "loaded" | "error";
@@ -44,8 +42,8 @@ export interface ImageProps {
   fallback?: React.ReactNode;
   /** Köşe yarıçapı token'ı ya da piksel. Varsayılan "md". */
   radius?: "none" | "sm" | "md" | "lg" | "xl" | number;
-  onLoad?: (event: NativeSyntheticEvent<ImageLoadEventData>) => void;
-  onError?: (event: NativeSyntheticEvent<ImageErrorEventData>) => void;
+  onLoad?: (event: ImageLoadEvt) => void;
+  onError?: (event: ImageErrorEvt) => void;
   onStatusChange?: (status: ImageStatus) => void;
   style?: StyleProp<ViewStyle>;
   imageStyle?: StyleProp<ImageStyle>;

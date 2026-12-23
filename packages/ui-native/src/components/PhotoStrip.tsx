@@ -231,7 +231,7 @@ export function PhotoStrip({
             >
               <MediaIcon name="image-plus" glyph="+" color={theme.colors.mutedForeground} size={24} />
             </Pressable>
-          ) : null
+          ) : undefined
         }
       />
       {max !== undefined ? (

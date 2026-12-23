@@ -240,7 +240,8 @@ export function CropRotateEditor({
   };
 
   // react-native-web: klavye ile taşıma (native'de klavye yok; prop yok sayılır).
-  const webKeyboard =
+  // `object`: olay tipi DOM'unkidir; RN 0.87+ `onKeyDown` tipiyle karşılaştırılmasın.
+  const webKeyboard: object =
     Platform.OS === "web"
       ? {
           focusable: !disabled,

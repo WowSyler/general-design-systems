@@ -39,6 +39,7 @@ import {
   applyThemeOverrides,
   type NativeThemeOverrides,
 } from "./themeBridge";
+import type { NamedStyles } from "../internal/rnTypes";
 
 /** Kullanıcının seçebileceği mod: açık, koyu ya da sistemi takip et. */
 export type ThemeModeSetting = "light" | "dark" | "system";
@@ -274,7 +275,7 @@ export function useIsRTL(): boolean {
  *
  * const useStyles = makeStyles((t) => ({ box: { padding: t.space.lg } }));
  */
-export function makeStyles<T extends StyleSheet.NamedStyles<T>>(
+export function makeStyles<T extends NamedStyles<T>>(
   factory: (theme: NativeTheme) => T,
 ): () => T {
   return function useStyles(): T {

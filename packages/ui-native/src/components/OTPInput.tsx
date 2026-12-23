@@ -10,6 +10,7 @@ import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText } from "../internal/DsText";
+import type { TextInputRef } from "../internal/rnTypes";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { fieldBackground, type FieldTone } from "../internal/field";
 
@@ -49,7 +50,7 @@ export function OTPInput({
 }: OTPInputProps): React.JSX.Element {
   const { theme } = useNativeTheme();
   const m = useDsMessages();
-  const inputRef = React.useRef<TextInput>(null);
+  const inputRef = React.useRef<TextInputRef>(null);
   const [focused, setFocused] = React.useState(false);
   const hasError = error !== undefined && error.length > 0;
   const digits = value.slice(0, length).split("");

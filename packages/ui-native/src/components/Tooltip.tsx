@@ -27,6 +27,7 @@ import {
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { DsText } from "../internal/DsText";
+import type { ViewRef } from "../internal/rnTypes";
 import { shadowStyle } from "../internal/shadow";
 import { useControllableState } from "../internal/useControllableState";
 import { useReducedMotion } from "../internal/useReducedMotion";
@@ -88,14 +89,14 @@ export function Tooltip({
   const m = useDsMessages();
   const reducedMotion = useReducedMotion();
   const [open, setOpen] = useControllableState<boolean>({ value: openProp, defaultValue: defaultOpen, onValueChange: onOpenChange });
-  const anchorRef = React.useRef<View>(null);
+  const anchorRef = React.useRef<ViewRef>(null);
   const [anchor, setAnchor] = React.useState<Rect | null>(null);
   const [bubble, setBubble] = React.useState({ w: 0, h: 0 });
 
   // Açılınca çapayı ölç ve içeriği duyur.
   React.useEffect(() => {
     if (!open) return;
-    const node = anchorRef.current as (View & { measureInWindow?: View["measureInWindow"] }) | null;
+    const node = anchorRef.current as (ViewRef & { measureInWindow?: ViewRef["measureInWindow"] }) | null;
     node?.measureInWindow?.((x, y, width, height) => {
       setAnchor({ x, y, width, height });
     });

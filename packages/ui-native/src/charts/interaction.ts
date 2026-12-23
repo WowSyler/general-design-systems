@@ -3,7 +3,9 @@
  * koordinat → indeks eşlemesi ve yatay sürükleme ile seçim (PanResponder).
  */
 import * as React from "react";
-import { PanResponder, type GestureResponderHandlers, type View } from "react-native";
+import { PanResponder, type GestureResponderHandlers } from "react-native";
+
+import type { ViewRef } from "../internal/rnTypes";
 
 /** Seçim geri çağrısı: indeks ve veri; seçim kalkınca (null, null). */
 export type ChartSelectHandler<T> = (index: number | null, datum: T | null) => void;
@@ -66,8 +68,8 @@ export function useDragSelect(
   enabled: boolean,
   toIndex: (x: number) => number,
   onIndex: (index: number) => void,
-): { ref: React.RefObject<View>; handlers: GestureResponderHandlers | Record<string, never> } {
-  const ref = React.useRef<View>(null);
+): { ref: React.RefObject<ViewRef>; handlers: GestureResponderHandlers | Record<string, never> } {
+  const ref = React.useRef<ViewRef>(null);
   const originX = React.useRef(0);
   const latest = React.useRef({ toIndex, onIndex });
   latest.current = { toIndex, onIndex };
@@ -90,5 +92,5 @@ export function useDragSelect(
       }),
     [],
   );
-  return { ref: ref as React.RefObject<View>, handlers: enabled ? responder.panHandlers : {} };
+  return { ref: ref as React.RefObject<ViewRef>, handlers: enabled ? responder.panHandlers : {} };
 }

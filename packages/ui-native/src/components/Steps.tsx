@@ -44,7 +44,7 @@ export function getStepState(index: number, current: number): StepState {
 
 const CIRCLE = 28;
 
-export const Steps = React.memo(function Steps({
+export const Steps: React.NamedExoticComponent<StepsProps> = React.memo(function Steps({
   steps,
   current,
   orientation = "horizontal",

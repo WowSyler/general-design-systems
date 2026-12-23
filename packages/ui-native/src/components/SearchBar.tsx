@@ -16,6 +16,7 @@ import {
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { CloseGlyph, SearchGlyph } from "../internal/Glyphs";
+import type { TextInputRef } from "../internal/rnTypes";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { fieldBackground, type FieldTone } from "../internal/field";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
@@ -40,7 +41,10 @@ export interface SearchBarProps
   fieldStyle?: StyleProp<ViewStyle>;
 }
 
-export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function SearchBar(
+export const SearchBar: React.ForwardRefExoticComponent<SearchBarProps & React.RefAttributes<TextInputRef>> = React.forwardRef<
+  TextInputRef,
+  SearchBarProps
+>(function SearchBar(
   {
     value,
     onChangeText,
@@ -64,8 +68,8 @@ export const SearchBar = React.forwardRef<TextInput, SearchBarProps>(function Se
   const cancelLabel = cancelLabelProp ?? m.searchBar.cancel;
   const placeholder = placeholderProp ?? m.searchBar.placeholder;
   const [focused, setFocused] = React.useState(false);
-  const inner = React.useRef<TextInput | null>(null);
-  React.useImperativeHandle(ref, () => inner.current as TextInput);
+  const inner = React.useRef<TextInputRef | null>(null);
+  React.useImperativeHandle(ref, () => inner.current as TextInputRef);
 
   return (
     <View style={[styles.row, { columnGap: theme.space.sm }, style]}>

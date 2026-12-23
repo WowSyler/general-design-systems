@@ -7,11 +7,12 @@
  * odaktan çıkınca biçimlenir.
  */
 import * as React from "react";
-import { TextInput, type StyleProp, type TextStyle } from "react-native";
+import type { StyleProp, TextStyle } from "react-native";
 
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { consumerLabel } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
+import type { TextInputRef } from "../internal/rnTypes";
 import { currencySymbol, formatMoney, formatNumber, parseAmount, DEFAULT_CURRENCY, DEFAULT_LOCALE } from "../internal/format";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Input, type InputProps } from "./Input";
@@ -99,7 +100,10 @@ export interface CurrencyInputProps
   fractionDigits?: number;
 }
 
-export const CurrencyInput = React.forwardRef<TextInput, CurrencyInputProps>(function CurrencyInput(
+export const CurrencyInput: React.ForwardRefExoticComponent<CurrencyInputProps & React.RefAttributes<TextInputRef>> = React.forwardRef<
+  TextInputRef,
+  CurrencyInputProps
+>(function CurrencyInput(
   { value, onChangeValue, currency = DEFAULT_CURRENCY, locale = DEFAULT_LOCALE, fractionDigits = 2, onBlur, onFocus, ...rest },
   ref,
 ): React.JSX.Element {

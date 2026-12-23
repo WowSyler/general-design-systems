@@ -19,6 +19,7 @@ import {
 import { MIN_TOUCH_TARGET } from "@wowsyler/ds-tokens/native";
 
 import { DsText as RNText } from "../internal/DsText";
+import type { TextInputRef } from "../internal/rnTypes";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { ariaState } from "../internal/a11y";
 import { fieldBackground, type FieldTone } from "../internal/field";
@@ -46,7 +47,10 @@ export interface InputProps extends TextInputProps {
   fieldStyle?: StyleProp<ViewStyle>;
 }
 
-export const Input = React.forwardRef<TextInput, InputProps>(function Input(
+export const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<TextInputRef>> = React.forwardRef<
+  TextInputRef,
+  InputProps
+>(function Input(
   {
     label,
     error,

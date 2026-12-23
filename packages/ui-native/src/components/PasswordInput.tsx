@@ -4,9 +4,10 @@
  * `strength` verilirse altında 4 bölmeli güç göstergesi çizilir.
  */
 import * as React from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 
 import { DsText } from "../internal/DsText";
+import type { TextInputRef } from "../internal/rnTypes";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { Input, type InputProps } from "./Input";
@@ -23,7 +24,10 @@ export interface PasswordInputProps extends Omit<InputProps, "secureTextEntry" |
   hideLabel?: string;
 }
 
-export const PasswordInput = React.forwardRef<TextInput, PasswordInputProps>(function PasswordInput(
+export const PasswordInput: React.ForwardRefExoticComponent<PasswordInputProps & React.RefAttributes<TextInputRef>> = React.forwardRef<
+  TextInputRef,
+  PasswordInputProps
+>(function PasswordInput(
   { isNew = false, strength, showLabel: showLabelProp, hideLabel: hideLabelProp, ...rest },
   ref,
 ): React.JSX.Element {

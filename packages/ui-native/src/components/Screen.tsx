@@ -32,6 +32,7 @@ import {
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { useBreakpoint } from "../hooks/useBreakpoint";
+import type { ScrollViewRef } from "../internal/rnTypes";
 import { useHasSafeAreaProvider, useSafeInsets } from "../internal/useSafeInsets";
 import { useNativeTheme } from "../theme/ThemeProvider";
 
@@ -55,7 +56,7 @@ export interface ScreenProps {
   /** ScrollView'a ek prop'lar (refreshControl vb.; 0.7'den beri `style` dahil). */
   scrollViewProps?: Omit<ScrollViewProps, "contentContainerStyle">;
   /** `scroll` kipindeki ScrollView'ın ref'i (0.7). */
-  scrollRef?: React.Ref<ScrollView>;
+  scrollRef?: React.Ref<ScrollViewRef>;
   /** `scroll` olmayan kipte iç içerik View'ına ek prop'lar (0.7). Stil için `contentContainerStyle`. */
   contentProps?: Omit<ViewProps, "style" | "children">;
   /** Dış kap stili. */
