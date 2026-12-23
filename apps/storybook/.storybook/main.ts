@@ -96,10 +96,16 @@ const config: StorybookConfig = {
     viteConfig.optimizeDeps = {
       ...(viteConfig.optimizeDeps ?? {}),
       include: [...(viteConfig.optimizeDeps?.include ?? []), "react-native-web"],
-      esbuildOptions: {
-        ...(viteConfig.optimizeDeps?.esbuildOptions ?? {}),
-        resolveExtensions: RN_WEB_EXTENSIONS,
-        define: { __DEV__: JSON.stringify(isDev) },
+      rolldownOptions: {
+        ...(viteConfig.optimizeDeps?.rolldownOptions ?? {}),
+        resolve: {
+          ...(viteConfig.optimizeDeps?.rolldownOptions?.resolve ?? {}),
+          extensions: RN_WEB_EXTENSIONS,
+        },
+        transform: {
+          ...(viteConfig.optimizeDeps?.rolldownOptions?.transform ?? {}),
+          define: { __DEV__: JSON.stringify(isDev) },
+        },
       },
     };
     return viteConfig;

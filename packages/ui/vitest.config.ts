@@ -3,9 +3,9 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   resolve: {
-    alias: { "@": resolve(__dirname, "src") },
+    alias: { "@": resolve(import.meta.dirname, "src") },
   },
-  esbuild: { jsx: "automatic" },
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "jsdom",
     include: ["test/**/*.test.{ts,tsx}"],
