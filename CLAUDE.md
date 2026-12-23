@@ -16,13 +16,13 @@ Bu dosya, bu repoda çalışan AI ajanları ve geliştiriciler için **bağlayı
 
 | Alan | Sürüm / araç (package.json'dan) |
 |---|---|
-| Node / paket yöneticisi | Node `>=20.11` (CI: 22) · `pnpm@10.33.0` · `turbo ^2.5` |
-| Dil | TypeScript `^5.8` (`strict`, `noUncheckedIndexedAccess`, `moduleResolution: bundler`) |
-| Web | React (peer `^18 \|\| ^19`, geliştirmede 19) · Tailwind CSS v3.4 (v4 köprüsü) · Radix · `cva` · `tailwind-merge` · `lucide-react` · `vaul` · `cmdk` · `date-fns` · `react-day-picker` · `sonner` · derleme: `tsup` |
-| Native | React Native (peer `>=0.76`, geliştirmede 0.76.9) · `StyleSheet` (NativeWind **yok**) · `react-native-safe-area-context` · isteğe bağlı `react-native-svg` |
+| Node / paket yöneticisi | Node `>=24.3 <27` (CI: 26.15.1) · `pnpm@10.33.0` · `turbo ^2.5` |
+| Dil | TypeScript `~6.0.3` (`strict`, `noUncheckedIndexedAccess`, `moduleResolution: bundler`) |
+| Web | React (peer `^18 \|\| ^19`, geliştirmede 19.3.0) · Tailwind CSS v3.4 (v4 köprüsü) · Radix · `cva` · `tailwind-merge` · `lucide-react` · `vaul` · `cmdk` · `date-fns` · `react-day-picker` · `sonner` · derleme: `tsup` |
+| Native | React Native (peer `>=0.76`, geliştirmede 0.88.2, Expo SDK 58 ile aynı) · `StyleSheet` (NativeWind **yok**) · `react-native-safe-area-context` · isteğe bağlı `react-native-svg` |
 | Form (isteğe bağlı peer) | `react-hook-form`, `@hookform/resolvers`, `zod` — yalnızca `@wowsyler/ds-ui/form` girişinde |
-| Katalog | Storybook `^10.5` (react-vite) · Vite 6 · `react-native-web` (Native story'leri için) |
-| Test | Vitest `^3.2` · Testing Library · jsdom · `axe-core` · `playwright-core` (responsive denetim) |
+| Katalog | Storybook `^11.1` (react-vite) · Vite 8 · `react-native-web` (Native story'leri için) |
+| Test | Vitest `^5.1` · Testing Library · jsdom · `axe-core` · `playwright-core` (responsive denetim) |
 | Sürümleme | Changesets (`fixed` grup: tokens + ui + ui-native) |
 
 ## Klasör yapısı
@@ -70,7 +70,7 @@ pnpm build:storybook      # statik storybook → apps/storybook/storybook-static
 pnpm typecheck            # paketler + test tsconfig'leri (önce ^build)
 pnpm test                 # tokens (tema/kontrast), ui, ui-native, tüm story'ler + axe (önce ^build)
 pnpm audit:responsive     # derlenmiş storybook üzerinde 320–1280px · RTL · ≥44px dokunma hedefi (Chromium gerekir)
-pnpm smoke:consumer       # tarball'larla Vite, Next.js 15, Tailwind v4, RN tüketicilerini doğrular
+pnpm smoke:consumer       # tarball'larla Vite, Next.js 15, Tailwind v4, RN (0.76 ve 0.88) tüketicilerini doğrular
 pnpm changeset            # sürüm notu ekle
 pnpm format               # prettier --write .
 ```
@@ -94,6 +94,7 @@ pnpm format               # prettier --write .
 - Mobil-öncelikli: önce mobil, sonra `sm:`/`md:`/`lg:`; akışkan genişlik (`min-w-0`, `flex-wrap`, `overflow-x-auto`). RTL için mantıksal utility'ler (`ms-`, `pe-`, `start-`, `text-start`).
 - Erişilebilirlik zorunlu: rol/aria/klavye/`focus-visible`/`sr-only`; ≥44px dokunma hedefi; WCAG AA kontrast token testleriyle zorunlu; her story axe ile denetlenir (ciddi/kritik ihlal = hata).
 - RN: `StyleSheet` + `useNativeTheme` (`theme.colors/space/radius/fontSize`); RN 0.86'da kaldırılan API'ler kullanılmaz (koruyucu test).
+- RN tipleri: paket kaynağı tüketicide de derlenir, bu yüzden hem RN 0.76 hem 0.87+ katı tipleriyle geçmeli. Ref ve olay tipleri `src/internal/rnTypes.ts`'ten alınır (`TextInputRef`, `ViewRef`…); `useRef<TextInput>` ve yalnız yeni sürümde olan tip adları kullanılmaz. `forwardRef`/`memo` dışa aktarımlarının tipi açık yazılır. `pnpm smoke:consumer --only native` iki ucu da derler.
 - Yeni runtime bağımlılığı eklenmez; mevcut Radix/cva/lucide/vaul/cmdk üzerine kurulur.
 - Dosya adları kebab-case (`ui/src/components/<kategori>/<ad>.tsx`); RN bileşenleri PascalCase. Yeni web bileşeni: dosya → `packages/ui/src/index.ts` (ve gerekiyorsa `src/entries/*`) export → `apps/storybook/src/stories/<ad>.stories.tsx`.
 - `packages/ui/tailwind.config.ts` `content` içindeki `../../apps/storybook/src/**` glob'u korunmalı (story utility'leri `dist/styles.css`'e girsin).

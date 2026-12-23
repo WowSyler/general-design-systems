@@ -17,6 +17,8 @@ pnpm add react-native-svg
 
 Peer bağımlılıklar: `react >= 18`, `react-native >= 0.76`, `react-native-safe-area-context >= 4.12`. `react-native-svg >= 13` yalnızca `@wowsyler/ds-ui-native/charts` kullanılıyorsa gerekir.
 
+React Native 0.87+ katı tipleriyle derlenir; `tsconfig`'e `react-native-legacy-deep-imports` koşulu eklemek gerekmez.
+
 Metro, `react-native` alanı üzerinden doğrudan TypeScript kaynağını (`src/`) okur. Diğer araçlar derlenmiş `dist/` klasörünü (ESM ve `.d.ts`) kullanır.
 
 ## Kullanım

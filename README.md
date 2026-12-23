@@ -58,7 +58,7 @@ beş temaya ve light/dark moda otomatik uyum sağlar.
 | **Web bileşeni** | 284 (9 kategori) |
 | **RN bileşeni** | 76 (+4 grafik, `./charts`) |
 | **Tema** | 5 × (light + dark) |
-| **Stack** | React 18 · Tailwind v3 (v4 köprüsü) · Radix · React Native |
+| **Stack** | React 18/19 · Tailwind v3 (v4 köprüsü) · Radix · React Native |
 | **Yeni bağımlılık politikası** | Sıfır ekstra runtime bağımlılığı — mevcut Radix/cva/lucide üzerine kurulu |
 
 ## Temalar

@@ -524,6 +524,10 @@ export default function App() {
     ],
   };
   ```
+- **TypeScript (RN 0.87+ katı tipleri):** 0.10.1'den itibaren `tsconfig`'de
+  `react-native-legacy-deep-imports` koşulu gerekmez; Expo'nun varsayılan
+  `customConditions: ["react-native"]` ayarı yeterlidir. Ref'i bileşenden türetin:
+  `useRef<React.ComponentRef<typeof TextInput>>(null)`.
 - Peer bağımlılıklar: `react >=18`, `react-native >=0.76`,
   `react-native-safe-area-context >=4.12`, isteğe bağlı `react-native-svg`
   (yalnız `./charts`). Reanimated / gesture-handler / expo-haptics **gerekmez**:
