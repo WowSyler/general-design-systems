@@ -25,10 +25,10 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26.15.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # OIDC ile yayın npm ≥ 11.5.1 ister; Node 22 npm 10 ile gelir.
+      # OIDC ile yayın npm ≥ 11.5.1 ister (Node 26.15.1 npm 11.21 ile gelir); Node sürümü değişirse güvence.
       - run: npm install -g npm@^11.5.1
       - name: Sürüm PR'ı veya yayın
         uses: changesets/action@v1
