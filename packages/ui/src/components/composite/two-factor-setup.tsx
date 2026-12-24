@@ -104,7 +104,7 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
           </div>
         ) : null}
 
-        <div className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start">
+        <div className="grid gap-6 min-[640px]:grid-cols-[auto_minmax(0,1fr)] sm:items-start">
           <QrCode
             value={otpauthUri}
             scannable
@@ -113,7 +113,7 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
             aria-label={m.qrLabel}
             // Koyu temada da beyaz zemine siyah: ters renkli QR'ı bazı doğrulama uygulamaları okuyamaz.
             style={{ "--card": "0 0% 100%" } as React.CSSProperties}
-            className="mx-auto sm:mx-0 [&_svg]:text-black"
+            className="mx-auto min-[640px]:mx-0 [&_svg]:text-black"
           />
           <div className="min-w-0 space-y-4">
             <ol className="list-decimal space-y-2 ps-5 text-sm leading-relaxed text-foreground">

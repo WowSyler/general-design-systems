@@ -130,7 +130,7 @@ const CookieConsentBanner = React.forwardRef<HTMLDivElement, CookieConsentBanner
             : "border-t border-border px-4 pt-4 shadow-lg",
           card
             ? position === "fixed" &&
-                "fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-2rem)] overflow-y-auto sm:end-auto sm:start-6 sm:max-w-md"
+                "fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-2rem)] overflow-y-auto min-[640px]:end-auto min-[640px]:start-6 sm:max-w-md"
             : cn(
                 "pb-[max(1rem,env(safe-area-inset-bottom))]",
                 position === "fixed" && "fixed inset-x-0 bottom-0 max-h-dvh overflow-y-auto"
@@ -143,7 +143,7 @@ const CookieConsentBanner = React.forwardRef<HTMLDivElement, CookieConsentBanner
         <div
           className={cn(
             "flex flex-col gap-4",
-            !card && "mx-auto max-w-6xl lg:flex-row lg:items-center lg:justify-between lg:gap-8"
+            !card && "mx-auto max-w-6xl min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between min-[1024px]:gap-8"
           )}
         >
           <div className={cn("min-w-0 space-y-1", onDismiss && "pe-10")}>
@@ -163,17 +163,17 @@ const CookieConsentBanner = React.forwardRef<HTMLDivElement, CookieConsentBanner
           <div
             className={cn(
               "flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap",
-              card ? "sm:justify-start" : "sm:items-center lg:justify-end"
+              card ? "sm:justify-start" : "sm:items-center min-[1024px]:justify-end"
             )}
           >
-            <Button variant={decisionVariant} className="min-h-11 sm:min-h-9" onClick={onReject}>
+            <Button variant={decisionVariant} className="min-h-11 min-[640px]:min-h-9" onClick={onReject}>
               {rejectLabel ?? m.reject}
             </Button>
-            <Button variant={decisionVariant} className="min-h-11 sm:min-h-9" onClick={onAccept}>
+            <Button variant={decisionVariant} className="min-h-11 min-[640px]:min-h-9" onClick={onAccept}>
               {acceptLabel ?? m.accept}
             </Button>
             {onManage ? (
-              <Button variant="ghost" className="min-h-11 sm:min-h-9" onClick={onManage}>
+              <Button variant="ghost" className="min-h-11 min-[640px]:min-h-9" onClick={onManage}>
                 {manageLabel ?? m.manage}
               </Button>
             ) : null}
@@ -365,11 +365,11 @@ const CookiePreferencesDialog = React.forwardRef<HTMLDivElement, CookiePreferenc
             ) : null}
           </ResponsiveDialogBody>
           <ResponsiveDialogFooter>
-            <Button variant="outline" className="min-h-11 sm:min-h-9" onClick={() => setOpen(false)}>
+            <Button variant="outline" className="min-h-11 min-[640px]:min-h-9" onClick={() => setOpen(false)}>
               {cancelLabel ?? m.cancel}
             </Button>
             <Button
-              className="min-h-11 sm:min-h-9"
+              className="min-h-11 min-[640px]:min-h-9"
               onClick={() => commit({ ...draft, ...draftFrom(categories.filter((c) => c.required)) })}
             >
               {saveLabel ?? m.save}
