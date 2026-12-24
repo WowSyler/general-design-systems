@@ -42,24 +42,30 @@ function luminance(rgb: Rgb): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Yarı saydam yüzeylerin varsayılan opaklığı. */
-const SURFACE_ALPHA = 0.86;
+/** Altında bulanıklık olan yüzeyin opaklığı. */
+const BLURRED_SURFACE_ALPHA = 0.86;
+/** Bulanıklık yokken: alttan geçen yazı ikonların arkasında okunmaz, yalnız sezilir. */
+export const PLAIN_SURFACE_ALPHA = 0.96;
 
 /**
  * İçeriğin üstünde yüzen yarı saydam yüzey rengi. Altından siyah ya da beyaz geçerken bile
- * `foregrounds` renklerinin yüzeye karşıtlığı en az `minContrast` olacak kadar opaktır (paket
- * temalarında 0,86 yeter; uygulamanın kendi renkleri daha opak bir yüzey gerektirebilir).
+ * `foregrounds` renklerinin yüzeye karşıtlığı en az 3:1 olacak kadar opaktır (paket temalarında
+ * `minAlpha` yeter; uygulamanın kendi renkleri daha opak bir yüzey gerektirebilir).
  */
-export function translucentSurface(surface: string, foregrounds: readonly string[], minContrast = 3): string {
+export function translucentSurface(
+  surface: string,
+  foregrounds: readonly string[],
+  minAlpha = BLURRED_SURFACE_ALPHA,
+): string {
   const base = toRgb(surface);
   if (base === null) return surface;
   const inks = foregrounds.map(toRgb).filter((c): c is Rgb => c !== null).map(luminance);
   const readable = (alpha: number) =>
     [0, 255].every((under) => {
       const bg = luminance(base.map((v) => v * alpha + under * (1 - alpha)) as Rgb);
-      return inks.every((ink) => (Math.max(ink, bg) + 0.05) / (Math.min(ink, bg) + 0.05) >= minContrast);
+      return inks.every((ink) => (Math.max(ink, bg) + 0.05) / (Math.min(ink, bg) + 0.05) >= 3);
     });
-  let alpha = SURFACE_ALPHA;
+  let alpha = minAlpha;
   while (alpha < 1 && !readable(alpha)) alpha = Math.min(1, alpha + 0.02);
   return withAlpha(surface, Number(alpha.toFixed(2)));
 }

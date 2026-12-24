@@ -169,6 +169,13 @@ describe("FloatingTabBar", () => {
     expect(x).toBeCloseTo(direction === "rtl" ? -travel : travel, 1);
   });
 
+  it("bulanıklık yoksa zemin neredeyse opaktır: alttaki yazı ikonlara karışmaz", () => {
+    renderWithTheme(<Phone><Bar /></Phone>);
+    const tablist = screen.getByRole("tablist");
+    const fill = tablist.previousElementSibling!.firstElementChild as HTMLElement;
+    expect(getComputedStyle(fill).backgroundColor).toMatch(/^rgba\(.*0\.96\)$/);
+  });
+
   it("renderBackground karşıtlığı güvenli rengi ve küçük durumunu alır", () => {
     const renderBackground = vi.fn(() => <View testID="glass" />);
     renderWithTheme(<Phone><Bar collapsed renderBackground={renderBackground} /></Phone>);

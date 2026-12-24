@@ -9,8 +9,8 @@
  *   Sağlayıcısız kullanımda `collapsed` + `onExpand` ile siz yönetirsiniz.
  * - Kendini ekranın altına mutlak konumla yerleştirir (güvenli alan duyarlı); ekranı kaplayan kabın
  *   doğrudan çocuğu yapın. İçeriğin alt boşluğu: `useTabBarSpace()`.
- * - Zemin yarı saydam `card`'dır ve ikonların karşıtlığı altından ne geçerse geçsin en az 3:1 kalır.
- *   Bulanık cam için `renderBackground`.
+ * - Zemin neredeyse opak `card`'dır; bulanık cam için `renderBackground` (ona daha saydam bir renk verilir).
+ *   İkisinde de ikonların karşıtlığı altından ne geçerse geçsin en az 3:1 kalır.
  * - Küçükken sekmeler dokunmaya ve ekran okuyucuya kapalıdır. Etiket ekranda görünmez, erişilebilir addır.
  */
 import * as React from "react";
@@ -29,7 +29,7 @@ import {
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { ariaState } from "../internal/a11y";
 import { ABSOLUTE_FILL } from "../internal/absoluteFill";
-import { translucentSurface, withAlpha } from "../internal/color";
+import { PLAIN_SURFACE_ALPHA, translucentSurface, withAlpha } from "../internal/color";
 import { DsText } from "../internal/DsText";
 import type { ViewRef } from "../internal/rnTypes";
 import {
@@ -184,9 +184,15 @@ export function FloatingTabBar({
   const openStart = startEdge + (available - openWidth) / 2;
 
   const colors = { active: theme.colors.foreground, inactive: theme.colors.mutedForeground };
+  const blurred = renderBackground !== undefined;
   const surface = React.useMemo(
-    () => translucentSurface(theme.colors.card, [theme.colors.foreground, theme.colors.mutedForeground]),
-    [theme.colors.card, theme.colors.foreground, theme.colors.mutedForeground],
+    () =>
+      translucentSurface(
+        theme.colors.card,
+        [theme.colors.foreground, theme.colors.mutedForeground],
+        blurred ? undefined : PLAIN_SURFACE_ALPHA,
+      ),
+    [blurred, theme.colors.card, theme.colors.foreground, theme.colors.mutedForeground],
   );
 
   const activeIndex = items.findIndex((item) => item.value === value);
