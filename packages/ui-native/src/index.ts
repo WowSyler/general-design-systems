@@ -236,3 +236,7 @@ export {
   type ThemeBridgeMapping,
   type ThemeBridgeSource,
 } from "./theme/themeBridge";
+
+// Yüzen, kaydırınca küçülen alt menü
+export * from "./components/FloatingTabBar";
+export * from "./components/TabBarScroll";

@@ -379,6 +379,12 @@ export const it: DsMessages = {
   },
   transactionRow: { pending: "In attesa", expense: "uscita", income: "entrata" },
   fab: { label: "Aggiungi nuovo", actions: "Azioni" },
+  floatingTabBar: {
+    label: "Menu principale",
+    open: (tab) => (tab === undefined ? "Apri il menu" : `Apri il menu, ${tab}`),
+    badge: (n) => plural("it", n, { one: `${n} notifica`, other: `${n} notifiche` }),
+    dot: "nuove notifiche",
+  },
   bulkActionBar: {
     count: (n: number): string =>
       plural("it", n, { one: `${n} elemento selezionato`, other: `${n} elementi selezionati` }),

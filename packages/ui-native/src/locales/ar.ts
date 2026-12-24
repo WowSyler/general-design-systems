@@ -418,6 +418,12 @@ export const ar: DsMessages = {
   timeSlotPicker: { empty: "لا توجد أوقات متاحة في هذا اليوم.", group: "الوقت", booked: "محجوز" },
   transactionRow: { pending: "معلّق", expense: "مصروف", income: "دخل" },
   fab: { label: "إضافة جديد", actions: "الإجراءات" },
+  floatingTabBar: {
+    label: "القائمة الرئيسية",
+    open: (tab) => (tab === undefined ? "فتح القائمة" : `فتح القائمة، ${tab}`),
+    badge: (n) => plural("ar", n, { zero: "لا إشعارات", one: "إشعار واحد", two: "إشعاران", few: `${n} إشعارات`, many: `${n} إشعارًا`, other: `${n} إشعار` }),
+    dot: "إشعارات جديدة",
+  },
   bulkActionBar: {
     count: (n) =>
       plural("ar", n, {

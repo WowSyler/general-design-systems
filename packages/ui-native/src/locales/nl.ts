@@ -349,6 +349,12 @@ export const nl: DsMessages = {
   timeSlotPicker: { empty: "Geen beschikbare tijden op deze dag.", group: "Tijd", booked: "bezet" },
   transactionRow: { pending: "In behandeling", expense: "uitgave", income: "inkomst" },
   fab: { label: "Nieuwe toevoegen", actions: "Acties" },
+  floatingTabBar: {
+    label: "Hoofdmenu",
+    open: (tab) => (tab === undefined ? "Menu openen" : `Menu openen, ${tab}`),
+    badge: (n) => plural("nl", n, { one: `${n} melding`, other: `${n} meldingen` }),
+    dot: "nieuwe meldingen",
+  },
   bulkActionBar: {
     count: (n) => plural("nl", n, { one: `${n} item geselecteerd`, other: `${n} items geselecteerd` }),
     clear: "Selectie wissen",

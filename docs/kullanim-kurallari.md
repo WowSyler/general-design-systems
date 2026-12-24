@@ -298,6 +298,78 @@ Kurallar:
 - `MegaMenu` mobilde tek sütundur, uzun listelerde kendi içinde kayar; bölüm başlığı `href` ile bağlantı olabilir.
 - Tema: metin araçları projesi için `textmanipulator` teması kullanılır (`DsThemeProvider theme="textmanipulator"`).
 
+### 1.12 Alt menü (RN): BottomNav · FloatingTabBar
+
+| İhtiyaç | RN |
+|---|---|
+| Ekranın altına yapışık, etiketli menü | `BottomNav` |
+| İçeriğin üstünde yüzen, yalnız ikonlu, aşağı kaydırınca küçülen menü | `FloatingTabBar` + `TabBarScrollProvider` |
+| Tablette yan menü | `AdaptiveNavigation` / `NavigationRail` |
+
+`FloatingTabBar` gezinme kitaplığından bağımsızdır; React Navigation ve expo-router'a `tabBar` ile bağlanır:
+
+```tsx
+import { FloatingTabBar, TabBarScrollProvider, useTabBarExpand } from "@wowsyler/ds-ui-native";
+import type { BottomTabBarProps } from "expo-router/js-tabs"; // expo-router 58
+
+function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  const expand = useTabBarExpand();
+  React.useEffect(() => expand(), [expand, state.index]); // gizli rotaya geçişte de açılır
+  // expo-router `href: null` rotayı buraya `tabBarItemStyle: { display: "none" }` olarak iletir (href silinir).
+  const routes = state.routes.filter(
+    (r) => StyleSheet.flatten(descriptors[r.key].options.tabBarItemStyle)?.display !== "none",
+  );
+  return (
+    <FloatingTabBar
+      value={state.routes[state.index].key}
+      items={routes.map((route) => {
+        const { options } = descriptors[route.key];
+        return {
+          value: route.key,
+          label: typeof options.tabBarLabel === "string" ? options.tabBarLabel : (options.title ?? route.name),
+          accessibilityLabel: options.tabBarAccessibilityLabel,
+          testID: options.tabBarButtonTestID,
+          badge: options.tabBarBadge,
+          icon: ({ active, color, size }) => options.tabBarIcon?.({ focused: active, color, size }),
+          onLongPress: () => emitter.emit({ type: "tabLongPress", target: route.key }),
+        };
+      })}
+      onValueChange={(key) => {
+        const event = emitter.emit({ type: "tabPress", target: key, canPreventDefault: true });
+        const focused = state.routes[state.index].key === key;
+        if (!focused && !event.defaultPrevented) navigateToTab(key);
+      }}
+    />
+  );
+}
+
+<TabBarScrollProvider>
+  <Tabs tabBar={(props) => <TabBar {...props} />}>…</Tabs>
+</TabBarScrollProvider>
+```
+
+React Navigation 7'de (`@react-navigation/bottom-tabs`) proplar `{ state, descriptors, navigation }`'dır:
+`emitter.emit` yerine `navigation.emit`, `navigateToTab(key)` yerine
+`navigation.navigate(route.name, route.params)` kullanın.
+
+Kurallar:
+
+- Sağlayıcı **gezginin dışında** olur: menü ve ekranlar aynı sağlayıcıyı görür.
+- `Screen scroll` ve `KeyboardAwareScreen` kendiliğinden bağlanır. Kendi listeniz varsa:
+  `<FlatList {...useTabBarScroll({ onScroll })} contentContainerStyle={{ paddingBottom: useTabBarSpace() }} />`.
+  Listenin `onScroll` / `onContentSizeChange` işleyicisini kancaya verin; yaydıktan sonra ayrıca yazarsanız bağ kopar.
+  `Animated.event` kullanan listede onu `listener: tabBar.onScroll` ile zincirleyin.
+- `useTabBarSpace()` alt güvenli alanı **içerir**; `insets.bottom` eklemeyin. `Screen` içinde kendi listeniz varsa
+  `tabBarSpace={false}` verin (boşluğu liste taşır, içerik menünün altından akar).
+- Birincil eylem: `<Fab position="tab-bar" />`, ekranı kaplayan kabın doğrudan çocuğu (`Screen scroll`'un içi değil, yanı).
+  Fab payı boşluğa kendiliğinden eklenir; Fab'ı olmayan sekmede `useTabBarSpace({ fab: false })`.
+- Aynı ekranda sayfa/sekme değiştiren görünümler (pager) sayfa değişince `useTabBarExpand()` çağırır.
+- Menünün görünmediği yerde (uygulamanın kendi `Modal`'ı, yan menülü tablet) içeriği
+  `<TabBarScrollProvider enabled={false}>` ile sarın. Paketin `Sheet` / `ModalDialog` ailesi bunu kendisi yapar.
+- Etkin sekmede dolu ikon verin; renk menüden gelir (`foreground` / `mutedForeground`, zemine karşı en az 3:1).
+  `renderBackground` ile bulanıklık çiziyorsanız üstüne verilen `color`'ı serin; yoksa karşıtlık garantisi kalkar.
+- `BottomNav` değişmedi; ikisini aynı ekranda birlikte kullanmayın.
+
 ## 2. Genel yapılması ve yapılmaması gerekenler
 
 **Yapın**

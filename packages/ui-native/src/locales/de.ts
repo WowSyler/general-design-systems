@@ -349,6 +349,12 @@ export const de: DsMessages = {
   timeSlotPicker: { empty: "Für diesen Tag sind keine Zeiten verfügbar.", group: "Uhrzeit", booked: "gebucht" },
   transactionRow: { pending: "Ausstehend", expense: "Ausgabe", income: "Einnahme" },
   fab: { label: "Neu hinzufügen", actions: "Aktionen" },
+  floatingTabBar: {
+    label: "Hauptmenü",
+    open: (tab) => (tab === undefined ? "Menü öffnen" : `Menü öffnen, ${tab}`),
+    badge: (n) => plural("de", n, { one: `${n} Benachrichtigung`, other: `${n} Benachrichtigungen` }),
+    dot: "neue Benachrichtigungen",
+  },
   bulkActionBar: {
     count: (n) => plural("de", n, { one: `${n} Element ausgewählt`, other: `${n} Elemente ausgewählt` }),
     clear: "Auswahl aufheben",

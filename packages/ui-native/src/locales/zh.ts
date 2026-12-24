@@ -349,6 +349,12 @@ export const zh: DsMessages = {
   timeSlotPicker: { empty: "当天没有可用时间。", group: "时间", booked: "已预订" },
   transactionRow: { pending: "待处理", expense: "支出", income: "收入" },
   fab: { label: "新增", actions: "操作" },
+  floatingTabBar: {
+    label: "主菜单",
+    open: (tab) => (tab === undefined ? "打开菜单" : `打开菜单，${tab}`),
+    badge: (n) => `${n} 条通知`,
+    dot: "有新通知",
+  },
   bulkActionBar: {
     count: (n) => plural("zh", n, { one: `已选择 ${n} 项`, other: `已选择 ${n} 项` }),
     clear: "清除选择",

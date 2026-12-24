@@ -21,15 +21,23 @@
  * (hiçbiri: `edges={[]}`). `scroll={false}` kipinde `edges` yalnız açıkça verilirse uygulanır
  * (içerik + `footer` kabına); verilmezse önceki gibi güvenli alan boşluğu yok. Bu kipte
  * `contentProps`, `padded` / `maxContentWidth` ile oluşan iç View'a gider.
+ *
+ * Yüzen alt menü (`TabBarScrollProvider` içinde): `scroll` kipinde Screen ile aynı. `footer` varsa menü
+ * boşluğu içeriğe değil footer'ın altına eklenir ve klavye açıkken (menü gizliyken) kalkar. `scroll={false}`
+ * kipinde boşluk yalnız `tabBarSpace` açıkça verilirse (ya da `footer` varsa) uygulanır; listenizi
+ * `useTabBarScroll()` / `useTabBarSpace()` ile bağlayın. Alt güvenli alan ayrıca uygulanmaz.
  */
 import * as React from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View, type ViewStyle } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { useBreakpoint } from "../hooks/useBreakpoint";
+import { bottomPaddingOf } from "../internal/bottomPadding";
+import { useHasTabBar, useTabBarValue } from "../internal/tabBarStore";
 import { useHasSafeAreaProvider, useSafeInsets } from "../internal/useSafeInsets";
 import { useNativeTheme } from "../theme/ThemeProvider";
 import { Screen, type ScreenProps } from "./Screen";
+import { useTabBarSpace } from "./TabBarScroll";
 
 export interface KeyboardAwareScreenProps extends ScreenProps {
   /**
@@ -78,12 +86,22 @@ export function KeyboardAwareScreen({
   if (!scroll && typeof screenProps.maxContentWidth === "number") {
     bareContentStyle.push({ width: "100%", maxWidth: screenProps.maxContentWidth, alignSelf: "center" });
   }
+  // Yüzen alt menü: alttaki öğe (footer, yoksa içerik) menü boşluğunu alır.
+  const hasTabBar = useHasTabBar();
+  const menuSpace = useTabBarSpace();
+  const keyboardVisible = useTabBarValue((store) => store.isKeyboardVisible(), false);
+  const hasFooter = footer !== undefined;
+  const footerSpace = hasTabBar && hasFooter && screenProps.tabBarSpace !== false && !keyboardVisible ? menuSpace : 0;
+  if (!scroll && hasTabBar && !hasFooter && screenProps.tabBarSpace === true) {
+    bareContentStyle.push({ paddingBottom: bottomPaddingOf(bareContentStyle) + menuSpace });
+  }
   const footerNode =
     footer !== undefined ? (
       <View
         style={{
           paddingHorizontal: theme.space.xl,
           paddingVertical: theme.space.md,
+          ...(footerSpace > 0 ? { paddingBottom: theme.space.md + footerSpace } : null),
           backgroundColor: theme.colors.background,
           borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: theme.colors.border,
@@ -94,6 +112,8 @@ export function KeyboardAwareScreen({
     ) : null;
   // scroll={false} (0.7): güvenli alan kenarları yalnız açıkça verilince (içerik + footer kabına).
   const bareEdges = !scroll && screenProps.edges !== undefined ? new Set(screenProps.edges) : null;
+  // Menü boşluğu alt güvenli alanı içerir (Screen ile aynı).
+  if (hasTabBar) bareEdges?.delete("bottom");
   const nativeSafeArea = bareEdges !== null && !hasSafeAreaProvider && Platform.OS !== "web";
   const bareEdgeStyle: ViewStyle | null =
     bareEdges !== null && !nativeSafeArea
@@ -108,6 +128,7 @@ export function KeyboardAwareScreen({
     <Screen
       {...screenProps}
       scroll
+      tabBarSpace={hasFooter ? false : screenProps.tabBarSpace}
       scrollViewProps={{ keyboardDismissMode: "interactive", ...screenProps.scrollViewProps }}
     >
       {children}
@@ -137,7 +158,7 @@ export function KeyboardAwareScreen({
     >
       {nativeSafeArea ? (
         // Provider yoksa native'de yerel SafeAreaView kendi boşluklarını ölçer (Screen ile aynı).
-        <SafeAreaView edges={screenProps.edges as Edge[]} style={styles.flex}>
+        <SafeAreaView edges={[...(bareEdges ?? [])] as Edge[]} style={styles.flex}>
           {content}
           {footerNode}
         </SafeAreaView>

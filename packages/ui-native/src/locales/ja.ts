@@ -349,6 +349,12 @@ export const ja: DsMessages = {
   timeSlotPicker: { empty: "この日に空いている時間はありません。", group: "時間", booked: "予約済み" },
   transactionRow: { pending: "保留中", expense: "支出", income: "収入" },
   fab: { label: "新規追加", actions: "アクション" },
+  floatingTabBar: {
+    label: "メインメニュー",
+    open: (tab) => (tab === undefined ? "メニューを開く" : `メニューを開く、${tab}`),
+    badge: (n) => `通知${n}件`,
+    dot: "新しい通知あり",
+  },
   bulkActionBar: {
     count: (n) => plural("ja", n, { one: `${n} 件選択中`, other: `${n} 件選択中` }),
     clear: "選択を解除",

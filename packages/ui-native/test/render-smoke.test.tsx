@@ -42,6 +42,7 @@ const PROPS: Record<string, P> = {
   ScoreBadge: { value: 72 },
   Toast: { visible: true, message: "Kaydedildi", duration: null },
   BottomNav: { items: nav, value: "a", onValueChange: noop },
+  FloatingTabBar: { items: nav, value: "a", onValueChange: noop },
   NavigationRail: { items: nav, value: "a", onValueChange: noop },
   AdaptiveNavigation: { items: nav, value: "a", onValueChange: noop },
   SegmentedControl: { items: nav, value: "a", onValueChange: noop },
@@ -82,6 +83,7 @@ const TESTID_EXEMPT: Record<string, string> = {
   IconProvider: "Sağlayıcı; kök öğe yok",
   HapticsProvider: "Sağlayıcı; kök öğe yok",
   ToastProvider: "Sağlayıcı; kuyruk görünümü kendi Toast'larını çizer",
+  TabBarScrollProvider: "Sağlayıcı; kök öğe yok",
   Icon: "IconProvider render'ı olmadan hiçbir şey çizmez; testID geçişi novaderm-0.4.2.test.tsx'te sağlayıcıyla doğrulanır",
 };
 

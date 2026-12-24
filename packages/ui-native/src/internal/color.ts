@@ -23,3 +23,43 @@ export function withAlpha(hex: string, alpha: number): string {
 
 /** Scrim (arka plan karartması) — tasarım kuralındaki tek rgba istisnası. */
 export const SCRIM = "rgba(0, 0, 0, 0.4)";
+
+type Rgb = [number, number, number];
+
+function toRgb(hex: string): Rgb | null {
+  const value = hex.replace("#", "");
+  const full = value.length === 3 ? value.replace(/./g, "$&$&") : value;
+  if (!/^[0-9a-f]{6}$/i.test(full)) return null;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as Rgb;
+}
+
+/** WCAG göreli parlaklık (0–1). */
+function luminance(rgb: Rgb): number {
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as Rgb;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Yarı saydam yüzeylerin varsayılan opaklığı. */
+const SURFACE_ALPHA = 0.86;
+
+/**
+ * İçeriğin üstünde yüzen yarı saydam yüzey rengi. Altından siyah ya da beyaz geçerken bile
+ * `foregrounds` renklerinin yüzeye karşıtlığı en az `minContrast` olacak kadar opaktır (paket
+ * temalarında 0,86 yeter; uygulamanın kendi renkleri daha opak bir yüzey gerektirebilir).
+ */
+export function translucentSurface(surface: string, foregrounds: readonly string[], minContrast = 3): string {
+  const base = toRgb(surface);
+  if (base === null) return surface;
+  const inks = foregrounds.map(toRgb).filter((c): c is Rgb => c !== null).map(luminance);
+  const readable = (alpha: number) =>
+    [0, 255].every((under) => {
+      const bg = luminance(base.map((v) => v * alpha + under * (1 - alpha)) as Rgb);
+      return inks.every((ink) => (Math.max(ink, bg) + 0.05) / (Math.min(ink, bg) + 0.05) >= minContrast);
+    });
+  let alpha = SURFACE_ALPHA;
+  while (alpha < 1 && !readable(alpha)) alpha = Math.min(1, alpha + 0.02);
+  return withAlpha(surface, Number(alpha.toFixed(2)));
+}

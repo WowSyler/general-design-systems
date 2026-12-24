@@ -5,17 +5,17 @@
 
 > **5 ürüne hizmet eden çok-temalı, çok-platformlu merkezi tasarım sistemi.**
 > Tek semantik token şeması → proje başına tema (light + dark) → shadcn tabanlı
-> **330 web bileşeni**, **98 React Native bileşeni** (+5 grafik) ve ~1.310
+> **330 web bileşeni**, **100 React Native bileşeni** (+5 grafik) ve ~1.320
 > story'lik canlı Storybook kataloğu. Web · tablet · mobil için mobil-öncelikli,
 > erişilebilir (WCAG AA), sağdan sola (RTL) destekli, tema-agnostik bileşenler.
 > **npmjs.com**'da herkese açık `@wowsyler/ds-*` paketleri olarak dağıtılır (token gerekmez).
 
 <p>
   <img alt="Bileşen" src="https://img.shields.io/badge/web%20bile%C5%9Fen-330-0B5CFF">
-  <img alt="RN" src="https://img.shields.io/badge/react%20native-98-7C3AED">
+  <img alt="RN" src="https://img.shields.io/badge/react%20native-100-7C3AED">
   <img alt="Tema" src="https://img.shields.io/badge/tema-5%20%C3%97%20light%2Fdark-047857">
   <a href="https://wowsyler.github.io/general-design-systems/"><img alt="Storybook" src="https://img.shields.io/badge/storybook-canl%C4%B1-FF4785"></a>
-  <img alt="Story" src="https://img.shields.io/badge/storybook-~1310%20story-B34F82">
+  <img alt="Story" src="https://img.shields.io/badge/storybook-~1320%20story-B34F82">
 </p>
 
 ---
@@ -56,7 +56,7 @@ beş temaya ve light/dark moda otomatik uyum sağlar.
 |---|---|
 | **Ürün sayısı** | 5 (web + mobil) |
 | **Web bileşeni** | 330 (9 kategori) |
-| **RN bileşeni** | 98 (+5 grafik, `./charts`) |
+| **RN bileşeni** | 100 (+5 grafik, `./charts`) |
 | **Tema** | 5 × (light + dark) |
 | **Stack** | React 18/19 · Tailwind v3 (v4 köprüsü) · Radix · React Native |
 | **Yeni bağımlılık politikası** | Sıfır ekstra runtime bağımlılığı — mevcut Radix/cva/lucide üzerine kurulu |
@@ -94,7 +94,7 @@ build sırasında CSS custom property, Tailwind preset ve RN tema objesi olarak
      ┌────────────────────────────────┐     ┌──────────────────┐
      │            @wowsyler/ds-ui              │     │  @wowsyler/ds-ui-native   │
      │  React + Tailwind v3 · 330     │     │  RN + StyleSheet │
-     │  bileşen · DsThemeProvider     │     │  98 bileşen      │
+     │  bileşen · DsThemeProvider     │     │  100 bileşen     │
      └────────────────┬───────────────┘     └──────────────────┘
                       ▼
               ┌──────────────┐
@@ -120,7 +120,7 @@ içermez.
   bildirim, finans, DevOps-CI, booking, kamera-tarama, onboarding, ödeme,
   mobil-jest ve cihaza-uyarlanan (adaptif) desenler.
 - **`@wowsyler/ds-ui-native`** — React Native bileşenleri (token + StyleSheet, NativeWind
-  **yok**). `NativeThemeProvider` + **98 bileşen** (form, geri bildirim, yapı,
+  **yok**). `NativeThemeProvider` + **100 bileşen** (form, geri bildirim, yapı,
   navigasyon, domain) + `./charts` (DonutChart, ProgressRing, BarChart,
   LineChart; opsiyonel `react-native-svg`). Tablet uyarlaması
   (`useBreakpoint`, `useResponsiveValue`, `Show/Hide`, `NavigationRail`,
@@ -461,13 +461,13 @@ Tüm bileşenler erişilebilirlik gözetilerek yazılmıştır:
 </details>
 
 <details>
-<summary><b>React Native — <code>@wowsyler/ds-ui-native</code> (98 + 5 grafik)</b></summary>
+<summary><b>React Native — <code>@wowsyler/ds-ui-native</code> (100 + 5 grafik)</b></summary>
 
-`Accordion` · `ActionSheet` · `AiBadge` · `Avatar` · `AvatarGroup` · `Badge` · `Banner` · `BottomNav` · `BudgetBar` · `BulkActionBar` · `Button` · `Calendar` · `CaptureFrame` · `Card` · `Carousel` · `CategoryPicker` · `Checkbox` · `Chip` · `CompareSlider` · `ConfidenceHint` · `ConfirmDialog` · `ConfirmSheet` · `Container` · `ContextSwitcher` · `CropRotateEditor` · `DatePicker` · `Divider` · `EmailVerificationBanner` · `EmptyState` · `Fab` · `FilterSheet` · `FormField` · `Grid` · `Haptics` · `Header` · `Icon` · `IconButton` · `Image` · `ImageViewer` · `Input` · `InsightCard` · `KeyboardAwareScreen` · `ListRow` · `LockedOverlay` · `MetricBar` · `ModalDialog` · `Money` · `Navigation` · `NumericKeypad` · `OTPInput` · `OnboardingCarousel` · `PasswordInput` · `Paywall` · `PeriodSwitcher` · `PhotoStrip` · `PriceTag` · `ProductCard` · `ProgressBar` · `QuantityStepper` · `QueueStatus` · `QuotaBadge` · `RadioGroup` · `Rating` · `SavedFilterMenu` · `ScoreBadge` · `Screen` · `SearchBar` · `SectionHeader` · `SegmentedControl` · `Select` · `Settings` · `Sheet` · `SkeletonBlock` · `SkeletonTemplates` · `SkinMetricCard` · `Slider` · `Spinner` · `Stack` · `StatCard` · `StatusChip` · `StatusStates` · `Steps` · `SwipeableRow` · `SyncBadge` · `Tabs` · `Tag` · `TagInput` · `Text` · `TextArea` · `TextButton` · `TimeSlotPicker` · `Toast` · `ToastProvider` · `ToggleSwitch` · `Tooltip` · `TransactionRow` · `TrialBanner` · `WeekCalendar`
+`Accordion` · `ActionSheet` · `AiBadge` · `Avatar` · `AvatarGroup` · `Badge` · `Banner` · `BottomNav` · `BudgetBar` · `BulkActionBar` · `Button` · `Calendar` · `CaptureFrame` · `Card` · `Carousel` · `CategoryPicker` · `Checkbox` · `Chip` · `CompareSlider` · `ConfidenceHint` · `ConfirmDialog` · `ConfirmSheet` · `Container` · `ContextSwitcher` · `CropRotateEditor` · `DatePicker` · `Divider` · `EmailVerificationBanner` · `EmptyState` · `Fab` · `FilterSheet` · `FloatingTabBar` · `FormField` · `Grid` · `Haptics` · `Header` · `Icon` · `IconButton` · `Image` · `ImageViewer` · `Input` · `InsightCard` · `KeyboardAwareScreen` · `ListRow` · `LockedOverlay` · `MetricBar` · `ModalDialog` · `Money` · `Navigation` · `NumericKeypad` · `OTPInput` · `OnboardingCarousel` · `PasswordInput` · `Paywall` · `PeriodSwitcher` · `PhotoStrip` · `PriceTag` · `ProductCard` · `ProgressBar` · `QuantityStepper` · `QueueStatus` · `QuotaBadge` · `RadioGroup` · `Rating` · `SavedFilterMenu` · `ScoreBadge` · `Screen` · `SearchBar` · `SectionHeader` · `SegmentedControl` · `Select` · `Settings` · `Sheet` · `SkeletonBlock` · `SkeletonTemplates` · `SkinMetricCard` · `Slider` · `Spinner` · `Stack` · `StatCard` · `StatusChip` · `StatusStates` · `Steps` · `SwipeableRow` · `SyncBadge` · `TabBarScroll` · `Tabs` · `Tag` · `TagInput` · `Text` · `TextArea` · `TextButton` · `TimeSlotPicker` · `Toast` · `ToastProvider` · `ToggleSwitch` · `Tooltip` · `TransactionRow` · `TrialBanner` · `WeekCalendar`
 
 **`@wowsyler/ds-ui-native/charts`:** `DonutChart` · `ProgressRing` · `BarChart` · `HorizontalBarChart` · `LineChart`
 
-**Hook'lar:** `useNativeTheme` · `useBreakpoint` · `useResponsiveValue` · `useIsRTL` · `useReducedMotion` · `useSafeInsets` · `makeStyles`
+**Hook'lar:** `useNativeTheme` · `useBreakpoint` · `useResponsiveValue` · `useIsRTL` · `useReducedMotion` · `useSafeInsets` · `useTabBarScroll` · `useTabBarSpace` · `useTabBarCollapsed` · `useTabBarExpand` · `makeStyles`
 </details>
 
 ## Komutlar

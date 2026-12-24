@@ -24,6 +24,7 @@ import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 
 import { modalAnimation } from "../internal/AdaptiveModal";
 import { SCRIM } from "../internal/color";
+import { TabBarStoreContext } from "../internal/tabBarStore";
 import { useReducedMotion } from "../internal/useReducedMotion";
 import { useDsMessages } from "../i18n/DsLocaleProvider";
 import { DsText as RNText } from "../internal/DsText";
@@ -166,7 +167,8 @@ export function ModalDialog({
               contentContainerStyle={{ rowGap: theme.space.sm }}
               showsVerticalScrollIndicator={false}
             >
-              {children}
+              {/* Modal yüzen alt menünün altında değildir: içindeki ekran ve listeler ona bağlanmaz. */}
+              <TabBarStoreContext.Provider value={null}>{children}</TabBarStoreContext.Provider>
             </ScrollView>
           ) : null}
 

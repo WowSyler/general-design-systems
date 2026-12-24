@@ -349,6 +349,12 @@ export const tr = {
   transactionRow: { pending: "Bekliyor", expense: "gider", income: "gelir" },
   // 0.4.0 — Fab / BulkActionBar / CompareSlider (native)
   fab: { label: "Yeni ekle", actions: "İşlemler" },
+  floatingTabBar: {
+    label: "Ana menü",
+    open: (tab?: string): string => (tab === undefined ? "Menüyü aç" : `Menüyü aç, ${tab}`),
+    badge: (n: number): string => `${n} bildirim`,
+    dot: "yeni bildirim var",
+  },
   bulkActionBar: {
     count: (n: number): string => `${n} öğe seçildi`,
     clear: "Seçimi temizle",
@@ -722,6 +728,12 @@ export const en: DsMessages = {
   transactionRow: { pending: "Pending", expense: "expense", income: "income" },
   // 0.4.0 — Fab / BulkActionBar / CompareSlider (native)
   fab: { label: "Add new", actions: "Actions" },
+  floatingTabBar: {
+    label: "Main menu",
+    open: (tab?: string): string => (tab === undefined ? "Open menu" : `Open menu, ${tab}`),
+    badge: (n: number): string => `${n} ${n === 1 ? "notification" : "notifications"}`,
+    dot: "new notifications",
+  },
   bulkActionBar: {
     count: (n: number): string => `${n} ${n === 1 ? "item" : "items"} selected`,
     clear: "Clear selection",

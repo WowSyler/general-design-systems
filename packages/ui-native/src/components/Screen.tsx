@@ -17,6 +17,12 @@
  *  - NativeWind: sınıfları stile çevirmek için uygulamada
  *    `cssInterop(Screen, { contentContainerClassName: "contentContainerStyle" })` (KeyboardAwareScreen
  *    için de aynı) kaydedin; DS paketi önceden derlendiği için `className` prop'larını kendisi çevirmez.
+ *
+ * Yüzen alt menü (`TabBarScrollProvider` içinde): `scroll` kipinde kaydırma menüye bağlanır, içeriğin altına
+ * menü kadar boşluk eklenir (`contentContainerStyle` alt boşluğunun üstüne) ve alt güvenli alan ayrıca
+ * uygulanmaz — içerik menünün altından akar. `scroll` olmayan kipte de boşluk eklenir; içinde kendi listesi
+ * varsa `tabBarSpace={false}` verip listeye `useTabBarScroll()` / `useTabBarSpace()` uygulayın. Sağlayıcı
+ * yoksa davranış değişmez.
  */
 import * as React from "react";
 import {
@@ -33,8 +39,11 @@ import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { useBreakpoint } from "../hooks/useBreakpoint";
 import type { ScrollViewRef } from "../internal/rnTypes";
+import { bottomPaddingOf } from "../internal/bottomPadding";
+import { useHasTabBar } from "../internal/tabBarStore";
 import { useHasSafeAreaProvider, useSafeInsets } from "../internal/useSafeInsets";
 import { useNativeTheme } from "../theme/ThemeProvider";
+import { useTabBarScroll, useTabBarSpace } from "./TabBarScroll";
 
 const DEFAULT_EDGES: readonly Edge[] = ["top", "bottom"];
 
@@ -59,6 +68,11 @@ export interface ScreenProps {
   scrollRef?: React.Ref<ScrollViewRef>;
   /** `scroll` olmayan kipte iç içerik View'ına ek prop'lar (0.7). Stil için `contentContainerStyle`. */
   contentProps?: Omit<ViewProps, "style" | "children">;
+  /**
+   * Yüzen alt menü (`TabBarScrollProvider`) varken içeriğin altına menü boşluğu eklensin mi; varsayılan
+   * true. İçerik boşluğu kendisi veriyorsa (kendi FlatList'i) `false`. Sağlayıcı yoksa etkisizdir.
+   */
+  tabBarSpace?: boolean;
   /** Dış kap stili. */
   style?: StyleProp<ViewStyle>;
   /** İçerik kabı stili (ScrollView contentContainer ya da iç View). */
@@ -76,6 +90,7 @@ export function Screen({
   scrollViewProps,
   scrollRef,
   contentProps,
+  tabBarSpace = true,
   style,
   contentContainerStyle,
   testID,
@@ -100,18 +115,32 @@ export function Screen({
       ? { width: "100%", maxWidth: limit, alignSelf: "center" }
       : null;
 
+  // Yüzen alt menü: kaydırma menüye bağlanır; menü boşluğu içeriğin kendi alt boşluğuna eklenir.
+  const hasTabBar = useHasTabBar();
+  const tabBarScroll = useTabBarScroll({
+    onScroll: scrollViewProps?.onScroll,
+    onContentSizeChange: scrollViewProps?.onContentSizeChange,
+    scrollEventThrottle: scrollViewProps?.scrollEventThrottle,
+  });
+  const menuSpace = useTabBarSpace();
+  const tabBarStyle: ViewStyle | null =
+    hasTabBar && tabBarSpace
+      ? { paddingBottom: bottomPaddingOf([paddedStyle, contentContainerStyle]) + menuSpace }
+      : null;
+
   const body = scroll ? (
     <ScrollView
       ref={scrollRef}
       keyboardShouldPersistTaps="handled"
       {...scrollViewProps}
+      {...(hasTabBar ? tabBarScroll : null)}
       style={scrollViewProps?.style !== undefined ? [styles.flex, scrollViewProps.style] : styles.flex}
-      contentContainerStyle={[paddedStyle, widthStyle, contentContainerStyle]}
+      contentContainerStyle={[paddedStyle, widthStyle, contentContainerStyle, tabBarStyle]}
     >
       {children}
     </ScrollView>
   ) : (
-    <View {...contentProps} style={[styles.flex, paddedStyle, widthStyle, contentContainerStyle]}>
+    <View {...contentProps} style={[styles.flex, paddedStyle, widthStyle, contentContainerStyle, tabBarStyle]}>
       {children}
     </View>
   );
@@ -122,16 +151,19 @@ export function Screen({
     style,
   ];
 
+  // Menü boşluğu alt güvenli alanı içerir; dış kaba ikinci kez uygulanmaz.
+  const safeEdges = hasTabBar ? edges.filter((edge) => edge !== "bottom") : edges;
+
   // Provider yoksa native'de yerel SafeAreaView kendi boşluklarını ölçer.
   if (!hasProvider && Platform.OS !== "web") {
     return (
-      <SafeAreaView testID={testID} edges={edges as Edge[]} style={surface}>
+      <SafeAreaView testID={testID} edges={safeEdges as Edge[]} style={surface}>
         {body}
       </SafeAreaView>
     );
   }
 
-  const edgeSet = new Set(edges);
+  const edgeSet = new Set(safeEdges);
   return (
     <View
       testID={testID}

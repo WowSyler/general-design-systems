@@ -59,10 +59,10 @@ export function App() {
 | Form | Input, TextArea, PasswordInput, SearchBar, OTPInput, FormField, Checkbox, RadioGroup, ToggleSwitch, Select, Slider, QuantityStepper, Calendar, DatePicker, TimeSlotPicker, NumericKeypad, CategoryPicker, CurrencyInput, SegmentedControl |
 | Geri bildirim | Banner, OfflineBanner, Toast, LoadingState, ErrorState, EmptyState, SkeletonBlock/SkeletonText, ProgressBar, MetricBar, ConfirmDialog, ModalDialog, Sheet |
 | Yerleşim | Screen, KeyboardAwareScreen, Stack/HStack/VStack, Grid, Container, Header/AppBar, SectionHeader, Accordion, SettingsGroup/SettingsRow, ListRow, SwipeableRow |
-| Gezinme | BottomNav, NavigationRail, AdaptiveNavigation, Tabs |
+| Gezinme | BottomNav, FloatingTabBar (kaydırınca küçülen yüzen menü; `TabBarScrollProvider`), Fab, NavigationRail, AdaptiveNavigation, Tabs |
 | Domain | TransactionRow, PeriodSwitcher, BudgetBar, MoneyText (Fisly) · ProductCard, PriceTag, Rating (Dolap) · SkinMetricCard, StatCard (GlowScan) |
 | Grafik (`/charts`) | DonutChart, ProgressRing, BarChart, LineChart, Sparkline |
-| Hook'lar | useNativeTheme, useIsRTL, useBreakpoint, useResponsiveValue, Show/Hide, useReducedMotion, useSafeInsets |
+| Hook'lar | useNativeTheme, useIsRTL, useBreakpoint, useResponsiveValue, Show/Hide, useReducedMotion, useSafeInsets, useTabBarScroll, useTabBarSpace, useTabBarCollapsed, useTabBarExpand |
 
 ## Geliştirme
 

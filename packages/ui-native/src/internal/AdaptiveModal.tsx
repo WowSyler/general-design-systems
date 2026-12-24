@@ -49,6 +49,7 @@ import {
   resolveSnapRelease,
   type SnapPoint,
 } from "./sheetSnap";
+import { TabBarStoreContext } from "./tabBarStore";
 import { touchOverhang } from "./touch";
 import { USE_NATIVE_DRIVER, useReducedMotion } from "./useReducedMotion";
 import { useSafeInsets } from "./useSafeInsets";
@@ -238,7 +239,8 @@ export function AdaptiveModal({
           showHandle={showHandle}
           header={header}
         >
-          {children}
+          {/* Modal yüzen alt menünün altında değildir: içindeki ekran ve listeler ona bağlanmaz. */}
+          <TabBarStoreContext.Provider value={null}>{children}</TabBarStoreContext.Provider>
         </SnapPanel>
       ) : (
         <View
@@ -279,7 +281,7 @@ export function AdaptiveModal({
             />
           ) : null}
           {header}
-          {children}
+          <TabBarStoreContext.Provider value={null}>{children}</TabBarStoreContext.Provider>
         </View>
       )}
     </>

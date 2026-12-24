@@ -18,6 +18,7 @@ import type {
   ImageProps as RNImageProps,
   ImageStyle,
   ScrollView,
+  ScrollViewProps,
   Text,
   TextInput,
   TextInputProps,
@@ -35,6 +36,7 @@ export type ScrollViewRef = React.ElementRef<typeof ScrollView>;
 export type ImageLoadEvt = Parameters<NonNullable<RNImageProps["onLoad"]>>[0];
 export type ImageErrorEvt = Parameters<NonNullable<RNImageProps["onError"]>>[0];
 export type KeyPressEvt = Parameters<NonNullable<TextInputProps["onKeyPress"]>>[0];
+export type ScrollEvt = Parameters<NonNullable<ScrollViewProps["onScroll"]>>[0];
 export type ContentSizeEvt = Parameters<NonNullable<TextInputProps["onContentSizeChange"]>>[0];
 
 /** `StyleSheet.NamedStyles` ile aynı tanım. */

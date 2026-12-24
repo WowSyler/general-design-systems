@@ -4,6 +4,9 @@
  * - `position="bottom-right"`: web'deki gibi MANTIKSAL uç (`end`) köşe — RTL'de
  *   sol alta geçer; güvenli alan (safe area) boşlukları eklenir. Fab'ı ekran
  *   kapsayıcısının doğrudan çocuğu olarak yerleştirin.
+ * - `position="tab-bar"`: `FloatingTabBar` ile hizalı uç köşe — menü açıkken 12pt üstünde, küçükken aynı
+ *   satırda; klavye açıkken gizlenir. `size="md"` bu kipte 52pt'dir. Payı `useTabBarSpace()`'e kendisi
+ *   ekler. `scroll` kipli Screen'in içine değil, onunla aynı kaba yerleştirin.
  * - `visible`: kaydırırken gizle/göster (kayarak + solarak; hareketi azalt
  *   tercihinde anında). Gizliyken dokunma ve ekran okuyucu dışıdır.
  * - `tone` (sözleşme tonları, varsayılan primary), `size` sm 40 · md 56 · lg 72
@@ -16,6 +19,7 @@ import * as React from "react";
 import {
   AccessibilityInfo,
   Animated,
+  Easing,
   Platform,
   Pressable,
   StyleSheet,
@@ -31,6 +35,15 @@ import { ariaState } from "../internal/a11y";
 import { DsText } from "../internal/DsText";
 import { tonePalette, type DsTone } from "../internal/levels";
 import { shadowStyle } from "../internal/shadow";
+import {
+  TAB_BAR_COLLAPSED_SIZE,
+  TAB_BAR_FAB_GAP,
+  TAB_BAR_FAB_SIZE,
+  TAB_BAR_HEIGHT,
+  TAB_BAR_MARGIN,
+  tabBarBottom,
+} from "../internal/tabBarScroll";
+import { TabBarStoreContext, useTabBarValue } from "../internal/tabBarStore";
 import { touchSize } from "../internal/touch";
 import { useControllableState } from "../internal/useControllableState";
 import { USE_NATIVE_DRIVER, useReducedMotion } from "../internal/useReducedMotion";
@@ -41,7 +54,7 @@ import { Icon } from "./Icon";
 
 export type FabTone = DsTone;
 export type FabSize = "sm" | "md" | "lg";
-export type FabPosition = "static" | "bottom-right";
+export type FabPosition = "static" | "bottom-right" | "tab-bar";
 
 export interface FabAction {
   /** Anahtar; verilmezse etiket kullanılır. */
@@ -58,10 +71,18 @@ export interface FabProps {
   icon?: React.ReactNode | string;
   /** Verilirse buton genişler ve metin gösterir (extended fab). */
   label?: string;
-  /** "bottom-right": mantıksal uç-alt köşe (RTL'de sol alt), güvenli alan duyarlı. */
+  /**
+   * "bottom-right": mantıksal uç-alt köşe (RTL'de sol alt), güvenli alan duyarlı.
+   * "tab-bar": aynı köşe, yüzen alt menüyle (`FloatingTabBar`) hizalı.
+   */
   position?: FabPosition;
-  /** Köşeden uzaklık (güvenli alana eklenir). Varsayılan `space.lg` (16). */
+  /**
+   * Köşeden uzaklık (güvenli alana eklenir). Varsayılan `space.lg` (16). "tab-bar" kipinde yalnız yan
+   * kenara uygulanır, varsayılan 20 (menünün kenarı).
+   */
   offset?: number;
+  /** "tab-bar" kipinde menünün küçük hâli; verilmezse `TabBarScrollProvider`'dan okunur. */
+  tabBarCollapsed?: boolean;
   tone?: FabTone;
   size?: FabSize;
   /** false → kayarak gizlenir (ör. aşağı kaydırırken). Varsayılan true. */
@@ -123,9 +144,10 @@ export function Fab({
   label,
   position = "static",
   offset,
+  tabBarCollapsed,
   tone = "primary",
   size = "md",
-  visible = true,
+  visible: visibleProp = true,
   onPress,
   actions,
   open: openProp,
@@ -142,11 +164,18 @@ export function Fab({
   const insets = useSafeInsets();
   const haptic = useHaptics();
   const reducedMotion = useReducedMotion();
+  // Yüzen alt menüyle hizalama ("tab-bar"); diğer kiplerde menünün durumu okunmaz.
+  const attached = position === "tab-bar";
+  const tabBar = React.useContext(TabBarStoreContext);
+  const scrollCollapsed = useTabBarValue((store) => attached && store.isCollapsed(), false);
+  const keyboardVisible = useTabBarValue((store) => attached && store.isKeyboardVisible(), false);
+  const raised = attached && !(tabBarCollapsed ?? scrollCollapsed);
+  const visible = visibleProp && !keyboardVisible;
   const hasDial = actions !== undefined && actions.length > 0;
   const [open, setOpen] = useControllableState({ value: openProp, defaultValue: defaultOpen, onValueChange: onOpenChange });
   const dialOpen = hasDial && open && visible;
 
-  const box = BOX[size];
+  const box = attached && size === "md" ? TAB_BAR_FAB_SIZE : BOX[size];
   const target = touchSize(box);
   const colors = solidColors(theme, tone);
   const extended = label !== undefined && label !== "";
@@ -166,6 +195,30 @@ export function Fab({
     anim.start();
     return () => anim.stop();
   }, [visible, reducedMotion, hidden, theme.motion.duration.base]);
+
+  // Menü açıkken yukarıda, küçükken menü düğmesiyle aynı satırda.
+  const lift = React.useRef(new Animated.Value(raised ? 1 : 0)).current;
+  React.useEffect(() => {
+    if (!attached) return undefined;
+    if (reducedMotion) {
+      lift.setValue(raised ? 1 : 0);
+      return undefined;
+    }
+    const anim = Animated.timing(lift, {
+      toValue: raised ? 1 : 0,
+      duration: theme.motion.duration.base,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: USE_NATIVE_DRIVER,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [attached, raised, reducedMotion, lift, theme.motion.duration.base]);
+
+  // Yüksekliği menü boşluğuna (useTabBarSpace) eklenir.
+  React.useEffect(
+    () => (attached && tabBar !== null ? tabBar.registerFab(target) : undefined),
+    [attached, tabBar, target],
+  );
 
   // Hız menüsü: ana ikon 45° döner ("+" → "×").
   const turn = React.useRef(new Animated.Value(dialOpen ? 1 : 0)).current;
@@ -214,21 +267,31 @@ export function Fab({
     action.onPress();
   };
 
-  const edge = offset ?? theme.space.lg;
-  const floating = position === "bottom-right";
+  const edge = offset ?? (attached ? TAB_BAR_MARGIN : theme.space.lg);
+  const floating = position === "bottom-right" || attached;
+  // Küçük hâlde menü düğmesiyle ortalanır.
+  const attachedBottom = tabBarBottom(insets.bottom, Platform.OS) + (TAB_BAR_COLLAPSED_SIZE - target) / 2;
+  const liftBy = TAB_BAR_HEIGHT + TAB_BAR_FAB_GAP - (TAB_BAR_COLLAPSED_SIZE - target) / 2;
   const placement: ViewStyle | null = floating
     ? {
         position: "absolute",
-        bottom: edge + insets.bottom,
+        bottom: attached ? attachedBottom : edge + insets.bottom,
         end: edge + (isRTL ? insets.left : insets.right),
         zIndex: theme.zIndex.sticky,
       }
     : null;
 
   const travel = box + edge + (floating ? insets.bottom : 0);
+  const slide = hidden.interpolate({ inputRange: [0, 1], outputRange: [0, travel] });
   const hideStyle = {
     opacity: hidden.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-    transform: [{ translateY: hidden.interpolate({ inputRange: [0, 1], outputRange: [0, travel] }) }],
+    transform: [
+      {
+        translateY: attached
+          ? Animated.add(slide, lift.interpolate({ inputRange: [0, 1], outputRange: [0, -liftBy] }))
+          : slide,
+      },
+    ],
   };
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] });
   const elevation = theme.elevation["3"].native;
