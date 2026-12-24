@@ -361,6 +361,16 @@ export const tr = {
     label: (before: string, after: string): string => `${before} / ${after} karşılaştırması`,
     value: (percent: number, before: string): string => `${before} %${percent}`,
   },
+  emailVerification: {
+    title: "E-posta adresinizi doğrulayın",
+    description: "Size gönderdiğimiz e-postadaki bağlantıya tıklayın.",
+    descriptionWithEmail: (email: string) => `${email} adresine gönderdiğimiz bağlantıya tıklayın.`,
+    resend: "Tekrar gönder",
+    resendIn: (time: string) => `Tekrar gönder (${time})`,
+    pending: "Gönderiliyor…",
+    sent: "Gönderildi. Gelen kutunuzu kontrol edin.",
+    error: "Gönderilemedi. Biraz sonra tekrar deneyin.",
+  },
 };
 
 export type DsMessages = typeof tr;
@@ -723,6 +733,16 @@ export const en: DsMessages = {
     after: "After",
     label: (before: string, after: string): string => `${before} / ${after} comparison`,
     value: (percent: number, before: string): string => `${before} ${percent}%`,
+  },
+  emailVerification: {
+    title: "Verify your email address",
+    description: "Click the link in the email we sent you.",
+    descriptionWithEmail: (email) => `Click the link we sent to ${email}.`,
+    resend: "Resend",
+    resendIn: (time) => `Resend (${time})`,
+    pending: "Sending…",
+    sent: "Sent. Check your inbox.",
+    error: "Couldn't send. Try again in a moment.",
   },
 };
 

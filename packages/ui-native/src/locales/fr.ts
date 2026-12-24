@@ -384,4 +384,14 @@ export const fr: DsMessages = {
     label: (before: string, after: string): string => `Comparaison ${before} / ${after}`,
     value: (percent: number, before: string): string => `${before} ${percent} %`,
   },
+  emailVerification: {
+    title: "Vérifiez votre adresse e-mail",
+    description: "Cliquez sur le lien dans l’e-mail que nous vous avons envoyé.",
+    descriptionWithEmail: (email) => `Cliquez sur le lien envoyé à ${email}.`,
+    resend: "Renvoyer",
+    resendIn: (time) => `Renvoyer (${time})`,
+    pending: "Envoi…",
+    sent: "Envoyé. Vérifiez votre boîte de réception.",
+    error: "L’envoi a échoué. Réessayez dans un instant.",
+  },
 };

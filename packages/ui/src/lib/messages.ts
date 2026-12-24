@@ -214,6 +214,14 @@ import { textWorkspaceMessages } from "./dict/textWorkspace";
 import { splitWorkspaceMessages } from "./dict/splitWorkspace";
 import { pipelineStepMessages } from "./dict/pipelineStep";
 import { imageAnnotatorMessages } from "./dict/imageAnnotator";
+import { cookieConsentMessages } from "./dict/cookieConsent";
+import { destructiveConfirmMessages } from "./dict/destructiveConfirm";
+import { resendActionMessages } from "./dict/resendAction";
+import { emailVerificationMessages } from "./dict/emailVerification";
+import { planComparisonMessages } from "./dict/planComparison";
+import { billingPeriodMessages } from "./dict/billingPeriod";
+import { twoFactorSetupMessages } from "./dict/twoFactorSetup";
+import { recoveryCodesMessages } from "./dict/recoveryCodes";
 
 export const tr = {
   spinner: spinnerMessages.tr,
@@ -431,6 +439,14 @@ export const tr = {
   splitWorkspace: splitWorkspaceMessages.tr,
   pipelineStep: pipelineStepMessages.tr,
   imageAnnotator: imageAnnotatorMessages.tr,
+  cookieConsent: cookieConsentMessages.tr,
+  destructiveConfirm: destructiveConfirmMessages.tr,
+  resendAction: resendActionMessages.tr,
+  emailVerification: emailVerificationMessages.tr,
+  planComparison: planComparisonMessages.tr,
+  billingPeriod: billingPeriodMessages.tr,
+  twoFactorSetup: twoFactorSetupMessages.tr,
+  recoveryCodes: recoveryCodesMessages.tr,
 };
 
 /** Sözlük şekli (tüm anahtarlar). */
@@ -654,6 +670,14 @@ export const en: DsMessages = {
   splitWorkspace: splitWorkspaceMessages.en,
   pipelineStep: pipelineStepMessages.en,
   imageAnnotator: imageAnnotatorMessages.en,
+  cookieConsent: cookieConsentMessages.en,
+  destructiveConfirm: destructiveConfirmMessages.en,
+  resendAction: resendActionMessages.en,
+  emailVerification: emailVerificationMessages.en,
+  planComparison: planComparisonMessages.en,
+  billingPeriod: billingPeriodMessages.en,
+  twoFactorSetup: twoFactorSetupMessages.en,
+  recoveryCodes: recoveryCodesMessages.en,
 };
 
 /** Pakete gömülü sözlükler. Diğer diller ayrı giriş noktasıdır (`…/locales/de`) ve `messages` ile verilir. */

@@ -1931,6 +1931,30 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 - `FormWizard` başlık düzeyi prop'u (`h3` sabit) ve "İleri"de doğrulama: denetimli `step` + `onStepChange` ile
   uygulama doğrular.
 
+## 0.11.0 — ürünlerin ortak kalıpları
+
+Yalnız ekleme; mevcut bileşenlerin görünümü, davranışı ve API'si değişmedi. Ürünlerde ayrı ayrı yazılmış altı kalıp
+pakete girdi. Hepsi yalnız arayüzdür: istek, saklama ve doğrulama uygulamada kalır.
+
+| Bileşen | Giriş | Yerine geçtiği uygulama kodu |
+|---|---|---|
+| `CookieConsentBanner`, `CookiePreferencesDialog` | kök | çerez bandı ve tercih penceresi |
+| `DestructiveConfirmDialog` | kök | adı yazarak silme onayı |
+| `ResendAction`, `EmailVerificationBanner` (web + RN) | kök | "tekrar gönder" + geri sayım, doğrulama şeridi |
+| `FaqList` | `/marketing` | `<details>` tabanlı SSS |
+| `PlanComparisonTable`, `BillingPeriodToggle` | `/marketing` | plan tablosu, aylık/yıllık geçişi |
+| `TwoFactorSetup`, `RecoveryCodes` | kök | 2FA kurulumu, kurtarma kodları |
+
+- **`dsUiContentFor([...])` kullanan uygulamalar** yeni bileşenin dosya adını listeye ekler (ör. `"cookie-consent"`);
+  yoksa bileşen stilsiz çizilir, hata vermez.
+- `DestructiveConfirmDialog` `onConfirm` `false` döndürürse (ya da `false` ile çözülürse) açık kalır; sunucu hatasını
+  `error` ile gösterin. Reddedilen Promise yutulmaz.
+- `ResendAction` / `EmailVerificationBanner` `onResend` `{ retryAfter, error }` döndürebilir; 429 yanıtındaki
+  `Retry-After` böyle geri sayıma bağlanır.
+- **`LanguageSelector` / `LanguageSelectorTrigger` `variant="full"` (hata düzeltmesi, görünüm aynı):** ad ile kod
+  arasında boşluk metni yoktu, görünen metin "EnglishEN" okunuyor ve axe `label-content-name-mismatch` veriyordu.
+  `nativeName` sonuna boşluk eklemek gibi geçici çözümler kaldırılabilir.
+
 ## 0.7.5
 
 - **Steps `variant="emphasis"` dar ekran düzeni (hata düzeltmesi; FormWizard adım listesi bunu kullanır):** yatay

@@ -361,4 +361,14 @@ export const zh: DsMessages = {
     label: (before, after) => `${before} / ${after} 对比`,
     value: (percent, before) => `${before} ${percent}%`,
   },
+  emailVerification: {
+    title: "验证您的邮箱地址",
+    description: "请点击我们发送给您的邮件中的链接。",
+    descriptionWithEmail: (email) => `请点击我们发送至 ${email} 的链接。`,
+    resend: "重新发送",
+    resendIn: (time) => `重新发送（${time}）`,
+    pending: "正在发送…",
+    sent: "已发送，请查看收件箱。",
+    error: "发送失败，请稍后重试。",
+  },
 };

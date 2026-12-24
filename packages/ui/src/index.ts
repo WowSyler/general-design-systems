@@ -476,3 +476,14 @@ export * from "./components/composite/text-workspace";
 export * from "./components/layout/split-workspace";
 export * from "./components/composite/option-form";
 export * from "./components/composite/pipeline-step";
+
+// 0.11.0 — ürünlerde ayrı ayrı yazılmış ortak kalıplar (yalnız ekleme; mevcut bileşenler değişmedi)
+export * from "./components/composite/cookie-consent";
+export * from "./components/composite/destructive-confirm-dialog";
+export * from "./components/composite/resend-action";
+export * from "./components/composite/email-verification-banner";
+export * from "./components/composite/two-factor-setup";
+export * from "./components/composite/recovery-codes";
+export * from "./components/marketing/faq-list";
+export * from "./components/marketing/plan-comparison-table";
+export * from "./components/marketing/billing-period-toggle";

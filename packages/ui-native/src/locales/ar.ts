@@ -438,4 +438,14 @@ export const ar: DsMessages = {
     label: (before, after) => `مقارنة ${before} / ${after}`,
     value: (percent, before) => `${before} ${percent}٪`,
   },
+  emailVerification: {
+    title: "تحقّق من بريدك الإلكتروني",
+    description: "انقر على الرابط في الرسالة التي أرسلناها إليك.",
+    descriptionWithEmail: (email) => `انقر على الرابط الذي أرسلناه إلى ${email}.`,
+    resend: "إعادة الإرسال",
+    resendIn: (time) => `إعادة الإرسال (${time})`,
+    pending: "جارٍ الإرسال…",
+    sent: "تم الإرسال. تحقّق من بريدك الوارد.",
+    error: "تعذّر الإرسال. حاول مرة أخرى بعد قليل.",
+  },
 };

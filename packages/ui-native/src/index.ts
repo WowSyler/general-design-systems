@@ -207,6 +207,7 @@ export * from "./components/QuotaBadge";
 export * from "./components/LockedOverlay";
 export * from "./components/SyncBadge";
 export * from "./components/QueueStatus";
+export * from "./components/EmailVerificationBanner";
 
 // Faz 5d-2 — etiket girişi, bağlam değiştirici, kayıtlı filtreler
 export * from "./components/TagInput";

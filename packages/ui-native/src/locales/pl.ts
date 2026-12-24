@@ -403,4 +403,14 @@ export const pl: DsMessages = {
     label: (before, after) => `Porównanie ${before} / ${after}`,
     value: (percent, before) => `${before} ${percent}%`,
   },
+  emailVerification: {
+    title: "Potwierdź swój adres e-mail",
+    description: "Kliknij link w wiadomości, którą do Ciebie wysłaliśmy.",
+    descriptionWithEmail: (email) => `Kliknij link wysłany na adres ${email}.`,
+    resend: "Wyślij ponownie",
+    resendIn: (time) => `Wyślij ponownie (${time})`,
+    pending: "Wysyłanie…",
+    sent: "Wysłano. Sprawdź skrzynkę odbiorczą.",
+    error: "Nie udało się wysłać. Spróbuj ponownie za chwilę.",
+  },
 };

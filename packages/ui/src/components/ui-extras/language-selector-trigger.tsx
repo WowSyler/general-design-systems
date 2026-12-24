@@ -71,7 +71,8 @@ export const LanguageSelectorTrigger = React.forwardRef<
               {flag}
             </span>
           ) : null}
-          <span className="truncate">{label}</span>
+          {/* Boşluk metni: ad ile kod arasında (flex içinde çizilmez) — "EnglishEN" değil "English EN" (WCAG 2.5.3). */}
+          <span className="truncate">{label}</span>{" "}
           <span className="tabular-nums text-xs text-muted-foreground">
             {code}
           </span>

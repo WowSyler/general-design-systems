@@ -361,4 +361,14 @@ export const de: DsMessages = {
     label: (before, after) => `Vergleich ${before} / ${after}`,
     value: (percent, before) => `${before} ${percent} %`,
   },
+  emailVerification: {
+    title: "Bestätigen Sie Ihre E-Mail-Adresse",
+    description: "Klicken Sie auf den Link in der E-Mail, die wir Ihnen gesendet haben.",
+    descriptionWithEmail: (email) => `Klicken Sie auf den Link, den wir an ${email} gesendet haben.`,
+    resend: "Erneut senden",
+    resendIn: (time) => `Erneut senden (${time})`,
+    pending: "Wird gesendet…",
+    sent: "Gesendet. Prüfen Sie Ihren Posteingang.",
+    error: "Senden fehlgeschlagen. Versuchen Sie es gleich noch einmal.",
+  },
 };

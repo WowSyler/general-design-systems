@@ -392,4 +392,14 @@ export const it: DsMessages = {
     label: (before: string, after: string): string => `Confronto ${before} / ${after}`,
     value: (percent: number, before: string): string => `${before} ${percent}%`,
   },
+  emailVerification: {
+    title: "Verifica il tuo indirizzo email",
+    description: "Fai clic sul link nell'email che ti abbiamo inviato.",
+    descriptionWithEmail: (email) => `Fai clic sul link che abbiamo inviato a ${email}.`,
+    resend: "Invia di nuovo",
+    resendIn: (time) => `Invia di nuovo (${time})`,
+    pending: "Invio in corso…",
+    sent: "Inviato. Controlla la posta in arrivo.",
+    error: "Invio non riuscito. Riprova tra poco.",
+  },
 };

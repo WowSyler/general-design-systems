@@ -366,4 +366,14 @@ export const es: DsMessages = {
     label: (before: string, after: string): string => `Comparación ${before} / ${after}`,
     value: (percent: number, before: string): string => `${before} ${percent} %`,
   },
+  emailVerification: {
+    title: "Verifica tu correo electrónico",
+    description: "Haz clic en el enlace del correo que te enviamos.",
+    descriptionWithEmail: (email) => `Haz clic en el enlace que enviamos a ${email}.`,
+    resend: "Reenviar",
+    resendIn: (time) => `Reenviar (${time})`,
+    pending: "Enviando…",
+    sent: "Enviado. Revisa tu bandeja de entrada.",
+    error: "No se pudo enviar. Inténtalo de nuevo en un momento.",
+  },
 };

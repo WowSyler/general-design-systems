@@ -361,4 +361,14 @@ export const ja: DsMessages = {
     label: (before, after) => `${before} / ${after} の比較`,
     value: (percent, before) => `${before} ${percent}%`,
   },
+  emailVerification: {
+    title: "メールアドレスを確認してください",
+    description: "お送りしたメール内のリンクをクリックしてください。",
+    descriptionWithEmail: (email) => `${email} にお送りしたリンクをクリックしてください。`,
+    resend: "再送信",
+    resendIn: (time) => `再送信(${time})`,
+    pending: "送信中…",
+    sent: "送信しました。受信トレイをご確認ください。",
+    error: "送信できませんでした。しばらくしてからもう一度お試しください。",
+  },
 };

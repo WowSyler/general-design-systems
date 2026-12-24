@@ -361,4 +361,14 @@ export const nl: DsMessages = {
     label: (before, after) => `Vergelijking ${before} / ${after}`,
     value: (percent, before) => `${before} ${percent}%`,
   },
+  emailVerification: {
+    title: "Verifieer je e-mailadres",
+    description: "Klik op de link in de e-mail die we je hebben gestuurd.",
+    descriptionWithEmail: (email) => `Klik op de link die we naar ${email} hebben gestuurd.`,
+    resend: "Opnieuw versturen",
+    resendIn: (time) => `Opnieuw versturen (${time})`,
+    pending: "Versturen…",
+    sent: "Verstuurd. Bekijk je inbox.",
+    error: "Versturen mislukt. Probeer het zo opnieuw.",
+  },
 };

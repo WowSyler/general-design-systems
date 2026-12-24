@@ -32,6 +32,7 @@ dışa aktarımlarına karşı TypeScript denetleyicisiyle doğrulanmıştır (2
 | Odak gerektiren form / bilgi (masaüstünde ortada) | `Dialog` | `ModalDialog` |
 | Aynı içerik, mobilde alttan, masaüstünde ortada | `ResponsiveDialog` | `ModalDialog` (tablette ortada) / `Sheet` |
 | Geri alınamaz eylem onayı ("Silinsin mi?") | `ConfirmSheet` (mobilde alt sayfa, masaüstünde `AlertDialog`) ya da doğrudan `AlertDialog` | `ConfirmSheet` (telefon) / `ConfirmDialog` |
+| Geri alınamaz eylem + adı yazarak onay, sonuç listesi, parola ya da hata satırı (0.11) | `DestructiveConfirmDialog` | yok — `ConfirmDialog` |
 | Bir öğe için 2–7 eylemlik liste ("Düzenle / Paylaş / Sil") | `ActionSheet` (mobilde alt sayfa, masaüstünde `Dialog`) | `ActionSheet` |
 | Tetiğe demirli menü (masaüstü) | `DropdownMenu`, `ContextMenu`, `ResponsiveMenu` (mobilde sheet'e döner) | `ActionSheet` |
 | Filtre paneli (uygula / temizle) | `FilterSheet` (mobilde alt sayfa, masaüstünde sağdan `Sheet`) | `FilterSheet` |
@@ -63,6 +64,8 @@ Kurallar:
 | Sayfa/form içinde kalıcı, bağlamsal mesaj | `Alert` (`appearance="default"` ya da `"callout"`) | `Banner` |
 | Sayfanın üstünde tam genişlik duyuru / kampanya | `Alert appearance="banner"` | `Banner` |
 | Deneme süresi geri sayımı | `TrialBanner` | `TrialBanner` |
+| Doğrulanmamış e-posta + bekleme süreli "tekrar gönder" (0.11) | `EmailVerificationBanner` (yalnız düğme: `ResendAction`) | `EmailVerificationBanner` |
+| Çerez onayı ve tercih penceresi (0.11) | `CookieConsentBanner` + `CookiePreferencesDialog` | yok |
 | Bağlantı durumu (çevrimdışı → yeniden bağlanıyor → çevrimiçi) | `OfflineBanner` | `OfflineBanner` |
 | Senkronizasyon durumu / bekleyen kuyruk | `SyncBadge`, `QueueStatus` | `SyncBadge`, `QueueStatus` |
 | Aynı anda çıkabilecek birden çok alt bildirimden yalnız en önceliklisi (çerez onayı, reklam engelleyici, ipucu) | `NoticeStackProvider` + `useNotice()` | yok |
@@ -251,6 +254,15 @@ doğrulaması gerekiyorsa denetimli `step` + `onStepChange` kullanın (geçişi 
   yetkisiz kullanıcıda ikisini de vermeyin.
 - **QrCode (0.7):** taranması gereken her kodda (`otpauth://`, bilet, bağlantı) `scannable` verin; varsayılan desen
   yalnız süs/vitrin içindir. Logo eklerseniz düzey otomatik `H` olur; sessiz bölgeyi (`quietZone`) 4'ün altına indirmeyin.
+- **FaqList · Accordion (0.11):** SSS ve yardım metni için `FaqList` — yerel `<details>`, sunucu bileşeninde çalışır,
+  istemci kodu eklemez, yanıt kapalıyken de HTML'dedir. Açık öğeyi kodla yönetecekseniz `Accordion`.
+- **PlanComparisonTable · PricingTable (0.11):** `PricingTable` fiyat kartı + CTA + özellik ızgarasıdır.
+  `PlanComparisonTable` gerçek `<table>`'dır: fiyat/CTA zorunlu değildir, satırlar gruplanır, ilk sütun sabit kalır,
+  mevcut plan işaretlenir. Aylık/yıllık geçişi için `BillingPeriodToggle`.
+- **TwoFactorSetup · OtpVerification (0.11):** `TwoFactorSetup` doğrulama uygulamasını ilk kez bağlar (QR + anahtar +
+  kod); ardından `RecoveryCodes`. Girişte gönderilen kodu sormak için `OtpVerification`.
+- **CookieConsentBanner (0.11):** yalnız arayüzdür; tercihi saklamak, sürümlemek ve ölçüm betiğini izin olmadan
+  yüklememek uygulamanın işidir. Kabul ve ret hep aynı görünümdedir; metni ya da `className`'i kullanarak birini öne çıkarmayın.
 - **RN Screen / KeyboardAwareScreen (0.7):** JS yığın başlığı altında `edges={["bottom"]}` (üst güvenli alan başlıkta);
   kaydırmayı yönetmek için `scrollRef`. NativeWind sınıfı için `cssInterop(Screen, { contentContainerClassName:
   "contentContainerStyle" })`.
@@ -466,6 +478,7 @@ En sık karışanlar:
 | `Drawer` (snap) | `Sheet snapPoints` | |
 | `Sheet` (yan panel) | yok | RN `Sheet` alt sayfadır |
 | `Alert` | `Banner` | |
+| `EmailVerificationBanner` | `EmailVerificationBanner` | RN'de `description` yerine `message` |
 | `Toaster` + `toast()` | `ToastProvider` + `useToast()` | |
 | `Meter` | `MetricBar` / `BudgetBar` / `ProgressRing` | RN'de birleşik `Meter` yok |
 | `Progress` | `ProgressBar` | |

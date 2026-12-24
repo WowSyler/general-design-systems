@@ -5,17 +5,17 @@
 
 > **5 ürüne hizmet eden çok-temalı, çok-platformlu merkezi tasarım sistemi.**
 > Tek semantik token şeması → proje başına tema (light + dark) → shadcn tabanlı
-> **284 web bileşeni**, **76 React Native bileşeni** (+4 grafik) ve ~990
+> **330 web bileşeni**, **98 React Native bileşeni** (+5 grafik) ve ~1.310
 > story'lik canlı Storybook kataloğu. Web · tablet · mobil için mobil-öncelikli,
 > erişilebilir (WCAG AA), sağdan sola (RTL) destekli, tema-agnostik bileşenler.
 > **npmjs.com**'da herkese açık `@wowsyler/ds-*` paketleri olarak dağıtılır (token gerekmez).
 
 <p>
-  <img alt="Bileşen" src="https://img.shields.io/badge/web%20bile%C5%9Fen-284-0B5CFF">
-  <img alt="RN" src="https://img.shields.io/badge/react%20native-76-7C3AED">
+  <img alt="Bileşen" src="https://img.shields.io/badge/web%20bile%C5%9Fen-330-0B5CFF">
+  <img alt="RN" src="https://img.shields.io/badge/react%20native-98-7C3AED">
   <img alt="Tema" src="https://img.shields.io/badge/tema-5%20%C3%97%20light%2Fdark-047857">
   <a href="https://wowsyler.github.io/general-design-systems/"><img alt="Storybook" src="https://img.shields.io/badge/storybook-canl%C4%B1-FF4785"></a>
-  <img alt="Story" src="https://img.shields.io/badge/storybook-~990%20story-B34F82">
+  <img alt="Story" src="https://img.shields.io/badge/storybook-~1310%20story-B34F82">
 </p>
 
 ---
@@ -55,8 +55,8 @@ beş temaya ve light/dark moda otomatik uyum sağlar.
 | | |
 |---|---|
 | **Ürün sayısı** | 5 (web + mobil) |
-| **Web bileşeni** | 284 (9 kategori) |
-| **RN bileşeni** | 76 (+4 grafik, `./charts`) |
+| **Web bileşeni** | 330 (9 kategori) |
+| **RN bileşeni** | 98 (+5 grafik, `./charts`) |
 | **Tema** | 5 × (light + dark) |
 | **Stack** | React 18/19 · Tailwind v3 (v4 köprüsü) · Radix · React Native |
 | **Yeni bağımlılık politikası** | Sıfır ekstra runtime bağımlılığı — mevcut Radix/cva/lucide üzerine kurulu |
@@ -93,8 +93,8 @@ build sırasında CSS custom property, Tailwind preset ve RN tema objesi olarak
               ▼                   ▼                   ▼
      ┌────────────────────────────────┐     ┌──────────────────┐
      │            @wowsyler/ds-ui              │     │  @wowsyler/ds-ui-native   │
-     │  React + Tailwind v3 · 284     │     │  RN + StyleSheet │
-     │  bileşen · DsThemeProvider     │     │  76 bileşen      │
+     │  React + Tailwind v3 · 330     │     │  RN + StyleSheet │
+     │  bileşen · DsThemeProvider     │     │  98 bileşen      │
      └────────────────┬───────────────┘     └──────────────────┘
                       ▼
               ┌──────────────┐
@@ -113,14 +113,14 @@ içermez.
   Tailwind v4 köprüsü (`css/v4-bridge.css`), RN tema objeleri (`/native`).
   Ayrıca semantik ölçekler (`space`, `radius`, `fontSize`, `breakpoints`) ve
   tonlu gölgeler.
-- **`@wowsyler/ds-ui`** — web bileşen havuzu (React + Tailwind v3). **284 bileşen**:
-  41 shadcn primitifi (`ui`), 41 ek primitif (`ui-extras`), 14 layout, 11
-  marketing, 17 commerce, 21 veri/grafik, 17 ikonik/imza, 119 kompozit, çoklu
+- **`@wowsyler/ds-ui`** — web bileşen havuzu (React + Tailwind v3). **330 bileşen**:
+  45 shadcn primitifi (`ui`), 50 ek primitif (`ui-extras`), 17 layout, 13
+  marketing, 17 commerce, 22 veri/grafik, 14 ikonik/imza, 149 kompozit, çoklu
   tema `DsThemeProvider`. 5 projeyi A-Z kapsar: arama/filtre, tarih/saat,
   bildirim, finans, DevOps-CI, booking, kamera-tarama, onboarding, ödeme,
   mobil-jest ve cihaza-uyarlanan (adaptif) desenler.
 - **`@wowsyler/ds-ui-native`** — React Native bileşenleri (token + StyleSheet, NativeWind
-  **yok**). `NativeThemeProvider` + **76 bileşen** (form, geri bildirim, yapı,
+  **yok**). `NativeThemeProvider` + **98 bileşen** (form, geri bildirim, yapı,
   navigasyon, domain) + `./charts` (DonutChart, ProgressRing, BarChart,
   LineChart; opsiyonel `react-native-svg`). Tablet uyarlaması
   (`useBreakpoint`, `useResponsiveValue`, `Show/Hide`, `NavigationRail`,
@@ -333,46 +333,51 @@ Tüm bileşenler erişilebilirlik gözetilerek yazılmıştır:
 ## Bileşen kataloğu
 
 <details open>
-<summary><b>Primitifler — <code>ui</code> (41, shadcn tabanlı)</b></summary>
+<summary><b>Primitifler — <code>ui</code> (45, shadcn tabanlı)</b></summary>
 
 `accordion` · `alert` · `alert-dialog` · `avatar` · `badge` · `breadcrumb` ·
 `button` · `calendar` · `card` · `checkbox` · `collapsible` · `command` ·
 `context-menu` · `dialog` · `drawer` · `dropdown-menu` · `form` · `hover-card` ·
-`input` · `input-otp` · `label` · `pagination` · `popover` · `progress` ·
-`radio-group` · `scroll-area` · `select` · `separator` · `sheet` · `sidebar` ·
-`skeleton` · `slider` · `sonner` · `switch` · `table` · `tabs` · `textarea` ·
-`toggle` · `toggle-group` · `tooltip` · `tree-view`
+`icon` · `input` · `input-otp` · `label` · `menubar` · `navigation-menu` ·
+`pagination` · `popover` · `progress` · `radio-group` · `scroll-area` · `select` ·
+`separator` · `sheet` · `sidebar` · `skeleton` · `slider` · `sonner` · `switch` ·
+`table` · `tabs` · `textarea` · `toggle` · `toggle-group` · `toolbar` · `tooltip` ·
+`tree-view`
 </details>
 
 <details>
-<summary><b>Ek primitifler — <code>ui-extras</code> (41)</b></summary>
+<summary><b>Ek primitifler — <code>ui-extras</code> (50)</b></summary>
 
 `back-to-top` · `code-block` · `color-picker` · `color-swatches` · `combobox` ·
 `copy-button` · `count-badge` · `currency-selector` · `date-picker` ·
-`date-range-picker` · `focus-trap` · `form-field` · `git-ref` · `input-affix` ·
-`kbd` · `language-selector` · `live-region-announcer` · `money-amount` ·
-`month-year-picker` · `multi-select` · `number-field` · `password-input` ·
-`phone-input` · `qr-code` · `range-calendar` · `search-bar` ·
-`skeleton-templates` · `skip-link` · `slider-range` · `sort-dropdown` ·
-`spinner` · `status-badge` · `status-dot` · `tag` · `time-picker` ·
-`timezone-select` · `toggle-card` · `touch-target` · `trend-delta-badge` ·
-`use-breakpoint` · `visually-hidden`
+`date-range-picker` · `fieldset` · `focus-trap` · `form-field` · `git-ref` ·
+`inline-edit` · `input-affix` · `kbd` · `language-selector` ·
+`language-selector-trigger` · `link` · `live-region-announcer` ·
+`localized-field` · `money-amount` · `month-year-picker` · `multi-select` ·
+`number-field` · `password-input` · `password-strength` · `phone-input` ·
+`qr-code` · `range-calendar` · `search-bar` · `skeleton-templates` · `skip-link` ·
+`slider-range` · `sort-dropdown` · `spinner` · `status-badge` · `status-dot` ·
+`tag` · `tag-input` · `text` · `time-picker` · `timezone-select` · `toggle-card` ·
+`touch-target` · `trend-delta-badge` · `truncate` · `use-breakpoint` ·
+`visually-hidden`
 </details>
 
 <details>
-<summary><b>Layout — <code>layout</code> (14)</b></summary>
+<summary><b>Layout — <code>layout</code> (17)</b></summary>
 
-`app-shell` · `aspect-ratio` · `auth-shell` · `auto-grid` · `container` ·
-`grid` · `marketing-shell` · `page-header` · `resizable-split-pane` ·
-`safe-area` · `section` · `show` (Show/Hide) · `sidebar-shell` · `stack`
+`app-shell` · `aspect-ratio` · `auth-shell` · `auto-grid` · `container` · `grid` ·
+`inline` · `marketing-shell` · `page-header` · `resizable-split-pane` ·
+`safe-area` · `section` · `show` · `sidebar-shell` · `sidebar-shell-collapsible` ·
+`split-workspace` · `stack`
 </details>
 
 <details>
-<summary><b>Marketing — <code>marketing</code> (11)</b></summary>
+<summary><b>Marketing — <code>marketing</code> (13)</b></summary>
 
-`centered-hero` · `cta-banner` · `feature-card` · `footer-columns` ·
-`logo-cloud` · `media-hero` · `pricing-table` · `promo-banner` · `split-hero` ·
-`stats-strip` · `testimonial-card`
+`billing-period-toggle` · `centered-hero` · `cta-banner` · `faq-list` ·
+`feature-card` · `footer-columns` · `logo-cloud` · `media-hero` ·
+`plan-comparison-table` · `pricing-table` · `split-hero` · `stats-strip` ·
+`testimonial-card`
 </details>
 
 <details>
@@ -381,31 +386,30 @@ Tüm bileşenler erişilebilirlik gözetilerek yazılmıştır:
 `cart-line-item` · `checkout-order-summary` · `condition-selector` ·
 `favorite-button` · `ingredient-list` · `make-offer-panel` ·
 `payment-method-card` · `price-tag` · `product-card` · `product-match-card` ·
-`provider-card` · `quantity-stepper` · `rating` · `rating-input` ·
-`receipt-card` · `service-card` · `variant-size-selector`
+`provider-card` · `quantity-stepper` · `rating` · `rating-input` · `receipt-card` ·
+`service-card` · `variant-size-selector`
 </details>
 
 <details>
-<summary><b>Veri & grafik — <code>data</code> (21)</b></summary>
+<summary><b>Veri & grafik — <code>data</code> (22)</b></summary>
 
-`activity-feed` · `area-chart` · `bar-chart` · `budget-ring` · `bullet-chart` ·
-`candlestick-chart` · `compare-slider` · `donut-chart` · `funnel-chart` ·
-`gauge-chart` · `grouped-bar-chart` · `heat-calendar` · `line-chart` ·
-`pie-chart` · `progress-ring` · `radar-chart` · `scatter-plot` · `sparkline` ·
-`stacked-bar-chart` · `uptime-bars` · `waterfall-chart`
+`activity-feed` · `area-chart` · `bar-chart` · `bullet-chart` ·
+`candlestick-chart` · `chart-primitives` · `compare-slider` · `donut-chart` ·
+`funnel-chart` · `gauge-chart` · `grouped-bar-chart` · `heat-calendar` ·
+`line-chart` · `meter` · `pie-chart` · `radar-chart` · `scatter-plot` ·
+`sparkline` · `stacked-bar-chart` · `stat` · `uptime-bars` · `waterfall-chart`
 </details>
 
 <details>
-<summary><b>İkonik / imza — <code>iconic</code> (17)</b></summary>
+<summary><b>İkonik / imza — <code>iconic</code> (14)</b></summary>
 
-`animated-counter` · `announcement-bar` · `aurora-background` · `bento-grid` ·
-`command-palette` · `countdown-timer` · `dock` · `gradient-mesh` · `kpi-tile` ·
-`marquee` · `segmented-control` · `shimmer-button` · `shine-border` ·
-`spotlight-card` · `stat-ring` · `tilt-card` · `timeline`
+`animated-counter` · `aurora-background` · `bento-grid` · `command-palette` ·
+`countdown-timer` · `dock` · `gradient-mesh` · `marquee` · `segmented-control` ·
+`shimmer-button` · `shine-border` · `spotlight-card` · `tilt-card` · `timeline`
 </details>
 
 <details>
-<summary><b>Kompozit — <code>composite</code> (119)</b></summary>
+<summary><b>Kompozit — <code>composite</code> (149)</b></summary>
 
 **Arama/Filtre:** `filter-panel` · `faceted-filter` · `active-filter-chips` ·
 `filter-toolbar` · `bulk-action-bar` · `column-toggle`
@@ -431,30 +435,37 @@ Tüm bileşenler erişilebilirlik gözetilerek yazılmıştır:
 `location-picker` · `address-form` · `address-card`
 **GlowScan:** `skin-metric-card` · `face-scan-overlay` · `face-zone-map` ·
 `camera-controls` · `routine-checklist` · `streak-tracker`
-**Fisly (finans):** `account-card` · `transaction-row` · `budget-bar` ·
-`savings-goal-card` · `numeric-keypad` · `category-picker` ·
+**Fisly (finans):** `account-card` · `transaction-row` · `savings-goal-card` · `numeric-keypad` · `category-picker` ·
 `income-expense-summary` · `recurring-bill-item`
 **DeployLens (DevOps):** `log-viewer` · `diff-viewer` · `ci-pipeline` ·
 `browser-matrix` · `deployment-row` · `stack-trace` · `status-check-list` ·
-`integration-card` · `feature-flag-list` · `quota-meter` · `env-switcher` ·
+`integration-card` · `feature-flag-list` · `env-switcher` ·
 `member-role-row`
-**Mobil-jest:** `swipeable-row` · `pull-to-refresh` · `bottom-sheet-draggable` ·
-`long-press-menu`
-**Genel:** `stat-card` · `metric-bar` · `score-badge` · `avatar-group` ·
-`avatar-status` · `list-row` · `state-view` · `alert-callout` ·
-`action-button` · `stepper` · `profile-person-card` · `category-breakdown` ·
+**Mobil-jest:** `swipeable-row` · `pull-to-refresh` · `long-press-menu`
+**Genel:** `score-badge` · `avatar-group` ·
+`avatar-status` · `list-row` · `state-view` · `action-button` · `stepper` · `profile-person-card` · `category-breakdown` ·
 `period-switcher` · `media-frame` · `image-grid` · `glass-card` ·
 `gradient-hero` · `feature-cta` · `prose` · `chat-bubble` · `plan-card` ·
 `fab` · `social-auth-buttons` · `file-dropzone` · `time-slot-grid` ·
 `week-calendar`
+**Onay, güvenlik, doğrulama (0.11):** `cookie-consent` · `destructive-confirm-dialog` · `resend-action` ·
+`email-verification-banner` · `two-factor-setup` · `recovery-codes`
+**Diğer:** `action-sheet` · `ai-badge` · `capture-frame` · `confidence-hint` ·
+`confirm-sheet` · `crop-rotate-editor` · `date-exception-list` · `filter-sheet` ·
+`image` · `image-annotator` · `image-viewer` · `insight-card` · `kanban` ·
+`keyboard-shortcuts-help` · `locked-overlay` · `mega-menu` · `month-calendar` ·
+`notice-stack` · `offline-banner` · `option-form` · `paywall` · `photo-strip` ·
+`pipeline-step` · `queue-status` · `quota-badge` · `resource-timeline` ·
+`saved-filter-menu` · `scheduler` · `sortable-list` · `sync-badge` ·
+`text-workspace` · `trial-banner` · `virtual-list` · `weekly-hours-editor`
 </details>
 
 <details>
-<summary><b>React Native — <code>@wowsyler/ds-ui-native</code> (76 + 4 grafik)</b></summary>
+<summary><b>React Native — <code>@wowsyler/ds-ui-native</code> (98 + 5 grafik)</b></summary>
 
-`Accordion` · `AdaptiveNavigation` · `AppBar` · `Avatar` · `AvatarGroup` · `Badge` · `Banner` · `BottomNav` · `BudgetBar` · `Button` · `Calendar` · `Card` · `CategoryPicker` · `Checkbox` · `Chip` · `ConfirmDialog` · `Container` · `CurrencyInput` · `DatePicker` · `Divider` · `EmptyState` · `ErrorState` · `FormField` · `Grid` · `HStack` · `Header` · `Hide` · `IconButton` · `Input` · `KeyboardAwareScreen` · `Link` · `ListRow` · `LoadingState` · `MetricBar` · `ModalDialog` · `MoneyText` · `NavigationRail` · `NumericKeypad` · `OTPInput` · `OfflineBanner` · `PasswordInput` · `PeriodSwitcher` · `PriceTag` · `ProductCard` · `ProgressBar` · `QuantityStepper` · `RadioGroup` · `Rating` · `ScoreBadge` · `Screen` · `SearchBar` · `SectionHeader` · `SegmentedControl` · `Select` · `SettingsGroup` · `SettingsRow` · `Sheet` · `Show` · `SkeletonBlock` · `SkeletonText` · `SkinMetricCard` · `Slider` · `Spinner` · `Stack` · `StatCard` · `StatusChip` · `SwipeableRow` · `Tabs` · `Text` · `TextArea` · `TextButton` · `TimeSlotPicker` · `Toast` · `ToggleSwitch` · `TransactionRow` · `VStack`
+`Accordion` · `ActionSheet` · `AiBadge` · `Avatar` · `AvatarGroup` · `Badge` · `Banner` · `BottomNav` · `BudgetBar` · `BulkActionBar` · `Button` · `Calendar` · `CaptureFrame` · `Card` · `Carousel` · `CategoryPicker` · `Checkbox` · `Chip` · `CompareSlider` · `ConfidenceHint` · `ConfirmDialog` · `ConfirmSheet` · `Container` · `ContextSwitcher` · `CropRotateEditor` · `DatePicker` · `Divider` · `EmailVerificationBanner` · `EmptyState` · `Fab` · `FilterSheet` · `FormField` · `Grid` · `Haptics` · `Header` · `Icon` · `IconButton` · `Image` · `ImageViewer` · `Input` · `InsightCard` · `KeyboardAwareScreen` · `ListRow` · `LockedOverlay` · `MetricBar` · `ModalDialog` · `Money` · `Navigation` · `NumericKeypad` · `OTPInput` · `OnboardingCarousel` · `PasswordInput` · `Paywall` · `PeriodSwitcher` · `PhotoStrip` · `PriceTag` · `ProductCard` · `ProgressBar` · `QuantityStepper` · `QueueStatus` · `QuotaBadge` · `RadioGroup` · `Rating` · `SavedFilterMenu` · `ScoreBadge` · `Screen` · `SearchBar` · `SectionHeader` · `SegmentedControl` · `Select` · `Settings` · `Sheet` · `SkeletonBlock` · `SkeletonTemplates` · `SkinMetricCard` · `Slider` · `Spinner` · `Stack` · `StatCard` · `StatusChip` · `StatusStates` · `Steps` · `SwipeableRow` · `SyncBadge` · `Tabs` · `Tag` · `TagInput` · `Text` · `TextArea` · `TextButton` · `TimeSlotPicker` · `Toast` · `ToastProvider` · `ToggleSwitch` · `Tooltip` · `TransactionRow` · `TrialBanner` · `WeekCalendar`
 
-**`@wowsyler/ds-ui-native/charts`:** `DonutChart` · `ProgressRing` · `BarChart` · `LineChart`
+**`@wowsyler/ds-ui-native/charts`:** `DonutChart` · `ProgressRing` · `BarChart` · `HorizontalBarChart` · `LineChart`
 
 **Hook'lar:** `useNativeTheme` · `useBreakpoint` · `useResponsiveValue` · `useIsRTL` · `useReducedMotion` · `useSafeInsets` · `makeStyles`
 </details>

@@ -635,6 +635,25 @@ const VALUE_CASES: ValueCase[] = [
     interact: () => user().click(screen.getByRole("radio", { name: "Beta" })),
     check: checkedRadio("Alfa"),
   },
+  // ── 0.11.0 ────────────────────────────────────────────────────────────
+  {
+    name: "BillingPeriodToggle",
+    file: "marketing/billing-period-toggle.tsx",
+    el: (p) => <UI.BillingPeriodToggle monthlyLabel="Alfa" yearlyLabel="Beta" {...p} />,
+    defaultValue: "monthly",
+    value: "monthly",
+    interact: () => user().click(screen.getByRole("radio", { name: "Beta" })),
+    check: checkedRadio("Alfa"),
+  },
+  {
+    name: "TwoFactorSetup",
+    file: "composite/two-factor-setup.tsx",
+    el: (p) => <UI.TwoFactorSetup otpauthUri="otpauth://totp/a?secret=JBSWY3DP" secret="JBSWY3DP" onVerify={vi.fn()} {...p} />,
+    defaultValue: "12",
+    value: "12",
+    interact: () => user().type(screen.getByRole("textbox"), "3"),
+    check: () => expect(screen.getByRole("textbox")).toHaveValue("12"),
+  },
 ];
 
 /**
@@ -821,6 +840,18 @@ const OPEN_CASES: OpenCase[] = [
     file: "composite/confirm-sheet.tsx",
     el: (p) => <UI.ConfirmSheet {...p} />,
     content: () => screen.queryByRole("alertdialog") ?? screen.queryByRole("dialog"),
+  },
+  {
+    name: "CookiePreferencesDialog",
+    file: "composite/cookie-consent.tsx",
+    el: (p) => <UI.CookiePreferencesDialog categories={[{ id: "a", title: "Analitik" }]} onSave={vi.fn()} {...p} />,
+    content: dialogContent,
+  },
+  {
+    name: "DestructiveConfirmDialog",
+    file: "composite/destructive-confirm-dialog.tsx",
+    el: (p) => <UI.DestructiveConfirmDialog title="Silinsin mi?" confirmText="acme" onConfirm={vi.fn()} {...p} />,
+    content: () => screen.queryByRole("alertdialog"),
   },
   {
     name: "FilterSheet",

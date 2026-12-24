@@ -9,7 +9,7 @@ Bu dosya, bu repoda çalışan AI ajanları ve geliştiriciler için **bağlayı
 - Birden çok ürüne hizmet eden **çok temalı, çok platformlu merkezi tasarım sistemi** (pnpm + Turborepo monorepo).
 - Tek semantik token şeması → proje başına tema (light + dark) → shadcn/Radix tabanlı web bileşenleri + React Native bileşenleri + Storybook kataloğu.
 - Hedef kitle: tüketici projelerin geliştiricileri (DeployLens/InspectRelease `browser-compare`, Dolap `myDolapApp`, Randevu/Greetside `appointment-global`, GlowScan/NovaDermIQ `face-analizy-app`, Fisly, Text Manipulator, SEOLoader `seo-world`, contents-automation).
-- Paketler npmjs.com'da herkese açık `@wowsyler/ds-*` olarak yayınlanır; mevcut sürüm **0.10.0** (kesin değer: `packages/tokens/package.json`) (üç paket aynı sürümde).
+- Paketler npmjs.com'da herkese açık `@wowsyler/ds-*` olarak yayınlanır; mevcut sürüm **0.11.0** (kesin değer: `packages/tokens/package.json`) (üç paket aynı sürümde).
 - GitHub: `WowSyler/general-design-systems` · Canlı Storybook: https://wowsyler.github.io/general-design-systems/
 
 ## Teknoloji yığını
@@ -108,15 +108,24 @@ pnpm format               # prettier --write .
 - Öncelik: açık prop → `DsLocaleProvider messages` → yerleşik sözlük. Çoğullar `plural()`, sayı/yüzde/tarih `Intl` ile (`useDsIntlLocale()`); `%${n}` gibi sabit biçim yazılmaz. `ar` RTL dildir.
 - Kodda sağlayıcısız varsayılan locale bugün `tr`, bilinmeyen dil `en`e düşer (`lib/locale.ts`). Bu varsayılanı değiştirmek kırıcı değişikliktir; kullanıcı kararı olmadan değiştirme.
 
+## Değişiklik politikası (kullanıcı kararı, 2026-12-24)
+
+Paketi kullanan projeler canlıda; mevcut davranış onlar için sözleşmedir.
+
+- **Var olan bileşenin varsayılan görünümü, davranışı, DOM/ARIA yapısı ve API'si değiştirilmez.** Prop, varyant, export veya token kaldırılmaz, yeniden adlandırılmaz.
+- **Farklı bir görünüm ya da davranış gerekiyorsa yenisi eklenir:** yeni `variant`, isteğe bağlı yeni prop (varsayılanı bugünkü davranış) ya da yeni bileşen.
+- **Küçük dokunuş serbest:** görünümü ve API'yi değiştirmeyen hata ve erişilebilirlik düzeltmesi, belge, test, tip. Tüketicide görünür bir fark doğacaksa küçük sayılmaz; önce kullanıcıya sor.
+- **Projeye ait tema pakete girmez** (aşağıdaki "Tuzaklar", ilk madde). Paketteki 8 tema onları kullanan projeler için dondurulmuş olarak kalır; kaldırılması kırıcıdır.
+
 ## Tuzaklar
 
 - **Yeni proje için pakete tema ekleme.** Tek uygulamanın teması o uygulamanın reposunda durur (`docs/yeni-tema-ekleme.md` §9; örnek `all-in-observability/web/theme/`). Pakete tema yalnızca birden çok uygulama paylaşacaksa eklenir.
 - DS çıktısı Tailwind 3 `transform`, Tailwind 4 uygulaması `translate` yazar; aynı sınıf iki kez uygulanır. Tüketici uygulama kaynağında transform sınıfı kullanmaz.
 - Yeni tema eklerken tema adını elle listeleyen yerleri güncelle (`docs/yeni-tema-ekleme.md` §7): Storybook `preview.tsx` toolbar'ı, `theme-showcase-gallery.stories.tsx`, `theme-showcase.tsx` JSDoc'u, README, `docs/kurulum.md`, `.design-sync/conventions.md`.
 - `typecheck` ve `test` önce bağımlı paketlerin `build`'ini ister; `dist` eskiyse sonuçlar yanıltır.
-- Bileşen ve story sayıları (README: 284 web, 76 RN + 4 grafik, ~990 story) elle tutulur; değiştirirken yeniden say.
+- Bileşen ve story sayıları (README: 330 web, 98 RN + 5 grafik, ~1.310 story) elle tutulur; değiştirirken yeniden say.
 - `@wowsyler/ds-ui-native` Claude Design ile senkronize edilmez; senkron yüzeyi yalnız `ds-ui` + `ds-tokens` (`.design-sync/NOTES.md`).
-- `docs/ui-ux-denetim-ve-plan-2026-12.md` kullanıcı kararı: mevcut görsel dil (button sheen, progress gradyanı, radius vb.) korunur; görsel sadeleştirme yapılmaz. Eski adlar alias'sız kaldırılır, kırıcı değişiklikler 0.x'te `minor` changeset'tir.
+- `docs/ui-ux-denetim-ve-plan-2026-12.md` kullanıcı kararı: mevcut görsel dil (button sheen, progress gradyanı, radius vb.) korunur; görsel sadeleştirme yapılmaz. (Aynı belgedeki "eski adlar alias'sız kaldırılır" kuralı artık geçerli değil; bkz. Değişiklik politikası.)
 - `docs/entegrasyon-plani.md` yalnızca plandır; tüketici projelere bu repodan kod yazılmaz.
 
 ## Ajan kuralları
