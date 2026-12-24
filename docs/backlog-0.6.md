@@ -82,3 +82,22 @@ Testler: `packages/ui/test/backlog-0.7.test.tsx`, `packages/ui/test/qr-encode.te
 | İstek | Kaynak |
 |---|---|
 | Steps (default + emphasis): `[overflow-wrap:anywhere]` dar adımda kelimeyi ortadan böler ("Zamanlam a"). `break-word` + `hyphens-auto` (lang ile) ya da adım başına min. genişlik altında listeyi gizleme/dikey yığma seçeneği (FormWizard `stepListMinStepWidth` vb.) | contents-automation (geçici çözüm: kap sorgusu, adım sayısına göre) |
+
+### 0.11.0 geçişinden gelen bulgular (2026-12-24/25)
+
+Dört web projesinin geçişinde görüldü; hepsinin projede geçici çözümü var. Düzeltmeler varsayılan görünümü değiştirmez; yeni metin ve yerleşim seçenekleri isteğe bağlı prop olur.
+
+| İstek | Tür | Kaynak |
+|---|---|---|
+| `ResendAction`, `CookieConsentBanner`, `CookiePreferencesDialog`: düğmelerde `type="button"` yok, form içinde formu gönderir | hata | Closetkin |
+| `ResponsiveDialog`: mobil çekmecede ve kapanış animasyonu bitmeden yeniden açılınca ilk odak içeri verilmiyor | a11y hatası | Greetside |
+| `TwoFactorSetup`: `pending` sırasında alan `disabled` olup odağı düşürüyor; dolu alana yapıştırınca yalnız son hane değişiyor | a11y hatası / hata | Greetside, Postaven |
+| `ResendAction`, `DestructiveConfirmDialog`: hata metni `text-destructive`, koyu `dolap` temasında yaklaşık 3,1:1 | a11y hatası | Closetkin |
+| `CookieConsentBanner`: açılışta odağı alıyor, kapanınca geri vermiyor | a11y hatası | InspectRelease |
+| `CookieConsentBanner` ile `CookiePreferencesDialog` aynı modülde: yalnız bandı kullanan sayfa pencerenin kodunu da indiriyor (yaklaşık 38 kB gzip) | performans | InspectRelease, Closetkin, Postaven |
+| `AlertDialogContent`: `slide-in-from-left-1/2` + `top-[48%]`, sınıfları Tailwind 4 ile kendisi derleyen uygulamada açılırken yandan kayıyor | hata | InspectRelease |
+| `PlanComparisonTable`: `min-w-32` / `min-w-28` üç planı 360 px'e sığdırmıyor; "dahil / dahil değil" ve eylem satırı metni prop'la verilemiyor | iyileştirme | Postaven, Greetside, InspectRelease, Closetkin |
+| `TwoFactorSetup`, `RecoveryCodes`, `EmailVerificationBanner` (web ve RN), `ResendAction`: örnek başına etiket prop'ları; başlığı kaldırabilme | iyileştirme | Greetside, Postaven, Closetkin |
+| `CookieConsentBanner`: başlık düzeyi, düğme sırası, ilk odak ve telefonda tek sıra düğme seçeneği | iyileştirme | Greetside, InspectRelease, Postaven |
+| `DestructiveConfirmDialog`: `placeholder`, özel karşılaştırma (büyük/küçük harf), sunucu reddedince alanı temizleyip odaklama | iyileştirme | Closetkin, Postaven |
+| RN `KeyboardAwareScreen`: iOS klavye payı üst çubuğu saymıyor (`KeyboardOffsetArea` iki projede ayrı ayrı yazıldı) | hata | Closetkin, NovaDermIQ |
