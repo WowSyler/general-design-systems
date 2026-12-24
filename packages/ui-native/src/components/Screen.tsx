@@ -43,7 +43,7 @@ import { bottomPaddingOf } from "../internal/bottomPadding";
 import { useHasTabBar } from "../internal/tabBarStore";
 import { useHasSafeAreaProvider, useSafeInsets } from "../internal/useSafeInsets";
 import { useNativeTheme } from "../theme/ThemeProvider";
-import { useTabBarScroll, useTabBarSpace } from "./TabBarScroll";
+import { useTabBarScroll, useTabBarSpace, type TabBarSpaceOptions } from "./TabBarScroll";
 
 const DEFAULT_EDGES: readonly Edge[] = ["top", "bottom"];
 
@@ -70,9 +70,11 @@ export interface ScreenProps {
   contentProps?: Omit<ViewProps, "style" | "children">;
   /**
    * Yüzen alt menü (`TabBarScrollProvider`) varken içeriğin altına menü boşluğu eklensin mi; varsayılan
-   * true. İçerik boşluğu kendisi veriyorsa (kendi FlatList'i) `false`. Sağlayıcı yoksa etkisizdir.
+   * true. İçerik boşluğu kendisi veriyorsa (kendi FlatList'i) `false`. Sekme ekranları bağlı kaldığı için
+   * başka sekmedeki `position="tab-bar"` Fab'ın payı burada da sayılır; Fab'ı olmayan sekmede
+   * `{ fab: false }` verin. Sağlayıcı yoksa etkisizdir.
    */
-  tabBarSpace?: boolean;
+  tabBarSpace?: boolean | TabBarSpaceOptions;
   /** Dış kap stili. */
   style?: StyleProp<ViewStyle>;
   /** İçerik kabı stili (ScrollView contentContainer ya da iç View). */
@@ -122,9 +124,9 @@ export function Screen({
     onContentSizeChange: scrollViewProps?.onContentSizeChange,
     scrollEventThrottle: scrollViewProps?.scrollEventThrottle,
   });
-  const menuSpace = useTabBarSpace();
+  const menuSpace = useTabBarSpace(typeof tabBarSpace === "object" ? tabBarSpace : undefined);
   const tabBarStyle: ViewStyle | null =
-    hasTabBar && tabBarSpace
+    hasTabBar && tabBarSpace !== false
       ? { paddingBottom: bottomPaddingOf([paddedStyle, contentContainerStyle]) + menuSpace }
       : null;
 

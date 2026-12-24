@@ -88,11 +88,12 @@ export function KeyboardAwareScreen({
   }
   // Yüzen alt menü: alttaki öğe (footer, yoksa içerik) menü boşluğunu alır.
   const hasTabBar = useHasTabBar();
-  const menuSpace = useTabBarSpace();
+  const { tabBarSpace } = screenProps;
+  const menuSpace = useTabBarSpace(typeof tabBarSpace === "object" ? tabBarSpace : undefined);
   const keyboardVisible = useTabBarValue((store) => store.isKeyboardVisible(), false);
   const hasFooter = footer !== undefined;
-  const footerSpace = hasTabBar && hasFooter && screenProps.tabBarSpace !== false && !keyboardVisible ? menuSpace : 0;
-  if (!scroll && hasTabBar && !hasFooter && screenProps.tabBarSpace === true) {
+  const footerSpace = hasTabBar && hasFooter && tabBarSpace !== false && !keyboardVisible ? menuSpace : 0;
+  if (!scroll && hasTabBar && !hasFooter && tabBarSpace !== undefined && tabBarSpace !== false) {
     bareContentStyle.push({ paddingBottom: bottomPaddingOf(bareContentStyle) + menuSpace });
   }
   const footerNode =
@@ -128,7 +129,7 @@ export function KeyboardAwareScreen({
     <Screen
       {...screenProps}
       scroll
-      tabBarSpace={hasFooter ? false : screenProps.tabBarSpace}
+      tabBarSpace={hasFooter ? false : tabBarSpace}
       scrollViewProps={{ keyboardDismissMode: "interactive", ...screenProps.scrollViewProps }}
     >
       {children}

@@ -31,6 +31,7 @@ import { ariaState } from "../internal/a11y";
 import { ABSOLUTE_FILL } from "../internal/absoluteFill";
 import { translucentSurface, withAlpha } from "../internal/color";
 import { DsText } from "../internal/DsText";
+import type { ViewRef } from "../internal/rnTypes";
 import {
   TAB_BAR_COLLAPSED_SIZE,
   TAB_BAR_HEIGHT,
@@ -196,7 +197,17 @@ export function FloatingTabBar({
   const fadeOut = shrink.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 0, 0] });
   const fadeIn = shrink.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0, 1] });
 
+  // Düğme açılınca kaldırılır; web'de klavye odağı sayfa başına düşmesin diye etkin sekmeye geçer.
+  const activeTab = React.useRef<ViewRef>(null);
+  const returnFocus = React.useRef(false);
+  React.useEffect(() => {
+    if (collapsed || !returnFocus.current) return;
+    returnFocus.current = false;
+    activeTab.current?.focus();
+  }, [collapsed]);
+
   const handleExpand = () => {
+    returnFocus.current = Platform.OS === "web";
     expand();
     onExpand?.();
   };
@@ -262,6 +273,7 @@ export function FloatingTabBar({
               return (
                 <Pressable
                   key={item.value}
+                  ref={active ? activeTab : undefined}
                   testID={item.testID}
                   role="tab"
                   aria-label={badgeName === null ? name : `${name}, ${badgeName}`}

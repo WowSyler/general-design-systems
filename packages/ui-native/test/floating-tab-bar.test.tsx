@@ -206,6 +206,8 @@ describe("kaydırma", () => {
     fireEvent.click(expandButton()!);
     expect(expandButton()).toBeNull();
     expect(onValueChange).not.toHaveBeenCalled();
+    // Kaldırılan düğmenin odağı kaybolmaz.
+    expect(document.activeElement).toBe(screen.getByRole("tab", { selected: true }));
     // Süren ivme menüyü hemen geri küçültmez.
     list.to(240);
     expect(expandButton()).toBeNull();
@@ -499,6 +501,23 @@ describe("useTabBarSpace ve Screen", () => {
     expect(paddingBottom(screen.getByTestId("own-list").firstElementChild!)).toBe(40 + MENU_SPACE);
     expect(paddingBottom(screen.getByTestId("plain-content"))).toBe(24 + MENU_SPACE);
     expect(paddingBottom(screen.getByTestId("raw-content"))).toBe(24);
+  });
+
+  it("başka sekmedeki Fab'ın payı { fab: false } ile dışarıda kalır", () => {
+    const fabOff = { fab: false };
+    renderWithTheme(
+      <Phone>
+        <Fab position="tab-bar" accessibilityLabel="Yeni" />
+        <Screen contentProps={{ testID: "fab" }}><Text>a</Text></Screen>
+        <Screen tabBarSpace={fabOff} contentProps={{ testID: "no-fab" }}><Text>b</Text></Screen>
+        <KeyboardAwareScreen scroll tabBarSpace={fabOff} scrollViewProps={{ testID: "keyboard" }}><Text>c</Text></KeyboardAwareScreen>
+        <KeyboardAwareScreen scroll={false} tabBarSpace={fabOff} contentProps={{ testID: "bare" }}><Text>d</Text></KeyboardAwareScreen>
+      </Phone>,
+    );
+    expect(paddingBottom(screen.getByTestId("fab"))).toBe(24 + MENU_SPACE + 52 + 12);
+    expect(paddingBottom(screen.getByTestId("no-fab"))).toBe(24 + MENU_SPACE);
+    expect(paddingBottom(screen.getByTestId("keyboard").firstElementChild!)).toBe(24 + MENU_SPACE);
+    expect(paddingBottom(screen.getByTestId("bare"))).toBe(MENU_SPACE);
   });
 
   it("Screen: scrollViewProps.onScroll menüyle birlikte çalışır", () => {

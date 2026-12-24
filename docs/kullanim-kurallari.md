@@ -362,7 +362,8 @@ Kurallar:
 - `useTabBarSpace()` alt güvenli alanı **içerir**; `insets.bottom` eklemeyin. `Screen` içinde kendi listeniz varsa
   `tabBarSpace={false}` verin (boşluğu liste taşır, içerik menünün altından akar).
 - Birincil eylem: `<Fab position="tab-bar" />`, ekranı kaplayan kabın doğrudan çocuğu (`Screen scroll`'un içi değil, yanı).
-  Fab payı boşluğa kendiliğinden eklenir; Fab'ı olmayan sekmede `useTabBarSpace({ fab: false })`.
+  Fab payı boşluğa kendiliğinden eklenir. Sekme ekranları bağlı kaldığı için başka sekmedeki Fab da sayılır;
+  Fab'ı olmayan sekmede `<Screen tabBarSpace={{ fab: false }}>` ya da `useTabBarSpace({ fab: false })`.
 - Aynı ekranda sayfa/sekme değiştiren görünümler (pager) sayfa değişince `useTabBarExpand()` çağırır.
 - Menünün görünmediği yerde (uygulamanın kendi `Modal`'ı, yan menülü tablet) içeriği
   `<TabBarScrollProvider enabled={false}>` ile sarın. Paketin `Sheet` / `ModalDialog` ailesi bunu kendisi yapar.
