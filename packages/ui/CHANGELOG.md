@@ -1,5 +1,20 @@
 # @wowsyler/ds-ui
 
+## 0.11.0
+
+### Minor Changes
+
+- 19cb0ce: Ürünlerde ayrı ayrı yazılmış ortak kalıplar (yalnız ekleme; mevcut bileşenler değişmedi).
+
+  - Web: `CookieConsentBanner`, `CookiePreferencesDialog`, `DestructiveConfirmDialog`, `ResendAction`, `EmailVerificationBanner`, `TwoFactorSetup`, `RecoveryCodes`; `/marketing`: `FaqList`, `PlanComparisonTable`, `BillingPeriodToggle`.
+  - RN: `EmailVerificationBanner`.
+  - `LanguageSelectorTrigger` `variant="full"`: ad ile kod arasına boşluk metni eklendi; görünüm aynı, görünen metin erişilebilir adla eşleşir (WCAG 2.5.3).
+
+### Patch Changes
+
+- Updated dependencies [19cb0ce]
+  - @wowsyler/ds-tokens@0.11.0
+
 ## 0.10.1
 
 ### Patch Changes

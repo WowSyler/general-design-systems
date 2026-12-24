@@ -1,5 +1,28 @@
 # @wowsyler/ds-ui-native
 
+## 0.11.0
+
+### Minor Changes
+
+- 19cb0ce: Ürünlerde ayrı ayrı yazılmış ortak kalıplar (yalnız ekleme; mevcut bileşenler değişmedi).
+
+  - Web: `CookieConsentBanner`, `CookiePreferencesDialog`, `DestructiveConfirmDialog`, `ResendAction`, `EmailVerificationBanner`, `TwoFactorSetup`, `RecoveryCodes`; `/marketing`: `FaqList`, `PlanComparisonTable`, `BillingPeriodToggle`.
+  - RN: `EmailVerificationBanner`.
+  - `LanguageSelectorTrigger` `variant="full"`: ad ile kod arasına boşluk metni eklendi; görünüm aynı, görünen metin erişilebilir adla eşleşir (WCAG 2.5.3).
+
+- 0c3df33: Yüzen, kaydırınca küçülen alt menü (yalnız ekleme; sağlayıcı kullanılmadıkça mevcut bileşenler aynı çalışır).
+
+  - `FloatingTabBar`: yalnız ikonlu yüzen hap; aşağı kaydırınca etkin sekmenin ikonunu taşıyan tek yuvarlak düğmeye küçülür, dokununca açılır. Rozet sayı, metin ya da nokta (`true`); `renderBackground` ile bulanık zemin.
+  - `TabBarScrollProvider`, `useTabBarScroll()`, `useTabBarSpace()`, `useTabBarCollapsed()`, `useTabBarExpand()`: ScrollView / FlatList / SectionList'i menüye bağlar. Klavye açıkken menü gizlenir, ekran okuyucu açıkken küçülmez.
+  - `Fab` `position="tab-bar"`: menüyle hizalı köşe.
+  - `Screen`, `KeyboardAwareScreen`: sağlayıcı varsa kaydırmayı ve alt boşluğu kendileri uygular (`tabBarSpace={false}` ile kapatılır, `{ fab: false }` ile yalnız Fab payı çıkar).
+  - 13 dilin sözlüğüne `floatingTabBar` metinleri.
+
+### Patch Changes
+
+- Updated dependencies [19cb0ce]
+  - @wowsyler/ds-tokens@0.11.0
+
 ## 0.10.1
 
 ### Patch Changes
