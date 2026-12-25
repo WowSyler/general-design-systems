@@ -3,7 +3,8 @@
  * iOS'ta "padding", Android'de "height" davranışı; içerik kaydırılabilir ve
  * dokunulan alanlar klavyeyi kapatmadan çalışır (keyboardShouldPersistTaps).
  * `footer` klavyenin hemen üstünde sabit kalır (ör. "Devam" butonu).
- * Başlık/Header yüksekliği varsa `keyboardVerticalOffset` ile telafi edilir.
+ * iOS'ta üst çubuk (JS başlığı, güvenli alan, uyarı şeridi) payı kendiliğinden ölçülür (0.12);
+ * `keyboardVerticalOffset` yalnız ölçümü ezmek içindir ve verilirse (0 dahil) aynen kullanılır.
  *
  * `scroll={false}`: kendi ScrollView/FlatList'i olan ekranlar için yalnızca
  * KeyboardAvoidingView (flex: 1) çizilir — iç içe kaydırma olmaz; Screen'e özgü
@@ -28,11 +29,12 @@
  * `useTabBarScroll()` / `useTabBarSpace()` ile bağlayın. Alt güvenli alan ayrıca uygulanmaz.
  */
 import * as React from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, View, type ViewStyle } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { useBreakpoint } from "../hooks/useBreakpoint";
 import { bottomPaddingOf } from "../internal/bottomPadding";
+import type { ViewRef } from "../internal/rnTypes";
 import { useHasTabBar, useTabBarValue } from "../internal/tabBarStore";
 import { useHasSafeAreaProvider, useSafeInsets } from "../internal/useSafeInsets";
 import { useNativeTheme } from "../theme/ThemeProvider";
@@ -47,7 +49,10 @@ export interface KeyboardAwareScreenProps extends ScreenProps {
   scroll?: boolean;
   /** Klavye üstünde sabit alt alan. */
   footer?: React.ReactNode;
-  /** Üst çubuk yüksekliği kadar ofset; varsayılan 0. */
+  /**
+   * Klavye hesabına eklenen üst pay. Verilmezse iOS'ta kabın pencere içindeki konumundan ölçülür (0.12),
+   * diğer platformlarda 0'dır. Verilen değer (0 dahil) aynen kullanılır.
+   */
   keyboardVerticalOffset?: number;
   /**
    * `scroll={false}` kipinde kabın tema zeminini (`colors.background`) kaldırır;
@@ -61,10 +66,47 @@ export interface KeyboardAwareScreenProps extends ScreenProps {
   behavior?: "padding" | "height" | "position" | "none";
 }
 
+/**
+ * `KeyboardAvoidingView` klavyeyle örtüşmeyi kendi `onLayout` konumundan hesaplar; o konum pencereye değil üst
+ * görünüme göredir. Aradaki fark (üst çubuk) ölçülür. Yerleşim her değiştiğinde (döndürme, açılan şerit) ve klavye
+ * açılmadan hemen önce yeniden ölçülür: modal ve sayfa geçişinde ilk ölçüm animasyonun ortasına denk gelebilir.
+ */
+function useMeasuredKeyboardOffset(enabled: boolean) {
+  const ref = React.useRef<React.ElementRef<typeof KeyboardAvoidingView>>(null);
+  const layoutY = React.useRef<number | null>(null);
+  const [offset, setOffset] = React.useState(0);
+
+  const measure = React.useCallback(() => {
+    // Kök görünüm sınıfın `viewRef` alanındadır (RN 0.76–0.88; testle korunur). Bulunamazsa pay 0 kalır.
+    const root = (ref.current as unknown as { viewRef?: { current: ViewRef | null } } | null)?.viewRef?.current;
+    root?.measureInWindow((_x, windowY) => {
+      if (layoutY.current === null || !Number.isFinite(windowY)) return;
+      setOffset(Math.max(0, windowY - layoutY.current));
+    });
+  }, []);
+
+  const onLayout = React.useCallback(
+    (event: LayoutChangeEvent) => {
+      layoutY.current = event.nativeEvent.layout.y;
+      measure();
+    },
+    [measure],
+  );
+
+  React.useEffect(() => {
+    if (!enabled) return undefined;
+    // iOS'ta `keyboardWillShow`'dan önce gelir: KeyboardAvoidingView hesabı güncel payla yapar.
+    const subscription = Keyboard.addListener("keyboardWillChangeFrame", measure);
+    return () => subscription.remove();
+  }, [enabled, measure]);
+
+  return enabled ? { ref, onLayout, keyboardVerticalOffset: offset } : null;
+}
+
 export function KeyboardAwareScreen({
   scroll = true,
   footer,
-  keyboardVerticalOffset = 0,
+  keyboardVerticalOffset,
   transparent = false,
   behavior,
   children,
@@ -78,6 +120,9 @@ export function KeyboardAwareScreen({
   const platformBehavior =
     Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined;
   const resolvedBehavior = behavior === "none" ? undefined : (behavior ?? platformBehavior);
+  const measured = useMeasuredKeyboardOffset(
+    Platform.OS === "ios" && resolvedBehavior !== undefined && keyboardVerticalOffset === undefined,
+  );
   // scroll={false} (0.6): Screen'in boşluk / azami genişlik ayarları yalnız açıkça verilince.
   const bareContentStyle: ViewStyle[] = [];
   if (!scroll && screenProps.padded === true) {
@@ -155,7 +200,8 @@ export function KeyboardAwareScreen({
             ]
       }
       behavior={resolvedBehavior}
-      keyboardVerticalOffset={keyboardVerticalOffset}
+      keyboardVerticalOffset={keyboardVerticalOffset ?? 0}
+      {...measured}
     >
       {nativeSafeArea ? (
         // Provider yoksa native'de yerel SafeAreaView kendi boşluklarını ölçer (Screen ile aynı).
