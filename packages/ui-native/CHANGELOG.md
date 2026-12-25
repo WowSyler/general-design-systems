@@ -1,5 +1,12 @@
 # @wowsyler/ds-ui-native
 
+## 0.13.0
+
+### Patch Changes
+
+- Updated dependencies [6c6e3f7]
+  - @wowsyler/ds-tokens@0.13.0
+
 ## 0.12.0
 
 ### Minor Changes

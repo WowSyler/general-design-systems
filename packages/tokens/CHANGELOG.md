@@ -1,5 +1,12 @@
 # @wowsyler/ds-tokens
 
+## 0.13.0
+
+### Patch Changes
+
+- 6c6e3f7: Koyu `randevu`: `destructiveText` `#EC5F5F` → `#ED6363`. Hata metni uyarı ve başarı zeminlerinde (`bg-warning/10`,
+  `bg-success/10`) AA'yı tutar. Diğer temalar aynı.
+
 ## 0.12.0
 
 ### Patch Changes
