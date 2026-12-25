@@ -9,7 +9,7 @@ Bu dosya, bu repoda çalışan AI ajanları ve geliştiriciler için **bağlayı
 - Birden çok ürüne hizmet eden **çok temalı, çok platformlu merkezi tasarım sistemi** (pnpm + Turborepo monorepo).
 - Tek semantik token şeması → proje başına tema (light + dark) → shadcn/Radix tabanlı web bileşenleri + React Native bileşenleri + Storybook kataloğu.
 - Hedef kitle: tüketici projelerin geliştiricileri (DeployLens/InspectRelease `browser-compare`, Dolap `myDolapApp`, Randevu/Greetside `appointment-global`, GlowScan/NovaDermIQ `face-analizy-app`, Fisly, Text Manipulator, SEOLoader `seo-world`, contents-automation).
-- Paketler npmjs.com'da herkese açık `@wowsyler/ds-*` olarak yayınlanır; mevcut sürüm **0.13.0** (kesin değer: `packages/tokens/package.json`) (üç paket aynı sürümde).
+- Paketler npmjs.com'da herkese açık `@wowsyler/ds-*` olarak yayınlanır; mevcut sürüm **0.13.1** (kesin değer: `packages/tokens/package.json`) (üç paket aynı sürümde).
 - GitHub: `WowSyler/general-design-systems` · Canlı Storybook: https://wowsyler.github.io/general-design-systems/
 
 ## Teknoloji yığını
