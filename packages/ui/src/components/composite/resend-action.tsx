@@ -127,6 +127,7 @@ const ResendAction = React.forwardRef<HTMLDivElement, ResendActionProps>(
     return (
       <div ref={ref} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)} {...props}>
         <Button
+          type="button"
           variant={variant}
           size={size}
           disabled={disabled}

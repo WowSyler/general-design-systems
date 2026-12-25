@@ -80,6 +80,16 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
     const pending = pendingProp || running;
     const complete = code.length === codeLength;
 
+    // Dolu alanda tarayıcı yalnız seçili (son) haneyi değiştirir; tam kod yapıştırılınca eskisinin yerine geçer.
+    // Yakalama evresinde: input-otp'nin kendi yapıştırma işleyicisi (iOS) aynı olayı ikinci kez işlemesin.
+    const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+      const pasted = event.clipboardData.getData("text/plain").replace(/[\s-]/g, "");
+      if (!pending && pasted.length !== codeLength) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!pending) setCode(pasted);
+    };
+
     const submit = async (event: React.FormEvent) => {
       event.preventDefault();
       event.stopPropagation();
@@ -138,7 +148,11 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
               maxLength={codeLength}
               value={code}
               onChange={setCode}
-              disabled={pending}
+              onPasteCapture={handlePaste}
+              // `disabled` değil: doğrulama sürerken odak alandan düşmez, hata dönünce kullanıcı kaldığı yerdedir.
+              readOnly={pending}
+              aria-disabled={pending || undefined}
+              containerClassName={pending ? "opacity-50" : undefined}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
               dir="ltr"

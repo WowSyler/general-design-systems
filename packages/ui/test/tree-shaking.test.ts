@@ -117,6 +117,17 @@ describe.skipIf(!existsSync(join(DIST, "components/ui/dialog.js")))("2 · dsUiCo
     expect(rel(dsUiContentFor(["AlertDialog"]))).toContain("components/ui/button.js");
     expect(rel(dsUiContentFor(["ui/card"]))).toContain("components/ui/card.js");
     expect(() => dsUiContentFor(["olmayan-bilesen"])).toThrow(/bulunamadı/);
+    // Çerez bandı pencereden ayrı modüldür; eski ad ikisini de tarar (yoksa bileşen sessizce stilsiz kalır).
+    const banner = rel(dsUiContentFor(["cookie-consent-banner"]));
+    expect(banner).toContain("components/composite/cookie-consent-banner.js");
+    expect(banner.filter((f) => /dialog|drawer|switch/.test(f))).toEqual([]);
+    expect(rel(dsUiContentFor(["cookie-consent"]))).toEqual(
+      expect.arrayContaining([
+        "components/composite/cookie-consent-banner.js",
+        "components/composite/cookie-preferences-dialog.js",
+        "components/ui/drawer.js",
+      ]),
+    );
     expect(dsUiContent).toMatch(/dist\/\*\*\/\*\.js$/);
   });
 });

@@ -16,6 +16,9 @@
  *     `ResponsiveDialogBody`, `ResponsiveDialogFooter`, `ResponsiveDialogTitle`,
  *     `ResponsiveDialogDescription`, `ResponsiveDialogClose` ile serbest kurgu.
  *
+ * Ilk odak her iki modda da icerdedir: masaustunde ilk odaklanabilir oge, mobil cekmecede icerigin kendisi.
+ * Baska bir yer icin `onOpenAutoFocus`'ta `preventDefault()` cagirip odagi kendiniz verin.
+ *
  * Her iki bicim de ayni temeli (Dialog + Drawer) kullanir; alt parcalar
  * kok bilesenin sagladigi baglamdan mobil/masaustu bilgisini okur.
  */
@@ -171,32 +174,103 @@ export interface ResponsiveDialogContentProps
   closeLabel?: string;
 }
 
+/** Icerikteki ilk odaklanabilir oge (Radix gibi baglantilar atlanir); yoksa icerigin kendisi. */
+function focusFirst(content: HTMLElement) {
+  for (const el of content.querySelectorAll<HTMLElement>("*")) {
+    if (el.tabIndex < 0 || el.tagName === "A") continue;
+    el.focus({ preventScroll: true });
+    if (document.activeElement === el) return;
+  }
+  content.focus({ preventScroll: true });
+}
+
+/**
+ * Kapanis animasyonu surerken yeniden acilan icerik DOM'dan cikmaz; Radix ilk odagi yalniz baglanirken
+ * verdigi icin odak disarida kalirdi. Icerikle birlikte baglanir, kapali → acik gecisini izler; DOM uretmez.
+ */
+function ReopenWatcher({
+  contentRef,
+  onReopen,
+}: {
+  contentRef: React.RefObject<HTMLDivElement | null>;
+  onReopen: () => void;
+}) {
+  const latest = React.useRef(onReopen);
+  React.useEffect(() => {
+    latest.current = onReopen;
+  });
+  React.useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return undefined;
+    const observer = new MutationObserver((records) => {
+      const reopened = content.dataset.state === "open" && records.some((r) => r.oldValue === "closed");
+      if (reopened && !content.contains(document.activeElement)) latest.current();
+    });
+    observer.observe(content, { attributeFilter: ["data-state"], attributeOldValue: true });
+    return () => observer.disconnect();
+  }, [contentRef]);
+  return null;
+}
+
 const ResponsiveDialogContent = React.forwardRef<
   HTMLDivElement,
   ResponsiveDialogContentProps
->(({ className, children, closeLabel, ...props }, ref) => {
+>(({ className, children, closeLabel, onOpenAutoFocus, ...props }, ref) => {
   const { isMobile } = useResponsiveDialogContext("ResponsiveDialogContent");
+  const contentRef = React.useRef<HTMLDivElement | null>(null);
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      contentRef.current = node;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
+  const openAutoFocus = (event: Event) => {
+    onOpenAutoFocus?.(event);
+    // Masaustunde Radix ilk ogeye odaklanir. vaul ise odagi hic tasimaz: cekmecede icerigin kendisi
+    // odaklanir (ekran okuyucu basligi okur, metin alani ekran klavyesini acmaz).
+    if (!isMobile || event.defaultPrevented) return;
+    event.preventDefault();
+    contentRef.current?.focus({ preventScroll: true });
+  };
+
+  const watcher = (
+    <ReopenWatcher
+      contentRef={contentRef}
+      onReopen={() => {
+        const event = new Event("focusScope.autoFocusOnMount", { cancelable: true });
+        openAutoFocus(event);
+        if (!event.defaultPrevented && contentRef.current) focusFirst(contentRef.current);
+      }}
+    />
+  );
 
   if (isMobile) {
     return (
       <DrawerContent
-        ref={ref}
-        className={cn("max-h-[92dvh] pb-4", className)}
+        ref={setRef}
+        className={cn("max-h-[92dvh] pb-4 outline-none", className)}
+        onOpenAutoFocus={openAutoFocus}
         {...props}
       >
         {children}
+        {watcher}
       </DrawerContent>
     );
   }
 
   return (
     <DialogContent
-      ref={ref}
+      ref={setRef}
       className={cn("w-full max-w-lg", className)}
       closeLabel={closeLabel}
+      onOpenAutoFocus={openAutoFocus}
       {...props}
     >
       {children}
+      {watcher}
     </DialogContent>
   );
 });

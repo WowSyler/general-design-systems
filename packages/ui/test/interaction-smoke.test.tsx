@@ -843,7 +843,7 @@ const OPEN_CASES: OpenCase[] = [
   },
   {
     name: "CookiePreferencesDialog",
-    file: "composite/cookie-consent.tsx",
+    file: "composite/cookie-preferences-dialog.tsx",
     el: (p) => <UI.CookiePreferencesDialog categories={[{ id: "a", title: "Analitik" }]} onSave={vi.fn()} {...p} />,
     content: dialogContent,
   },
