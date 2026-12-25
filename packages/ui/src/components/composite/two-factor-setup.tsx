@@ -102,16 +102,6 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
     const stepItems = steps === undefined ? [m.stepApp, m.stepScan, m.stepCode(codeLength)] : (steps ?? []);
     const complete = code.length === codeLength;
 
-    // Dolu alanda tarayıcı yalnız seçili (son) haneyi değiştirir; tam kod yapıştırılınca eskisinin yerine geçer.
-    // Yakalama evresinde: input-otp'nin kendi yapıştırma işleyicisi (iOS) aynı olayı ikinci kez işlemesin.
-    const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
-      const pasted = event.clipboardData.getData("text/plain").replace(/[\s-]/g, "");
-      if (!pending && pasted.length !== codeLength) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!pending) setCode(pasted);
-    };
-
     const submit = async (event: React.FormEvent) => {
       event.preventDefault();
       event.stopPropagation();
@@ -172,7 +162,6 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
               maxLength={codeLength}
               value={code}
               onChange={setCode}
-              onPasteCapture={handlePaste}
               // `disabled` değil: doğrulama sürerken odak alandan düşmez, hata dönünce kullanıcı kaldığı yerdedir.
               readOnly={pending}
               aria-disabled={pending || undefined}

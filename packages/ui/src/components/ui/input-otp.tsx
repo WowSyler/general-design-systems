@@ -8,11 +8,46 @@ import { cn } from "@/lib/utils"
 import { useDsMessagesFor } from "@/lib/i18n-core";
 import { inputOtpMessages } from "@/lib/dict/inputOtp";
 
+/** Değeri kullanıcı yazmış gibi değiştirir: kontrollü ve kontrolsüz kullanımda `onChange` olağan yoldan çalışır. */
+function typeValue(input: HTMLInputElement, value: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value)
+  input.dispatchEvent(new Event("input", { bubbles: true }))
+}
+
+/**
+ * Dolu alanda tarayıcı yalnız seçili (son) haneyi değiştirir. Yapıştırılan metin tam bir kodsa alanın tamamının
+ * yerine geçer; aradaki boşluk ve tireler atılır. Eksik ya da uzun metin eskisi gibi tarayıcıya ve
+ * `input-otp`'ye kalır.
+ */
 const InputOTP = React.forwardRef<
   React.ElementRef<typeof OTPInput>,
   React.ComponentPropsWithoutRef<typeof OTPInput>
->(({ className, containerClassName, ...props }, ref) => {
+>(({ className, containerClassName, onPasteCapture, ...props }, ref) => {
   const m = useDsMessagesFor({ inputOtp: inputOtpMessages })
+
+  // Yakalama evresinde: input-otp aynı olayı (iOS'ta ya da `pasteTransformer` ile) ikinci kez işlemesin.
+  const handlePasteCapture = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    onPasteCapture?.(event)
+    if (event.defaultPrevented) return
+    const input = event.currentTarget
+    const text = event.clipboardData.getData("text/plain")
+    const code = props.pasteTransformer ? props.pasteTransformer(text) : text.replace(/[\s-]/g, "")
+    const locked = input.readOnly || input.disabled
+    // Boş alana temiz kod: olağan yapıştırma zaten doğru çalışır.
+    if (!locked && (code.length !== props.maxLength || (input.value === "" && code === text))) return
+    event.preventDefault()
+    event.stopPropagation()
+    // `pattern`e uymayan kod eskisini bozmaz.
+    if (!locked && code !== input.value && (!props.pattern || new RegExp(props.pattern).test(code))) {
+      const wasFull = input.value.length === props.maxLength
+      typeValue(input, code)
+      // input-otp `onComplete`'i yalnız uzunluk artınca çağırır; dolu alanda yeni kod da tamamlanmıştır.
+      if (wasFull) props.onComplete?.(code)
+    }
+    // Yayılma durduğu için uygulamanın kendi işleyicisi buradan çağrılır.
+    props.onPaste?.(event)
+  }
+
   return (
   <OTPInput
     ref={ref}
@@ -26,6 +61,7 @@ const InputOTP = React.forwardRef<
     )}
     className={cn("disabled:cursor-not-allowed", className)}
     {...props}
+    onPasteCapture={handlePasteCapture}
   />
   )
 })

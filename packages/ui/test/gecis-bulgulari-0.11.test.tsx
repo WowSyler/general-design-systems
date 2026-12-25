@@ -14,7 +14,14 @@ import {
   Button,
   CookieConsentBanner,
   CookiePreferencesDialog,
+  Dialog,
+  DialogContent,
+  DialogTitle,
   DsLocaleProvider,
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+  OtpVerification,
   ResendAction,
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -22,6 +29,7 @@ import {
   ResponsiveDialogTitle,
   TwoFactorSetup,
 } from "../src";
+import { tailwind4Centering } from "../src/lib/dialog-centering";
 import { setViewport } from "./setup";
 
 const wrap = (ui: React.ReactNode) => <DsLocaleProvider locale="en">{ui}</DsLocaleProvider>;
@@ -253,19 +261,72 @@ describe("TwoFactorSetup kod alanı", () => {
   });
 });
 
-describe("AlertDialogContent Tailwind 4'te de ortada açılır", () => {
+describe("InputOTP tam kod yapıştırma", () => {
+  type OtpProps = React.ComponentProps<typeof InputOTP>;
+  const slots = <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} />)}</InputOTPGroup>;
+  const Otp = (props: Partial<OtpProps>) => (
+    <InputOTP {...({ maxLength: 6, "aria-label": "Code", children: slots, ...props } as OtpProps)} />
+  );
+  const field = () => screen.getByRole("textbox");
+  async function fillAndPaste(text: string) {
+    await userEvent.type(field(), "123456");
+    await userEvent.click(field());
+    await userEvent.paste(text);
+  }
+
+  it.each(["987654", "987 654", "987-654"])("dolu, kontrolsüz alanda %j kodun tamamını değiştirir", async (text) => {
+    const onComplete = vi.fn();
+    const onPaste = vi.fn();
+    en(<Otp onComplete={onComplete} onPaste={onPaste} />);
+    await fillAndPaste(text);
+    expect(field()).toHaveValue("987654");
+    expect(onComplete.mock.calls).toEqual([["123456"], ["987654"]]);
+    expect(onPaste).toHaveBeenCalledTimes(1);
+  });
+
+  it("OtpVerification: dolu alana yapıştırılan kod doğrulanır", async () => {
+    const onVerify = vi.fn();
+    en(<OtpVerification destination="ada@example.com" onVerify={onVerify} />);
+    await fillAndPaste("987654");
+    expect(field()).toHaveValue("987654");
+    await userEvent.click(screen.getByRole("button", { name: /verify/i }));
+    expect(onVerify).toHaveBeenCalledWith("987654");
+  });
+
+  it("pattern'e uymayan kod reddedilir, eski değer kalır", async () => {
+    en(<Otp pattern={"^\\d+$"} />);
+    await fillAndPaste("98a654");
+    expect(field()).toHaveValue("123456");
+  });
+
+  it("pasteTransformer verilirse metni o hazırlar", async () => {
+    en(<Otp pasteTransformer={(text) => text.replace("G:", "")} />);
+    await fillAndPaste("G:987654");
+    expect(field()).toHaveValue("987654");
+  });
+
+  it("onPasteCapture'da preventDefault çağıran uygulamaya karışmaz", async () => {
+    en(<Otp onPasteCapture={(event) => event.preventDefault()} />);
+    await fillAndPaste("987654");
+    expect(field()).toHaveValue("123456");
+  });
+
+  it("salt okunur alan değişmez", () => {
+    en(<Otp value="123456" onChange={vi.fn()} readOnly />);
+    expect(fireEvent.paste(field(), { clipboardData: { getData: () => "987654" } })).toBe(false);
+    expect(field()).toHaveValue("123456");
+  });
+});
+
+describe("Dialog ve AlertDialog Tailwind 4'te de ortada açılır", () => {
   // Konumun kendisi gerçek tarayıcıda, Tailwind 4 derlemesiyle ölçülür: scripts/smoke-consumer.mjs --only v4.
-  it("ortalama animasyonla aynı özelliğe (transform) taşınır; className yine sondadır", () => {
-    en(<AlertDialog open><AlertDialogContent aria-describedby={undefined} className="max-w-sm"><AlertDialogTitle>T</AlertDialogTitle></AlertDialogContent></AlertDialog>);
-    const classes = screen.getByRole("alertdialog").className.split(" ");
-    expect(classes).toEqual(
-      expect.arrayContaining([
-        "translate-x-[-50%]",
-        "translate-y-[-50%]",
-        "data-[state]:[translate:none]",
-        "transform-[translate(var(--tw-translate-x),var(--tw-translate-y))]",
-      ]),
-    );
+  it.each([
+    ["alertdialog", <AlertDialog open><AlertDialogContent aria-describedby={undefined} className="max-w-sm"><AlertDialogTitle>T</AlertDialogTitle></AlertDialogContent></AlertDialog>],
+    ["dialog", <Dialog open><DialogContent aria-describedby={undefined} className="max-w-sm"><DialogTitle>T</DialogTitle></DialogContent></Dialog>],
+  ])("%s: ortalama transform'a taşınır; className yine sondadır", (role, ui) => {
+    en(ui);
+    const classes = screen.getByRole(role).className.split(" ");
+    expect(classes).toEqual(expect.arrayContaining(["translate-x-[-50%]", "translate-y-[-50%]", ...tailwind4Centering.split(" ")]));
     expect(classes.at(-1)).toBe("max-w-sm");
     expect(classes).not.toContain("max-w-lg");
   });

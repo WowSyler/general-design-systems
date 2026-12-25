@@ -482,12 +482,12 @@ if (only.includes("v4")) {
     unlayered: `@import "tailwindcss";\n@import "${T}/css/v4-bridge.css";\n@import "${T}/fonts.css";\n@import "${U}/styles.css";\n`,
   };
   for (const [name, css] of Object.entries(cssEntries)) write(join(app, `src/${name}.css`), css);
-  // DS sınıflarını kendisi derleyen uygulama (InspectRelease, Closetkin): hazır CSS yok, preset + @source.
-  const DIYALOG = `node_modules/${U}/dist/components/ui/alert-dialog.js`;
-  write(join(app, "tw4.config.mjs"), `import preset from "${U}/tailwind-preset";\nexport default { presets: [preset], content: [] };\n`);
+  // DS sınıflarını kendisi derleyen uygulama (InspectRelease, Closetkin): hazır CSS yok, preset + dsUiContentFor.
+  write(join(app, "tw4.config.mjs"), `import preset, { dsUiContentFor } from "${U}/tailwind-preset";\n` +
+    `export default { presets: [preset], content: dsUiContentFor(["alert-dialog", "dialog"]) };\n`);
   write(
     join(app, "src/preset.css"),
-    `@import "tailwindcss";\n@config "../tw4.config.mjs";\n@source "../${DIYALOG}";\n@import "${T}/css/themes.css";\n`,
+    `@import "tailwindcss";\n@config "../tw4.config.mjs";\n@import "${T}/css/themes.css";\n`,
   );
   // Tüketicinin kendi işaretlemesi (v4 bu dosyayı tarar → hidden, flex, flex-col, bg-transparent … utilities'te)
   write(
@@ -569,20 +569,25 @@ writeFileSync(process.argv[2], html);
       residFix: cs("#c-resid-fix").paddingTop,
     };
   };
-  // AlertDialog portal'dır, SSR çıktısında yoktur: içerik sınıfı kurulu paketten okunur.
-  const dialogClass = [...readFileSync(join(app, DIYALOG), "utf8").matchAll(/"([^"\n]*)"/g)]
-    .map((m) => m[1])
-    .filter((c) => c.includes("slide-in-from-left-1/2") || c.includes("[translate:none]"))
-    .join(" ");
+  // Pencere portal'dır, SSR çıktısında yoktur: içerik sınıfları kurulu paketten okunur.
+  const dist = (file) => readFileSync(join(app, `node_modules/${U}/dist/${file}`), "utf8");
+  const centering = dist("lib/dialog-centering.js").match(/"([^"\n]*\[translate:none\][^"\n]*)"/)[1];
+  const dialogClasses = Object.fromEntries(
+    ["alert-dialog", "dialog"].map((name) => {
+      const code = dist(`components/ui/${name}.js`);
+      if (!code.includes("tailwind4Centering")) throw new Error(`${name}: tailwind4Centering kullanılmıyor`);
+      return [name, `${code.match(/"([^"\n]*slide-in-from-left-1\/2[^"\n]*)"/)[1]} ${centering}`];
+    }),
+  );
   /** Pencere merkezinin görünüm merkezine uzaklığı: animasyonun başı, ortası ve sonrası. */
   const probeDialog = () => {
-    const el = document.querySelector("[role=alertdialog]");
+    const el = document.querySelector("#pencere");
     const offset = () => {
       const r = el.getBoundingClientRect();
       return [r.x + r.width / 2 - innerWidth / 2, r.y + r.height / 2 - innerHeight / 2].map(Math.round);
     };
     const [animation] = el.getAnimations();
-    if (!animation) throw new Error("AlertDialog animasyonu yok");
+    if (!animation) throw new Error("pencere animasyonu yok");
     animation.pause();
     const steps = [0, 100].map((t) => ((animation.currentTime = t), offset()));
     animation.cancel();
@@ -593,14 +598,16 @@ writeFileSync(process.argv[2], html);
   try {
     for (const name of ["current", "preset"]) {
       const css = readFileSync(join(out, `${name}.css`), "utf8");
-      for (const state of ["open", "closed"]) {
-        const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
-        await page.setContent(
-          `<!doctype html><html lang="en" class="theme-randevu"><head><style>${css}</style></head><body>` +
-            `<div role="alertdialog" data-state="${state}" class="${dialogClass}" style="height:200px">x</div></body></html>`,
-        );
-        dialogs[`${name}/${state}`] = await page.evaluate(probeDialog);
-        await page.close();
+      for (const [dialog, dialogClass] of Object.entries(dialogClasses)) {
+        for (const state of ["open", "closed"]) {
+          const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
+          await page.setContent(
+            `<!doctype html><html lang="en" class="theme-randevu"><head><style>${css}</style></head><body>` +
+              `<div id="pencere" data-state="${state}" class="${dialogClass}" style="height:200px">x</div></body></html>`,
+          );
+          dialogs[`${name}/${dialog}/${state}`] = await page.evaluate(probeDialog);
+          await page.close();
+        }
       }
     }
     for (const name of Object.keys(cssEntries)) {
@@ -620,8 +627,8 @@ writeFileSync(process.argv[2], html);
   }
   // Düşeyde %2'lik (4px) açılış kayması tasarımın parçasıdır.
   const offCentre = Object.entries(dialogs).filter(([, steps]) => steps.some(([x, y]) => Math.abs(x) > 1 || Math.abs(y) > 5));
-  if (offCentre.length) throw new Error(`v4: AlertDialog ortada açılıp kapanmıyor: ${JSON.stringify(offCentre)}`);
-  console.log(`  ✓ AlertDialog animasyon boyunca ortada: ${Object.keys(dialogs).join(", ")}`);
+  if (offCentre.length) throw new Error(`v4: pencere ortada açılıp kapanmıyor: ${JSON.stringify(offCentre)}`);
+  console.log(`  ✓ AlertDialog ve Dialog animasyon boyunca ortada: ${Object.keys(dialogs).join(", ")}`);
   const transparent = "rgba(0, 0, 0, 0)";
   const checks = (r) => ({
     "Sidebar masaüstünde görünür (hidden md:block, tüketici de hidden kullanıyor)": r[1024].sidebar === "block",

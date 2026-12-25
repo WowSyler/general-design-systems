@@ -128,6 +128,8 @@ describe.skipIf(!existsSync(join(DIST, "components/ui/dialog.js")))("2 · dsUiCo
         "components/ui/drawer.js",
       ]),
     );
+    // Pencere ortalama sınıfları ortak modüldedir; taranmazsa Tailwind 4'te pencere yandan kayar.
+    for (const name of ["dialog", "alert-dialog"]) expect(rel(dsUiContentFor([name]))).toContain("lib/dialog-centering.js");
     expect(dsUiContent).toMatch(/dist\/\*\*\/\*\.js$/);
   });
 });
