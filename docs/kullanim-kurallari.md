@@ -259,10 +259,12 @@ doğrulaması gerekiyorsa denetimli `step` + `onStepChange` kullanın (geçişi 
 - **PlanComparisonTable · PricingTable (0.11):** `PricingTable` fiyat kartı + CTA + özellik ızgarasıdır.
   `PlanComparisonTable` gerçek `<table>`'dır: fiyat/CTA zorunlu değildir, satırlar gruplanır, ilk sütun sabit kalır,
   mevcut plan işaretlenir. Aylık/yıllık geçişi için `BillingPeriodToggle`. Kısa değerli üç planı 360px'e
-  sığdırmak için `narrow="fit"` (0.12); uzun değerde varsayılan `scroll` kalsın.
+  sığdırmak için `narrow="fit"` (0.12); uzun değerde varsayılan `scroll` kalsın. `fit` pencereye değil tablonun durduğu
+  kaba bakar (0.13), kenar çubuklu sayfada ayrıca sınıf gerekmez; tabloyu `w-fit` / `inline-block` kaba koymayın.
 - **TwoFactorSetup · OtpVerification (0.11):** `TwoFactorSetup` doğrulama uygulamasını ilk kez bağlar (QR + anahtar +
   kod); ardından `RecoveryCodes`. Girişte gönderilen kodu sormak için `OtpVerification`. Tek örneğin metni için
-  sözlüğü ezmeyin: `steps`, `codeLabel`, `pendingLabel`, `listLabel`… prop'ları vardır (0.12).
+  sözlüğü ezmeyin: `steps`, `codeLabel`, `pendingLabel`, `listLabel`… prop'ları vardır (0.12);
+  kopyala düğmesinin adı `copyLabel` (0.13, `CopyField`'de de).
 - **InputOTP yapıştırma (0.12):** dolu alana yapıştırılan tam kod eskisinin yerine geçer ve `onComplete` çağrılır; alanı
   yapıştırmadan önce temizleyen kod gerekmez. Kodu ayrıştırmak için `pasteTransformer`, kendiniz yönetecekseniz
   `onPasteCapture`'da `preventDefault()`.
@@ -271,6 +273,9 @@ doğrulaması gerekiyorsa denetimli `step` + `onStepChange` kullanın (geçişi 
   Sıra `actionOrder`, telefonda tek sıra `mobileActions="row"`, başlık öğesi `headingLevel` ile (0.12). Bandı bir düğmeden
   yeniden açıyorsanız `autoFocus` verin: odak kapanınca o düğmeye döner. Tercih penceresini `import()` ile yükleyin;
   Dialog/Drawer kodu ilk yüke girmez.
+  Yönet düğmesine çerçeve `manageVariant="outline"`, başlık boyu `titleSize` (0.13). Bandı sayfa bölgesi yapmak için
+  `landmark` + `label`; `role` ve `aria-*`'ı elle ezmeyin. Bant tema kökünün dışındaysa nötr açık renklerle çizilir (0.13);
+  marka renkleri için `className="theme-<ad>"` verin. Bu yalnız bant içindir, `CookiePreferencesDialog` tema ister.
 - **DestructiveConfirmDialog (0.12):** sunucu reddedince `onConfirm`'den `false` döndürüp `error` gösterin; yazılan metin de
   silinsin istiyorsanız `resetOnReject`. Büyük/küçük harf önemsizse `matchConfirmText`.
 - **ResponsiveDialog (0.12):** ilk odak masaüstünde ilk odaklanabilir öğede, mobil çekmecede içeriğin kendisindedir (ekran

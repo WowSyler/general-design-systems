@@ -106,5 +106,17 @@ Dört web projesinin geçişinde görüldü; hepsinin projede geçici çözümü
 
 | İstek | Tür | Durum |
 |---|---|---|
-| Koyu `randevu`: kart üstünde `text-destructive`, `bg-warning/10` zeminde 4,38:1 ve `bg-success/10` zeminde 4,48:1 (AA 4,5:1). `destructiveText` yalnız destructive tint'ine göre türetiliyor | a11y | açık |
+| Koyu `randevu`: kart üstünde `text-destructive`, `bg-warning/10` zeminde 4,38:1 ve `bg-success/10` zeminde 4,48:1 (AA 4,5:1). `destructiveText` yalnız destructive tint'ine göre türetiliyor | a11y | ✅ `#EC5F5F` → `#ED6363` (4,51 ve 4,61); yalnız bu tema, `extended` ile |
 | `OtpVerification`: `loading` sırasında alan `disabled` olup odağı düşürür (`TwoFactorSetup`'ta düzeltilenin aynısı) | a11y | açık |
+
+### 0.12.0 geçişinden gelen bulgular (2026-12-25)
+
+`main`'de bitti; sonraki sürümle yayınlanır. Prop verilmeyince görünüm ve davranış aynıdır.
+
+| İstek | Tür | Kaynak | Durum |
+|---|---|---|---|
+| `TwoFactorSetup`: kopyala düğmesinin adı verilemiyor | iyileştirme | Greetside | ✅ `copyLabel` (`CopyField`'de de) |
+| `CookieConsentBanner`: yönet düğmesinin görünümü ve başlık boyu | iyileştirme | Greetside | ✅ `manageVariant`, `titleSize`; yönet düğmesi karar düğmelerinden baskın olamaz |
+| `CookieConsentBanner`: tema kökünün dışında şeffaf | hata | Greetside | ✅ token yoksa nötr açık renkler; tema içinde aynı |
+| `CookieConsentBanner`: bölge rolü ve ad elle eziliyor | iyileştirme | Postaven | ✅ `landmark`, `label` |
+| `PlanComparisonTable` `narrow="fit"` pencereye bakıyor, kaba değil | hata | Postaven | ✅ kap sorgusu (eşik yine 640px) |
