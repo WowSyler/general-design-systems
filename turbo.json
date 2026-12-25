@@ -18,6 +18,10 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
+    "@wowsyler/ds-ui#test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
     "audit:responsive": {
       "dependsOn": ["build"],
       "outputs": ["audit-report.json"]
