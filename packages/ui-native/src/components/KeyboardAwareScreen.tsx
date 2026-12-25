@@ -68,8 +68,8 @@ export interface KeyboardAwareScreenProps extends ScreenProps {
 
 /**
  * `KeyboardAvoidingView` klavyeyle örtüşmeyi kendi `onLayout` konumundan hesaplar; o konum pencereye değil üst
- * görünüme göredir. Aradaki fark (üst çubuk) ölçülür. Yerleşim her değiştiğinde (döndürme, açılan şerit) ve klavye
- * açılmadan hemen önce yeniden ölçülür: modal ve sayfa geçişinde ilk ölçüm animasyonun ortasına denk gelebilir.
+ * görünüme göredir. Aradaki fark (üst çubuk) her yerleşimde (ilk çizim, döndürme, açılan şerit) ölçülür. Modal ve
+ * sayfa geçişinde ilk ölçüm animasyonun ortasına denk gelebileceği için klavye çerçevesi değişirken bir kez daha denenir.
  */
 function useMeasuredKeyboardOffset(enabled: boolean) {
   const ref = React.useRef<React.ElementRef<typeof KeyboardAvoidingView>>(null);
@@ -95,7 +95,8 @@ function useMeasuredKeyboardOffset(enabled: boolean) {
 
   React.useEffect(() => {
     if (!enabled) return undefined;
-    // iOS'ta `keyboardWillShow`'dan önce gelir: KeyboardAvoidingView hesabı güncel payla yapar.
+    // `keyboardWillShow`'dan önce gelir (RN kaynağındaki not). KeyboardAvoidingView payı yalnız o olayda okur: ölçüm
+    // yetişmezse yeni pay bir sonraki klavye olayında geçerli olur.
     const subscription = Keyboard.addListener("keyboardWillChangeFrame", measure);
     return () => subscription.remove();
   }, [enabled, measure]);

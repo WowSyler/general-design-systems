@@ -91,13 +91,20 @@ Dört web projesinin geçişinde görüldü; hepsinin projede geçici çözümü
 |---|---|---|---|
 | `ResendAction`, `CookieConsentBanner`, `CookiePreferencesDialog`: düğmelerde `type="button"` yok, form içinde formu gönderir | hata | Closetkin | ✅ |
 | `ResponsiveDialog`: mobil çekmecede ve kapanış animasyonu bitmeden yeniden açılınca ilk odak içeri verilmiyor | a11y hatası | Greetside | ✅ çekmecede odak içeriğin kendisinde |
-| `TwoFactorSetup`: `pending` sırasında alan `disabled` olup odağı düşürüyor; dolu alana yapıştırınca yalnız son hane değişiyor | a11y hatası / hata | Greetside, Postaven | ✅ alan `readOnly`; tam kod yapıştırma değiştirir |
+| `TwoFactorSetup`: `pending` sırasında alan `disabled` olup odağı düşürüyor; dolu alana yapıştırınca yalnız son hane değişiyor | a11y hatası / hata | Greetside, Postaven | ✅ alan `readOnly`; tam kod yapıştırma `InputOTP`'de düzeldi (`OtpVerification` da) |
 | `ResendAction`, `DestructiveConfirmDialog`: hata metni `text-destructive`, koyu `dolap` temasında yaklaşık 3,1:1 | a11y hatası | Closetkin | ✅ preset ve hazır CSS'te 0.7.4'ten beri doğru (6,11:1); yalnız `v4-bridge.css` yolu düzeltildi |
 | `CookieConsentBanner`: açılışta odağı alıyor, kapanınca geri vermiyor | a11y hatası | InspectRelease | ✅ |
 | `CookieConsentBanner` ile `CookiePreferencesDialog` aynı modülde: yalnız bandı kullanan sayfa pencerenin kodunu da indiriyor (yaklaşık 38 kB gzip) | performans | InspectRelease, Closetkin, Postaven | ✅ ayrı modül; ilk yük 99,4 → 77,6 kB gzip (ölçüldü, 21,8 kB) |
-| `AlertDialogContent`: `slide-in-from-left-1/2` + `top-[48%]`, sınıfları Tailwind 4 ile kendisi derleyen uygulamada açılırken yandan kayıyor | hata | InspectRelease | ✅ `DialogContent` aynı sınıfları taşır, ayrı iş |
+| `AlertDialogContent`: `slide-in-from-left-1/2` + `top-[48%]`, sınıfları Tailwind 4 ile kendisi derleyen uygulamada açılırken yandan kayıyor | hata | InspectRelease | ✅ `DialogContent` ile birlikte (ortak sabit) |
 | `PlanComparisonTable`: `min-w-32` / `min-w-28` üç planı 360 px'e sığdırmıyor; "dahil / dahil değil" ve eylem satırı metni prop'la verilemiyor | iyileştirme | Postaven, Greetside, InspectRelease, Closetkin | ✅ `narrow="fit"`, `includedLabel`, `notIncludedLabel`, `actionsLabel`, `actionsLabelVisible` |
 | `TwoFactorSetup`, `RecoveryCodes`, `EmailVerificationBanner` (web ve RN), `ResendAction`: örnek başına etiket prop'ları; başlığı kaldırabilme | iyileştirme | Greetside, Postaven, Closetkin | ✅ `title={null}` + etiket prop'ları |
 | `CookieConsentBanner`: başlık düzeyi, düğme sırası, ilk odak ve telefonda tek sıra düğme seçeneği | iyileştirme | Greetside, InspectRelease, Postaven | ✅ `headingLevel`, `actionOrder`, `initialFocus`, `mobileActions` |
 | `DestructiveConfirmDialog`: `placeholder`, özel karşılaştırma (büyük/küçük harf), sunucu reddedince alanı temizleyip odaklama | iyileştirme | Closetkin, Postaven | ✅ `confirmTextPlaceholder`, `matchConfirmText`, `resetOnReject` |
 | RN `KeyboardAwareScreen`: iOS klavye payı üst çubuğu saymıyor (`KeyboardOffsetArea` iki projede ayrı ayrı yazıldı) | hata | Closetkin, NovaDermIQ | ✅ kabın pencere konumu ölçülür |
+
+**Açık kalanlar (2026-12-25)**
+
+| İstek | Tür | Durum |
+|---|---|---|
+| Koyu `randevu`: kart üstünde `text-destructive`, `bg-warning/10` zeminde 4,38:1 ve `bg-success/10` zeminde 4,48:1 (AA 4,5:1). `destructiveText` yalnız destructive tint'ine göre türetiliyor | a11y | açık |
+| `OtpVerification`: `loading` sırasında alan `disabled` olup odağı düşürür (`TwoFactorSetup`'ta düzeltilenin aynısı) | a11y | açık |

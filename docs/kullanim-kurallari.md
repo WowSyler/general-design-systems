@@ -263,6 +263,9 @@ doğrulaması gerekiyorsa denetimli `step` + `onStepChange` kullanın (geçişi 
 - **TwoFactorSetup · OtpVerification (0.11):** `TwoFactorSetup` doğrulama uygulamasını ilk kez bağlar (QR + anahtar +
   kod); ardından `RecoveryCodes`. Girişte gönderilen kodu sormak için `OtpVerification`. Tek örneğin metni için
   sözlüğü ezmeyin: `steps`, `codeLabel`, `pendingLabel`, `listLabel`… prop'ları vardır (0.12).
+- **InputOTP yapıştırma (0.12):** dolu alana yapıştırılan tam kod eskisinin yerine geçer ve `onComplete` çağrılır; alanı
+  yapıştırmadan önce temizleyen kod gerekmez. Kodu ayrıştırmak için `pasteTransformer`, kendiniz yönetecekseniz
+  `onPasteCapture`'da `preventDefault()`.
 - **CookieConsentBanner (0.11):** yalnız arayüzdür; tercihi saklamak, sürümlemek ve ölçüm betiğini izin olmadan
   yüklememek uygulamanın işidir. Kabul ve ret hep aynı görünümdedir; metni ya da `className`'i kullanarak birini öne çıkarmayın.
   Sıra `actionOrder`, telefonda tek sıra `mobileActions="row"`, başlık öğesi `headingLevel` ile (0.12). Bandı bir düğmeden
