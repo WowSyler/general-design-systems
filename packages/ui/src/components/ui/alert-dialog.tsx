@@ -28,6 +28,16 @@ const AlertDialogOverlay = React.forwardRef<
 ))
 AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 
+/**
+ * Açılış/kapanış animasyonu (`tailwindcss-animate`) ortalama kaymasını `transform` içinde taşır. Tailwind 3 ortalamayı da
+ * `transform` ile yazar; Tailwind 4 ayrı `translate` özelliğiyle yazar ve kayma iki kez uygulanır: pencere sol üstten
+ * uçarak açılırdı. Bu sınıflar Tailwind 4'te ortalamayı yeniden `transform`'a alır. `transform-[…]` ve sondaki `!`
+ * yalnız Tailwind 4 söz dizimidir, Tailwind 3 çıktısında (`styles.css`) etkisizdir. `!`: `--tw-*-translate-*`
+ * değerlerini sıfırlayan eski uygulama çözümleri (InspectRelease) yerinde dururken de pencere ortada kalır.
+ */
+const tailwind4Centering =
+  "data-[state]:[translate:none] transform-[translate(var(--tw-translate-x),var(--tw-translate-y))] data-[state=open]:[--tw-enter-translate-x:-50%]! data-[state=open]:[--tw-enter-translate-y:-48%]! data-[state=closed]:[--tw-exit-translate-x:-50%]! data-[state=closed]:[--tw-exit-translate-y:-48%]!"
+
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
@@ -40,6 +50,7 @@ const AlertDialogContent = React.forwardRef<
       ref={contentRef}
       className={cn(
         "font-sans fixed left-[50%] top-[50%] z-modal grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+        tailwind4Centering,
         className
       )}
       {...props}

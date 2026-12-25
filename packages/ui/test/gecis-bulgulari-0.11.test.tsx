@@ -8,6 +8,9 @@ import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTitle,
   Button,
   CookieConsentBanner,
   CookiePreferencesDialog,
@@ -247,5 +250,23 @@ describe("TwoFactorSetup kod alanı", () => {
     await userEvent.click(field());
     await userEvent.paste("34");
     expect(field()).toHaveValue("1234");
+  });
+});
+
+describe("AlertDialogContent Tailwind 4'te de ortada açılır", () => {
+  // Konumun kendisi gerçek tarayıcıda, Tailwind 4 derlemesiyle ölçülür: scripts/smoke-consumer.mjs --only v4.
+  it("ortalama animasyonla aynı özelliğe (transform) taşınır; className yine sondadır", () => {
+    en(<AlertDialog open><AlertDialogContent aria-describedby={undefined} className="max-w-sm"><AlertDialogTitle>T</AlertDialogTitle></AlertDialogContent></AlertDialog>);
+    const classes = screen.getByRole("alertdialog").className.split(" ");
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "translate-x-[-50%]",
+        "translate-y-[-50%]",
+        "data-[state]:[translate:none]",
+        "transform-[translate(var(--tw-translate-x),var(--tw-translate-y))]",
+      ]),
+    );
+    expect(classes.at(-1)).toBe("max-w-sm");
+    expect(classes).not.toContain("max-w-lg");
   });
 });
