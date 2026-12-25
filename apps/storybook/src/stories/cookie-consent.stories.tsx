@@ -32,6 +32,11 @@ export const Kart: Story = {
   ),
 };
 
+/** 0.13 — çerçeveli yönet düğmesi, 16px başlık, pencere yerine adlı sayfa bölgesi. */
+export const CerceveliYonet: Story = {
+  args: { policyLink, headingLevel: 2, titleSize: "md", manageVariant: "outline", landmark: true, label: "Çerez bildirimi" },
+};
+
 /** Tercih penceresi açık. */
 export const Tercihler: Story = {
   render: () => (

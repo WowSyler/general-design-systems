@@ -62,6 +62,79 @@ describe("CookieConsentBanner", () => {
   });
 });
 
+describe("CookieConsentBanner görünüm ve ad seçenekleri", () => {
+  const base = { onAccept: vi.fn(), onReject: vi.fn(), onManage: vi.fn(), title: "Cookies" };
+  const cls = (name: string) => screen.getByRole("button", { name }).className;
+
+  it("manageVariant yalnız yönet düğmesini değiştirir", () => {
+    const { rerender } = render(<CookieConsentBanner {...base} manageLabel="M" acceptLabel="A" rejectLabel="R" />);
+    const [ghost, decision] = [cls("M"), cls("A")];
+    expect(ghost).not.toContain("border-input");
+    rerender(<CookieConsentBanner {...base} manageLabel="M" acceptLabel="A" rejectLabel="R" manageVariant="outline" />);
+    expect(cls("M")).toContain("border-input");
+    expect(cls("A")).toBe(decision);
+    expect(cls("R")).toBe(decision);
+  });
+
+  it.each(["ghost", "link", null] as const)("kabul ve ret çerçevesizken (%s) yönet çerçeve almaz", (decisionVariant) => {
+    render(
+      <CookieConsentBanner {...base} manageLabel="M" acceptLabel="A" rejectLabel="R" decisionVariant={decisionVariant} manageVariant="outline" />,
+    );
+    expect(cls("M")).not.toContain("border-input");
+    expect(cls("A")).toBe(cls("R"));
+  });
+
+  it("tip dışı bir değer yönet düğmesini öne çıkaramaz", () => {
+    render(<CookieConsentBanner {...base} manageLabel="M" manageVariant={"default" as "outline"} />);
+    expect(cls("M")).not.toContain("bg-primary");
+  });
+
+  it("titleSize: varsayılan text-sm", () => {
+    const { rerender } = render(<CookieConsentBanner {...base} />);
+    expect(screen.getByText("Cookies")).toHaveClass("text-sm");
+    rerender(<CookieConsentBanner {...base} titleSize="md" />);
+    expect(screen.getByText("Cookies")).toHaveClass("text-base");
+    expect(screen.getByText("Cookies")).not.toHaveClass("text-sm");
+  });
+
+  it("landmark ve label: adlı bölge, aria-modal yok; label tek başına pencerenin adıdır", () => {
+    const { rerender } = render(<CookieConsentBanner {...base} landmark label="Cookie notice" />);
+    const region = screen.getByRole("region", { name: "Cookie notice" });
+    expect(region).not.toHaveAttribute("aria-modal");
+    expect(region).not.toHaveAttribute("aria-labelledby");
+    rerender(<CookieConsentBanner {...base} landmark />);
+    expect(screen.getByRole("region", { name: "Cookies" })).toBeInTheDocument();
+    rerender(<CookieConsentBanner {...base} label="Cookie notice" />);
+    expect(screen.getByRole("dialog", { name: "Cookie notice" })).toHaveAttribute("aria-modal", "false");
+  });
+
+  it("elle yazılmış rol ve ad ezmesi landmark + label ile aynı öğeyi verir", () => {
+    const attrs = (ui: React.ReactElement) => {
+      const { container, unmount } = render(ui);
+      const el = container.firstElementChild!;
+      const out = Object.fromEntries(["role", "aria-modal", "aria-label", "aria-labelledby"].map((a) => [a, el.getAttribute(a)]));
+      unmount();
+      return out;
+    };
+    expect(
+      attrs(<CookieConsentBanner {...base} role="region" aria-modal={undefined} aria-labelledby={undefined} aria-label="Cookie notice" />),
+    ).toEqual(attrs(<CookieConsentBanner {...base} landmark label="Cookie notice" />));
+  });
+
+  it("tema dışı yedekler tüketicinin style'ını ve className'ini ezmez", () => {
+    render(<CookieConsentBanner {...base} style={{ bottom: 12 }} className="bg-muted" />);
+    const banner = screen.getByRole("dialog");
+    expect(banner.style.bottom).toBe("12px");
+    expect(banner.style.getPropertyValue("--ds-cc-primary")).toBe("var(--primary, 240 6% 10%)");
+    expect(banner).toHaveClass("bg-muted");
+    expect(banner.className).not.toContain("var(--card,");
+    // Koyu sayfadan miras kalan açık yazı, açık yedek zeminde okunmaz olurdu.
+    expect(banner.className).toContain("var(--card-foreground,var(--foreground,");
+    // Kök öğe token'ın kendisini yazmaz: `className="theme-<ad>"` ve miras alınan değer geçerli kalır.
+    expect(banner.style.getPropertyValue("--primary")).toBe("");
+  });
+});
+
 describe("DestructiveConfirmDialog", () => {
   const field = () => screen.getByRole("textbox");
   const confirm = () => screen.getByRole("button", { name: "Delete" });
