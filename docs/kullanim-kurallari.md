@@ -280,6 +280,10 @@ doğrulaması gerekiyorsa denetimli `step` + `onStepChange` kullanın (geçişi 
   "contentContainerStyle" })`.
 - **RN KeyboardAwareScreen üst payı (0.12):** iOS'ta üst çubuk ve güvenli alan payı ölçülür; `keyboardVerticalOffset`
   vermeyin, ekranı ölçüm için sarmayın. Yalnız ölçümün göremediği bir pay varsa açık değer verin (aynen kullanılır).
+  iOS simülatöründe (RN 0.88.2, 2026-12-25) JS başlığı, sonradan açılan şerit, yerel yığın başlığı ve tam ekran `Modal`
+  altında alt düğme klavyenin hemen üstünde. RN `Modal presentationStyle="pageSheet"` kartın üstündeki boşluğu
+  bildirmez (iPhone 18 Pro'da 62 px): orada üst pay + bu boşluk kadar açık değer verin. Yerel yığının `modal`
+  ekranında düğme görünür, klavyeyle arasında 0.11'deki gibi boşluk kalır.
 - **RN KeyboardAwareScreen `behavior` (0.6):** Android edge-to-edge / `softwareKeyboardLayoutMode: "resize"` kullanan
   uygulamada çift kaydırmayı `behavior="none"` ile kapatın. `scroll={false}` kipinde boşluk ve azami genişlik için
   `padded` / `maxContentWidth` açıkça verin.
