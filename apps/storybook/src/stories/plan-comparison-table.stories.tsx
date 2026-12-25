@@ -54,7 +54,7 @@ export const OneCikan: Story = {
 };
 
 /**
- * `narrow="fit"` (0.12): 360px'lik telefonda üç plan kaydırmadan sığar; ≥640px'te görünüm değişmez.
+ * `narrow="fit"` (0.12): 360px'lik telefonda üç plan kaydırmadan sığar; tablonun kabı ≥640px iken görünüm değişmez.
  * Eylem satırının başlığı görünür ve metinler prop'tan.
  */
 export const DarEkranaSigan: Story = {
@@ -75,4 +75,14 @@ export const DarEkranaSigan: Story = {
       { id: "sso", label: "SSO", values: { free: false, pro: false, team: true } },
     ],
   },
+};
+
+/** `narrow="fit"` pencereye değil kaba bakar: geniş pencerede kenar çubuğunun yanındaki 460px'lik alana da sığar. */
+export const DarKabaSigan: Story = {
+  args: DarEkranaSigan.args,
+  render: (args) => (
+    <div className="max-w-[460px]">
+      <PlanComparisonTable {...args} />
+    </div>
+  ),
 };

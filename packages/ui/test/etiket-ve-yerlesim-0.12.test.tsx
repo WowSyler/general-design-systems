@@ -190,14 +190,17 @@ describe("PlanComparisonTable", () => {
     expect(screen.getByText("Choose")).not.toHaveClass("sr-only");
   });
 
-  it('varsayılan kaydırır; narrow="fit" sütun alt sınırını yalnız ≥640px\'te bırakır', () => {
+  // 0.12.0'da eşik pencereydi (`min-[640px]:`): kenar çubuklu sayfada pencere geniş, tablonun yeri dardır.
+  it('varsayılan kaydırır; narrow="fit" sütun alt sınırını yalnız kabı ≥640px iken uygular', () => {
     const { unmount } = en(<PlanComparisonTable plans={plans} rows={rows} />);
     expect(screen.getByRole("columnheader", { name: "Free" })).toHaveClass("min-w-28", "px-4");
     expect(screen.getByText("Choose a plan")).toHaveClass("sr-only");
+    expect(screen.getByRole("region")).not.toHaveClass("[container-type:inline-size]");
     unmount();
     en(<PlanComparisonTable plans={plans} rows={rows} narrow="fit" />);
     const header = screen.getByRole("columnheader", { name: "Free" });
-    expect(header).toHaveClass("min-[640px]:min-w-28", "px-1.5", "min-[640px]:px-4");
+    expect(header).toHaveClass("[@container_(min-width:640px)]:min-w-28", "px-1.5", "[@container_(min-width:640px)]:px-4");
+    expect(screen.getByRole("region")).toHaveClass("[container-type:inline-size]");
     expect(header).not.toHaveClass("min-w-28");
   });
 });

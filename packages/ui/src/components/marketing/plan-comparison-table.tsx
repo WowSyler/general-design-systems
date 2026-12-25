@@ -73,8 +73,9 @@ export interface PlanComparisonTableProps
   /** Eylem satırının başlığını görünür yapar. */
   actionsLabelVisible?: boolean;
   /**
-   * Dar ekran (< 640px): `scroll` (varsayılan) sütunları okunur genişlikte tutar, tablo yana kayar. `fit`
-   * sütun alt sınırını kaldırıp boşlukları daraltır: kısa değerli üç plan 360px'e sığar.
+   * Dar alan: `scroll` (varsayılan) sütunları okunur genişlikte tutar, tablo yana kayar. `fit`, tablonun durduğu
+   * alan 640px'ten darsa (pencere değil, kap) sütun alt sınırını kaldırıp boşlukları daraltır: kısa değerli üç plan
+   * 360px'e sığar. `fit` genişliği kaptan alır; içeriğine göre daralan bir kaba (`w-fit`, `inline-block`) koymayın.
    */
   narrow?: "scroll" | "fit";
   /** Tablonun altındaki dipnot. */
@@ -114,7 +115,7 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
     const cell = cn(
       density === "compact" ? "px-3 py-2" : "px-4 py-3",
       fit && "break-words px-1.5",
-      fit && (density === "compact" ? "min-[640px]:px-3" : "min-[640px]:px-4")
+      fit && (density === "compact" ? "[@container_(min-width:640px)]:px-3" : "[@container_(min-width:640px)]:px-4")
     );
     // Rozet metni tek satırdır; dar sütunda sütunu genişletmesin.
     const badge = fit ? "max-w-full whitespace-normal text-center" : undefined;
@@ -152,7 +153,11 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
           aria-labelledby={captionId}
           // Yatay kaydırılabilir bölge klavyeyle de odaklanıp kaydırılabilsin.
           tabIndex={0}
-          className="relative w-full overflow-x-auto rounded-xl border border-border bg-card text-card-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            "relative w-full overflow-x-auto rounded-xl border border-border bg-card text-card-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            // Kap sorgusunun kabı. Tailwind 3 ve 4'te aynı kuralı veren biçim; `@container` sınıfı 3'te yoktur.
+            fit && "[container-type:inline-size]"
+          )}
         >
           <table className="w-full border-separate border-spacing-0 text-sm">
             <caption
@@ -165,7 +170,7 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
               <tr>
                 <th
                   scope="col"
-                  className={cn(cell, sticky, fit ? "min-[640px]:min-w-32" : "min-w-32", "border-b border-border text-start align-bottom font-medium text-muted-foreground")}
+                  className={cn(cell, sticky, fit ? "[@container_(min-width:640px)]:min-w-32" : "min-w-32", "border-b border-border text-start align-bottom font-medium text-muted-foreground")}
                 >
                   {featureColumnLabel ?? m.feature}
                 </th>
@@ -173,7 +178,7 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
                   <th
                     key={plan.id}
                     scope="col"
-                    className={cn(cell, tint(plan), fit ? "min-[640px]:min-w-28" : "min-w-28", "border-b border-border text-center align-bottom font-normal")}
+                    className={cn(cell, tint(plan), fit ? "[@container_(min-width:640px)]:min-w-28" : "min-w-28", "border-b border-border text-center align-bottom font-normal")}
                   >
                     <span className="flex flex-col items-center gap-1">
                       {plan.current ? <Badge className={badge}>{currentLabel ?? m.current}</Badge> : null}
