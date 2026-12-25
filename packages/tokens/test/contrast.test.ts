@@ -154,6 +154,35 @@ describe("destructiveText (0.7.4) — hata metni her yüzeyde ≥ 4.5", () => {
     expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
   });
 
+  // Uyarı ve başarı kutusundaki (Alert vb. `bg-warning/10`, `bg-success/10`) hata metni.
+  it.each(
+    themes.flatMap((t) =>
+      MODES.flatMap((mode) => {
+        const c = resolveColors(t, mode);
+        return DESTRUCTIVE_TEXT_SURFACES.flatMap((s) =>
+          (["warning", "success"] as const).map(
+            (tone) => [`${t.name}/${mode}: ${s} + ${tone}/10`, contrastRatio(c.destructiveText, mix(c[tone], c[s], 0.1))] as const,
+          ),
+        );
+      }),
+    ),
+  )("uyarı/başarı zemininde yuvarlamasız ≥ 4.5 — %s", (_id, ratio) => {
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("tema başına değer sabittir (light, dark): bir temanın düzeltmesi diğerlerini kaydırmaz", () => {
+    expect(Object.fromEntries(themes.map((t) => [t.name, MODES.map((m) => resolveColors(t, m).destructiveText)]))).toEqual({
+      deploylens: ["#C81111", "#E66363"],
+      dolap: ["#C81111", "#D47272"],
+      randevu: ["#C62222", "#ED6363"],
+      glowscan: ["#C20009", "#EE5855"],
+      fisly: ["#C22121", "#F15E5E"],
+      textmanipulator: ["#B91C1C", "#F87171"],
+      inspectrelease: ["#C71111", "#E7556E"],
+      seoloader: ["#C62222", "#F87171"],
+    });
+  });
+
   it("zaten yeten temada dolgu rengiyle aynı kalır (gereksiz görsel değişim yok)", () => {
     const tm = resolveColors(themes.find((t) => t.name === "textmanipulator")!, "dark");
     expect(tm.destructiveText).toBe(tm.destructive.toUpperCase());
