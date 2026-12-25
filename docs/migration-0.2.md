@@ -1978,7 +1978,8 @@ Button/Badge) değişmez.
   üzerinde ≥ 4,5:1'dir (en düşük 4,52:1). Zaten yeten yerde `destructive` ile aynı kalır (textmanipulator/dark).
 - **Tailwind v3 preset:** `textColor.destructive` → `hsl(var(--destructive-text))`; `colors.destructive` (dolgu)
   aynı. Preset'i kullanan tüm tüketiciler ve `@wowsyler/ds-ui/styles.css` düzeltmeyi otomatik alır.
-- **Tailwind v4:** v4 tek bir ad için metin/dolgu ayıramaz; `text-destructive` v4'te hâlâ dolgu rengidir.
+- **Tailwind v4** (0.12'de değişti: köprü `text-destructive`'i de metin-güvenli tokena bağlar): bu sürümde
+  `text-destructive` v4'te hâlâ dolgu rengidir.
   Hata metni için `text-destructive-text` (`--color-destructive-text`) kullanın.
 - **Native:** `theme.colors.destructiveText` eklendi; DS bileşenleri metin ve ikon için onu kullanır. Kendi
   bileşenlerinizde `color: colors.destructive` yazdıysanız `colors.destructiveText`'e geçin (zemin/kenarlık için

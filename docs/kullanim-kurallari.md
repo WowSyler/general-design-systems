@@ -258,14 +258,25 @@ doğrulaması gerekiyorsa denetimli `step` + `onStepChange` kullanın (geçişi 
   istemci kodu eklemez, yanıt kapalıyken de HTML'dedir. Açık öğeyi kodla yönetecekseniz `Accordion`.
 - **PlanComparisonTable · PricingTable (0.11):** `PricingTable` fiyat kartı + CTA + özellik ızgarasıdır.
   `PlanComparisonTable` gerçek `<table>`'dır: fiyat/CTA zorunlu değildir, satırlar gruplanır, ilk sütun sabit kalır,
-  mevcut plan işaretlenir. Aylık/yıllık geçişi için `BillingPeriodToggle`.
+  mevcut plan işaretlenir. Aylık/yıllık geçişi için `BillingPeriodToggle`. Kısa değerli üç planı 360px'e
+  sığdırmak için `narrow="fit"` (0.12); uzun değerde varsayılan `scroll` kalsın.
 - **TwoFactorSetup · OtpVerification (0.11):** `TwoFactorSetup` doğrulama uygulamasını ilk kez bağlar (QR + anahtar +
-  kod); ardından `RecoveryCodes`. Girişte gönderilen kodu sormak için `OtpVerification`.
+  kod); ardından `RecoveryCodes`. Girişte gönderilen kodu sormak için `OtpVerification`. Tek örneğin metni için
+  sözlüğü ezmeyin: `steps`, `codeLabel`, `pendingLabel`, `listLabel`… prop'ları vardır (0.12).
 - **CookieConsentBanner (0.11):** yalnız arayüzdür; tercihi saklamak, sürümlemek ve ölçüm betiğini izin olmadan
   yüklememek uygulamanın işidir. Kabul ve ret hep aynı görünümdedir; metni ya da `className`'i kullanarak birini öne çıkarmayın.
+  Sıra `actionOrder`, telefonda tek sıra `mobileActions="row"`, başlık öğesi `headingLevel` ile (0.12). Bandı bir düğmeden
+  yeniden açıyorsanız `autoFocus` verin: odak kapanınca o düğmeye döner. Tercih penceresini `import()` ile yükleyin;
+  Dialog/Drawer kodu ilk yüke girmez.
+- **DestructiveConfirmDialog (0.12):** sunucu reddedince `onConfirm`'den `false` döndürüp `error` gösterin; yazılan metin de
+  silinsin istiyorsanız `resetOnReject`. Büyük/küçük harf önemsizse `matchConfirmText`.
+- **ResponsiveDialog (0.12):** ilk odak masaüstünde ilk odaklanabilir öğede, mobil çekmecede içeriğin kendisindedir (ekran
+  klavyesi açılmaz). Belirli bir alana odak için `onOpenAutoFocus`'ta `preventDefault()` çağırıp alanı odaklayın.
 - **RN Screen / KeyboardAwareScreen (0.7):** JS yığın başlığı altında `edges={["bottom"]}` (üst güvenli alan başlıkta);
   kaydırmayı yönetmek için `scrollRef`. NativeWind sınıfı için `cssInterop(Screen, { contentContainerClassName:
   "contentContainerStyle" })`.
+- **RN KeyboardAwareScreen üst payı (0.12):** iOS'ta üst çubuk ve güvenli alan payı ölçülür; `keyboardVerticalOffset`
+  vermeyin, ekranı ölçüm için sarmayın. Yalnız ölçümün göremediği bir pay varsa açık değer verin (aynen kullanılır).
 - **RN KeyboardAwareScreen `behavior` (0.6):** Android edge-to-edge / `softwareKeyboardLayoutMode: "resize"` kullanan
   uygulamada çift kaydırmayı `behavior="none"` ile kapatın. `scroll={false}` kipinde boşluk ve azami genişlik için
   `padded` / `maxContentWidth` açıkça verin.
@@ -421,7 +432,8 @@ Kurallar:
   **metni** için `text-destructive` kullanın. 0.7.4'ten beri `text-destructive` (v3 preset ve `styles.css`) metin-güvenli
   `--destructive-text`'e bağlıdır: tüm temalarda background/card/popover/muted ve `bg-destructive/10`–`/15`
   üzerinde ≥ 4,5:1. Özel CSS'te `color: hsl(var(--destructive))` **yazmayın**, `hsl(var(--destructive-text))` yazın.
-  Tailwind v4'te `text-destructive` dolgu rengidir; metin için `text-destructive-text` kullanın. RN'de metin/ikon için
+  Tailwind v4'te `v4-bridge.css` 0.12'den beri aynı ayrımı yapar (`--text-color-destructive`); köprü satırlarını kendisi
+  yazan uygulama bu satırı ekler ya da metinde `text-destructive-text` kullanır. RN'de metin/ikon için
   `colors.destructiveText`, zemin/kenarlık için `colors.destructive` (`source-guards` testi denetler).
 
 **`size`**: `sm · md · lg` (+ bileşene özgü `icon`, `touch`). Varsayılan her zaman `md`. `default` boyut adı yoktur.
