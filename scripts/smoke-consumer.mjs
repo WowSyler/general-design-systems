@@ -482,6 +482,13 @@ if (only.includes("v4")) {
     unlayered: `@import "tailwindcss";\n@import "${T}/css/v4-bridge.css";\n@import "${T}/fonts.css";\n@import "${U}/styles.css";\n`,
   };
   for (const [name, css] of Object.entries(cssEntries)) write(join(app, `src/${name}.css`), css);
+  // DS sınıflarını kendisi derleyen uygulama (InspectRelease, Closetkin): hazır CSS yok, preset + @source.
+  const DIYALOG = `node_modules/${U}/dist/components/ui/alert-dialog.js`;
+  write(join(app, "tw4.config.mjs"), `import preset from "${U}/tailwind-preset";\nexport default { presets: [preset], content: [] };\n`);
+  write(
+    join(app, "src/preset.css"),
+    `@import "tailwindcss";\n@config "../tw4.config.mjs";\n@source "../${DIYALOG}";\n@import "${T}/css/themes.css";\n`,
+  );
   // Tüketicinin kendi işaretlemesi (v4 bu dosyayı tarar → hidden, flex, flex-col, bg-transparent … utilities'te)
   write(
     join(app, "src/render.mjs"),
@@ -499,6 +506,8 @@ const consumer = [
   h("div", { id: "c-maxw", className: "max-w-none sm:max-w-xl" }, "en fazla genişlik"),
   h("div", { id: "ref-destructive", className: "bg-destructive" }, "ref"),
   h("div", { className: "bg-transparent" }, "tüketici de bg-transparent üretir"),
+  h("div", { id: "c-hata", className: "text-destructive" }, "hata metni"),
+  h("div", { id: "c-hata-ref", style: { color: "hsl(var(--destructive-text))" } }, "ref"),
   // Bilinen kalıntı (kurulum §6): DS'in de ürettiği varyant (sm:p-6) + DS'in üretmediği daha geniş varyant (lg:p-8)
   h("div", { id: "c-resid", className: "sm:p-6 lg:p-8" }, "kalıntı"),
   h("div", { id: "c-resid-fix", className: "sm:max-lg:p-6 lg:p-8" }, "kalıntı çözümü"),
@@ -521,7 +530,7 @@ writeFileSync(process.argv[2], html);
   npmInstall(app);
   mkdirSync(out, { recursive: true });
   run(`node src/render.mjs "${join(out, "body.html")}"`, app);
-  for (const name of Object.keys(cssEntries)) {
+  for (const name of [...Object.keys(cssEntries), "preset"]) {
     run(`./node_modules/.bin/tailwindcss -i src/${name}.css -o "${join(out, `${name}.css`)}"`, app);
   }
   const body = readFileSync(join(out, "body.html"), "utf8");
@@ -549,6 +558,8 @@ writeFileSync(process.argv[2], html);
       toggleBg: cs("#ds-toggle").backgroundColor,
       buttonBg: cs("#ds-button").backgroundColor,
       destructiveBg: cs("#ref-destructive").backgroundColor,
+      errorText: cs("#c-hata").color,
+      errorTextRef: cs("#c-hata-ref").color,
       cardRadius: cs("#ds-card").borderTopLeftRadius,
       hiddenMdFlex: cs("#c-hidden-mdflex").display,
       colRow: cs("#c-col-row").flexDirection,
@@ -558,8 +569,40 @@ writeFileSync(process.argv[2], html);
       residFix: cs("#c-resid-fix").paddingTop,
     };
   };
+  // AlertDialog portal'dır, SSR çıktısında yoktur: içerik sınıfı kurulu paketten okunur.
+  const dialogClass = [...readFileSync(join(app, DIYALOG), "utf8").matchAll(/"([^"\n]*)"/g)]
+    .map((m) => m[1])
+    .filter((c) => c.includes("slide-in-from-left-1/2") || c.includes("[translate:none]"))
+    .join(" ");
+  /** Pencere merkezinin görünüm merkezine uzaklığı: animasyonun başı, ortası ve sonrası. */
+  const probeDialog = () => {
+    const el = document.querySelector("[role=alertdialog]");
+    const offset = () => {
+      const r = el.getBoundingClientRect();
+      return [r.x + r.width / 2 - innerWidth / 2, r.y + r.height / 2 - innerHeight / 2].map(Math.round);
+    };
+    const [animation] = el.getAnimations();
+    if (!animation) throw new Error("AlertDialog animasyonu yok");
+    animation.pause();
+    const steps = [0, 100].map((t) => ((animation.currentTime = t), offset()));
+    animation.cancel();
+    return [...steps, offset()];
+  };
   const results = {};
+  const dialogs = {};
   try {
+    for (const name of ["current", "preset"]) {
+      const css = readFileSync(join(out, `${name}.css`), "utf8");
+      for (const state of ["open", "closed"]) {
+        const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
+        await page.setContent(
+          `<!doctype html><html lang="en" class="theme-randevu"><head><style>${css}</style></head><body>` +
+            `<div role="alertdialog" data-state="${state}" class="${dialogClass}" style="height:200px">x</div></body></html>`,
+        );
+        dialogs[`${name}/${state}`] = await page.evaluate(probeDialog);
+        await page.close();
+      }
+    }
     for (const name of Object.keys(cssEntries)) {
       const css = readFileSync(join(out, `${name}.css`), "utf8");
       results[name] = {};
@@ -575,12 +618,17 @@ writeFileSync(process.argv[2], html);
   } finally {
     await browser.close();
   }
+  // Düşeyde %2'lik (4px) açılış kayması tasarımın parçasıdır.
+  const offCentre = Object.entries(dialogs).filter(([, steps]) => steps.some(([x, y]) => Math.abs(x) > 1 || Math.abs(y) > 5));
+  if (offCentre.length) throw new Error(`v4: AlertDialog ortada açılıp kapanmıyor: ${JSON.stringify(offCentre)}`);
+  console.log(`  ✓ AlertDialog animasyon boyunca ortada: ${Object.keys(dialogs).join(", ")}`);
   const transparent = "rgba(0, 0, 0, 0)";
   const checks = (r) => ({
     "Sidebar masaüstünde görünür (hidden md:block, tüketici de hidden kullanıyor)": r[1024].sidebar === "block",
     "Sidebar mobilde gizli": r[375].sidebar === "none",
     "Toggle data-[state=on]:bg-accent tüketicinin bg-transparent'ını yener": r[1024].toggleBg !== transparent,
     "Button className=bg-destructive kazanır": r[1024].buttonBg === r[1024].destructiveBg && r[1024].buttonBg !== transparent,
+    "köprüde text-destructive metin-güvenli --destructive-text": r[1024].errorText === r[1024].errorTextRef,
     "Card className=rounded-none kazanır": r[1024].cardRadius === "0px",
     "tüketici hidden md:flex → mobil none": r[375].hiddenMdFlex === "none",
     "tüketici hidden md:flex → masaüstü flex": r[1024].hiddenMdFlex === "flex",

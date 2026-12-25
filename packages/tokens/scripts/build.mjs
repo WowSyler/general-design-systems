@@ -90,6 +90,8 @@ const v4Scales = [
 const v4 = `/* Tailwind v4 köprüsü: @import "tailwindcss"; sonrasında import edin */
 @theme inline {
 ${v4Lines}
+  /* Metin rengi ayrı ad alanı: text-destructive preset'teki gibi metin-güvenli tokena bağlanır (AA), dolgu ve kenarlık değişmez */
+  --text-color-destructive: hsl(var(--destructive-text));
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

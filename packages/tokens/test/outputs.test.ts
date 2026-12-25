@@ -159,6 +159,13 @@ describe("destructive metin/dolgu ayrımı (0.7.4)", () => {
     expect(v4).toContain("--color-destructive-text: hsl(var(--destructive-text));");
     expect(v4).toContain("--color-destructive: hsl(var(--destructive));");
   });
+
+  // Tailwind 4 metin rengini önce `--text-color-*`'dan okur: yalnız köprü kullanan uygulamada da `text-destructive`
+  // yukarıdaki kontrast testinin (bütün temalar, açık + koyu) koruduğu tokendır.
+  it.runIf(built)("v4 köprüsünde text-destructive metin-güvenli --destructive-text'tir", () => {
+    const v4 = readFileSync(join(dist, "css", "v4-bridge.css"), "utf8");
+    expect(v4).toContain("--text-color-destructive: hsl(var(--destructive-text));");
+  });
 });
 
 describe("cta çıktıları (0.5.1)", () => {
