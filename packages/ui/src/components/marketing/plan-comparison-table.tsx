@@ -64,6 +64,19 @@ export interface PlanComparisonTableProps
   featureColumnLabel?: React.ReactNode;
   /** Mevcut plan rozetinin metni. */
   currentLabel?: React.ReactNode;
+  /** `true` değerinin ekran okuyucu metni. Varsayılan sözlükten "Dahil". */
+  includedLabel?: React.ReactNode;
+  /** `false`/boş değerin ekran okuyucu metni. Varsayılan sözlükten "Dahil değil". */
+  notIncludedLabel?: React.ReactNode;
+  /** Eylem satırının başlığı. Varsayılan sözlükten ve yalnız ekran okuyucuya. */
+  actionsLabel?: React.ReactNode;
+  /** Eylem satırının başlığını görünür yapar. */
+  actionsLabelVisible?: boolean;
+  /**
+   * Dar ekran (< 640px): `scroll` (varsayılan) sütunları okunur genişlikte tutar, tablo yana kayar. `fit`
+   * sütun alt sınırını kaldırıp boşlukları daraltır: kısa değerli üç plan 360px'e sığar.
+   */
+  narrow?: "scroll" | "fit";
   /** Tablonun altındaki dipnot. */
   footnote?: React.ReactNode;
   density?: "compact" | "comfortable";
@@ -79,6 +92,11 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
       captionVisible = false,
       featureColumnLabel,
       currentLabel,
+      includedLabel,
+      notIncludedLabel,
+      actionsLabel,
+      actionsLabelVisible = false,
+      narrow = "scroll",
       footnote,
       density = "comfortable",
       className,
@@ -92,7 +110,14 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
       ...(rows && rows.length > 0 ? [{ id: "rows", rows }] : []),
       ...(groups ?? []),
     ];
-    const cell = density === "compact" ? "px-3 py-2" : "px-4 py-3";
+    const fit = narrow === "fit";
+    const cell = cn(
+      density === "compact" ? "px-3 py-2" : "px-4 py-3",
+      fit && "break-words px-1.5",
+      fit && (density === "compact" ? "min-[640px]:px-3" : "min-[640px]:px-4")
+    );
+    // Rozet metni tek satırdır; dar sütunda sütunu genişletmesin.
+    const badge = fit ? "max-w-full whitespace-normal text-center" : undefined;
     // Sabit sütun altından kayan içeriği göstermesin: zemini opak.
     const sticky = "sticky start-0 z-raised bg-card";
     const tint = (plan: PlanComparisonPlan) =>
@@ -105,7 +130,7 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
         return (
           <>
             <Check className="mx-auto size-4 text-success" aria-hidden="true" />
-            <span className="sr-only">{m.included}</span>
+            <span className="sr-only">{includedLabel ?? m.included}</span>
           </>
         );
       }
@@ -113,7 +138,7 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
         return (
           <>
             <Minus className="mx-auto size-4 text-muted-foreground" aria-hidden="true" />
-            <span className="sr-only">{m.notIncluded}</span>
+            <span className="sr-only">{notIncludedLabel ?? m.notIncluded}</span>
           </>
         );
       }
@@ -140,7 +165,7 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
               <tr>
                 <th
                   scope="col"
-                  className={cn(cell, sticky, "min-w-32 border-b border-border text-start align-bottom font-medium text-muted-foreground")}
+                  className={cn(cell, sticky, fit ? "min-[640px]:min-w-32" : "min-w-32", "border-b border-border text-start align-bottom font-medium text-muted-foreground")}
                 >
                   {featureColumnLabel ?? m.feature}
                 </th>
@@ -148,11 +173,11 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
                   <th
                     key={plan.id}
                     scope="col"
-                    className={cn(cell, tint(plan), "min-w-28 border-b border-border text-center align-bottom font-normal")}
+                    className={cn(cell, tint(plan), fit ? "min-[640px]:min-w-28" : "min-w-28", "border-b border-border text-center align-bottom font-normal")}
                   >
                     <span className="flex flex-col items-center gap-1">
-                      {plan.current ? <Badge>{currentLabel ?? m.current}</Badge> : null}
-                      {plan.badge ? <Badge variant="secondary">{plan.badge}</Badge> : null}
+                      {plan.current ? <Badge className={badge}>{currentLabel ?? m.current}</Badge> : null}
+                      {plan.badge ? <Badge variant="secondary" className={badge}>{plan.badge}</Badge> : null}
                       <span className="font-semibold text-foreground">{plan.name}</span>
                       {plan.price ? <span className="tabular-nums text-muted-foreground">{plan.price}</span> : null}
                     </span>
@@ -206,7 +231,7 @@ const PlanComparisonTable = React.forwardRef<HTMLDivElement, PlanComparisonTable
               <tfoot>
                 <tr>
                   <th scope="row" className={cn(cell, sticky, "text-start font-normal")}>
-                    <span className="sr-only">{m.actions}</span>
+                    <span className={actionsLabelVisible ? "font-medium text-foreground" : "sr-only"}>{actionsLabel ?? m.actions}</span>
                   </th>
                   {plans.map((plan) => (
                     <td key={plan.id} className={cn(cell, tint(plan), "text-center")}>

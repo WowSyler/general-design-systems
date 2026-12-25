@@ -30,21 +30,27 @@ type ResendReturn = void | ResendResult | undefined;
 export interface EmailVerificationBannerProps {
   /** Doğrulanacak adres; varsayılan metinde gösterilir. */
   email?: string;
-  title?: string;
+  /** Başlık. Varsayılan sözlükten; `null` kaldırır. */
+  title?: string | null;
   message?: string;
   /** Varsayılan "warning". */
   tone?: BannerTone;
   variant?: "card" | "strip";
   /** Glif yerine özel ikon; `false` gizler. */
   icon?: React.ReactNode;
-  /** Reddedilen Promise sözlükteki genel hatayı gösterir. */
+  /** Reddedilen Promise genel hatayı gösterir (`errorMessage`, yoksa sözlük). */
   onResend?: () => ResendReturn | Promise<ResendReturn>;
   /** Başarılı gönderimden sonraki bekleme (sn). Varsayılan 60. */
   cooldownSeconds?: number;
   /** İlk açılıştaki bekleme (sn). Varsayılan 0. */
   defaultCooldown?: number;
   resendLabel?: string;
+  /** Geri sayım sırasındaki düğme metni; `time` "0:45" biçimindedir. */
+  cooldownLabel?: (time: string) => string;
+  pendingLabel?: string;
   sentMessage?: string;
+  /** `onResend` reddedilince gösterilen genel hata. Sunucunun kendi metni için `{ error }` döndürün. */
+  errorMessage?: string;
   /** Tekrar gönder düğmesinden sonra gelen ek eylem. */
   action?: React.ReactNode;
   onDismiss?: () => void;
@@ -68,7 +74,10 @@ export function EmailVerificationBanner({
   cooldownSeconds = 60,
   defaultCooldown = 0,
   resendLabel,
+  cooldownLabel,
+  pendingLabel,
   sentMessage,
+  errorMessage,
   action,
   onDismiss,
   style,
@@ -117,7 +126,7 @@ export function EmailVerificationBanner({
     try {
       result = await onResend();
     } catch {
-      result = { error: m.error };
+      result = { error: errorMessage ?? m.error };
     }
     if (!mounted.current) return;
     setPending(false);
@@ -131,9 +140,9 @@ export function EmailVerificationBanner({
   };
 
   const buttonTitle = pending
-    ? m.pending
+    ? (pendingLabel ?? m.pending)
     : cooling
-      ? m.resendIn(formatCountdown(remaining))
+      ? (cooldownLabel ?? m.resendIn)(formatCountdown(remaining))
       : (resendLabel ?? m.resend);
 
   return (
@@ -144,7 +153,7 @@ export function EmailVerificationBanner({
       icon={icon}
       role="summary"
       aria-live="off"
-      title={title ?? m.title}
+      title={title === null ? undefined : (title ?? m.title)}
       message={message ?? (email !== undefined ? m.descriptionWithEmail(email) : m.description)}
       onDismiss={onDismiss}
       style={style}

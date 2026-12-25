@@ -69,3 +69,11 @@ function Flow() {
 
 /** Bant + tercih penceresi birlikte; tercih uygulamada saklanır. */
 export const TamAkis: Story = { render: () => <Flow /> };
+
+/**
+ * 0.12 — başlık `h2`, önce "Tercihleri yönet", telefonda tek sıra düğme. `autoFocus` ile birlikte
+ * `initialFocus="manage"` ilk odağı o düğmeye verir.
+ */
+export const SiraVeYerlesim: Story = {
+  args: { policyLink, headingLevel: 2, actionOrder: ["manage", "reject", "accept"], mobileActions: "row" },
+};

@@ -26,3 +26,15 @@ export const Varsayilan: Story = {
 };
 
 export const HataliKod: Story = { args: { defaultValue: "123456", error: "Kod yanlış ya da süresi doldu." } };
+
+/** 0.12 — metinler örnek başına prop'tan; başlık verilmezse çizilmez. */
+export const OzelMetinler: Story = {
+  args: {
+    qrLabel: "Acme hesabı QR kodu",
+    steps: ["Şirket telefonunuzdaki uygulamayı açın.", "Kodu okutun."],
+    manualLabel: "Kamera yok mu? Anahtarı yazın:",
+    codeLabel: "6 haneli kod",
+    verifyLabel: "Etkinleştir",
+    pendingLabel: "Denetleniyor…",
+  },
+};

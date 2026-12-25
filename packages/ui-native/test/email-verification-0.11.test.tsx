@@ -54,4 +54,33 @@ describe("EmailVerificationBanner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open" }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it("etiketler prop'tan verilir; title={null} başlığı kaldırır (0.12)", async () => {
+    vi.useFakeTimers();
+    let reject!: () => void;
+    const onResend = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((_, r) => { reject = () => r(new Error("ağ")); }))
+      .mockResolvedValueOnce(undefined);
+    en(
+      <EmailVerificationBanner
+        testID="verify"
+        title={null}
+        message="Confirm your address"
+        cooldownLabel={(time) => `Wait ${time}`}
+        pendingLabel="Working"
+        errorMessage="Could not send"
+        onResend={onResend}
+      />,
+    );
+    expect(screen.queryByText("Verify your email")).toBeNull();
+    expect(screen.getByTestId("verify").textContent).toContain("Confirm your address");
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+    expect(screen.getByRole("button", { name: "Working" })).toBeTruthy();
+    await act(async () => reject());
+    expect(screen.getByText("Could not send")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+    await tick(0);
+    expect(screen.getByRole("button", { name: "Wait 1:00" })).toBeTruthy();
+  });
 });

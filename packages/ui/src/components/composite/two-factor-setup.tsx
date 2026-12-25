@@ -41,7 +41,21 @@ export interface TwoFactorSetupProps
   /** Süren işlemi dışarıdan bildirir. */
   pending?: boolean;
   error?: React.ReactNode;
+  /** QR kodunun erişilebilir adı. */
+  qrLabel?: string;
+  /** Kurulum adımları; varsayılan üç adım sözlükten. `null` listeyi kaldırır. */
+  steps?: React.ReactNode[] | null;
+  /** Elle girilecek anahtarın üstündeki açıklama. */
+  manualLabel?: React.ReactNode;
+  /** Anahtarın erişilebilir adı. */
+  secretLabel?: string;
+  /** Anahtar kopyalandıktan sonra duyurulan metin. */
+  copiedLabel?: string;
+  /** Kod alanının etiketi. */
+  codeLabel?: React.ReactNode;
   verifyLabel?: React.ReactNode;
+  /** Doğrulama sürerken düğmenin metni. */
+  pendingLabel?: React.ReactNode;
   cancelLabel?: React.ReactNode;
   /** Kod alanından sonra gelen ek içerik (ör. parola alanı); aynı formun içindedir. */
   children?: React.ReactNode;
@@ -63,7 +77,14 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
       onCancel,
       pending: pendingProp = false,
       error,
+      qrLabel,
+      steps,
+      manualLabel,
+      secretLabel,
+      copiedLabel,
+      codeLabel,
       verifyLabel,
+      pendingLabel,
       cancelLabel,
       children,
       className,
@@ -78,6 +99,7 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
     const [code, setCode] = useControllableState({ value, defaultValue, onValueChange });
     const [running, setRunning] = React.useState(false);
     const pending = pendingProp || running;
+    const stepItems = steps === undefined ? [m.stepApp, m.stepScan, m.stepCode(codeLength)] : (steps ?? []);
     const complete = code.length === codeLength;
 
     // Dolu alanda tarayıcı yalnız seçili (son) haneyi değiştirir; tam kod yapıştırılınca eskisinin yerine geçer.
@@ -120,20 +142,22 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
             scannable
             size={qrSize}
             showActions={false}
-            aria-label={m.qrLabel}
+            aria-label={qrLabel ?? m.qrLabel}
             // Koyu temada da beyaz zemine siyah: ters renkli QR'ı bazı doğrulama uygulamaları okuyamaz.
             style={{ "--card": "0 0% 100%" } as React.CSSProperties}
             className="mx-auto min-[640px]:mx-0 [&_svg]:text-black"
           />
           <div className="min-w-0 space-y-4">
-            <ol className="list-decimal space-y-2 ps-5 text-sm leading-relaxed text-foreground">
-              <li>{m.stepApp}</li>
-              <li>{m.stepScan}</li>
-              <li>{m.stepCode(codeLength)}</li>
-            </ol>
+            {stepItems.length > 0 ? (
+              <ol className="list-decimal space-y-2 ps-5 text-sm leading-relaxed text-foreground">
+                {stepItems.map((step, index) => (
+                  <li key={index}>{step}</li>
+                ))}
+              </ol>
+            ) : null}
             <div className="space-y-1.5">
-              <p className="text-sm text-muted-foreground">{m.manual}</p>
-              <CopyField value={secret} label={m.secret} truncate={false} dir="ltr" className="[&_code]:break-all" />
+              <p className="text-sm text-muted-foreground">{manualLabel ?? m.manual}</p>
+              <CopyField value={secret} label={secretLabel ?? m.secret} copiedLabel={copiedLabel} truncate={false} dir="ltr" className="[&_code]:break-all" />
             </div>
           </div>
         </div>
@@ -141,7 +165,7 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
         <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
           <div className="space-y-2">
             <label htmlFor={codeId} className="block text-sm font-medium text-foreground">
-              {m.codeLabel}
+              {codeLabel ?? m.codeLabel}
             </label>
             <InputOTP
               id={codeId}
@@ -172,7 +196,7 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={!complete} loading={pending} pendingLabel={m.verifying}>
+            <Button type="submit" disabled={!complete} loading={pending} pendingLabel={pendingLabel ?? m.verifying}>
               {verifyLabel ?? m.verify}
             </Button>
             {onCancel ? (

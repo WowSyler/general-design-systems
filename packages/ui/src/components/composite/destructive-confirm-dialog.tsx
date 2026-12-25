@@ -10,7 +10,7 @@
  * - Radix `AlertDialog`: dışarı tıklama kapatmaz. Odak vazgeç düğmesinde, `confirmText` varsa
  *   yazma alanında başlar; kapanınca açan öğeye döner.
  * - Yazılan metin baştaki/sondaki boşluklar atılarak birebir karşılaştırılır; eşleşmeden ne düğme
- *   ne Enter onaylar. Pencere kapanınca alan sıfırlanır.
+ *   ne Enter onaylar; başka kural için `matchConfirmText`. Pencere kapanınca alan sıfırlanır.
  * - `onConfirm` Promise dönerse bitene kadar düğme yükleniyor durumunda kalır ve pencere
  *   kapatılamaz; `false` döner (ya da `false` ile çözülürse) pencere açık kalır (`error` gösterin).
  */
@@ -48,6 +48,15 @@ export interface DestructiveConfirmDialogProps {
   confirmText?: string;
   /** Yazma alanının etiketi. Varsayılan sözlükten: Onaylamak için "…" yazın. */
   confirmTextLabel?: React.ReactNode;
+  /** Yazma alanının yer tutucusu. Etiketin yerine geçmez. */
+  confirmTextPlaceholder?: string;
+  /**
+   * Yazılanın kabul edilip edilmediği; varsayılan boşlukları atılmış birebir eşitlik. Büyük/küçük harf
+   * önemsizse: `(typed, expected) => typed.trim().toLowerCase() === expected.toLowerCase()`.
+   */
+  matchConfirmText?: (typed: string, expected: string) => boolean;
+  /** `onConfirm` `false` ile sonuçlanınca yazma alanını temizleyip odaklar. Varsayılan false. */
+  resetOnReject?: boolean;
   /** Yazma alanından sonra gelen ek içerik (parola alanı, onay kutusu…); aynı formun içindedir. */
   children?: React.ReactNode;
   /** Ek koşullar sağlanmadıysa onayı kapatır (ör. parola boş). */
@@ -80,6 +89,9 @@ const DestructiveConfirmDialog = React.forwardRef<HTMLDivElement, DestructiveCon
       consequences,
       confirmText,
       confirmTextLabel,
+      confirmTextPlaceholder,
+      matchConfirmText,
+      resetOnReject = false,
       children,
       confirmDisabled = false,
       error,
@@ -114,7 +126,9 @@ const DestructiveConfirmDialog = React.forwardRef<HTMLDivElement, DestructiveCon
 
     const pending = pendingProp || running;
     const needsText = confirmText !== undefined && confirmText.trim() !== "";
-    const matches = !needsText || typed.trim() === confirmText.trim();
+    const matches =
+      !needsText ||
+      (matchConfirmText ? matchConfirmText(typed, confirmText) : typed.trim() === confirmText.trim());
     const canConfirm = matches && !confirmDisabled;
 
     const submit = async (event: React.FormEvent) => {
@@ -131,7 +145,12 @@ const DestructiveConfirmDialog = React.forwardRef<HTMLDivElement, DestructiveCon
           setRunning(false);
         }
       }
-      if (result !== false) setOpen(false);
+      if (result !== false) {
+        setOpen(false);
+      } else if (resetOnReject) {
+        setTyped("");
+        inputRef.current?.focus();
+      }
     };
 
     const handleOpenChange = (next: boolean) => {
@@ -181,6 +200,7 @@ const DestructiveConfirmDialog = React.forwardRef<HTMLDivElement, DestructiveCon
                   ref={inputRef}
                   id={inputId}
                   value={typed}
+                  placeholder={confirmTextPlaceholder}
                   onChange={(event) => setTyped(event.target.value)}
                   autoComplete="off"
                   autoCapitalize="none"

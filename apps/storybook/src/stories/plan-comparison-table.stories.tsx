@@ -52,3 +52,27 @@ export const OneCikan: Story = {
     rows: usage,
   },
 };
+
+/**
+ * `narrow="fit"` (0.12): 360px'lik telefonda üç plan kaydırmadan sığar; ≥640px'te görünüm değişmez.
+ * Eylem satırının başlığı görünür ve metinler prop'tan.
+ */
+export const DarEkranaSigan: Story = {
+  args: {
+    narrow: "fit",
+    density: "compact",
+    includedLabel: "Var",
+    notIncludedLabel: "Yok",
+    actionsLabel: "Seçin",
+    actionsLabelVisible: true,
+    plans: [
+      { id: "free", name: "Free", price: "$0", current: true },
+      { id: "pro", name: "Pro", price: "$19", action: <Button size="sm" className="px-2">Seç</Button> },
+      { id: "team", name: "Team", price: "$49", action: <Button size="sm" className="px-2">Seç</Button> },
+    ],
+    rows: [
+      { id: "projects", label: "Proje", values: { free: "1", pro: "10", team: "50" } },
+      { id: "sso", label: "SSO", values: { free: false, pro: false, team: true } },
+    ],
+  },
+};

@@ -23,6 +23,11 @@ import { Button, type ButtonProps } from "@/components/ui/button";
 
 /** Sunucuda çizilirken React 18 uyarı vermesin. */
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+export type CookieConsentAction = "reject" | "accept" | "manage";
+
+const DEFAULT_ACTIONS: readonly CookieConsentAction[] = ["reject", "accept", "manage"];
+
 export interface CookieConsentBannerProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children"> {
   /** Görünürlük; `false` iken hiçbir şey çizilmez. Varsayılan true. */
@@ -33,6 +38,8 @@ export interface CookieConsentBannerProps
   position?: "fixed" | "static";
   /** Başlık. Varsayılan sözlükten; `null` görünür başlığı kaldırır (erişilebilir ad kalır). */
   title?: React.ReactNode;
+  /** Başlık öğesinin düzeyi (`h2`…`h6`). Verilmezse başlık bir `<p>`'dir; görünüm değişmez. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
   description?: React.ReactNode;
   /** Açıklamanın sonuna eklenen politika bağlantısı (ör. `<a href="/cookies">…</a>`). */
   policyLink?: React.ReactNode;
@@ -45,11 +52,20 @@ export interface CookieConsentBannerProps
   onManage?: () => void;
   /** Kabul ve ret düğmelerinin ortak varyantı. Varsayılan "default". */
   decisionVariant?: ButtonProps["variant"];
+  /**
+   * Düğme sırası (DOM ve klavye sırası da budur). Listede olmayan düğme sona eklenir: ret düğmesi gizlenemez.
+   * Varsayılan `["reject", "accept", "manage"]`.
+   */
+  actionOrder?: readonly CookieConsentAction[];
+  /** Telefonda düğmeler alt alta mı (`stack`, varsayılan) yoksa eşit genişlikte tek sırada mı (`row`). */
+  mobileActions?: "stack" | "row";
   /** Verilirse ✕ düğmesi ve Esc bandı kapatır (karar daha önce verildiyse kullanın). */
   onDismiss?: () => void;
   dismissLabel?: string;
   /** Göründüğünde odağı banda taşır (ör. alt bilgiden yeniden açıldığında). Varsayılan false. */
   autoFocus?: boolean;
+  /** `autoFocus`'un hedefi. Kabul düğmesi bilerek seçenek değildir. Varsayılan `banner` (bandın kendisi). */
+  initialFocus?: "banner" | "reject" | "manage";
 }
 
 /** Yalnız açıkken bağlıdır: kapanış her zaman unmount'tur (odak DOM'dan çıkmadan geri verilebilir). */
@@ -59,6 +75,7 @@ const OpenBanner = React.forwardRef<HTMLDivElement, Omit<CookieConsentBannerProp
       variant = "bar",
       position = "fixed",
       title,
+      headingLevel,
       description,
       policyLink,
       acceptLabel,
@@ -68,9 +85,12 @@ const OpenBanner = React.forwardRef<HTMLDivElement, Omit<CookieConsentBannerProp
       onReject,
       onManage,
       decisionVariant = "default",
+      actionOrder = DEFAULT_ACTIONS,
+      mobileActions = "stack",
       onDismiss,
       dismissLabel,
       autoFocus = false,
+      initialFocus = "banner",
       className,
       onKeyDown,
       ...props
@@ -82,6 +102,7 @@ const OpenBanner = React.forwardRef<HTMLDivElement, Omit<CookieConsentBannerProp
     const titleId = `${reactId}-title`;
     const descriptionId = `${reactId}-description`;
     const innerRef = React.useRef<HTMLDivElement>(null);
+    const targetRef = React.useRef<HTMLButtonElement>(null);
     const opener = React.useRef<Element | null>(null);
     React.useImperativeHandle(ref, () => innerRef.current as HTMLDivElement, []);
 
@@ -89,7 +110,7 @@ const OpenBanner = React.forwardRef<HTMLDivElement, Omit<CookieConsentBannerProp
       const banner = innerRef.current;
       if (!autoFocus || !banner || banner.contains(document.activeElement)) return;
       opener.current = document.activeElement;
-      banner.focus();
+      (targetRef.current ?? banner).focus();
     }, [autoFocus]);
 
     // Layout temizliği öğe DOM'dan çıkmadan çalışır: odağın hâlâ bantta olup olmadığı burada bilinir.
@@ -105,6 +126,14 @@ const OpenBanner = React.forwardRef<HTMLDivElement, Omit<CookieConsentBannerProp
 
     const card = variant === "card";
     const titleText = title === undefined ? m.title : title;
+    const Title = (headingLevel ? `h${headingLevel}` : "p") as "p";
+    const row = mobileActions === "row";
+    const actions = {
+      reject: { label: rejectLabel ?? m.reject, onClick: onReject, variant: decisionVariant },
+      accept: { label: acceptLabel ?? m.accept, onClick: onAccept, variant: decisionVariant },
+      manage: onManage && { label: manageLabel ?? m.manage, onClick: onManage, variant: "ghost" as const },
+    };
+    const order = [...new Set([...actionOrder, ...DEFAULT_ACTIONS])];
 
     return (
       <div
@@ -146,9 +175,9 @@ const OpenBanner = React.forwardRef<HTMLDivElement, Omit<CookieConsentBannerProp
         >
           <div className={cn("min-w-0 space-y-1", onDismiss && "pe-10")}>
             {titleText === null ? null : (
-              <p id={titleId} className="text-sm font-semibold text-foreground">
+              <Title id={titleId} className="text-sm font-semibold text-foreground">
                 {titleText}
-              </p>
+              </Title>
             )}
             <p
               id={descriptionId}
@@ -160,21 +189,30 @@ const OpenBanner = React.forwardRef<HTMLDivElement, Omit<CookieConsentBannerProp
           </div>
           <div
             className={cn(
-              "flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap",
+              "flex shrink-0 gap-2 sm:flex-row sm:flex-wrap",
+              row ? "flex-row" : "flex-col",
               card ? "sm:justify-start" : "sm:items-center min-[1024px]:justify-end"
             )}
           >
-            <Button type="button" variant={decisionVariant} className="min-h-11 min-[640px]:min-h-9" onClick={onReject}>
-              {rejectLabel ?? m.reject}
-            </Button>
-            <Button type="button" variant={decisionVariant} className="min-h-11 min-[640px]:min-h-9" onClick={onAccept}>
-              {acceptLabel ?? m.accept}
-            </Button>
-            {onManage ? (
-              <Button type="button" variant="ghost" className="min-h-11 min-[640px]:min-h-9" onClick={onManage}>
-                {manageLabel ?? m.manage}
-              </Button>
-            ) : null}
+            {order.map((name) => {
+              const action = actions[name];
+              return action ? (
+                <Button
+                  key={name}
+                  ref={name === initialFocus ? targetRef : undefined}
+                  type="button"
+                  variant={action.variant}
+                  className={cn(
+                    "min-h-11 min-[640px]:min-h-9",
+                    row &&
+                      "h-auto min-w-0 flex-1 whitespace-normal px-2 min-[640px]:h-9 min-[640px]:flex-none min-[640px]:whitespace-nowrap min-[640px]:px-4"
+                  )}
+                  onClick={action.onClick}
+                >
+                  {action.label}
+                </Button>
+              ) : null;
+            })}
           </div>
         </div>
         {onDismiss ? (

@@ -27,7 +27,7 @@ type ResendReturn = void | ResendResult | undefined;
 
 export interface ResendActionProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  /** Reddedilen Promise sözlükteki genel hatayı gösterir. */
+  /** Reddedilen Promise genel hatayı gösterir (`errorMessage`, yoksa sözlük). */
   onResend: () => ResendReturn | Promise<ResendReturn>;
   /** Başarılı gönderimden sonraki bekleme (sn). Varsayılan 60. */
   cooldownSeconds?: number;
@@ -40,6 +40,8 @@ export interface ResendActionProps
   pendingLabel?: React.ReactNode;
   /** Başarı metni. */
   sentMessage?: React.ReactNode;
+  /** `onResend` reddedilince gösterilen genel hata. Sunucunun kendi metni için `{ error }` döndürün. */
+  errorMessage?: React.ReactNode;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
   disabled?: boolean;
@@ -59,6 +61,7 @@ const ResendAction = React.forwardRef<HTMLDivElement, ResendActionProps>(
       cooldownLabel,
       pendingLabel,
       sentMessage,
+      errorMessage,
       variant = "outline",
       size = "sm",
       disabled = false,
@@ -109,7 +112,7 @@ const ResendAction = React.forwardRef<HTMLDivElement, ResendActionProps>(
       try {
         result = await onResend();
       } catch {
-        result = { error: m.error };
+        result = { error: errorMessage ?? m.error };
       }
       if (!mounted.current) return;
       setPending(false);

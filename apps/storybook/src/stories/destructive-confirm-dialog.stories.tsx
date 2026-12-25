@@ -50,3 +50,20 @@ export const ParolaVeHata: Story = {
     ),
   },
 };
+
+/**
+ * 0.12 — büyük/küçük harfe duyarsız karşılaştırma ve yer tutucu. Sunucu reddedince (`onConfirm` → `false`)
+ * `resetOnReject` alanı temizleyip odaklar.
+ */
+export const EsnekKarsilastirma: Story = {
+  args: {
+    defaultOpen: true,
+    title: "Çalışma alanı silinsin mi?",
+    description: "Bu işlem geri alınamaz.",
+    confirmText: "Acme",
+    confirmTextPlaceholder: "Çalışma alanının adı",
+    matchConfirmText: (typed, expected) => typed.trim().toLowerCase() === expected.toLowerCase(),
+    resetOnReject: true,
+    onConfirm: () => false,
+  },
+};

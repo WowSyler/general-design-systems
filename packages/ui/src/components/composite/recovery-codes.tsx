@@ -27,7 +27,11 @@ export interface RecoveryCodesProps
   fileName?: string;
   /** Dosyanın başına yazılan metin (ör. ürün adı ve hesap). */
   fileHeader?: string;
+  /** Kod listesinin erişilebilir adı. Varsayılan görünür başlık, o yoksa sözlük. */
+  listLabel?: string;
   copyLabel?: string;
+  /** Kopyalandıktan sonraki düğme metni. */
+  copiedLabel?: string;
   downloadLabel?: React.ReactNode;
   onCopy?: () => void;
   onDownload?: () => void;
@@ -47,7 +51,9 @@ const RecoveryCodes = React.forwardRef<HTMLDivElement, RecoveryCodesProps>(
       description,
       fileName = "recovery-codes.txt",
       fileHeader,
+      listLabel,
       copyLabel,
+      copiedLabel,
       downloadLabel,
       onCopy,
       onDownload,
@@ -96,8 +102,8 @@ const RecoveryCodes = React.forwardRef<HTMLDivElement, RecoveryCodesProps>(
         ) : null}
         <ul
           dir="ltr"
-          aria-label={titleText ? undefined : m.title}
-          aria-labelledby={titleText ? titleId : undefined}
+          aria-label={listLabel ?? (titleText ? undefined : m.title)}
+          aria-labelledby={titleText && listLabel === undefined ? titleId : undefined}
           className="grid grid-cols-1 gap-x-6 gap-y-2 rounded-lg border border-border bg-muted/40 p-4 font-mono text-sm tabular-nums text-foreground min-[360px]:grid-cols-2"
         >
           {codes.map((code) => (
@@ -107,7 +113,7 @@ const RecoveryCodes = React.forwardRef<HTMLDivElement, RecoveryCodesProps>(
           ))}
         </ul>
         <div className="flex flex-wrap gap-2">
-          <CopyButton value={codes.join("\n")} label={copyLabel ?? m.copy} onCopy={() => onCopy?.()} />
+          <CopyButton value={codes.join("\n")} label={copyLabel ?? m.copy} copiedLabel={copiedLabel} onCopy={() => onCopy?.()} />
           <Button type="button" variant="outline" onClick={download}>
             <Download aria-hidden="true" />
             {downloadLabel ?? m.download}
