@@ -5,7 +5,7 @@
 
 > **5 ürüne hizmet eden çok-temalı, çok-platformlu merkezi tasarım sistemi.**
 > Tek semantik token şeması → proje başına tema (light + dark) → shadcn tabanlı
-> **330 web bileşeni**, **100 React Native bileşeni** (+5 grafik) ve ~1.320
+> **330 web bileşeni**, **100 React Native bileşeni** (+5 grafik) ve ~1.330
 > story'lik canlı Storybook kataloğu. Web · tablet · mobil için mobil-öncelikli,
 > erişilebilir (WCAG AA), sağdan sola (RTL) destekli, tema-agnostik bileşenler.
 > **npmjs.com**'da herkese açık `@wowsyler/ds-*` paketleri olarak dağıtılır (token gerekmez).
