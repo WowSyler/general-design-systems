@@ -1,5 +1,17 @@
 # @wowsyler/ds-ui-native
 
+## 0.12.0
+
+### Minor Changes
+
+- e8737c4: - `KeyboardAwareScreen`: iOS'ta klavye payına üst çubuk ve güvenli alan kendiliğinden katılır; alttaki düğme klavyenin arkasında kalmaz. Açıkça verilen `keyboardVerticalOffset` (0 dahil) aynen kullanılır, Android değişmez.
+  - `EmailVerificationBanner`: `cooldownLabel`, `pendingLabel`, `errorMessage`; `title={null}` başlığı kaldırır.
+
+### Patch Changes
+
+- Updated dependencies [e8737c4]
+  - @wowsyler/ds-tokens@0.12.0
+
 ## 0.11.0
 
 ### Minor Changes
