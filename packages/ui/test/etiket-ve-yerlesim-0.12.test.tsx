@@ -160,6 +160,15 @@ describe("iki adımlı doğrulama etiketleri", () => {
     expect(screen.queryByRole("list")).toBeNull();
   });
 
+  it("TwoFactorSetup copyLabel kopyala düğmesinin adıdır; verilmezse ad secretLabel'dan kurulur", () => {
+    const base = { otpauthUri: "otpauth://totp/A?secret=JBSWY3DP", secret: "JBSWY3DP", secretLabel: "Key", onVerify: vi.fn() };
+    const { unmount } = en(<TwoFactorSetup {...base} />);
+    expect(screen.getByRole("button", { name: "Copy Key" })).toBeInTheDocument();
+    unmount();
+    en(<TwoFactorSetup {...base} copyLabel="Copy secret key" />);
+    expect(screen.getByRole("button", { name: "Copy secret key" })).toBeInTheDocument();
+  });
+
   it("RecoveryCodes listLabel ve copiedLabel", async () => {
     const user = userEvent.setup(); // pano taklidini kurar
     en(<RecoveryCodes codes={["a1", "b2"]} title={null} listLabel="Backup codes" copyLabel="Copy" copiedLabel="Got it" />);

@@ -49,6 +49,8 @@ export interface TwoFactorSetupProps
   manualLabel?: React.ReactNode;
   /** Anahtarın erişilebilir adı. */
   secretLabel?: string;
+  /** Kopyala düğmesinin erişilebilir adı. Varsayılan sözlükten, `secretLabel` ile kurulur. */
+  copyLabel?: string;
   /** Anahtar kopyalandıktan sonra duyurulan metin. */
   copiedLabel?: string;
   /** Kod alanının etiketi. */
@@ -81,6 +83,7 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
       steps,
       manualLabel,
       secretLabel,
+      copyLabel,
       copiedLabel,
       codeLabel,
       verifyLabel,
@@ -147,7 +150,7 @@ const TwoFactorSetup = React.forwardRef<HTMLDivElement, TwoFactorSetupProps>(
             ) : null}
             <div className="space-y-1.5">
               <p className="text-sm text-muted-foreground">{manualLabel ?? m.manual}</p>
-              <CopyField value={secret} label={secretLabel ?? m.secret} copiedLabel={copiedLabel} truncate={false} dir="ltr" className="[&_code]:break-all" />
+              <CopyField value={secret} label={secretLabel ?? m.secret} copyLabel={copyLabel} copiedLabel={copiedLabel} truncate={false} dir="ltr" className="[&_code]:break-all" />
             </div>
           </div>
         </div>

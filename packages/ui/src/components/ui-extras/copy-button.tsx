@@ -179,6 +179,8 @@ export interface CopyFieldProps
   value: string;
   /** Erisilebilirlik icin degerin adi (or. "IBAN", "Deploy URL"). */
   label?: string;
+  /** Kopya butonunun erisilebilir adi. Varsayilan sozlukten, `label` ile kurulur ("IBAN degerini kopyala"). */
+  copyLabel?: string;
   /** Kopyalandiktan sonra gosterilecek aria durumu. */
   copiedLabel?: string;
   /** Eski haline donus suresi (ms). */
@@ -199,6 +201,7 @@ const CopyField = React.forwardRef<HTMLDivElement, CopyFieldProps>(
     {
       value,
       label,
+      copyLabel,
       copiedLabel: copiedLabelProp,
       timeout = 2000,
       onCopy,
@@ -238,7 +241,7 @@ const CopyField = React.forwardRef<HTMLDivElement, CopyFieldProps>(
           disabled={disabled}
           variant="ghost"
           className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
-          aria-label={label ? m.copyButton.copyValue(label) : m.copyButton.copy}
+          aria-label={copyLabel ?? (label ? m.copyButton.copyValue(label) : m.copyButton.copy)}
         />
       </div>
     );

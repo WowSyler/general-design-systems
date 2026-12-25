@@ -33,6 +33,8 @@ export const OzelMetinler: Story = {
     qrLabel: "Acme hesabı QR kodu",
     steps: ["Şirket telefonunuzdaki uygulamayı açın.", "Kodu okutun."],
     manualLabel: "Kamera yok mu? Anahtarı yazın:",
+    secretLabel: "Gizli anahtar",
+    copyLabel: "Gizli anahtarı kopyala",
     codeLabel: "6 haneli kod",
     verifyLabel: "Etkinleştir",
     pendingLabel: "Denetleniyor…",
