@@ -89,7 +89,7 @@ Tüm çıktılar (CSS, native, DTCG, v4 köprüsü) bu fonksiyonu kullanır.
 | `{primary,success,warning,destructive,info}Subtle` | ton ile zeminin karışımı (light %10, dark %18) |
 | `…SubtleForeground` | ton rengi, subtle zemine **≥ 4,5:1 olana kadar** koyulaştırılır/açılır (`ensureContrast`) |
 | `…Border` | ton ile zeminin karışımı (light %35, dark %45) |
-| `destructiveText` (0.7.4) | `destructive`, background/card/popover + bunların `/10`–`/15` destructive tint'i, `muted` ve `destructiveSubtle` üzerinde **≥ 4,5:1 olana kadar** zeminin tersine itilir (`ensureContrastOnAll`); yetiyorsa aynı kalır. `text-destructive` (v3 preset), `--destructive-text`, v4 `--color-destructive-text`, native `colors.destructiveText` buna bağlıdır |
+| `destructiveText` (0.7.4) | `destructive`, bileşenlerin hata metnini çizdiği tüm zeminlerde **≥ 4,5:1 olana kadar** zeminin tersine itilir (`ensureContrastOnAll`); yetiyorsa aynı kalır. Zeminler: background/card/popover/`muted`, bunların `/10`–`/15` destructive tint'i, iç içe tint'ler, `bg-warning/10`, `bg-success/10` ve `destructiveSubtle` (liste: `destructiveTextBackdrops`; `accent` yok). `text-destructive` (v3 preset), `--destructive-text`, v4 `--color-destructive-text`, native `colors.destructiveText` buna bağlıdır |
 | `borderStrong` | `input`, zemine ≥ 3:1'e çekilir (form kontrol kenarlığı) |
 | `placeholder` | `mutedForeground`, zemine ≥ 4,5:1'e çekilir |
 | `link` | `primary`, zemine ≥ 4,5:1'e çekilir |

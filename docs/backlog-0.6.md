@@ -107,6 +107,8 @@ Dört web projesinin geçişinde görüldü; hepsinin projede geçici çözümü
 | İstek | Tür | Durum |
 |---|---|---|
 | Koyu `randevu`: kart üstünde `text-destructive`, `bg-warning/10` zeminde 4,38:1 ve `bg-success/10` zeminde 4,48:1 (AA 4,5:1). `destructiveText` yalnız destructive tint'ine göre türetiliyor | a11y | ✅ `#EC5F5F` → `#ED6363` (4,51 ve 4,61); yalnız bu tema, `extended` ile |
+| Hata metni iç içe tint'lerde (`StackTrace`, `IncomeExpenseSummary`, `NotificationList`, `LogViewer`, satır hover'ı) AA'nın altında; en düşük 3,95 | a11y | ✅ türetme bu zeminleri de sayar; en düşük 4,5. `randevu` ezmesi kalktı |
+| Hata rengi `bg-accent` üstünde: seçili `CiPipeline` aşaması, `CartLineItem`/`PaymentMethodCard`/`DeploymentRow` sil düğmesi (hover) `glowscan` ve koyu `seoloader` temasında 4,5'in altında | a11y | açık; renkle çözülmez, bileşenin hover/seçili zemini değişmeli (görünür fark, kullanıcı kararı) |
 | `OtpVerification`: `loading` sırasında alan `disabled` olup odağı düşürür (`TwoFactorSetup`'ta düzeltilenin aynısı) | a11y | açık |
 
 ### 0.12.0 geçişinden gelen bulgular (2026-12-25)

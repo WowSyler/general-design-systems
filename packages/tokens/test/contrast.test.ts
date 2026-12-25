@@ -9,7 +9,9 @@ import {
   themes,
   type ContrastPair as Pair,
 } from "../src/index.js";
-import { DESTRUCTIVE_TEXT_SURFACES, DESTRUCTIVE_TEXT_TINTS } from "../src/derive.js";
+import { hexToHsl, hslToHex } from "../src/color.js";
+import { hexToHslTriplet } from "../src/css.js";
+import { DESTRUCTIVE_TEXT_SURFACES, DESTRUCTIVE_TEXT_TINTS, destructiveTextBackdrops } from "../src/derive.js";
 import { contrastRatio } from "./contrast.js";
 
 const MODES = ["light", "dark"] as const;
@@ -126,60 +128,81 @@ describe("textmanipulator — okunur destructive", () => {
  * 0.7.4 — `text-destructive` metin-güvenli değeri (`--destructive-text`, native
  * `colors.destructiveText`). `destructive` dolgu rengi koyu modda metin olarak AA'nın
  * altındaydı (dolap/dark 3.07:1). Metin; düz yüzeylerde, `bg-destructive/10`–`/15`
- * tint'lerinde (chip/rozet/menü odağı), `muted`'da ve `destructiveSubtle`'da ≥ 4.5 olmalı.
+ * tint'lerinde (chip/rozet/menü odağı), iç içe tint'lerde, uyarı/başarı kutusunda, `muted`'da ve
+ * `destructiveSubtle`'da ≥ 4.5 olmalı.
  */
 describe("destructiveText (0.7.4) — hata metni her yüzeyde ≥ 4.5", () => {
-  const rows = themes.flatMap((t) =>
-    MODES.flatMap((mode) => {
-      const c = resolveColors(t, mode);
-      const surfaces: [string, string][] = [
-        ...DESTRUCTIVE_TEXT_SURFACES.flatMap((s) =>
-          DESTRUCTIVE_TEXT_TINTS.map((a): [string, string] => [a === 0 ? s : `${s} + destructive/${a * 100}`, mix(c.destructive, c[s], a)]),
-        ),
-        ["muted", c.muted],
-        ["destructiveSubtle", c.destructiveSubtle],
-      ];
-      return surfaces.map(([name, bg]) => [`${t.name}/${mode}: destructiveText / ${name}`, contrastRatio(c.destructiveText, bg)] as const);
-    }),
+  const combos = themes.flatMap((t) => MODES.map((mode) => ({ id: `${t.name}/${mode}`, c: resolveColors(t, mode) })));
+  const rows = combos.flatMap(({ id, c }) =>
+    destructiveTextBackdrops(c, c.destructiveSubtle).map(
+      ([name, bg]) => [`${id}: destructiveText / ${name}`, contrastRatio(c.destructiveText, bg)] as const,
+    ),
   );
 
-  it("7 tema × 2 mod × (3 yüzey × 3 tint + muted + subtle) satırı", () => {
+  it("her tema × mod × zemin için satır var", () => {
     expect(themes.length).toBeGreaterThanOrEqual(7);
-    expect(rows.length).toBe(themes.length * 2 * (DESTRUCTIVE_TEXT_SURFACES.length * DESTRUCTIVE_TEXT_TINTS.length + 2));
+    expect(rows.length).toBe(themes.length * 2 * (DESTRUCTIVE_TEXT_SURFACES.length * (DESTRUCTIVE_TEXT_TINTS.length + 6) + 3));
     expect(DESTRUCTIVE_TEXT_SURFACES).toEqual(expect.arrayContaining(["background", "card", "popover"]));
     expect(DESTRUCTIVE_TEXT_TINTS).toEqual(expect.arrayContaining([0, 0.1, 0.15]));
   });
 
-  it.each(rows)("metin ≥ 4.5 — %s", (_id, ratio) => {
-    expect(Number(ratio.toFixed(2))).toBeGreaterThanOrEqual(4.5);
+  it.each(rows)("metin yuvarlamasız ≥ 4.5 — %s", (_id, ratio) => {
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
-  // Uyarı ve başarı kutusundaki (Alert vb. `bg-warning/10`, `bg-success/10`) hata metni.
+  /**
+   * Bileşenlerin sınıflarından elle yazılmış katmanlar (alttan üste). Türetme listesinden bağımsızdır:
+   * listeden bir zemin çıkarılırsa buradaki bileşen satırı kırmızıya döner.
+   */
+  type Layer = readonly [token: "destructive" | "muted" | "primary" | "foreground" | "warning" | "success", alpha: number];
+  const COMPONENT_LAYERS: readonly (readonly [string, readonly Layer[]])[] = [
+    ["StackTrace başlık ikonu", [["destructive", 0.1], ["destructive", 0.15]]],
+    ["IncomeExpenseSummary gider ikonu", [["destructive", 0.05], ["destructive", 0.15]]],
+    ["NotificationList okunmamış satır", [["primary", 0.05], ["destructive", 0.15]]],
+    ["NotificationList satır hover", [["muted", 0.6], ["destructive", 0.15]]],
+    ["TransactionRow satır hover", [["muted", 0.5], ["destructive", 0.15]]],
+    ["Kanban sütun sayacı, Meter satır hover", [["muted", 0.4], ["destructive", 0.15]]],
+    ["LogViewer hata satırı hover", [["muted", 0.5], ["foreground", 0.04], ["destructive", 0.1]]],
+    ["RN basılı satırda rozet", [["muted", 1], ["destructive", 0.15]]],
+    ["Alert warning", [["warning", 0.1]]],
+    ["Alert success", [["success", 0.1]]],
+  ];
   it.each(
-    themes.flatMap((t) =>
-      MODES.flatMap((mode) => {
-        const c = resolveColors(t, mode);
-        return DESTRUCTIVE_TEXT_SURFACES.flatMap((s) =>
-          (["warning", "success"] as const).map(
-            (tone) => [`${t.name}/${mode}: ${s} + ${tone}/10`, contrastRatio(c.destructiveText, mix(c[tone], c[s], 0.1))] as const,
-          ),
-        );
-      }),
+    combos.flatMap(({ id, c }) =>
+      COMPONENT_LAYERS.flatMap(([name, layers]) =>
+        DESTRUCTIVE_TEXT_SURFACES.map((s) => {
+          const bg = layers.reduce((under, [token, alpha]) => mix(c[token], under, alpha), c[s]);
+          return [`${id}: ${name} (${s})`, contrastRatio(c.destructiveText, bg)] as const;
+        }),
+      ),
     ),
-  )("uyarı/başarı zemininde yuvarlamasız ≥ 4.5 — %s", (_id, ratio) => {
+  )("bileşen zemini ≥ 4.5 — %s", (_id, ratio) => {
     expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(combos)("CSS'e yazılan yuvarlanmış HSL değeri de ≥ 4.5 — $id", ({ c }) => {
+    const [h, s, l] = hexToHslTriplet(c.destructiveText).match(/[\d.]+/g)!.map(Number) as [number, number, number];
+    const css = hslToHex(h, s / 100, l / 100);
+    for (const [name, bg] of destructiveTextBackdrops(c, c.destructiveSubtle)) {
+      expect(contrastRatio(css, bg), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(combos)("ton dolgu rengiyle aynı kalır, yalnız açıklık değişir — $id", ({ c }) => {
+    const diff = Math.abs(hexToHsl(c.destructiveText)[0] - hexToHsl(c.destructive)[0]);
+    expect(Math.min(diff, 360 - diff)).toBeLessThan(1);
   });
 
   it("tema başına değer sabittir (light, dark): bir temanın düzeltmesi diğerlerini kaydırmaz", () => {
     expect(Object.fromEntries(themes.map((t) => [t.name, MODES.map((m) => resolveColors(t, m).destructiveText)]))).toEqual({
-      deploylens: ["#C81111", "#E66363"],
-      dolap: ["#C81111", "#D47272"],
-      randevu: ["#C62222", "#ED6363"],
-      glowscan: ["#C20009", "#EE5855"],
-      fisly: ["#C22121", "#F15E5E"],
-      textmanipulator: ["#B91C1C", "#F87171"],
-      inspectrelease: ["#C71111", "#E7556E"],
-      seoloader: ["#C62222", "#F87171"],
+      deploylens: ["#B60F0F", "#E87070"],
+      dolap: ["#B60F0F", "#D57777"],
+      randevu: ["#B41F1F", "#EE6D6D"],
+      glowscan: ["#B00008", "#F06663"],
+      fisly: ["#B01E1E", "#F37171"],
+      textmanipulator: ["#B21B1B", "#F87171"],
+      inspectrelease: ["#B51010", "#EA697F"],
+      seoloader: ["#B41F1F", "#F87A7A"],
     });
   });
 

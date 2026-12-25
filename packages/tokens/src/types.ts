@@ -87,8 +87,9 @@ export type ExtendedColorTokens = {
 } & {
   /**
    * 0.7.4 — Hata METNİ (`text-destructive`, native `colors.destructiveText`). `destructive`
-   * dolgu rengidir; bu token background/card/popover/muted üzerinde, `bg-destructive/10`–`/15`
-   * tint'lerinde ve `destructiveSubtle` üzerinde ≥ 4.5:1 garantilidir. Zaten yetiyorsa
+   * dolgu rengidir; bu token background/card/popover/muted üzerinde, bunların `bg-destructive/10`–`/15`
+   * tint'lerinde (iç içe olanlar dahil), `bg-warning/10`, `bg-success/10` ve `destructiveSubtle`
+   * üzerinde ≥ 4.5:1 garantilidir (tam liste: `destructiveTextBackdrops`). `accent` kapsam dışıdır. Zaten yetiyorsa
    * `destructive` ile aynıdır.
    */
   destructiveText: string;

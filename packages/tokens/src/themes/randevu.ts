@@ -100,12 +100,6 @@ export const randevu: ThemeDefinition = {
       shadowColor: "#050214",
     },
   },
-  extended: {
-    dark: {
-      // Türetilen #EC5F5F kart üstündeki `bg-warning/10` (4,38) ve `bg-success/10` (4,48) zeminlerinde AA'nın altındaydı.
-      destructiveText: "#ED6363",
-    },
-  },
   typography: {
     fontSans: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
     fontSerif: "ui-serif, Georgia, serif",

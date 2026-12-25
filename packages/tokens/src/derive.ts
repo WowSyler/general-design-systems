@@ -14,13 +14,43 @@ const TONES = ["primary", "success", "warning", "destructive", "info"] as const;
 export type Tone = (typeof TONES)[number];
 
 /**
- * 0.7.4 — `text-destructive` (hata metni) yüzeyleri. Bileşenler bu metni düz yüzeylerin
- * yanında `bg-destructive/10` ve `/15` tint'li chip/rozet/menü öğelerinde de çizer;
- * `destructiveText` bunlarda, düz `muted`'da ve `destructiveSubtle`'da ≥ 4.5:1 olacak şekilde türetilir (bkz. test/contrast.test.ts).
+ * `text-destructive` (hata metni) yüzeyleri. Bileşenler bu metni düz yüzeylerin yanında tint'li
+ * chip/rozet/menü öğelerinde ve iç içe tint'lerde de çizer (kırmızı kutudaki kırmızı rozet, üzerine
+ * gelinen satırdaki rozet). `destructiveText` hepsinde ≥ 4.5:1 olacak şekilde türetilir.
+ *
+ * Liste, storybook'taki hata metinlerinin altındaki katmanlar ölçülerek çıkarıldı. `accent` bilerek
+ * yok: glowscan'in koyu accent'inde (#CD958B) beyaz bile 2.54:1'de kalır, renkle çözülmez.
  */
 export const DESTRUCTIVE_TEXT_SURFACES = ["background", "card", "popover"] as const;
 /** Düz yüzey (0) + bileşenlerde metinle birlikte kullanılan en yüksek tint'ler (/10, /15) */
 export const DESTRUCTIVE_TEXT_TINTS = [0, 0.1, 0.15] as const;
+
+/** Hata metninin üstüne düştüğü tüm zeminler: `[ad, renk]`. Ad, en üstteki katmandan alta doğru okunur. */
+export function destructiveTextBackdrops(c: ColorTokens, destructiveSubtle: string): [string, string][] {
+  const tint = (bg: string, amount: number) => mix(c.destructive, bg, amount);
+  return [
+    ...DESTRUCTIVE_TEXT_SURFACES.flatMap((s): [string, string][] => {
+      const bg = c[s];
+      return [
+        ...DESTRUCTIVE_TEXT_TINTS.map((a): [string, string] => [a === 0 ? s : `destructive/${a * 100} < ${s}`, tint(bg, a)]),
+        // StackTrace başlığındaki ikon kutusu; IncomeExpenseSummary gider kartı
+        [`destructive/15 < destructive/10 < ${s}`, tint(tint(bg, 0.1), 0.15)],
+        [`destructive/15 < destructive/5 < ${s}`, tint(tint(bg, 0.05), 0.15)],
+        // NotificationList okunmamış satır
+        [`destructive/15 < primary/5 < ${s}`, tint(mix(c.primary, bg, 0.05), 0.15)],
+        // LogViewer hata satırı (üzerine gelince)
+        [`destructive/10 < foreground/4 < muted/50 < ${s}`, tint(mix(c.foreground, mix(c.muted, bg, 0.5), 0.04), 0.1)],
+        // Alert ve durum kutuları
+        [`warning/10 < ${s}`, mix(c.warning, bg, 0.1)],
+        [`success/10 < ${s}`, mix(c.success, bg, 0.1)],
+      ];
+    }),
+    ["muted", c.muted],
+    // RN basılı satırdaki rozet; web'deki muted/40–/60 satır ve sütunları bununla yüzey arasında kalır
+    ["destructive/15 < muted", tint(c.muted, 0.15)],
+    ["destructiveSubtle", destructiveSubtle],
+  ];
+}
 
 export function deriveExtendedColors(c: ColorTokens): ExtendedColorTokens {
   const dark = isDark(c.background);
@@ -37,15 +67,11 @@ export function deriveExtendedColors(c: ColorTokens): ExtendedColorTokens {
   }
 
   // Hata metni (0.7.4): `destructive` bir DOLGU rengidir; koyu modda sayfa zemininde
-  // metin olarak AA'yı tutmayabilir (ör. dolap/dark 3.07:1). Tüm metin yüzeylerinde ve
-  // destructive tint'lerinde ≥ 4.5 olana dek zeminin tersine itilir; zaten yetiyorsa aynı kalır.
+  // metin olarak AA'yı tutmayabilir (ör. dolap/dark 3.07:1). Metnin düştüğü tüm zeminlerde
+  // ≥ 4.5 olana dek zeminin tersine itilir (HSL tonu aynı kalır); zaten yetiyorsa değişmez.
   const destructiveText = ensureContrastOnAll(
     c.destructive,
-    [
-      ...DESTRUCTIVE_TEXT_SURFACES.flatMap((s) => DESTRUCTIVE_TEXT_TINTS.map((a) => mix(c.destructive, c[s], a))),
-      c.muted,
-      tones.destructiveSubtle!,
-    ],
+    destructiveTextBackdrops(c, tones.destructiveSubtle!).map(([, bg]) => bg),
     4.5,
   );
 

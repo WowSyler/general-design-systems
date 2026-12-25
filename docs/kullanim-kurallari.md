@@ -442,8 +442,10 @@ Kurallar:
 - Renk tek başına anlam taşımamalıdır. Tonlu öğede ikon ya da metin de olmalı (`Alert` ikonu, `Meter` `aria-valuetext`).
 - **`destructive` yalnız dolgudur (0.7.4).** Zemin, kenarlık, halka, grafik çizgisi için `destructive`; hata
   **metni** için `text-destructive` kullanın. 0.7.4'ten beri `text-destructive` (v3 preset ve `styles.css`) metin-güvenli
-  `--destructive-text`'e bağlıdır: tüm temalarda background/card/popover/muted ve `bg-destructive/10`–`/15`
-  üzerinde ≥ 4,5:1. Özel CSS'te `color: hsl(var(--destructive))` **yazmayın**, `hsl(var(--destructive-text))` yazın.
+  `--destructive-text`'e bağlıdır: tüm temalarda background/card/popover/muted, `bg-destructive/10`–`/15`
+  (kırmızı kutudaki kırmızı rozet dahil), `bg-warning/10` ve `bg-success/10` üzerinde ≥ 4,5:1. `bg-accent` üzerinde
+  garanti **yoktur**: accent'i dolgun temalarda (`glowscan`, koyu `seoloader`) orada `text-accent-foreground` kullanın.
+  Özel CSS'te `color: hsl(var(--destructive))` **yazmayın**, `hsl(var(--destructive-text))` yazın.
   Tailwind v4'te `v4-bridge.css` 0.12'den beri aynı ayrımı yapar (`--text-color-destructive`); köprü satırlarını kendisi
   yazan uygulama bu satırı ekler ya da metinde `text-destructive-text` kullanır. RN'de metin/ikon için
   `colors.destructiveText`, zemin/kenarlık için `colors.destructive` (`source-guards` testi denetler).
