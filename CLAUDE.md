@@ -84,7 +84,7 @@ pnpm format               # prettier --write .
 - `.github/workflows/ci.yml` (PR + `main` push): build · typecheck · test; tüketici smoke testi; storybook build + responsive denetim (artefakt 14 gün).
 - `release.yml` (`main` push): changesets/action → `changeset-release/main` dalını günceller (commit başlığı `chore(release): paket sürümleri`). Actions PR açamadığı için bu dal `git merge --ff-only origin/changeset-release/main` ile `main`'e alınır; sonraki çalışma `scripts/publish-npm.mjs` ile npmjs.com'a yayınlar. Kimlik doğrulama npm Trusted Publishing (OIDC); token/secret yok. Npm'de zaten olan sürüm atlanır.
 - `storybook-pages.yml` (`main` push / manuel): Storybook'u GitHub Pages'e yayınlar.
-- Dikkat: `.changeset/README.md` ve README'nin "Test, CI ve yayın" bölümü hâlâ "GitHub Packages" der; geçerli hedef npmjs.com'dur (`publishConfig`, `release.yml`, `docs/kurulum.md` §9).
+- Dikkat: `.changeset/README.md` hâlâ "GitHub Packages" der; geçerli hedef npmjs.com'dur (`publishConfig`, `release.yml`, `docs/kurulum.md` §9).
 
 ## Kod stili ve konvansiyonlar
 
@@ -131,9 +131,9 @@ Paketi kullanan projeler canlıda; mevcut davranış onlar için sözleşmedir.
 
 ## Ajan kuralları
 
-- Commit ve push **yalnızca kullanıcı açıkça isteyince**. `main`'e push yayın akışını tetikler.
+- Git kuralı `../CLAUDE.md`'dedir (2026-12-24): iş `main`'de yapılır, doğrulanınca sorulmadan commit edilip push edilir; force push ve hook atlama yok, başkasının commit edilmemiş işine dokunulmaz. `main`'e push yayın akışını tetikler; sürüm yalnız changeset varsa çıkar.
 - Parola, token, API anahtarı gibi sırları asla yazma; `.env*` dosyalarını okuma (gitignore'da, yalnız `.env.example` izinli).
 - Proje globaldir; ülke hedeflemesi yok. Yeni ürün metinleri ve örneklerde varsayılan dil İngilizce (kütüphanenin mevcut `tr` varsayılanı için yukarıdaki i18n notuna bak).
 - Davranış değiştiren her pakette değişiklik için changeset ekle (`patch`/`minor`/`major`); üç paket birlikte sürümlenir.
 - Yalnızca doğruladığın şeyi yaz; belgelerle kod çelişirse kodu esas al ve çelişkiyi bildir.
-- `AGENTS.md` bu dosyaya yönlendirir; bağlayıcı talimat dosyası budur.
+- Bağlayıcı talimat dosyası budur; `AGENTS.md` onun symlink'idir.
